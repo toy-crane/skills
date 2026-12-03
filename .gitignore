@@ -1,2 +1,4 @@
 __pycache__/
 .claude/hillclimb/
+.env
+.env*.local
