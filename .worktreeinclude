@@ -1,0 +1,8 @@
+# 새 worktree로 복사할 gitignore된 로컬 env 파일 (.gitignore 문법)
+# 슬래시가 없는 패턴은 모든 깊이에서 일치한다(예: supabase/.env, apps/api/.env.local).
+# gitignore된 파일만 복사되고, 추적 중인 파일(.env.example 등)은 복사되지 않는다.
+# .env.production.local은 운영 키라 일부러 넣지 않는다.
+.env
+.env.local
+.env.development.local
+.env.test.local
