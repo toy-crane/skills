@@ -36,10 +36,8 @@
   optional skill outside this set: when it is installed and the model under
   test is Claude, `llm-evals` may use its runner scaffold and report builder;
   otherwise it builds the same runner contract in the project's language.
-- `resolve-follow-ups` keeps intent, reproduction, and reporting guidance in
-  its standalone skill while a bundled dispatcher owns the low-freedom
-  operations whose races are costly: fetched ordering, attempt identity,
-  atomic ownership, worktree binding, terminal state, recovery, and cleanup.
+- `resolve-follow-ups` bundles no script: fetching, worktrees, branches, and
+  pull requests are ordinary Git and GitHub operations the agent runs itself.
 - An orchestration skill may use a specialized skill selected by trigger match
   on the current surface, such as an Expo verification loop, while retaining
   the outcome itself when no such specialist is installed. A specialist chosen

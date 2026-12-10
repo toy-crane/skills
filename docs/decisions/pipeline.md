@@ -451,31 +451,15 @@
   listing are not read for compatibility. Each project renames the line in its
   active spec folders when it updates the skills, and rerunning
   `setup-issue-tracker` replaces an outdated convention.
-- `resolve-follow-ups` sweeps the fetched remote default-branch backlog in
-  discovery order and starts no more than three eligible workers. Each item gets
-  its own verified fresh-base worktree, branch, commit series, and ready-for-
-  review pull request. A worker edits only after reproducing the symptom and
-  finding a settled deterministic success condition; it never merges its pull
-  request.
-- Attempt state is disposable local coordination data keyed by the current
-  follow-up lifetime, content, and base commit. Atomic owner claims prevent
-  duplicate workers, repository-wide coordinate reservations prevent two
-  attempts from sharing one worktree, and cleanup revalidates that reservation
-  before asking Git to remove a still-clean checkout. Clean initialized
-  submodules are deinitialized through isolated temporary Git metadata without
-  changing shared repository settings or bypassing Git's final dirty-worktree
-  refusal. Terminal results retain decisive evidence. An
-  interrupted non-terminal claim is recovered only after the adapter proves its
-  worker ended and cleans up its exact bound worktree or missing Git registration.
-  Prepare persists the canonical worktree target before checkout creation, and
-  terminal identity retains owner and cleanup coordinates, so either interruption
-  window remains recoverable. Active claims and pull-request outcomes continue to
-  suppress unchanged content across unrelated base advancement; deletion followed
-  by re-creation starts a fresh lifetime even when the Markdown is identical,
-  including when a merge restores the path against its default-branch parent.
-  Non-PR outcomes become retryable when the base changes, but only after any
-  surviving terminal worktree is reconciled. A published branch is reconciled
-  with its pull request before any interrupted claim can be recovered.
+- `resolve-follow-ups` takes the named follow-ups, or every one on the fetched
+  remote default branch. Each item gets its own worktree on a
+  `follow-up/<slug>` branch cut from that branch, and its own ready-for-review
+  pull request. It edits only after reproducing the symptom and finding a
+  settled deterministic success condition, and it never merges.
+- An open pull request that changes or deletes a follow-up is the only record
+  that the item is in progress, so the skill keeps no attempt state, claims, or
+  dispatcher of its own. An item that ended without a pull request stays in the
+  backlog and is tried again on the next run.
 
 ## Boundaries
 
@@ -527,9 +511,8 @@
 - A follow-up that does not reproduce remains unchanged. A reproduced item that
   needs a product decision or material trade-off returns to `shape-idea`; the
   sweep does not invent intent to keep automation moving. A different defect
-  discovered by a worker is returned to the coordinator for serialized
-  follow-up recording, commit, and durable follow-up-only pull-request handoff
-  before that disposable worker is cleaned up.
+  found while reproducing is recorded through `project-knowledge` in its own
+  pull request that only adds the record, never mixed into an item's fix.
 - Reconciliation is an outcome-completion responsibility inside `implement`,
   not a separate installed skill or a substitute for the final review pass.
 - Preserve unrelated changes and confirm ownership when dirty-state ownership
@@ -634,11 +617,12 @@ spec leaves open into an unapproved product decision.
 Meaningful code checkpoints preserve useful recovery evidence without turning
 Git into a second orchestration state machine.
 
-Follow-up sweeps need stricter mechanics than ordinary implementation because
-the backlog may move after a scheduled checkout starts and concurrent workers
-can otherwise mix changes or suppress retries. Fetching before enumeration,
-per-item isolation, reproduction and authority gates, and owner-fenced local
-state keep automation reviewable without turning follow-up files into a queue.
+Follow-up resolution is run by hand to clear the backlog, not by competing
+schedules, so the open pull request is enough to keep one item from being
+worked twice. Fetching first, one worktree and pull request per item, and the
+reproduction and authority gates keep each fix reviewable; the attempt state,
+claims, and recovery that guarded against concurrent sweeps cost more to
+follow than the races they prevented had ever cost.
 
 ## Reconsider when
 
@@ -675,11 +659,10 @@ state keep automation reviewable without turning follow-up files into a queue.
   justifying another standalone carrier for the check-first rule.
 - Recorded follow-ups accumulate unresolved in real repositories, justifying a
   pruning pass rather than only per-item deletion.
-- Follow-up sweeps run from several machines often enough that local attempt
-  state permits material duplicate work, justifying a shared queue.
-- Codex provides native per-subagent worktree roots with equivalent fresh-base,
-  ownership, and cleanup guarantees, making the external worker adapter
-  unnecessary.
+- Follow-up resolution starts running on a schedule or from several machines,
+  and two runs open duplicate pull requests for one item.
+- Items that end without a pull request are retried run after run with
+  nothing new to try, justifying a record of the last attempt.
 - Users repeatedly forget to invoke `babysit-specs` and `implement`'s load-time
   check keeps catching stale specs only at the next implementation, justifying
   a closing mention of remaining spec folders despite `implement`'s
@@ -817,8 +800,8 @@ state keep automation reviewable without turning follow-up files into a queue.
   user outcome and would add another installable dependency, while
   `project-knowledge` already owns durable project memory.
 - One recurring schedule per follow-up — schedule state grows with the backlog
-  and duplicates selection policy that one bounded sweep can own.
-- Several follow-ups in one worker checkout or pull request — one failure or
+  and duplicates selection that one manual run can own.
+- Several follow-ups in one checkout or pull request — one failure or
   overlap couples otherwise independent evidence and review.
 - A speculative fix from a recorded symptom, a stale local base, or unsettled
   product intent — none establishes that the proposed patch is the verified
@@ -981,10 +964,8 @@ state keep automation reviewable without turning follow-up files into a queue.
   activates no skill; a controlled 6-run before-and-after scored 1 of 6 both
   with and without the redirect clause added that day, so the clause is not its
   cause.
-- The `resolve-follow-ups` dispatcher test exercises fetched remote ordering,
-  atomic claims, stale and changed bases, dirty checkout hooks, interrupted
-  claim recovery, terminal evidence, exact worktree ownership, unpublished
-  changes, and cleanup. An automated whole-diff review exposed remote-only
-  backlog loss, abandoned claims, dirty prepared workers, and lost non-PR
-  evidence; the added controls reproduce each failure before accepting the
-  corrected lifecycle.
+- The `resolve-follow-ups` dispatcher (a 1,716-line script with 1,598 lines of
+  tests) was built against races an automated review raised, not ones seen in
+  use; by 2026-12-10 no follow-up had been resolved through it while twelve
+  waited in this repository. Its judgment contract was what the regression
+  suite measured: 40% of rows without the skill, 95% with it.

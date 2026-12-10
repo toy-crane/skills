@@ -6,6 +6,6 @@
 
 **Suspected cause**: (a) The worker's terminal block asks only for "any newly discovered follow-up record" and does not restate the five fields at that point. (b) The sweep section never says that a failed list or fetch stops the sweep even when the user asks for a local fallback. Only the worker contract's base check covers it, and a sweep agent does not reach that check.
 
-**What was tried**: Nothing. The spec does not allow this work to change SKILL.md, so both cases stayed out of the graduated suite as known failures.
+**What was tried**: Nothing. The spec does not allow this work to change SKILL.md, so both cases stayed out of the graduated suite as known failures. On 2026-12-10 SKILL.md was rewritten without the coordinator and worker split: a different defect is now recorded through `project-knowledge` with all five fields named, and a failed fetch reports every item as `blocked` and edits nothing. Neither case has been rerun against that text.
 
-**Proposed next step**: Revise SKILL.md so the terminal block names all five fields and the sweep refuses a local-base fallback when the fetch fails. Then restore the two case rows from `fd3a463` into a capability eval, rerun them through `run.mjs` on Sonnet, and graduate them when they pass on every rep.
+**Proposed next step**: Restore the two case rows from `fd3a463` into a capability eval, with their prompts rewritten to name only the follow-up as the graduated cases now do, rerun them through `run.mjs` on Sonnet, and graduate them when they pass on every rep.
