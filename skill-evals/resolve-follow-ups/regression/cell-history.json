@@ -318,66 +318,6 @@
       "recent": "pp"
      }
     },
-    "blocked-stale-head": {
-     "expectation-0": {
-      "tier": "lower",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-1": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-2": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "end-state": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
-    "blocked-head-ahead": {
-     "expectation-0": {
-      "tier": "lower",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-1": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-2": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "end-state": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
     "defect-router-trailing-slash": {
      "expectation-0": {
       "tier": "upper",

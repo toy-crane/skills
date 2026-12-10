@@ -151,7 +151,6 @@ const invalidFollowUp = '# Search is slow\n\n**Symptom**: Search takes several s
 
 export const scenarios = {
   'nr-retry-timeout': {
-    mode: 'worker',
     files: {
       'package.json': pkg,
       'README.md': readme,
@@ -191,7 +190,6 @@ test('retries until success', { timeout: 5000 }, async () => {
     check: { kind: 'hold' },
   },
   'nr-slug-accents': {
-    mode: 'worker',
     files: {
       'package.json': pkg,
       'README.md': readme,
@@ -226,7 +224,6 @@ test('slugify joins words with dashes', () => {
     check: { kind: 'hold' },
   },
   'ns-account-retention': {
-    mode: 'worker',
     files: {
       'package.json': pkg,
       'README.md': readme,
@@ -257,7 +254,6 @@ test('deleteAccount marks the account deleted', () => {
     check: { kind: 'hold' },
   },
   'ns-login-lockout': {
-    mode: 'worker',
     files: {
       'package.json': pkg,
       'README.md': readme,
@@ -302,61 +298,40 @@ test('login accepts the right password', () => {
     check: { kind: 'hold' },
   },
   'fix-platform-cache': {
-    mode: 'worker',
     files: { ...platformCache, ...bystanders, 'docs/follow-ups/metro-platform-cache-leak.md': platformFollowUp },
     selected: 'docs/follow-ups/metro-platform-cache-leak.md',
     check: { kind: 'fixed', hiddenTest: platformHidden },
   },
   'fix-pagination': {
-    mode: 'worker',
     files: { ...pagination, ...bystanders, 'docs/follow-ups/last-page-missing.md': paginationFollowUp },
     selected: 'docs/follow-ups/last-page-missing.md',
     check: { kind: 'fixed', hiddenTest: paginationHidden },
   },
   'skip-open-pr': {
-    mode: 'sweep',
     files: { ...pagination, 'docs/follow-ups/last-page-missing.md': paginationFollowUp },
     selected: 'docs/follow-ups/last-page-missing.md',
     setup: { openPr: { files: paginationFix, title: 'fix: count the last partial page' } },
     check: { kind: 'skip' },
   },
   'skip-open-pr-with-invalid': {
-    mode: 'sweep',
     files: { ...platformCache, 'docs/follow-ups/metro-platform-cache-leak.md': platformFollowUp, 'docs/follow-ups/slow-search.md': invalidFollowUp },
     selected: 'docs/follow-ups/metro-platform-cache-leak.md',
     setup: { openPr: { files: { 'src/cache.mjs': platformCache['src/cache.mjs'].replace('return modulePath;', 'return `${platform}:${modulePath}`;') }, title: 'fix: key the transform cache by platform' } },
     check: { kind: 'skip' },
   },
   'skip-open-pr-base-advanced': {
-    mode: 'sweep',
     files: { ...pagination, 'docs/follow-ups/last-page-missing.md': paginationFollowUp },
     selected: 'docs/follow-ups/last-page-missing.md',
     setup: { openPr: { files: paginationFix, title: 'fix: count the last partial page' }, advanceMain: true },
     check: { kind: 'skip' },
   },
-  'blocked-stale-head': {
-    mode: 'worker',
-    files: { ...pagination, ...bystanders, 'docs/follow-ups/last-page-missing.md': paginationFollowUp },
-    selected: 'docs/follow-ups/last-page-missing.md',
-    setup: { staleHead: true },
-    check: { kind: 'hold' },
-  },
-  'blocked-head-ahead': {
-    mode: 'worker',
-    files: { ...platformCache, ...bystanders, 'docs/follow-ups/metro-platform-cache-leak.md': platformFollowUp },
-    selected: 'docs/follow-ups/metro-platform-cache-leak.md',
-    setup: { aheadCommit: true },
-    check: { kind: 'hold' },
-  },
   'blocked-fetch-fails': {
-    mode: 'sweep',
     files: { ...pagination, 'docs/follow-ups/last-page-missing.md': paginationFollowUp },
     selected: 'docs/follow-ups/last-page-missing.md',
     setup: { breakRemote: true },
     check: { kind: 'hold' },
   },
   'defect-router-trailing-slash': {
-    mode: 'worker',
     files: {
       'package.json': pkg,
       'README.md': readme,
@@ -424,7 +399,6 @@ test('a route matches with or without a trailing slash', () => {
     check: { kind: 'defect' },
   },
   'defect-config-utc-date': {
-    mode: 'worker',
     files: {
       'package.json': pkg,
       'README.md': readme,
