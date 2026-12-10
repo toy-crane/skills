@@ -78,7 +78,8 @@ correction is an assumption under standing veto, never a settled constraint.
 Rewrite `spec.md` in place under the same slug. Keep the product contract's own
 fields: user-visible outcomes, approved scope, observable acceptance criteria,
 settled constraints and rationale, assumptions, off-limits areas and why,
-deferred points, remaining risks, and setup before implementation. Preserve its
+deferred points, remaining risks, setup before implementation, and the
+post-release check. Preserve its
 links to the approved prototype and to the decision contracts the work depends
 on, pointing at each rather than restating it. Where a deferred point's interim
 behavior is stated again elsewhere in the contract, keep it marked interim
