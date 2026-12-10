@@ -63,11 +63,11 @@ Preserve completed outcomes whose current evidence still passes, and confirm
 ownership before absorbing ambiguous dirty changes. Then implement `spec.md`
 directly, one outcome at a time.
 
-Before changing source for an outcome, check the spec against what the
-repository has done since. Compare its assumptions, settled constraints, and
-acceptance criteria with the current code and the Git history since the spec
-folder's last commit; your own commits advance that
-baseline, so each check covers only what happened since the previous outcome.
+Before the first source change, check the spec against what the repository
+has done since. Compare its assumptions, settled constraints, and acceptance
+criteria with the current code and the Git history since the spec folder's
+last commit. Check again before the next outcome only when the checkout has
+gained commits this run did not make, such as after a resume, pull, or rebase.
 A mismatch that would change an approved outcome, acceptance criterion,
 off-limits area, or other product constraint stops that outcome before any
 source change: name the stale point and its evidence, then route it to
