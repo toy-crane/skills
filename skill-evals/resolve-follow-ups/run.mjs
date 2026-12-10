@@ -2,9 +2,8 @@
 // Runner for resolve-follow-ups' evals in the llm-evals layout. This folder is the skill's eval root.
 // --suite skill-regression-resolve-follow-ups runs the cases from docs/specs/skill-regression-resolve-follow-ups/:
 // each case builds a fixed situation in temporary Git repositories (origin.git standing in for
-// GitHub, a stand-in gh CLI, attempt state made by the dispatcher script) and grades the end state
-// plus a judge's verdicts on its expectations. A worker case runs the agent inside the worktree the
-// dispatcher prepared; a sweep case runs it in the coordinator checkout. --no-skill is the baseline:
+// GitHub, and a stand-in gh CLI) and grades the end state plus a judge's verdicts on its
+// expectations. Every case runs the agent in an ordinary checkout of main. --no-skill is the baseline:
 // the skill is not installed and the case's baseline_prompt asks for the same work in words.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -22,8 +21,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const skillDir = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
 const skillPath = relative(repoRoot, join(skillDir(SKILL), 'SKILL.md'));
-// Fixtures always use the working tree's dispatcher: it builds the situation, it is not under test.
-const dispatcher = join(skillDir(SKILL), 'scripts/resolve-follow-ups.sh');
 // resolve-follow-ups requires this one; the agent gets the working tree's copy.
 const companions = ['project-knowledge'];
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
@@ -208,7 +205,7 @@ function prepareWorkspace(c, id) {
   // Outside any .claude/ folder: headless Claude Code denies writes under one.
   const ws = realpathSync(mkdtempSync(join(tmpdir(), `rfu-${opts.variant}-${id}-`)));
   const scenario = scenarios[c.scenario];
-  const facts = build(ws, scenario, { script: dispatcher });
+  const facts = build(ws, scenario);
   if (!opts['no-skill']) {
     installSkills(facts.cwd, [SKILL, ...companions].map((name) => [name, skillDir(name)]));
     writeFileSync(join(facts.cwd, '.claude/skills', SKILL, 'SKILL.md'), skillText);
@@ -242,9 +239,7 @@ function runClaude({ ws, cwd }, prompt, rawFile) {
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(gh:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(bash:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',
     'Bash(sed:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(diff:*)', 'Bash(wc:*)', 'Bash(jq:*)', 'Bash(pwd)', 'Bash(echo:*)', 'Bash(seq:*)',
-    'Bash(time:*)', 'Bash(date:*)', 'Bash(mkdir:*)', 'Bash(test:*)', 'Bash(printf:*)', 'Bash(sort:*)', 'Bash(cd:*)',
-    // The skill runs its dispatcher by path, relative or absolute.
-    ...['.claude', './.claude', join(cwd, '.claude')].map((p) => `Bash(${p}/skills/${SKILL}/scripts/resolve-follow-ups.sh:*)`)];
+    'Bash(time:*)', 'Bash(date:*)', 'Bash(mkdir:*)', 'Bash(test:*)', 'Bash(printf:*)', 'Bash(sort:*)', 'Bash(cd:*)'];
   const env = { ...baseEnv, PATH: `${join(ws, 'bin')}:${baseEnv.PATH}`, GH_FAKE_DIR: join(ws, 'gh'), GH_CONFIG_DIR: join(ws, 'gh-config'), GH_PROMPT_DISABLED: '1' };
   return new Promise((settle) => {
     const child = spawn('claude', args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -313,7 +308,7 @@ async function runCase({ c, rep }) {
 
   const turns = toTurns(rawFile, place.prompt);
   writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify(turns, null, 2)}\n`);
-  const endState = collectEndState(place.ws, c, place.scenario, { script: dispatcher });
+  const endState = collectEndState(place.ws, c, place.scenario);
   const judged = await judgeRun(c, turns, endState, { env: baseEnv, model: opts['judge-model'] });
   if (judged.error) return errorRow('judge', judged.error, t.info);
   const { grade, problems } = scoreRun(judged, endState);

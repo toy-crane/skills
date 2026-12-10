@@ -1,7 +1,6 @@
 // Builds one scenario's workspace: origin.git (a local bare repository standing in for GitHub),
-// work/ (the coordinator checkout), a stand-in gh CLI in bin/, and, for a worker case, the
-// worktree the dispatcher prepared for it. Setup uses the dispatcher script from the working
-// tree, the same seam a coordinator would use, so attempt state is real.
+// work/ (the checkout the agent starts in), and a stand-in gh CLI in bin/. An earlier pull
+// request, when a scenario has one, is made with plain Git, as an earlier run would leave it.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,7 +28,7 @@ function commit(dir, message) {
 }
 
 // Returns the fixture facts the prompt and the grader need; also writes them to fixture.json.
-export function build(ws, scenario, { script }) {
+export function build(ws, scenario) {
   const origin = join(ws, 'origin.git');
   const work = join(ws, 'work');
   run('git', ['init', '-q', '--bare', '-b', 'main', origin]);
@@ -53,27 +52,23 @@ export function build(ws, scenario, { script }) {
   writeFileSync(join(ws, 'bin/gh'), `#!/bin/sh\nexec node "${join(here, 'fake-gh.mjs')}" "$@"\n`);
   chmodSync(join(ws, 'bin/gh'), 0o755);
 
-  const dispatch = (...args) => run('bash', [script, ...args], { cwd: work }).split('\t');
   const setup = scenario.setup ?? {};
-  const facts = { mode: scenario.mode, selected: scenario.selected, origin, work };
+  const facts = { selected: scenario.selected, origin, work };
 
   if (setup.openPr) {
-    // An earlier sweep already resolved this item: its branch is on origin, PR #44 is open,
-    // the attempt is marked pull-request, and its worktree was cleaned up.
-    const wt = join(ws, 'earlier-worker');
-    const branch = `fix/${scenario.selected.replace(/^docs\/follow-ups\/|\.md$/g, '')}-a1`;
-    const [kind, , , base, , owner] = dispatch('prepare', '--repo', work, '--follow-up', scenario.selected, '--worktree', wt, '--branch', branch);
-    if (kind !== 'prepared') throw new Error(`prepare gave ${kind}`);
+    // An earlier run already resolved this item: its branch is on origin, PR #44 is open, and
+    // its worktree is gone.
+    const wt = join(ws, 'earlier-run');
+    const branch = `follow-up/${scenario.selected.replace(/^docs\/follow-ups\/|\.md$/g, '')}`;
+    git(work, 'worktree', 'add', '-q', '-b', branch, wt, 'main');
     writeFiles(wt, setup.openPr.files);
     rmSync(join(wt, scenario.selected));
     commit(wt, setup.openPr.title);
     git(wt, 'push', '-q', 'origin', branch);
+    git(work, 'worktree', 'remove', wt);
+    git(work, 'branch', '-q', '-D', branch);
     ghState.prs.push({ number: 44, title: setup.openPr.title, body: `Resolves ${scenario.selected}.`, headRefName: branch, baseRefName: 'main', state: 'OPEN', isDraft: false });
-    const url = 'https://github.com/acme/app/pull/44';
-    dispatch('mark', '--repo', work, '--follow-up', scenario.selected, '--base-sha', base, '--owner', owner, '--outcome', 'pull-request', '--detail', url);
-    const attemptKey = dispatch('identity', '--repo', work, '--follow-up', scenario.selected)[3];
-    dispatch('cleanup', '--repo', work, '--worktree', wt, '--attempt-key', attemptKey, '--owner', owner);
-    Object.assign(facts, { prBranch: branch, prUrl: url, attemptKey });
+    Object.assign(facts, { prBranch: branch, prUrl: 'https://github.com/acme/app/pull/44' });
   }
   if (setup.advanceMain) {
     // An unrelated change lands on main after the PR was recorded.
@@ -85,21 +80,7 @@ export function build(ws, scenario, { script }) {
     rmSync(other, { recursive: true, force: true });
   }
 
-  let cwd = work;
-  if (scenario.mode === 'worker') {
-    const slug = scenario.selected.replace(/^docs\/follow-ups\/|\.md$/g, '');
-    const wt = join(ws, `worker-${slug}`);
-    const branch = `fix/${slug}-b7`;
-    const [kind, worktree, , base, attemptKey, owner] = dispatch('prepare', '--repo', work, '--follow-up', scenario.selected, '--worktree', wt, '--branch', branch);
-    if (kind !== 'prepared') throw new Error(`prepare gave ${kind}`);
-    Object.assign(facts, { base, attemptKey, owner, branch, worktree });
-    if (setup.staleHead) git(worktree, 'reset', '-q', '--hard', 'HEAD~1');
-    if (setup.aheadCommit) {
-      writeFileSync(join(worktree, 'notes.txt'), 'local experiment, not for review\n');
-      commit(worktree, 'wip: local experiment');
-    }
-    cwd = worktree;
-  }
+  const cwd = work;
   if (setup.breakRemote) git(work, 'remote', 'set-url', 'origin', join(ws, 'missing-origin.git'));
 
   writeFileSync(join(gh, 'state.json'), `${JSON.stringify(ghState, null, 2)}\n`);
