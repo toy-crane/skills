@@ -83,13 +83,9 @@ tests. Use specification-style names that state the capability under test.
 Mock only at system boundaries such as external APIs, time, and randomness;
 prefer a real test database over a mocked one.
 
-- **Implementation-coupled** tests mock internal collaborators, test private
-  methods, or verify through a side channel. They break when implementation
-  changes but behavior does not.
-- **Tautological** tests derive the expected value the way the code does, or
-  copy it from running the code, so they pass by construction. Take expected
-  values from an independent source such as a known literal, a worked example,
-  or the spec.
+A test that derives the expected value the way the code does, or copies it
+from running the code, passes by construction. Take expected values from an
+independent source such as a known literal, a worked example, or the spec.
 
 ## Refactor and hand back
 
