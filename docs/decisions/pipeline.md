@@ -97,10 +97,11 @@
   establish approval. It implements `spec.md` directly, one folder per run,
   and derives the active outcome's implementation
   approach just in time from the current repository state.
-- Before changing source for an outcome, `implement` compares the spec's
+- Before its first source change, `implement` compares the spec's
   assumptions, settled constraints, and acceptance criteria with the current
-  code and the Git history since the spec folder's last commit; its own
-  commits advance that baseline. A mismatch that would
+  code and the Git history since the spec folder's last commit, and checks
+  again before a later outcome only when the checkout has gained commits the
+  run did not make. A mismatch that would
   change an approved outcome, acceptance criterion, off-limits area, or product
   constraint stops that outcome before any source change, names the stale point
   and its evidence, and routes it to `babysit-specs` for that folder alone.
