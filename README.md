@@ -457,10 +457,10 @@ available for an affected product surface.
   `DESIGN.md`, the entry point for design work, mapped to the contracts that
   own each on-screen element. Does not run for lookup, routine implementation
   details, or execution of settled decisions.
-- **[resolve-follow-ups](./skills/workflow/resolve-follow-ups/SKILL.md)**: Sweep
-  evidence-backed `docs/follow-ups/` items in bounded batches, reproduce each
-  symptom before editing, and publish verified fixes as independent
-  worktree-isolated pull requests without automatic merge.
+- **[resolve-follow-ups](./skills/workflow/resolve-follow-ups/SKILL.md)**: Work
+  through the evidence-backed `docs/follow-ups/` items, all of them or the ones
+  named: reproduce each symptom before editing, and publish each verified fix
+  as its own worktree-isolated pull request without merging.
 - **[explain-visually](./skills/workflow/explain-visually/SKILL.md)**: Render explanations
   with the best available tool. Use one sentence instead when one sentence fully
   answers the question.
