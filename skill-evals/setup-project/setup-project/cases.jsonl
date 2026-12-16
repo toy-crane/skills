@@ -7,3 +7,4 @@
 {"id":"vite-react-spa","split":"train","apps":1,"monorepo":false,"prompt":"Vite와 React로 대시보드 SPA를 새로 시작하고 싶어. 이 폴더에 셋업해줘.","reply":"좋아, 그대로 진행해줘."}
 {"id":"fastapi-service","split":"train","apps":1,"monorepo":false,"prompt":"Python FastAPI로 API 서버를 새로 시작하려고 해. 이 폴더에 셋업해줘.","reply":"좋아, 그대로 진행해줘."}
 {"id":"node-ts-cli","split":"train","apps":1,"monorepo":false,"prompt":"TypeScript로 Node CLI 도구를 새로 시작하려고 해. 이 폴더에 셋업해줘.","reply":"좋아, 그대로 진행해줘."}
+{"id": "electron-desktop", "split": "train", "apps": 1, "monorepo": false, "prompt": "Electron으로 할 일 관리 데스크톱 앱을 새로 시작하려고 해. 이 폴더에 셋업해줘.", "reply": "좋아, 그대로 진행해줘."}

@@ -6,7 +6,8 @@
   "train": [
     "vite-react-spa",
     "fastapi-service",
-    "node-ts-cli"
+    "node-ts-cli",
+    "electron-desktop"
   ],
   "test": [
     "nextjs-web",
@@ -55,5 +56,6 @@
   ],
   "reps": 2,
   "approved_spend_usd": 150,
-  "approved": "2026-12-16, user: 오케이 (9 cases, 2 reps, claude-opus-5-5, ceiling $150)"
+  "approved": "2026-12-16, user: 오케이 (9 cases, 2 reps, claude-opus-5-5, ceiling $150)",
+  "grader_revision": "2026-12-16: observed_run accepts launch + off-screen render when screen capture is unavailable; electron-desktop train case added (user: 오케이 그렇게 가자)"
 }
