@@ -7,7 +7,7 @@ description: Update every skill installed in the current Git project to its late
 
 This skill requires `add-project-skills`. Before doing any work, confirm it is
 installed. When it is missing, stop and report it with its install command,
-`<runner> skills@latest add toy-crane/skills --skill add-project-skills`.
+`<runner> skills@latest add toy-crane/skills --skill add-project-skills --agent codex claude-code -y`.
 
 Bring every skill installed in the target project to its latest published
 version through the current `skills.sh` CLI, then reconcile the Toycrane set
@@ -191,9 +191,13 @@ Mod changes take effect in a new Claude Code session.
 ## Verify the result
 
 - Rerun `<runner> skills@latest list --json`.
-- Confirm each current Toycrane skill exists in `.agents/skills` and in
-  `skills-lock.json` with source `toy-crane/skills`, and that
-  `.claude/skills/<name>` is a relative link to `../../.agents/skills/<name>`.
+- Confirm each Toycrane skill that was already managed or that
+  `add-project-skills` reported as installed or present exists in
+  `.agents/skills` and in `skills-lock.json` with source `toy-crane/skills`,
+  and that `.claude/skills/<name>` is a relative link to
+  `../../.agents/skills/<name>`. A skill `add-project-skills` excluded for
+  missing context stays absent; report it with its reason instead of
+  installing it.
 - Confirm retired Toycrane skills are absent from the lock and both skill
   paths, third-party lock entries still name their original sources, and
   project-local skills remain unchanged.
