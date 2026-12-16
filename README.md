@@ -46,6 +46,17 @@ npx -y skills@latest add toy-crane/skills \
   -y
 ```
 
+A project installed before `add-project-skills` existed needs it once
+before its next update, because `update-project-skills` hands new installation
+to it and stops with this command when it is missing:
+
+```bash
+npx -y skills@latest add toy-crane/skills \
+  --skill add-project-skills \
+  --agent codex claude-code \
+  -y
+```
+
 Use `/update-project-skills` in Claude Code or `$update-project-skills` in
 Codex. It updates every skill recorded in `skills-lock.json` through
 `skills update`, whatever its source, then reconciles the Toycrane set:
