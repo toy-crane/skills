@@ -56,11 +56,12 @@ the list is empty:
 ```
 
 Then materialize the custom agents the installed skills carry, into
-`.claude/agents/` and `.codex/agents/`, with the synchronizer that the
-installed `update-project-skills` ships (it is always in the selection):
+`.claude/agents/` and `.codex/agents/`, with the synchronizer from the
+temporary Toycrane checkout, so a project-local `update-project-skills` the
+user kept never stands in for it:
 
 ```bash
-python3 .agents/skills/update-project-skills/scripts/sync_companion_agents.py \
+python3 <temp-dir>/skills/workflow/update-project-skills/scripts/sync_companion_agents.py \
   --project <project-root>
 ```
 
@@ -92,7 +93,7 @@ Claude Code. It takes effect in a new Claude Code session.
 - Rerun `<runner> skills@latest list --json` and confirm each installed name
   is in `.agents/skills/`, has a `.claude/skills/<name>` link, and appears in
   `skills-lock.json` with source `toy-crane/skills`.
-- Run the synchronizer again with `--check`.
+- Run the same synchronizer from the temporary checkout again with `--check`.
 - Confirm no skill outside the install list changed in the Git diff.
 - Remove the temporary clone.
 
