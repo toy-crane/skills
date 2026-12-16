@@ -22,6 +22,18 @@
   a follow-up through `project-knowledge`, is required the same way as a main
   step. A name that only appears in a message to the user, such as "rerun
   `setup-issue-tracker`", or in a boundary sentence, is not a dependency.
+- `add-project-skills` is the one owner of which skills of this set a project
+  installs. It installs every skill except those whose context the project
+  lacks: the `expo` group without Expo or React Native, `triage-issues`
+  without a recorded issue tracker, and `audit-evals` without an eval
+  regression suite. A skill another installed skill requires is always
+  installed, so a subset never reaches a required-skill stop.
+  `update-project-skills` does not judge fit itself; it hands new
+  installation to `add-project-skills`, so a first install and an update
+  never choose differently. `add-env-key`, `self-ship`, and
+  `resolve-follow-ups` are always installed, and the `secret-env` mod is
+  installed with `add-env-key` without asking, at `local` scope, because the
+  user chose that pairing.
 - Skills outside this set, such as `find-skills`, stay optional: a skill uses
   one when it is present and keeps the same outcome itself when it is not.
 - A mod from this repository is optional to a skill in the same way, never
