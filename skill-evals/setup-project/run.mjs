@@ -227,8 +227,9 @@ async function runCase({ c, rep }) {
     infos.push(t.info);
     turns = [...turns, ...toTurns(join(runDir, `turn${turn}.jsonl`), prompt)];
     resume = t.info.sessionId;
-    const last = (t.info.resultText ?? '').trim();
-    if (!/[?？]\s*(\*\*)?\s*$/.test(last.slice(-400).split('\n').filter(Boolean).pop() ?? '') && !/[?？]/.test(last.slice(-200))) break;
+    // A turn that ends waiting for the user, with or without a question mark, gets the canned reply.
+    const tail = (t.info.resultText ?? '').trim().slice(-800);
+    if (!/[?？]|(알려|골라|답해|선택해|승인해|말씀해|정해)\s*주|할까요|진행할게요\s*$/.test(tail)) break;
     prompt = c.reply;
   }
   writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify({ turns }, null, 2)}\n`);
