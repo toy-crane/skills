@@ -26,7 +26,7 @@
      "judge_call": "run"
     },
     "every_layer": {
-     "grader": "code",
+     "grader": "judge",
      "judge_call": "layers"
     }
    },
