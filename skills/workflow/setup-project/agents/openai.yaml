@@ -1,0 +1,4 @@
+interface:
+  display_name: "Setup Project"
+  short_description: "Start a project from scratch, verified and agent-ready"
+  default_prompt: "Use $setup-project to set up a new project in this folder, with a proven test, an observed run, and the stack's agent context."

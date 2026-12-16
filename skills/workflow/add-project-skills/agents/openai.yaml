@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Project Skills"
+  short_description: "Install the Toycrane skills that fit this project"
+  default_prompt: "Use $add-project-skills to install the Toycrane skills that fit this project, with their companion agents."

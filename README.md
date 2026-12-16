@@ -46,11 +46,22 @@ npx -y skills@latest add toy-crane/skills \
   -y
 ```
 
+A project installed before `add-project-skills` existed needs it once
+before its next update, because `update-project-skills` hands new installation
+to it and stops with this command when it is missing:
+
+```bash
+npx -y skills@latest add toy-crane/skills \
+  --skill add-project-skills \
+  --agent codex claude-code \
+  -y
+```
+
 Use `/update-project-skills` in Claude Code or `$update-project-skills` in
 Codex. It updates every skill recorded in `skills-lock.json` through
 `skills update`, whatever its source, then reconciles the Toycrane set:
-installs newly published skills that apply to the project's stack, retires
-unpublished managed skills, and materializes any companion custom agents into
+retires unpublished managed skills, hands new installation to
+`add-project-skills`, and materializes any companion custom agents into
 both `.claude/agents/` and `.codex/agents/`. Third-party skills are refreshed in
 place only, and the locks preserve project-owned skills and agents unless the
 user explicitly approves adopting a colliding name.
@@ -402,7 +413,8 @@ bun run db:remove
 
 ## Supporting workflows
 
-Twelve additional skills can run independently. They handle stack setup, issue
+Fourteen additional skills can run independently. They handle setting up a
+project from an empty folder, stack setup, first installation of the Toycrane skills that fit a project, issue
 tracker coordination for parallel spec work, Expo runtime verification,
 pre-delivery both-platform checks, cross-client skill and agent
 synchronization, incremental project knowledge, verified follow-up resolution,
@@ -412,11 +424,27 @@ an issued key into `.env` without the value reaching the model.
 `implement` also uses a matching runtime-verification skill when one is
 available for an affected product surface.
 
+- **[setup-project](./skills/workflow/setup-project/SKILL.md)**: Start a project
+  from an empty folder. Settles the stack with the user (or recommends one from
+  current official sources), generates it through the vendor's official path,
+  adds styling where there is a screen, and finishes only when every app shows
+  a test seen failing then passing and an observed run of the app. Installs
+  official agent context through `add-stack-context` and the fitting Toycrane
+  skills through `add-project-skills`. Holds no stack list, so it keeps up as
+  stacks change.
 - **[add-stack-context](./skills/workflow/add-stack-context/SKILL.md)**: Audit the
   technologies that define a project's stack, discover vendor-controlled skills,
   keep changing official guidance live, and surface community skills for
   approval. Runs during agent setup, after stack changes, or on entering an
   unaudited project.
+- **[add-project-skills](./skills/workflow/add-project-skills/SKILL.md)**: Install
+  the published Toycrane skills a project lacks and has the context for, with
+  their companion agents. Leaves out the Expo skills without Expo or React
+  Native, `triage-issues` without a recorded issue tracker, and `audit-evals`
+  without an eval regression suite, but always installs a skill another
+  installed skill requires. Installs the `secret-env` mod beside
+  `add-env-key`. It is the one place that chooses; `update-project-skills`
+  hands new installation to it.
 - **[setup-issue-tracker](./skills/workflow/setup-issue-tracker/SKILL.md)**: Record
   once per repository which issue tracker coordinates spec folders and, when
   requested, general-issue triage. Each spec folder names its one issue with an

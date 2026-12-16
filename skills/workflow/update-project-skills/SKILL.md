@@ -1,9 +1,13 @@
 ---
 name: update-project-skills
-description: Update every skill installed in the current Git project to its latest published version through skills.sh, from toy-crane/skills and every other source, then reconcile the Toycrane set by installing newly published skills that fit the project's stack, retiring unpublished ones, materializing their companion custom agents for Claude Code and Codex, and updating installed Toycrane Claude Code mods while offering new ones. Use when the user asks to update, upgrade, refresh, or sync the skills or custom agents installed in a project. Third-party skills are refreshed in place only; project-local skills and agents stay untouched.
+description: Update every skill installed in the current Git project to its latest published version through skills.sh, from toy-crane/skills and every other source, then reconcile the Toycrane set by retiring unpublished skills, handing new installation to add-project-skills, materializing their companion custom agents for Claude Code and Codex, and updating installed Toycrane Claude Code mods while offering new ones. Use when the user asks to update, upgrade, refresh, or sync the skills or custom agents installed in a project. Third-party skills are refreshed in place only; project-local skills and agents stay untouched.
 ---
 
 # Update Project Skills
+
+This skill requires `add-project-skills`. Before doing any work, confirm it is
+installed. When it is missing, stop and report it with its install command,
+`<runner> skills@latest add toy-crane/skills --skill add-project-skills --agent codex claude-code -y`.
 
 Bring every skill installed in the target project to its latest published
 version through the current `skills.sh` CLI, then reconcile the Toycrane set
@@ -89,30 +93,23 @@ package manager through `devEngines`.
 
 ## Reconcile the Toycrane set
 
-Classify the published Toycrane list against the lock:
-
-- Install each newly published universal skill whose name is absent locally.
-- Install a newly published skill from the `expo` group only when a
-  `package.json` depends on `expo` or `react-native`. Stack detection gates
-  new installation only; an already managed stack-specific skill keeps being
-  updated even if the stack is no longer detected.
-- Treat a published Toycrane name that exists locally without a matching lock
-  entry as a collision. Show the path and ask before adopting it.
-- Retire each locked Toycrane skill that is no longer published.
-
-Install the new skills in one explicit call so stack exclusions and unapproved
-collisions stay excluded, then remove retired names from the whole project:
+Retire each locked Toycrane skill that is no longer published, removing it
+from the whole project:
 
 ```bash
-<runner> skills@latest add toy-crane/skills \
-  --skill <new-skill-name> [<new-skill-name> ...] \
-  --agent codex claude-code \
-  -y
 <runner> skills@latest remove <retired-skill-name> [<retired-skill-name> ...] -y
 ```
 
 Keep retirement unscoped. An agent-scoped removal can leave the canonical
 `.agents` copy and lock entry behind.
+
+Then invoke `add-project-skills` on the project root for new installation. It
+alone decides which missing Toycrane skills fit the project, installs them with
+their companion agents, asks about name collisions, and installs the
+`secret-env` mod beside `add-env-key`; hand it the project root and carry its
+report (installed, excluded with reasons, collisions with the user's decision,
+mod result) into the final report. A skill already managed here keeps being
+updated even when its context is gone; only new installation is selected.
 
 ## Reconcile companion agents
 
@@ -194,9 +191,13 @@ Mod changes take effect in a new Claude Code session.
 ## Verify the result
 
 - Rerun `<runner> skills@latest list --json`.
-- Confirm each current Toycrane skill exists in `.agents/skills` and in
-  `skills-lock.json` with source `toy-crane/skills`, and that
-  `.claude/skills/<name>` is a relative link to `../../.agents/skills/<name>`.
+- Confirm each Toycrane skill that was already managed or that
+  `add-project-skills` reported as installed or present exists in
+  `.agents/skills` and in `skills-lock.json` with source `toy-crane/skills`,
+  and that `.claude/skills/<name>` is a relative link to
+  `../../.agents/skills/<name>`. A skill `add-project-skills` excluded for
+  missing context stays absent; report it with its reason instead of
+  installing it.
 - Confirm retired Toycrane skills are absent from the lock and both skill
   paths, third-party lock entries still name their original sources, and
   project-local skills remain unchanged.

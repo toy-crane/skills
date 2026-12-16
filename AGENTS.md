@@ -64,8 +64,11 @@ what it hands over and gets back, carries no inline path for the case where
 that skill is missing, and before doing any work checks that each required
 skill is installed, stopping with the install command
 (`npx skills@latest add toy-crane/skills --skill <name>`) when one is not.
-Plugin and `update-project-skills` installs always carry the whole set, so
-only a one-skill skills.sh install can hit that stop. Skills outside this
+Plugin installs carry the whole set, and `add-project-skills`, which
+`setup-project` and `update-project-skills` go through, always installs the
+skills an installed skill requires. So the stop is reached only by a skills.sh
+install that picked skills by hand, and once by a project installed before
+`add-project-skills` existed, whose first update asks for it. Skills outside this
 set, such as `find-skills`, stay optional. See
 [skill-design](docs/decisions/skill-design.md).
 

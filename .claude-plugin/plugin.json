@@ -1,6 +1,6 @@
 {
   "name": "toycrane-skills",
-  "version": "0.88.0",
+  "version": "0.89.0",
   "description": "Skills for product definition, shaping, implementation, runtime verification, project skill updates with cross-client agent synchronization, review, session log review, issued-key setup in .env, project knowledge, test-first development, LLM evals and their regression-suite audit, safe Git delivery, and pull request babysitting through CI and review bots, and unattended spec-to-merge runs.",
   "author": {
     "name": "toy-crane",
@@ -27,6 +27,8 @@
     "custom-agent",
     "subagent",
     "update-project-skills",
+    "add-project-skills",
+    "setup-project",
     "sync",
     "implement",
     "self-ship",
@@ -81,6 +83,8 @@
     "./skills/workflow/setup-issue-tracker",
     "./skills/workflow/triage-issues",
     "./skills/workflow/update-project-skills",
+    "./skills/workflow/add-project-skills",
+    "./skills/workflow/setup-project",
     "./skills/workflow/tdd",
     "./skills/workflow/llm-evals",
     "./skills/workflow/audit-evals",
