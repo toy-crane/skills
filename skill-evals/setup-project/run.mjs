@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Runner for setup-project's capability eval (docs/specs/setup-project/, criterion 10).
+// Runner for setup-project's regression suite (docs/specs/setup-project/, criterion 10).
+// The suite lives in regression/<suite>/ (cases.jsonl and grade.mjs); regression/cell-history.json
+// names its cells and tiers, and every run with the skill updates it. Results and traces go to
+// .claude/hillclimb/setup-project/, which is not committed.
 // Each (case, rep) gets an empty workspace in the system temp folder and its own
 // CLAUDE_CONFIG_DIR whose skills/ holds the required skills (add-stack-context,
 // add-project-skills) and, unless --no-skill, setup-project from this checkout, the
 // way a plugin install puts them outside the project. A turn that ends on a question
-// gets the case's canned reply, up to three times. The grader is ./<eval>/grade.mjs.
+// gets the case's canned reply, up to three times.
 //   node run.mjs --variant baseline --no-skill --access api
 //   node run.mjs --variant v1 --access api --split train
 import { spawn, spawnSync } from 'node:child_process';
@@ -14,21 +17,22 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { grade } from './setup-project/grade.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
-const evalDir = join(here, 'setup-project');
 const skills = {
   'setup-project': join(repoRoot, 'skills/workflow/setup-project'),
   'add-stack-context': join(repoRoot, 'skills/workflow/add-stack-context'),
   'add-project-skills': join(repoRoot, 'skills/workflow/add-project-skills'),
 };
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
-  --no-skill            leave setup-project out (the baseline); required skills stay
+  --suite <folder>      suite under regression/ (default setup-project)
+  --no-skill            leave setup-project out (the baseline); required skills stay; history untouched
   --cases a,b           run only these case ids
   --split train|test    run only this split
-  --reps <n>            runs per case (default 2)
+  --reps <n>            runs per case (default: the suite's recorded reps)
+  --flow <dir>          results folder (default .claude/hillclimb/setup-project)
   --workers <n>         runs in parallel (default 3)
   --model <id>          agent model (default claude-opus-5-5)
   --judge-model <id>    judge model (default claude-sonnet-5-5)
@@ -40,7 +44,7 @@ const usage = `usage: run.mjs --variant <label> --access api|subscription [optio
 const { values: opts } = parseArgs({
   options: {
     variant: { type: 'string' }, access: { type: 'string' }, 'no-skill': { type: 'boolean', default: false },
-    cases: { type: 'string' }, split: { type: 'string' }, reps: { type: 'string', default: '2' },
+    cases: { type: 'string' }, split: { type: 'string' }, reps: { type: 'string' }, suite: { type: 'string', default: 'setup-project' }, flow: { type: 'string' },
     workers: { type: 'string', default: '3' }, model: { type: 'string', default: 'claude-opus-5-5' },
     'judge-model': { type: 'string', default: 'claude-sonnet-5-5' }, 'timeout-s': { type: 'string', default: '2400' },
     'max-budget-usd': { type: 'string', default: '15' }, keep: { type: 'boolean', default: false },
@@ -67,24 +71,33 @@ if (opts.access === 'subscription') { delete childEnv.ANTHROPIC_API_KEY; delete 
 const rustBin = join(homedir(), '.rustup/toolchains/stable-aarch64-apple-darwin/bin');
 if (existsSync(rustBin)) childEnv.PATH = `${rustBin}:${childEnv.PATH}`;
 
-const allCases = readFileSync(join(evalDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-let items = allCases;
+const suiteDir = join(here, 'regression', opts.suite);
+if (!existsSync(join(suiteDir, 'cases.jsonl'))) fail(`unknown suite: ${opts.suite}`);
+const { grade } = await import(join(suiteDir, 'grade.mjs'));
+const historyPath = join(here, 'regression', 'cell-history.json');
+const history = loadHistory(historyPath);
+if (!history.suites[opts.suite]) fail(`no suite ${opts.suite} in ${historyPath}`);
+const tiers = planTiers(history, opts.suite, opts.model);
+const allCases = readFileSync(join(suiteDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+// Only graduated cells run, by the tiers the history plans for this model.
+let items = allCases.filter((c) => tiers.runsCase(c.id));
 if (opts.split) items = items.filter((c) => c.split === opts.split);
 if (opts.cases) { const w = opts.cases.split(','); items = items.filter((c) => w.includes(c.id)); }
-const reps = Number(opts.reps);
+const reps = Number(opts.reps ?? history.suites[opts.suite].reps);
 if (reps < 1) fail('--reps must be at least 1');
 const timeoutMs = Number(opts['timeout-s']) * 1000;
 
 const installed = Object.keys(skills).filter((n) => !(opts['no-skill'] && n === 'setup-project'));
 const skillSha = createHash('sha256').update(installed.map((n) => readFileSync(join(skills[n], 'SKILL.md'), 'utf8')).join('\n')).digest('hex').slice(0, 12);
 
-const variantDir = join(evalDir, opts.variant);
+const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/setup-project'));
+const variantDir = join(flowDir, opts.variant);
 const resultsFile = join(variantDir, 'results.jsonl');
 const errorsFile = join(variantDir, 'errors.jsonl');
 const readRows = (f) => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const summaryFile = join(variantDir, 'summary.json');
 if (existsSync(summaryFile) && JSON.parse(readFileSync(summaryFile, 'utf8')).skill_sha !== skillSha) fail(`${opts.variant} holds runs of other skill text; use a new variant`);
-const stateFile = join(evalDir, '_state.json');
+const stateFile = join(flowDir, '_state.json');
 if (existsSync(stateFile)) {
   const s = JSON.parse(readFileSync(stateFile, 'utf8'));
   if (s.access !== opts.access || s.model !== opts.model || s.judge_model !== opts['judge-model']) fail(`this eval uses ${s.access}, ${s.model}, judge ${s.judge_model}`);
@@ -241,7 +254,7 @@ async function runCase({ c, rep }) {
     prompt_id: c.id, rep, prompt: c.prompt, tags: [c.split, c.monorepo ? 'monorepo' : 'single'], grade: graded.grade, status: 'ok',
     model: infos[0].model, usage: infos.map((i) => i.usage), latency_s: (Date.now() - started) / 1000,
     meta: { turns: infos.length, cost_usd: infos.reduce((n, i) => n + (i.costUsd ?? 0), 0), files: changes.changed.length,
-      verdicts: graded.judged.verdicts, judge_model: graded.judged.model, judge_cost_usd: graded.judged.cost },
+      verdicts: graded.judged.verdicts, layers: graded.judged.layers, judge_model: graded.judged.model, judge_cost_usd: graded.judged.cost },
   })}\n`);
   console.log(`${id}: ${JSON.stringify(graded.grade)}`);
   cleanup(run);
@@ -257,4 +270,11 @@ await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.lengt
     }
   }
 }));
+if (!opts['no-skill']) {
+  for (const row of readRows(resultsFile)) if (!done.has(`${row.prompt_id}#${row.rep}`)) recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns });
+  const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
+  const complete = !opts.cases && !opts.split && finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });
+  saveHistory(historyPath, history);
+  console.log(`cell history ${complete ? 'updated; run complete, models recorded' : 'updated; run incomplete, models unchanged'}`);
+}
 report();
