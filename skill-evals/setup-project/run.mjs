@@ -174,6 +174,8 @@ function runClaude(run, prompt, rawFile, resume) {
     const timer = setTimeout(() => { timedOut = true; try { process.kill(-child.pid, 'SIGTERM'); } catch {} }, timeoutMs);
     child.on('close', () => {
       clearTimeout(timer);
+      // Servers and apps the turn started stay in its detached group; end them with the turn.
+      try { process.kill(-child.pid, 'SIGTERM'); } catch {}
       const raw = Buffer.concat(out).toString('utf8');
       writeFileSync(rawFile, raw);
       settle({ timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
