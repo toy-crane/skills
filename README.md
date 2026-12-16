@@ -402,8 +402,8 @@ bun run db:remove
 
 ## Supporting workflows
 
-Thirteen additional skills can run independently. They handle setting up a
-project from an empty folder, stack setup, issue
+Fourteen additional skills can run independently. They handle setting up a
+project from an empty folder, stack setup, first installation of the Toycrane skills that fit a project, issue
 tracker coordination for parallel spec work, Expo runtime verification,
 pre-delivery both-platform checks, cross-client skill and agent
 synchronization, incremental project knowledge, verified follow-up resolution,
@@ -426,6 +426,14 @@ available for an affected product surface.
   keep changing official guidance live, and surface community skills for
   approval. Runs during agent setup, after stack changes, or on entering an
   unaudited project.
+- **[add-project-skills](./skills/workflow/add-project-skills/SKILL.md)**: Install
+  the published Toycrane skills a project lacks and has the context for, with
+  their companion agents. Leaves out the Expo skills without Expo or React
+  Native, `triage-issues` without a recorded issue tracker, and `audit-evals`
+  without an eval regression suite, but always installs a skill another
+  installed skill requires. Installs the `secret-env` mod beside
+  `add-env-key`. It is the one place that chooses; `update-project-skills`
+  hands new installation to it.
 - **[setup-issue-tracker](./skills/workflow/setup-issue-tracker/SKILL.md)**: Record
   once per repository which issue tracker coordinates spec folders and, when
   requested, general-issue triage. Each spec folder names its one issue with an
