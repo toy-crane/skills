@@ -174,9 +174,10 @@ make a skill brittle across capable models.
   verify without being forced through a universal sequence.
 - Predicted failures as justification for permanent procedure — guardrails earn
   their context cost from observed behavior.
-- An inline fallback for a required skill that is missing — plugin users and
-  `update-project-skills` always install the whole set, so the fallback runs
-  only for a one-skill skills.sh install, yet agents took it as the main path:
+- An inline fallback for a required skill that is missing — plugin users get
+  the whole set and `add-project-skills` always installs every skill an
+  installed skill requires, so the fallback runs only for a one-skill
+  skills.sh install, yet agents took it as the main path:
   28 of 42 PR-creating sessions used `merge`'s copied rules instead of `pr`. A
   shortened fallback also degrades silently where a stop is visible.
 - Requiring `claude-api` for `llm-evals` — it contradicts the rule that skills
