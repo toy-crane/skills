@@ -49,8 +49,8 @@ npx -y skills@latest add toy-crane/skills \
 Use `/update-project-skills` in Claude Code or `$update-project-skills` in
 Codex. It updates every skill recorded in `skills-lock.json` through
 `skills update`, whatever its source, then reconciles the Toycrane set:
-installs newly published skills that apply to the project's stack, retires
-unpublished managed skills, and materializes any companion custom agents into
+retires unpublished managed skills, hands new installation to
+`add-project-skills`, and materializes any companion custom agents into
 both `.claude/agents/` and `.codex/agents/`. Third-party skills are refreshed in
 place only, and the locks preserve project-owned skills and agents unless the
 user explicitly approves adopting a colliding name.
@@ -402,7 +402,8 @@ bun run db:remove
 
 ## Supporting workflows
 
-Twelve additional skills can run independently. They handle stack setup, issue
+Thirteen additional skills can run independently. They handle setting up a
+project from an empty folder, stack setup, issue
 tracker coordination for parallel spec work, Expo runtime verification,
 pre-delivery both-platform checks, cross-client skill and agent
 synchronization, incremental project knowledge, verified follow-up resolution,
@@ -412,6 +413,14 @@ an issued key into `.env` without the value reaching the model.
 `implement` also uses a matching runtime-verification skill when one is
 available for an affected product surface.
 
+- **[setup-project](./skills/workflow/setup-project/SKILL.md)**: Start a project
+  from an empty folder. Settles the stack with the user (or recommends one from
+  current official sources), generates it through the vendor's official path,
+  adds styling where there is a screen, and finishes only when every app shows
+  a test seen failing then passing and an observed run of the app. Installs
+  official agent context through `add-stack-context` and the fitting Toycrane
+  skills through `add-project-skills`. Holds no stack list, so it keeps up as
+  stacks change.
 - **[add-stack-context](./skills/workflow/add-stack-context/SKILL.md)**: Audit the
   technologies that define a project's stack, discover vendor-controlled skills,
   keep changing official guidance live, and surface community skills for
