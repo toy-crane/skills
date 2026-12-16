@@ -21,6 +21,14 @@
   the repository. A compact managed instruction in the repository's existing
   `AGENTS.md` or `CLAUDE.md` tells later agents when and where to retrieve the
   current source.
+- The same approval rule governs creating a project. A project is generated
+  through the vendor's official command-line path. When the vendor offers
+  none, as with a macOS app whose official path is Xcode's GUI template, a
+  community generator such as XcodeGen or Tuist is shown as a candidate and
+  used only after explicit user approval; when the user declines, the agent
+  writes the minimal project the vendor's template would produce. Driving the
+  vendor's GUI is not the default path, because it takes over the user's
+  screen and needs permission each time.
 - Existing user-authored instructions and any established sharing relationship
   between `AGENTS.md` and `CLAUDE.md` are preserved. The audit updates only its
   bounded managed instructions or uses the vendor's documented updater.
@@ -55,6 +63,8 @@ context while making the document itself current at the moment it matters.
 
 ## Reconsider when
 
+- Apple or another vendor ships an official command-line project generator,
+  which removes the case the community-generator rule covers for it.
 - The Skills ecosystem exposes verified vendor ownership that is strong enough
   to replace independent source validation.
 - This set adopts `find-skills` as its own skill, or a standard dependency
