@@ -265,7 +265,13 @@
   the resulting experience, follow important downstream effects, and notice a
   mismatch with the approved intent without having to ask what changed. The
   presentation follows the work rather than a fixed screen or report checklist;
-  intended or stale visuals never stand in for the delivered result.
+  intended or stale visuals never stand in for the delivered result. For a
+  screen change, the captures made while verifying become evidence of every
+  size and platform the change affects, so the user judges it without opening
+  the product. They go to `pr` for the pull request body, where the evidence
+  lives ([pr-descriptions](pr-descriptions.md)), and into the conversation too
+  when the session can send files; a local path or `localhost` address is not
+  evidence the user can see from another device.
 - Review execution reuses applicable user authorization without asking again.
   A service-backed request identifies the actual destination and diff, spec,
   and related source context, and carries that authorization accurately.
@@ -291,9 +297,11 @@
   review finishes or later delivery cleanup.
 - A completed `implement` run opens a ready-for-review pull request through
   `pr` and hands it to `babysit-pr`, which answers CI and review bots until the
-  pull request is ready to merge or needs a person. The local server address is
-  shared after `babysit-pr` finishes, beside the PR link and its state, so the
-  user reviews the final code once and decides the merge in the same look; the
+  pull request is ready to merge or needs a person. The final message comes
+  after `babysit-pr` finishes and leads with the screen evidence and what most
+  needs the user's judgment, beside the PR link and its state, so the user
+  decides the merge in one look; the local server address follows as an
+  optional way to click through, not a list of screens to check by hand. The
   wait with nothing to look at is the accepted cost. An incomplete or blocked
   run opens no pull request. The user can ask for no pull request, and a
   repository without a GitHub remote skips the step. `implement` never merges.
