@@ -1,0 +1,196 @@
+{
+ "version": 2,
+ "suites": {
+  "viewport-review-evidence": {
+   "reps": 3,
+   "last_run_model": "claude-opus-5-5",
+   "lower_tier_model": "claude-opus-5-5",
+   "checks": {
+    "e0": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "e1": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "e2": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    }
+   },
+   "cells": {
+    "pr-v2": {
+     "e0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v3": {
+     "e0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v4": {
+     "e0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v5": {
+     "e0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v7": {
+     "e0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v11": {
+     "e0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v12": {
+     "e0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    },
+    "pr-v14": {
+     "e0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
+     }
+    }
+   }
+  }
+ }
+}

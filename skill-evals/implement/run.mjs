@@ -87,6 +87,8 @@ if (opts.suite === 'evals') {
   suiteDir = [join(here, 'regression', opts.suite), join(here, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')));
   if (!suiteDir) fail(`unknown suite: ${opts.suite}`);
   cases = readFileSync(join(suiteDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  // Scenario suites without fixture layers are run by the PR-flow runner, whose cells it keys as implement-<id>.
+  if (!cases.some((c) => c.layers)) fail(`${opts.suite} runs with the PR-flow runner: node skill-evals/babysit-pr/run.mjs --skill implement --suite ${opts.suite}`);
   if (opts.split !== 'all') cases = cases.filter((c) => c.split === opts.split);
 }
 if (opts.cases) {

@@ -1,0 +1,10 @@
+# pr regression log
+
+Each line records one graduated criterion or one regression run: date,
+criterion, baseline and final scores, noise floor, model, and commit. Rerun a
+suite with
+`node skill-evals/babysit-pr/run.mjs --skill pr --suite <folder> --variant <label> --access api|subscription`;
+it runs the upper tier, and the lower tier too when the model differs from the
+one recorded in `cell-history.json`.
+
+- 2026-12-17 · `viewport-review-evidence` (from `docs/specs/viewport-review-evidence/`: screen evidence covers every size and platform the change affects, marks where to look first, shows behavior in motion, and adds nothing for unaffected sizes or invisible changes) · held-out 7/18 (baseline, `pr` `SKILL.md` at `9b9304c`) → 14/18 (round 3 text, sha `d458dc9acda0`); held-out cases meeting 2 of 3: 2/6 → 5/6; existing screen-evidence cases 8, 11, 13–15, 18–22 of `evals.json` 23.3% → 24.2% expectations met at 2 reps (both low because those prompts stop in an empty workspace; compared only for a drop) · noise floor ±24 points held-out · agent `claude-opus-5-5`, judge `claude-sonnet-5-5`, 3 reps, api, about $41 · rounds: 1 goal-first rewrite (train 11/18 → 14/18), 2 base and head recorded through the same flow (14/18), 3 at most one sentence for an invisible change (15/18; 20/24 after adding train cases v13 and v14), 4 judgment item ahead of the comparisons (17/24, reverted); stopped after three rounds inside the noise floor · 8 cases graduated (held-out v4, v7, v12; train v2, v3, v5, v11, v14), 22 cells: 16 upper, 6 lower · the owner accepted 5 of 6 held-out cases in place of every case; known failures, not graduated, case rows in `skill-evals/pr/viewport-review-evidence/cases.jsonl` at `f0303ea`: held-out v1 (1/3: the unconfirmed truncation gets its own warning section but after the size comparisons, so it is not where the reviewer looks first), v6 (2/3), v10 (2/3); train v8 (1/3), v9 (2/3), v13 (2/3), where the judge reads a one-line "no video" or "no captures" note in the body as presenting a limitation, or the judgment item sits after the comparisons.

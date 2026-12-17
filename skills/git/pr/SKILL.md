@@ -77,21 +77,34 @@ specific unresolved judgments when they help assess the change. Keep the whole
 change understandable beyond those highlighted judgments; omit empty sections
 and invented alternatives or questions.
 
-For screen changes, let the reviewer watch the behavior they are judging.
-Record the actual base and head running the same flow at matching viewport,
-data, and state, or reuse evidence verified to match those revisions, and embed
-the before-and-after videos with a short explanation of the difference and its
-reason. When motion adds nothing to the judgment, as with copy, styling, or
-static layout, compare screenshots side by side instead; when such fine visual
-detail accompanies a behavior change, add that still comparison to the videos.
-A screen with no before state gets the head video alone. If video cannot be
-recorded, made safe, or kept within the attachment limit after trimming to the
-judged behavior, compare screenshots and say why video is missing. Video takes
-no alt text, so label each one with its revision, flow, and conditions, and
-identify unavoidable differences between the captures. Separate observed
-results from source inference and unverified states; a prototype is not runtime
-evidence. When updating an existing PR, bring its explanation and evidence into
-line with the final change, replacing outdated visual claims.
+For screen changes, the goal is that a reviewer can judge from the body alone,
+without running the product, how each changed screen looks and behaves at every
+screen size and platform the product supports and the change affects. Work out
+which those are from the project, such as an approved prototype's viewports,
+`DESIGN.md`, the product's layout breakpoints, or the platforms it ships to,
+and say which ones the evidence covers. Show only what the change affects: a
+size or platform the change leaves alone gets a sentence saying so and how that
+was established, not its own captures, and a change with nothing visible gets
+no screen evidence and at most one sentence saying the screens are unchanged. Choose whatever media and arrangement make the difference
+quickest to judge. Lead with what most needs a person's judgment, such as a
+mismatch you saw, a result you could not confirm, or a state you could not
+reach, so the reviewer knows where to look before scanning the rest.
+
+The evidence holds when before and after come from the actual base and head, or
+from captures verified to match those revisions, under the same data, state,
+and size; when each capture is labeled with its revision, size or platform, and
+flow; and when unavoidable differences between captures are named. A screen
+with no before state shows the head alone. When behavior changes, show it in
+motion, recording base and head through the same flow so the old behavior is
+seen moving too: still comparisons used to crowd out what happens after a
+click, during loading, or on error. If video cannot be recorded, made safe, or kept within the
+attachment limit after trimming to the judged behavior, use stills and say why
+video is missing. Separate observed results from source inference and
+unverified states; a prototype or an earlier capture is never evidence of the
+delivered revision. When updating an existing PR, bring its explanation and
+evidence into line with the final change, replacing outdated visual claims. The
+body is where this evidence lives; when the session can also send files into
+the conversation, send the same evidence there.
 
 Before uploading, inspect screenshots and videos for credentials, personal
 data, and private information. Use safe seeded data or redact those details

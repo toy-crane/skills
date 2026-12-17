@@ -26,7 +26,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const usage = `usage: run.mjs --skill <name> --variant <label> --access api|subscription [options]
   --suite <folder>        run the graduated regression suite skill-evals/<skill>/regression/<folder>/
-                          instead of evals.json, at its recorded reps, and update its cell history
+                          instead of evals.json, at its recorded reps, and update its cell history;
+                          or an open capability eval's skill-evals/<skill>/<folder>/cases.jsonl
   --skill-ref <git-ref>   take every published skill from this ref (default: the working tree)
   --no-skill              install no skill at all (the baseline for a new skill)
   --cases 1,2             run only these case ids
@@ -76,10 +77,16 @@ if (opts.model === opts['judge-model']) fail('the judge must be a different mode
 
 const evalRoot = join(repoRoot, 'skill-evals', SKILL);
 const historyPath = join(evalRoot, 'regression', 'cell-history.json');
-const history = opts.suite ? loadHistory(historyPath) : null;
-if (opts.suite && !history.suites[opts.suite]) fail(`no suite ${opts.suite} in ${historyPath}`);
-const caseSource = opts.suite
-  ? readFileSync(join(evalRoot, 'regression', opts.suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+// A graduated suite sits under regression/; an open capability eval sits in its own folder at the eval root.
+const suiteDir = opts.suite
+  ? [join(evalRoot, 'regression', opts.suite), join(evalRoot, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')))
+  : null;
+if (opts.suite && !suiteDir) fail(`no cases.jsonl for suite ${opts.suite}`);
+const graduated = suiteDir === join(evalRoot, 'regression', opts.suite ?? '');
+const history = graduated ? loadHistory(historyPath) : null;
+if (graduated && !history.suites[opts.suite]) fail(`no suite ${opts.suite} in ${historyPath}`);
+const caseSource = suiteDir
+  ? readFileSync(join(suiteDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
   : JSON.parse(readFileSync(join(evalRoot, 'evals.json'), 'utf8')).evals;
 let cases = caseSource.map((e) => ({
   id: `${SKILL}-${e.id}`, tags: [e.split ?? (e.new ? 'new' : 'existing')],
