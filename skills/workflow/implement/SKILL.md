@@ -347,6 +347,16 @@ approved intent. Use actual product views when the change is best judged
 visually, observed behavior when interaction matters, and concise explanation
 for rules that cannot be seen.
 
+For a screen change, the goal is that the user judges it without opening the
+running product: how each changed screen looks and behaves at every size and
+platform the product supports and the change affects. Keep the captures you
+make while verifying so they serve as that evidence rather than being thrown
+away, and hand them to `pr` for the body, which is where the evidence lives.
+When the session can send files into the conversation, send the same evidence
+there too, so it can be judged wherever the final message is read; otherwise
+point to the pull request body. A local path or `localhost` address is not
+evidence the user can see from another device.
+
 Do not organize this account around files or tests, although report relevant
 verification separately. Do not present a prototype or stale capture as proof
 of the delivered revision, and name anything important that could not be shown.
@@ -382,8 +392,10 @@ to review. When `babysit-pr` pushed fixes, they are executable repairs: repeat
 the final changed-flow and core-loop gate on the revision it left before this
 handoff, without a second review pass. The final
 message puts together the pull request link, the state `babysit-pr` returned
-with what remains for a person, the address, and what to check there, so one
-look at the final code can decide the merge.
+with what remains for a person, and the evidence, so one look can decide the
+merge. Lead with the evidence and what most needs the user's judgment; the
+address comes after it, as a way to click through when the user wants to,
+not a list of screens they must check by hand.
 
 Reuse a healthy server owned by the current checkout or start an isolated one
 while preserving other checkouts and unrelated processes. Keep that server
