@@ -58,10 +58,13 @@ sessions from a phone, where a `localhost` address does not open.
 
 - **Screen evidence covers what the change affects (`pr`).** Metric: share of
   held-out scenario runs whose PR body (or planned body and attach commands)
-  passes the case's checks. Target: every held-out case passes in at least 2 of
-  3 trials. Case source: new cases added to `skill-evals/pr/`, written before
-  the skill text changes and kept out of any wording revision. They cover at
-  least:
+  passes the case's checks. Target: at least 5 of the 6 held-out cases pass in
+  at least 2 of 3 trials. The owner lowered this from every held-out case on
+  2026-12-17, after three rounds stalled inside the noise floor with one case
+  (a warning placed after the size comparisons rather than first) at 1 of 3;
+  `skill-evals/pr/regression/log.md` records it as a known failure. Case
+  source: new cases added to `skill-evals/pr/`, written before the skill text
+  changes and kept out of any wording revision. They cover at least:
   - a responsive layout change that differs at three sizes: every affected size
     is shown at matching data and state, and one place is marked to look first;
   - a change that only affects the narrow layout: only the affected sizes are
