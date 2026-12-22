@@ -53,9 +53,10 @@ Never work around a tool's or system's approval prompt.
 Before any source change, settle everything a person can answer now, and put
 every question to the user in one go:
 
-1. Run `babysit-specs` on this folder alone. It hands back the folder brought
-   in line with what shipped since the spec was written, plus any question
-   about a point whose fix would change the approved meaning. Ask those now.
+1. Run `babysit-specs` on this folder alone, telling it that this run asks
+   everything in one go. It hands back the folder brought in line with what
+   shipped since the spec was written, plus every question about a point whose
+   fix would change the approved meaning. Ask those together with the rest.
 2. Read the spec's `## Setup before implementation` section. Do what you can
    yourself; name every item still left for a person, with its done condition.
 3. When the repository's `AGENTS.md` or `CLAUDE.md` carries an

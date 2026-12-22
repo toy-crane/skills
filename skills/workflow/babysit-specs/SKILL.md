@@ -63,7 +63,9 @@ though approved text does.
 A point whose correction would change what the user approved belongs to the
 user. Ask one question about it, include a recommended answer and a concise
 reason, and wait. Ask one question at a time however many specs are in scope,
-rather than collecting them into a list. An outcome the shipped work makes
+rather than collecting them into a list. When the invoking skill says it asks
+everything in one go, hand it all the questions together instead of asking
+them yourself. An outcome the shipped work makes
 redundant or impossible, a design its new pattern contradicts, a constraint
 its code breaks where the break may have been intentional, and an entered
 off-limits area are examples.
