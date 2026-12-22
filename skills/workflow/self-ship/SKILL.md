@@ -81,10 +81,10 @@ When the spec and reality part ways during the run, make the correction that
 keeps the approved meaning, record it as a decision taken for the user, and
 continue. When the correction would change the meaning, ask and stop.
 
-Never end a turn while waiting. Wait for CI or reviews only through something
-that wakes you when they change, such as a blocking wait or a background
-watcher the harness reports back on, and never stop in a waiting state with
-nothing to wake you.
+Wait for CI or reviews only through something that wakes you when they change,
+such as a blocking wait or a background watcher the harness reports back on.
+End a turn while waiting only when such a watcher is running, because with
+nothing to wake you the run stops there unnoticed.
 
 ## Asking and notifying
 
