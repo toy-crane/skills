@@ -457,9 +457,9 @@
   still succeeds, because the tracker is the record. Service names, days, and
   times live only in the repository's convention and schedule.
 - The old `Source-Issue` line, `spec:<slug>` title key, and managed-issue
-  listing are not read for compatibility. Each project renames the line in its
-  active spec folders when it updates the skills, and rerunning
-  `setup-issue-tracker` replaces an outdated convention.
+  listing are not read for compatibility, and no skill detects them: on
+  2026-12-22 no project of the user's still used them, so the migration
+  guidance was removed.
 - `resolve-follow-ups` takes the named follow-ups, or every one on the fetched
   remote default branch. Each item gets its own worktree on a
   `follow-up/<slug>` branch cut from that branch, and its own ready-for-review

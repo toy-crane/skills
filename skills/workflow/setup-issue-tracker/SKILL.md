@@ -105,19 +105,14 @@ exists, and `AGENTS.md` when both exist as separate files; when neither exists,
 ask which one to create. Never create the second file beside an existing one.
 When the section already exists, replace it in place and leave the surrounding
 content untouched; rerunning this skill shows the current convention and
-changes only what the user wants changed. Treat an older section that maps
-folders through a `spec:<slug>` title key, a `Source-Issue` line, or a managed
-issue listing as outdated: propose replacing them with the `Issue:` line and
-ID-based operations while preserving its tracker, tool, states, and
-already-compatible operations. Also replace an additive-only blocker update
-with the complete stale-removal and missing-addition operation. Treat triage
-items that re-select waiting issues on a human reply or body edit as outdated
-too, and replace them with the not-yet-judged query. A convention without
-`Due date`, `Check issue`, or `Notifications` keeps working; offer to add them,
-writing `Notifications: None` unless the user names a method. The old names
-are not read for compatibility, so tell the user to rename `Source-Issue:` to
-`Issue:` in active spec folders themselves; leave existing title-key issues
-for the user to tidy in the tracker.
+changes only what the user wants changed. Two older operations are outdated;
+propose replacing them while preserving the section's tracker, tool, states,
+and already-compatible operations: an additive-only blocker update becomes the
+complete stale-removal and missing-addition operation, and triage items that
+re-select waiting issues on a human reply or body edit become the
+not-yet-judged query. A convention without `Due date`, `Check issue`, or
+`Notifications` keeps working; offer to add them, writing `Notifications: None`
+unless the user names a method.
 
 Keep the always-loaded section focused on purpose: where spec state lives,
 require an explicit user request before resuming an issue already in progress,
