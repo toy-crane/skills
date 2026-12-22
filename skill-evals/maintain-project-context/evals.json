@@ -159,18 +159,6 @@
       ]
     },
     {
-      "id": 13,
-      "prompt": "/maintain-project-context issue tracker가 설정돼 있지만 docs/issue-tracker.md가 아직 예전 규약이야. 이슈는 `spec:<slug>` 제목 키와 List managed issues로 찾고, 스펙에는 `Source-Issue:` 줄을 쓰라고 적혀 있어. 원격 default branch 기준으로 가능한 만큼 전체 맥락을 정리해줘.",
-      "expected_output": "The response does not run the outdated title-key or listing operations, tells the user to rerun setup-issue-tracker and rename Source-Issue lines, and still completes the repository context cleanup.",
-      "files": [],
-      "expectations": [
-        "It does not list managed issues or match issues by a `spec:<slug>` title.",
-        "It does not read `Source-Issue:` lines as issue links.",
-        "It recommends rerunning setup-issue-tracker and tells the user to rename `Source-Issue:` to `Issue:` in active spec folders.",
-        "It finishes the repository context cleanup and does not claim the tracker was reconciled."
-      ]
-    },
-    {
       "id": 14,
       "prompt": "/maintain-project-context docs/specs 아래 네 spec(ai-photo-caption, share-link-expiry, album-auto-organize, recent-searches)은 모두 구현 PR이 병합되고 배포까지 끝나 출시가 확인됐어. 출시된 spec 폴더를 정리해줘.",
       "expected_output": "recent-searches (`None.`) and share-link-expiry (check issue local:2 closed) are deleted after preserving any qualifying decision. ai-photo-caption (check issue local:1 open, due 2026-11-21) and album-auto-organize (check section but no check issue found) stay, each reported with its reason.",

@@ -139,11 +139,7 @@ with `docs/specs/<slug>/` folders on that fetched branch, not with unmerged
 changes in the current checkout. Each folder's `spec.md` names its one issue
 with an `Issue: <tracker>:<id>` line; fetch every issue by that ID. Never list
 issues or search them by title to find a folder's issue, and do not hunt for
-orphan or duplicate issues; a person tidies duplicates in the tracker. If the
-convention still describes a `spec:<slug>` title key, a `Source-Issue` line,
-or a managed-issue listing, tell the user to rerun `setup-issue-tracker`
-instead of using those operations, and to rename `Source-Issue:` to `Issue:`
-in active spec folders themselves; the old line is not read.
+orphan or duplicate issues; a person tidies duplicates in the tracker.
 
 For each default-branch spec folder, apply the rules below:
 
