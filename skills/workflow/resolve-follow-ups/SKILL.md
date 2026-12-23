@@ -50,12 +50,12 @@ For each item:
    conditions without the workaround, with a regression check through a public
    seam where one exists. Take out a workaround that was committed. For an
    obstacle an earlier session got past, use the first of these that can work,
-   whichever one the item proposes: remove the cause, block the mistake, say it
-   where the mistake happens. A change that only adds a caution in prose
-   resolves the item only when the pull request says why none of the three
-   works. Run the affected tests and, for a runtime symptom, the runtime path;
-   static checks alone do not close it. When attempts stop producing new
-   evidence, stop the item as `blocked`.
+   whichever one the item proposes: remove the cause, block the mistake, say so
+   in the output where the mistake happens. A change that only adds a caution in
+   prose resolves the item only when the pull request gives a reason for each of
+   the three why it cannot work. Run the affected tests and, for a runtime
+   symptom, the runtime path; static checks alone do not close it. When attempts
+   stop producing new evidence, stop the item as `blocked`.
 4. Delete the follow-up file in the same commit series as the fix, push the
    branch, and open one ready-for-review pull request into the default branch
    with the before-and-after reproduction and the checks run. Never merge it.
