@@ -452,23 +452,23 @@
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "implement-i3": {
@@ -482,16 +482,16 @@
      "e1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "implement-i4": {
@@ -512,9 +512,9 @@
      "e2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     }
    }
