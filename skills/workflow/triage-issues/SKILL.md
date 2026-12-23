@@ -163,6 +163,15 @@ returned values, such as
 closing the check as met, carrying out its plan for an unmet target, or
 measuring again later, with a recommendation that cites the returned values.
 
+When root `PRODUCT.md` exists on the fetched default branch, read it before
+writing those choices. If the returned values or verdict contradict one of its
+sentences, or answer one of its assumptions or unknowns, add a choice that
+quotes the sentence, gives a proposed replacement, names the values behind it,
+and says the change goes through `define-product` once a person confirms it. Look
+only at its assumptions, unknowns, success signals, core loop, and key journeys.
+When the result bears on none of them, say nothing about `PRODUCT.md`; a missed
+target alone is not a contradiction. Never edit the file from triage.
+
 When the measurement file is missing, or no available tool can run it, record
 exactly what is missing in a comment and set `needs-info`; do not substitute
 another query or estimate a result. Either way, write the `Triage 요약`
