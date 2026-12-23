@@ -50,15 +50,16 @@ MASKS = [(re.compile(pattern, re.A), hidden) for pattern, hidden in (
     (r"[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)+", "<email>"),
     (r"(?i)([\w.-]{0,40}(?:key|token|secret|password|passwd|credential)[\w.-]{0,40}[\"']?\s*[=:]\s*)(?:\"[^\"]*\"|'[^']*'|[!-~]+)", r"\1<secret>"),
     (r"((?:비밀번호|비번|암호)\s*(?:는|은|:|=)\s*)[!-~]{4,}", r"\1<secret>"),
+    (r"(?i)((?:비밀번호|비번|암호|password|passwd|--[\w-]*(?:key|token|secret))\s+(?:is\s+)?)(?=[!-~]*\d)[!-~]{4,}", r"\1<secret>"),
     (r"(?i)\b(bearer\s+)[\w.~+/=-]{8,}", r"\1<secret>"),
-    (r"\b(?:sk-|gh[pousr]_|xox[abp]-|lin_api_|re_)(?=[\w-]*\d)[\w-]{8,}|\bA[KS]IA[0-9A-Z]{16}\b|[0-9a-f]{32,}", "<secret>"),
+    (r"\b(?:sk-|gh[pousr]_|xox[abp]-|lin_api_|re_|[sr]k_(?:live|test)_)(?=[\w-]*\d)[\w-]{8,}|\bA[KS]IA[0-9A-Z]{16}\b|[0-9a-f]{32,}", "<secret>"),
     (r"(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[a-z])(?=[\w-]*[A-Z])[\w-]{20,}", "<secret>"),
     (r"\+(?=(?:[ ().-]{0,2}\d){9})[\d ().-]*\d|(?<!\d)(?:0|82)1[016789][ -]?\d{3,4}[ -]?\d{4}(?!\d)", "<phone>"),
-    (r"(?<![\d-])(?:\(\d{2,4}\) ?|\d{2,4}[.-])\d{3,4}[.-]\d{4}(?![\d-])", "<phone>"),
+    (r"(?<![\d-])(?:\(\d{2,4}\) ?|\d{2,4}[ .-])\d{3,4}[ .-]\d{4}(?![\d-])", "<phone>"),
 )]
 KEY_NAME = re.compile(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\W{0,3}<secret>")
 HOST_BLOCK = re.compile(r"<([a-z][a-z0-9]*(?:[-_][a-z0-9]+)+)\b[^>]*>.*?</\1\b[^>]*>", re.S)
-CODEX_HOST = ("# AGENTS.md instructions", "<INSTRUCTIONS>", "<permissions")
+CODEX_HOST = ("# AGENTS.md instructions", "<INSTRUCTIONS>", "<permissions", "<skill>")
 LOADED = re.compile(r"Base directory for this skill: [^\n]*/([\w:-]+)\s*\n(.*?)(?:\n+ARGUMENTS: .*)?$", re.S)
 SCRATCH = re.compile(r"/projects/-(?:private|var|tmp)-")
 NO_PROJECT = re.compile(r"/(?:private|var|tmp)/|.*/scratch-workspaces/")  # the Claude app's folder for a chat without one
@@ -201,7 +202,7 @@ def codex_events(data, error):
         for record in records_with(data, b'_call_output"'):
             output = (record.get("payload") or {}).get("output")
             text = text_of(output) if isinstance(output, (str, list)) else json.dumps(output, ensure_ascii=False)
-            if re.search(r'(?:"exit_code"\s*:\s*|exit(?:ed with)? code )[1-9]', text[:600]) and error.search(text):
+            if re.search(r'(?:"exit_code"\s*:\s*|exit(?:ed with)? code )[1-9]', text[:600] + text[-200:]) and error.search(text):
                 yield event(record, "error")
 
 
@@ -219,7 +220,7 @@ def load(error=None, skill=None):
     """Every event of the last 90 days in order of time, and how many logs were read.
 
     A forked session starts with copies of the records it forked from, so a record that sits in several
-    logs belongs to one session: the one whose id sorts first.
+    logs belongs to one session: the one whose id sorts first. A skill stays loaded in every fork.
     """
     paths = [path for pattern in (".claude/projects/*/*.jsonl", ".codex/sessions/*/*/*/*.jsonl")
              for path in glob.glob(os.path.join(HOME, pattern)) if os.path.getmtime(path) >= COUNT_SINCE.timestamp()]
@@ -233,7 +234,8 @@ def load(error=None, skill=None):
         found = map(read_log, paths)
     once = {}
     for event in sorted((event for events in found for event in events), key=lambda event: (str(event.session), event.time)):
-        once.setdefault((event.uid or (event.session, event.time), event.kind, event.value), event)
+        origin = event.uid if event.uid and event.kind != "load" else (event.session, event.time)
+        once.setdefault((origin, event.kind, event.value), event)
     return sorted(once.values(), key=lambda event: event.time), len(paths)
 
 
@@ -290,8 +292,8 @@ def project_of(folder):
             return at
         if os.path.isfile(git):
             with open(git, encoding="utf-8", errors="replace") as pointer:
-                main = re.match(r"gitdir:\s*(/.+?)/\.git/worktrees/", pointer.read())
-            return main.group(1) if main else at
+                main = re.match(r"gitdir:\s*(.+?)/\.git/worktrees/", pointer.read())
+            return os.path.normpath(os.path.join(at, main.group(1))) if main else at
         at = os.path.dirname(at)
     gone = re.search(r"/\.codex/worktrees/[^/]+/([^/]+)", folder)  # Codex deletes these; only the name is left
     return gone.group(1) if gone else folder

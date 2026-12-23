@@ -133,6 +133,7 @@ class ReviewSessions(unittest.TestCase):
         self.claude(2, {**typed("claude -p 로 넣은 말"), "origin": None, "promptSource": "sdk"})
         self.codex(2, "코덱스 리뷰", originator="codex_exec", source="exec")
         self.codex(2, "하위 에이전트 말", thread_source="subagent")
+        self.codex(2, "<skill>\n<name>ship</name>\n<path>/opt/skills/ship/SKILL.md</path>\n코덱스 스킬 본문\n</skill>")
         self.assertEqual(set(self.wordings("read")), {"감을 세어줘", "이 글을 고쳐줘", "귤을 세어줘"})
 
     # ------------------------------------------------ reading and searching
@@ -195,6 +196,14 @@ class ReviewSessions(unittest.TestCase):
         self.assertIn("1 project (/Users/dana/code/shop 1)", counted)
         self.assertIn("3 outside any project", counted)
 
+    def test_counts_a_worktree_with_a_relative_pointer_as_its_project(self):
+        shop, tree = self.home / "code/shop", self.home / "code/shop-fix"
+        (shop / ".git").mkdir(parents=True)
+        self.write("code/shop-fix/.git", "gitdir: ../shop/.git/worktrees/shop-fix\n")
+        for cwd in (shop, tree, tree):
+            self.claude(3, "호두를 세어줘", cwd=str(cwd))
+        self.assertIn("1 project (~/code/shop 3)", self.run_script("count", self.ids("호두")))
+
     def test_counts_a_forked_session_once(self):
         first = self.claude(3, "참외를 세어줘", session="aaaa")
         self.write(".claude/projects/-Users-dana-code-shop/bbbb.jsonl", first.replace('"aaaa"', '"bbbb"'))
@@ -235,10 +244,12 @@ class ReviewSessions(unittest.TestCase):
 
     def test_masks_keys_tokens_addresses_and_phone_numbers(self):
         hidden = ["sk-proj-7Qm2ZxV9tLr4Kc8WnB1eHd6Y", "ghp_Ab12Cd34Ef56Gh78Ij90", "hunter2pass", "dana.kim@example.com",
-                  "010-1234-5678", "01012345678", "+82 10-1234-5678", "821012345678", "0123456789abcdef0123456789abcdef", "s3cr3tpw"]
+                  "010-1234-5678", "01012345678", "+82 10-1234-5678", "821012345678", "0123456789abcdef0123456789abcdef", "s3cr3tpw",
+                  "abcdef123456", "sk_live_abcdefgh12345678", "pa55word1", "02 123 4567", "415 555 2671"]
         self.claude(
             1, f"키는 {hidden[0]} 이야", f"깃허브는 {hidden[1]}", f"DB_PASSWORD={hidden[2]} 넣어줘", f"{hidden[3]}으로 메일 보내줘",
             f"{hidden[4]}로 문자", f"{hidden[5]} 저장", f"{hidden[6]} 로 전화", f"연락처 {hidden[7]}", f"해시 {hidden[8]}", f"비밀번호는 {hidden[9]} 이야",
+            f"deploy --token {hidden[10]}", f"{hidden[11]} 로 결제", f"비밀번호 {hidden[12]} 로 로그인", f"{hidden[13]} 로 전화", f"call {hidden[14]}",
             typed(f"<command-name>/login</command-name>\n<command-args>{hidden[3]}</command-args>"))
         shown = self.run_script("read") + self.run_script("search", ".")
         self.run_script("answer", f"{hidden[3]} 으로 메일 보내기", f"API_KEY={hidden[0]} 로 고치기")
@@ -247,7 +258,8 @@ class ReviewSessions(unittest.TestCase):
         self.assertEqual([value for value in hidden if value in shown + self.answers()], [])
 
     def test_keeps_ordinary_words_about_keys_and_numbers(self):
-        plain = ["비밀번호 칸을 넓혀줘", "2026-12-23 회의를 옮겨줘", "token 수를 세어줘", "주문 20261223001 을 찾아줘"]
+        plain = ["비밀번호 칸을 넓혀줘", "2026-12-23 회의를 옮겨줘", "token 수를 세어줘", "주문 20261223001 을 찾아줘",
+                 "비밀번호 input 을 넓혀줘", "2026 12 23 회의", "sk_buff 구조를 설명해줘", "--token 옵션을 빼줘"]
         self.claude(1, *plain)
         self.assertEqual(set(self.wordings("read")), set(plain))
 
@@ -291,6 +303,26 @@ class ReviewSessions(unittest.TestCase):
         compared = self.run_script("compare", "--error", "lock is held", "--split", day(20))
         self.assertIn(f"before {day(20)}: 2 of 3 sessions", compared)
         self.assertIn(f"after {day(20)}: 1 of 2 sessions", compared)
+
+    def test_compares_a_codex_error_whose_exit_code_follows_long_output(self):
+        self.codex(3, "잣을 세어줘")
+        log = next(self.home.glob(".codex/sessions/*/*/*/*.jsonl"))
+        output = json.dumps({"output": "the lock is held " + "x" * 2000, "metadata": {"exit_code": 1}})
+        when = (NOW - dt.timedelta(days=3)).astimezone(dt.timezone.utc).isoformat()
+        with log.open("a", encoding="utf-8") as lines:
+            lines.write(json.dumps({"timestamp": when, "type": "response_item", "payload": {"type": "function_call_output", "output": output}},
+                                   separators=(",", ":")) + "\n")
+        self.assertIn(f"after {day(20)}: 1 of 1 sessions", self.run_script("compare", "--error", "lock is held", "--split", day(20)))
+
+    def test_compares_a_fork_by_the_version_it_was_forked_with(self):
+        locked = tool_call("Bash", {}, "Exit code 1\nerror: the lock is held", error=True)
+        first = self.claude(5, skill_body("ship", "Deploy."), session="aaaa")
+        self.claude(4, *locked, session="bbbb")
+        fork = self.home / ".claude/projects/-Users-dana-code-shop/bbbb.jsonl"
+        fork.write_text(first.replace('"aaaa"', '"bbbb"') + fork.read_text(encoding="utf-8"), encoding="utf-8")
+        compared = self.run_script("compare", "--error", "lock is held", "--skill", "ship")
+        self.assertIn("1 of 2 sessions", compared)
+        self.assertIn("0 sessions had it without", compared)
 
     def test_compares_by_the_skill_version_each_session_loaded(self):
         locked = tool_call("Bash", {}, "Exit code 1\nerror: the lock is held", error=True)
