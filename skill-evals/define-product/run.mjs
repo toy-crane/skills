@@ -120,9 +120,13 @@ if (opts['skill-ref']) {
 const skillDir = (name) => realpathSync(join(tree, '.claude/skills', name));
 // Writes the project's shared section; a tree from before it existed has no script and writes none.
 const sharedSection = join(tree, 'skills/workflow/add-project-skills');
+const sharedSectionScript = join(sharedSection, 'scripts/sync_shared_section.py');
 const hash = createHash('sha256');
 const hashed = [...new Set(suiteCases.flatMap((c) => c.skills))].sort().map(skillDir);
-if (suiteCases.some((c) => c.shared_section)) hashed.push(join(sharedSection, 'templates'));
+if (suiteCases.some((c) => c.shared_section)) {
+  hashed.push(join(sharedSection, 'templates'));
+  if (existsSync(sharedSectionScript)) hash.update(readFileSync(sharedSectionScript));
+}
 for (const dir of hashed.filter((d) => existsSync(d))) {
   for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !e.parentPath.includes('__pycache__')).map((e) => join(e.parentPath, e.name)).sort()) {
     hash.update(relative(realpathSync(tree), realpathSync(file))).update(readFileSync(file));
@@ -233,9 +237,8 @@ function prepareWorkspace(c, id) {
   if (c.shared_section) {
     writeFileSync(join(ws, 'AGENTS.md'), '# Project rules\n\n- Keep changes small.\n');
     writeFileSync(join(ws, 'CLAUDE.md'), '@AGENTS.md\n');
-    const script = join(sharedSection, 'scripts/sync_shared_section.py');
-    if (existsSync(script)) {
-      const wrote = spawnSync('python3', [script, '--project', ws], { encoding: 'utf8' });
+    if (existsSync(sharedSectionScript)) {
+      const wrote = spawnSync('python3', [sharedSectionScript, '--project', ws], { encoding: 'utf8' });
       if (wrote.status !== 0) throw new Error(`shared section: ${wrote.stdout}${wrote.stderr}`);
     }
   }
