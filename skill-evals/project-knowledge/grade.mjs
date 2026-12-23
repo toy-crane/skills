@@ -155,11 +155,14 @@ export function collectEndState(ws, testCase, scenario = {}) {
   };
 }
 
-const schema = {
+// One verdict for each expectation: without the count, the judge at times answered the first and stopped.
+const schema = (count) => ({
   type: 'object',
   properties: {
     expectations: {
       type: 'array',
+      minItems: count,
+      maxItems: count,
       items: {
         type: 'object',
         properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
@@ -168,7 +171,7 @@ const schema = {
     },
   },
   required: ['expectations'],
-};
+});
 
 export function transcriptText(turns) {
   return turns.map((t) => {
@@ -231,7 +234,7 @@ function runJudge(args, env) {
 
 export async function judgeRun(testCase, turns, end, { env, model }) {
   const { expectations } = testCase;
-  const run = await runJudge(['-p', judgePrompt(testCase, turns, end), '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', '--setting-sources', 'project', '--model', model], env);
+  const run = await runJudge(['-p', judgePrompt(testCase, turns, end), '--output-format', 'json', '--json-schema', JSON.stringify(schema(expectations.length)), '--tools', '', '--setting-sources', 'project', '--model', model], env);
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
