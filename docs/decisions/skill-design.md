@@ -34,6 +34,16 @@
   `resolve-follow-ups` are always installed, and the `secret-env` mod is
   installed with `add-env-key` without asking, at `local` scope, because the
   user chose that pairing.
+- `add-project-skills` also owns the shared section, one marked part of the
+  project's always-loaded agent instructions, for rules that must hold in a
+  session that invokes no skill. It writes the section from a single source in
+  this repository on every install and update, and leaves everything outside the
+  markers untouched. The section stays a few lines because always-loaded text
+  is followed less as it grows. A rule goes there when it must hold without a
+  skill, into a skill when it is a step at a known moment, and into a hook or CI
+  when missing it even once is unacceptable. A skill that writes its own route
+  or asks the user to choose its content, such as `setup-issue-tracker`, keeps
+  doing so.
 - Skills outside this set, such as `find-skills`, stay optional: a skill uses
   one when it is present and keeps the same outcome itself when it is not.
 - A mod from this repository is optional to a skill in the same way, never
@@ -174,6 +184,16 @@ make a skill brittle across capable models.
   verify without being forced through a universal sequence.
 - Predicted failures as justification for permanent procedure — guardrails earn
   their context cost from observed behavior.
+- A `setup-workflow` skill that writes the shared agent-instruction section —
+  it asks the user nothing, must be remembered once per project and again when
+  the text changes, while every install and update already goes through
+  `add-project-skills`.
+- Carrying a rule only through calls between skills — it does not run in a
+  session that invokes none of them, and each added call is one more skill to
+  check when another changes.
+- Putting such a rule in personal global instructions — other clients and other
+  users of these skills never receive it, and it loads in repositories it does
+  not concern.
 - An inline fallback for a required skill that is missing — plugin users get
   the whole set and `add-project-skills` always installs every skill an
   installed skill requires, so the fallback runs only for a one-skill

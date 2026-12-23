@@ -48,13 +48,13 @@ wording and apply already-settled product meaning while preserving still-current
 content.
 
 Keep `PRODUCT.md` product-only: app definition, users and situations, problem
-and alternatives, promised change, core loop, app-wide capabilities and
-boundaries, experience principles, success signals, assumptions, and unknowns.
+and alternatives, promised change, core loop, key journeys, app-wide
+capabilities and boundaries, experience principles, success signals, assumptions, and unknowns.
 Do not move stack, architecture, repository mechanics, screen requirements,
 work-unit scope, or acceptance criteria into it.
 
 When a proposed edit would choose a new audience, problem, promise, core loop,
-product boundary, or other product intent, leave the file unchanged and ask the
+key journey, product boundary, or other product intent, leave the file unchanged and ask the
 user to settle that meaning. When the user wants to reopen the product
 premise, invoke `define-product` with the current `PRODUCT.md`, the exact
 ambiguity found, and the surfaces that depend on it, so it revises only that
@@ -117,7 +117,9 @@ recur.
   and terms already confirmed elsewhere.
 - In always-loaded instructions, keep repository working rules and a route to
   the decision index. Remove copied decision or product content without changing
-  unrelated instructions.
+  unrelated instructions. Leave the section between the
+  `<!-- toycrane-skills:start -->` and `<!-- toycrane-skills:end -->` markers as
+  it is, because `add-project-skills` writes it.
 
 Create, rename, or rebuild decision contracts and their index when the cleanup
 requires it. Do not merge unrelated subjects or remove necessary instructions

@@ -1,0 +1,3 @@
+CREATE TABLE sort_choices (id INTEGER PRIMARY KEY, choice TEXT);
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 96) INSERT INTO sort_choices SELECT i + 0, 'distance' FROM n;
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 412) INSERT INTO sort_choices SELECT i + 96, 'discount' FROM n;

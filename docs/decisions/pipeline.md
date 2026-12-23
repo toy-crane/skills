@@ -9,7 +9,8 @@
   direction or problem the user already wants to pursue. That seed starts an
   interview; it does not authorize the AI to complete missing product meaning.
   The skill draws out the user's actual use situation, current behavior, and
-  desired change, confirms the complete direction, and only then writes
+  desired change, shows candidates marked as proposals once that situation is
+  known, confirms the complete direction, and only then writes
   `PRODUCT.md`. It converges the chosen seed rather than discovering
   opportunities from a blank page.
 - When `define-product` finishes and the repository shows no working pass
@@ -192,9 +193,11 @@
   backend reset, and destructive preparation has one owner before concurrent
   observation begins.
 - After the whole-diff review and any must-fix repairs, or an explicit review
-  waiver, `implement` re-verifies the changed flow and the
-  representative core-loop journey from `PRODUCT.md` on every platform its
-  result claims. When no core loop is defined, it verifies the changed flow and
+  waiver, `implement` re-verifies the changed flow and a journey from
+  `PRODUCT.md` on every platform its result claims: each listed key journey the
+  change touches, or the one closest to the core loop when it touches none.
+  Without a list it derives one representative journey from the core loop. When
+  neither is defined, it verifies the changed flow and
   reports the missing regression coverage rather than inventing a journey. A
   later repair that changes executable product behavior invalidates earlier
   final runtime evidence, so this gate repeats on the repaired revision without
@@ -448,7 +451,11 @@
   the section names, copies the returned values and any verdict the
   measurement itself returns, and leaves the choice under `needs-decision`;
   the model computes no ratio and makes no comparison against the criterion.
-  Without a tool to run it, the check waits under `needs-info`.
+  Without a tool to run it, the check waits under `needs-info`. When the
+  returned result contradicts or answers a sentence in `PRODUCT.md`, triage
+  adds that sentence, a proposed replacement, and the values behind it to the
+  choices; it edits nothing, and the user confirms the change through
+  `define-product`.
 - Each triage run returns one report of what it left for a person, a single
   line when there is nothing. The caller may ask for a summary of decisions
   waiting, checks due within seven days, and overdue issues; the schedule

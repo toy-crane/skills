@@ -1,0 +1,3 @@
+CREATE TABLE route_only_reports (id INTEGER PRIMARY KEY, asked_photo INTEGER);
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 231) INSERT INTO route_only_reports SELECT i + 0, 1 FROM n;
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 58) INSERT INTO route_only_reports SELECT i + 231, 0 FROM n;

@@ -303,17 +303,21 @@ the verification that removal affects. This reading adds no review pass.
 ## Verify the final product after review and repairs
 
 After the whole-diff review is complete and triaged and any must-fix repairs
-pass their affected verification, re-exercise the changed flow and a
-representative journey derived from the root `PRODUCT.md` core loop in the
-running product. An explicit review waiver also leads to this gate. Every
-platform named in the result owes its own runtime evidence for the revision
-being handed off; never infer one platform from another.
+pass their affected verification, re-exercise the changed flow and a journey
+from root `PRODUCT.md` in the running product. When the file lists key
+journeys, take each one the change touches. When it touches none, still take the
+one closest to the core loop: this gate also catches what the change was not
+supposed to affect. Without a list, derive one representative journey from the
+core loop, from its first step to its last. An explicit review waiver also leads
+to this gate. Every platform named in the result owes its own runtime evidence
+for the revision being handed off; never infer one platform from another.
 
-When `PRODUCT.md` or its core loop is absent, verify the changed flow and
-report the missing regression coverage without inventing a journey or editing
-the file. When the core loop admits materially different journeys, preserve the
-current evidence and return that product interpretation for clarification; it
-is distinct from approval of the verification method.
+When `PRODUCT.md` is absent, or holds neither key journeys nor a core loop,
+verify the changed flow and report the missing regression coverage without
+inventing a journey or editing the file. When a journey must be derived and the
+core loop admits materially different journeys, preserve the current evidence
+and return that product interpretation for clarification; it is distinct from
+approval of the verification method.
 
 If final verification finds an in-scope defect, repair it, rerun the affected
 checks, then repeat this gate on the repaired revision without a second review

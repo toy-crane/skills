@@ -26,6 +26,10 @@ the title with the product name when it is known; otherwise use `# Product`.
 
 {The recurring sequence through which the user receives that value.}
 
+## Key journeys
+
+- {Who accomplishes what, on a path that must hold for the promised change.}
+
 ## Capabilities and boundaries
 
 - {Stable app-wide capability or product boundary.}
@@ -45,6 +49,7 @@ the title with the product name when it is known; otherwise use `# Product`.
 ```
 
 Use compact prose and concrete statements. Remove placeholder lines and record
-`None identified.` only when a required section genuinely has no current item.
+`None identified.` only when a required section genuinely has no current item,
+and `Not covered yet.` when the user has not addressed it.
 Do not add status fields, update dates, history, a roadmap, or implementation
 detail.
