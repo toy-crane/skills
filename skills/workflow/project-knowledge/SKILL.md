@@ -105,7 +105,9 @@ now and record nothing. Otherwise the record is the only change you make: once
 that work has merged, or when its scope leaves the cause out, a fix slipped in
 here reaches no review. A cause already removed in the current change, a slip
 that says nothing about the repository, such as a mistyped command, and a guess
-without evidence do not qualify.
+without evidence do not qualify. Judge the obstacle itself, not the kind of
+mistake behind it: once the change has corrected what stopped the session,
+nothing stays, even when a later change could make a similar mistake unnoticed.
 
 For an obstacle, the proposed next step names the change to the repository that
 keeps the next session from stopping there. Take the first of these that can
