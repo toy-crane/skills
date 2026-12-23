@@ -37,10 +37,10 @@
   folder. Only items an agent can fix alone against settled behavior stay files
   when an issue tracker convention exists; an item that needs a person's
   decision or a wait becomes a tracker issue instead.
-- When an obstacle's cause sits outside the repository, such as in a library or
-  an installed skill, the item records what this repository can change to avoid
-  it, such as a pinned version, a setting, or a check. With nothing to change
-  here, it appears only in the closing report.
+- When an obstacle's cause sits outside the project, such as in a library, the
+  item records what the project can change to avoid it, such as a pinned
+  version, a setting, or a check. With nothing to change there, it appears only
+  in the closing report.
 - For an obstacle a session got past, the next step names a change to the
   repository, in the strongest form that fits: remove the cause, block the
   mistake, say it where the mistake happens, and write prose only when none of
@@ -180,9 +180,9 @@ without turning it into feature scope or implementation prediction.
   incrementally after each merge, while `maintain-project-context` periodically
   repairs the complete mirror; neither imports tracker prose into repository
   context.
-- Filing an issue on its own in the other repository an obstacle came from — no
-  clear line says which repositories an agent may write to unasked, and a
-  library's repository is not the user's.
+- Sending an obstacle to the other repository its cause sits in — in practice
+  that was only the repository these skills come from, too narrow a case for a
+  rule every project follows.
 - A `docs/learnings/` folder for what a session learned by getting past an
   obstacle, one file each with an index read before work — it helps only when
   the next session finds, reads, and follows it, and it leaves the cause in
