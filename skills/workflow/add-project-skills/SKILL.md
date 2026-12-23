@@ -1,6 +1,6 @@
 ---
 name: add-project-skills
-description: Install the Toycrane skills from toy-crane/skills that fit the current project, together with their companion custom agents and, beside `add-env-key`, the `secret-env` Claude Code mod. Use when a project has no Toycrane skills yet, when starting a new project, when the user asks to add or set up the Toycrane skills, or when another skill hands over new installation. Adds missing skills only; installed, third-party, and project-local skills stay untouched.
+description: Install the Toycrane skills from toy-crane/skills that fit the current project, together with their companion custom agents, the shared section in the project's agent instructions, and, beside `add-env-key`, the `secret-env` Claude Code mod. Use when a project has no Toycrane skills yet, when starting a new project, when the user asks to add or set up the Toycrane skills, or when another skill hands over new installation. Adds missing skills only; installed, third-party, and project-local skills stay untouched.
 ---
 
 # Add Project Skills
@@ -68,6 +68,24 @@ python3 <temp-dir>/skills/workflow/update-project-skills/scripts/sync_companion_
 When it reports an unowned collision, show every colliding path and ask; rerun
 with `--adopt <approved-agent-name>` only for approved names.
 
+## Write the shared section
+
+A few rules must hold in sessions that invoke no skill, so they live in one
+marked section of the project's agent instructions. Write it on every run,
+including one that installed no skill, with the script from the temporary
+checkout so its text is the current one:
+
+```bash
+python3 <temp-dir>/skills/workflow/add-project-skills/scripts/sync_shared_section.py \
+  --project <project-root>
+```
+
+It writes `AGENTS.md`, and also a `CLAUDE.md` that does not load `AGENTS.md`,
+replaces only the text between its markers, and prints `created`, `updated`, or
+`unchanged` for each file. When it reports a problem instead, it wrote nothing:
+show the file and the problem, leave the file as it is, and continue with the
+rest of this run.
+
 ## Install the secret-env mod with add-env-key
 
 When `add-env-key` is installed after this run and the `claude` CLI is on
@@ -99,6 +117,6 @@ Claude Code. It takes effect in a new Claude Code session.
 
 Report the installed skills, the ones already present, each excluded skill
 with its reason, each collision with the user's decision, the companion agents
-written, and the mod result. Then follow the project's commit policy. If the
+written, what happened to the shared section in each file, and the mod result. Then follow the project's commit policy. If the
 current session does not list a newly installed skill, say that a new session
 picks it up.

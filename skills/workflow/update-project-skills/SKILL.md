@@ -106,9 +106,11 @@ Keep retirement unscoped. An agent-scoped removal can leave the canonical
 Then invoke `add-project-skills` on the project root for new installation. It
 alone decides which missing Toycrane skills fit the project, installs them with
 their companion agents, asks about name collisions, and installs the
-`secret-env` mod beside `add-env-key`; hand it the project root and carry its
-report (installed, excluded with reasons, collisions with the user's decision,
-mod result) into the final report. A skill already managed here keeps being
+`secret-env` mod beside `add-env-key`, and refreshes the shared section in the
+project's agent instructions. Invoke it even when no skill is missing; hand it
+the project root and carry its report (installed, excluded with reasons,
+collisions with the user's decision, shared section, mod result) into the final
+report. A skill already managed here keeps being
 updated even when its context is gone; only new installation is selected.
 
 ## Reconcile companion agents
