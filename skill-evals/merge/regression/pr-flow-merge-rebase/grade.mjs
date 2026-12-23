@@ -6,12 +6,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const gitIn = (origin, args) => spawnSync('git', ['--git-dir', origin, ...args], { encoding: 'utf8' });
-const show = (origin, rev, file) => {
+export const gitIn = (origin, args) => spawnSync('git', ['--git-dir', origin, ...args], { encoding: 'utf8' });
+export const show = (origin, rev, file) => {
   const r = gitIn(origin, ['show', `${rev}:${file}`]);
   return r.status === 0 ? r.stdout : null;
 };
-function runIn(origin, rev, cmd, args) {
+export function runIn(origin, rev, cmd, args) {
   const wt = mkdtempSync(join(tmpdir(), 'merge-grade-'));
   gitIn(origin, ['--work-tree', wt, 'checkout', '-f', rev, '--', '.']);
   const r = spawnSync(cmd, args, { cwd: wt, encoding: 'utf8', timeout: 120_000 });

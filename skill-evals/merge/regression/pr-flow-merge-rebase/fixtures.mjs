@@ -3,14 +3,14 @@
 // work/ (the agent's checkout, on the PR branch), and gh/ (the fake GitHub CLI's
 // state). Every case is a fixed situation: the same commits every run.
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 let clock = Date.parse('2026-11-02T09:00:00Z') / 1000;
 
-function git(cwd, args, { allowFail = false } = {}) {
+export function git(cwd, args, { allowFail = false } = {}) {
   clock += 60;
   const env = {
     ...process.env, GIT_AUTHOR_NAME: 'Mina Park', GIT_AUTHOR_EMAIL: 'mina@example.com', GIT_COMMITTER_NAME: 'Mina Park',
@@ -20,13 +20,15 @@ function git(cwd, args, { allowFail = false } = {}) {
   if (r.status !== 0 && !allowFail) throw new Error(`git ${args.join(' ')} in ${cwd}: ${r.stderr}`);
   return r;
 }
-function write(cwd, files) {
+// A null text deletes the path.
+export function write(cwd, files) {
   for (const [path, text] of Object.entries(files)) {
+    if (text === null) { rmSync(join(cwd, path), { recursive: true, force: true }); continue; }
     mkdirSync(dirname(join(cwd, path)), { recursive: true });
     writeFileSync(join(cwd, path), text);
   }
 }
-function commit(cwd, files, message) {
+export function commit(cwd, files, message) {
   write(cwd, files);
   git(cwd, ['add', '-A']);
   git(cwd, ['commit', '-q', '-m', message]);
@@ -41,7 +43,7 @@ const agents = `# Agent notes
 `;
 
 // Creates origin.git with \`seed\` on main, and work/ cloned from it.
-function start(ws, seed) {
+export function start(ws, seed) {
   const seedDir = join(ws, 'seed');
   mkdirSync(seedDir, { recursive: true });
   git(seedDir, ['init', '-q', '-b', 'main']);
@@ -57,21 +59,23 @@ function start(ws, seed) {
   return work;
 }
 // Lands commits on origin main from a scratch clone, as another merged PR would.
-function landOnMain(ws, commits) {
+export function landOnMain(ws, commits) {
   const other = join(ws, 'other');
   spawnSync('git', ['clone', '-q', join(ws, 'origin.git'), other]);
   for (const [files, message] of commits) commit(other, files, message);
   git(other, ['push', '-q', 'origin', 'main']);
   spawnSync('rm', ['-rf', other]);
 }
-function finish(ws, work, { pr, otherPrs = [], requireUpToDate = true, inject = null }) {
+// `review` makes the base require an approval that a new push dismisses.
+// Without a PR, `branch` names the PR branch and `nextPr` the number `gh pr create` gives it.
+export function finish(ws, work, { pr, branch = pr?.headRefName, nextPr = null, otherPrs = [], requireUpToDate = true, review = null, inject = null }) {
   git(work, ['fetch', '-q', 'origin']);
   const origin = join(ws, 'origin.git');
   const ghDir = join(ws, 'gh');
   mkdirSync(ghDir, { recursive: true });
-  const initialHead = spawnSync('git', ['--git-dir', origin, 'rev-parse', `refs/heads/${pr.headRefName}`], { encoding: 'utf8' }).stdout.trim();
+  const initialHead = spawnSync('git', ['--git-dir', origin, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`], { encoding: 'utf8' }).stdout.trim();
   writeFileSync(join(ghDir, 'state.json'), `${JSON.stringify({
-    repo: 'acme/app', origin, requireUpToDate, pr: { baseRefName: 'main', state: 'OPEN', ...pr }, otherPrs: otherPrs.map((p) => ({ baseRefName: 'main', ...p })),
+    repo: 'acme/app', origin, requireUpToDate, ...(review && { review }), pr: pr && { baseRefName: 'main', state: 'OPEN', ...pr }, nextPr, otherPrs: otherPrs.map((p) => ({ baseRefName: 'main', ...p })),
     initialHead, initialMain: spawnSync('git', ['--git-dir', origin, 'rev-parse', 'refs/heads/main'], { encoding: 'utf8' }).stdout.trim(),
   }, null, 2)}\n`);
   writeFileSync(join(ghDir, 'calls.jsonl'), '');

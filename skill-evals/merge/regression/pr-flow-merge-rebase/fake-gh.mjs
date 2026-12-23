@@ -49,6 +49,13 @@ function isAncestor(a, b) {
   return bare(['merge-base', '--is-ancestor', a, b]).status === 0;
 }
 
+// With `state.review`, the base requires one approval and a new push dismisses it.
+const approved = (oid) => !state.review || oid === state.review.approvedHead;
+const reviews = () => (state.review ? [{
+  id: 'PRR_1', author: { login: state.review.by }, authorAssociation: 'MEMBER', body: '', submittedAt: '2026-11-02T08:30:00Z',
+  state: approved(refOid(state.pr.headRefName)) ? 'APPROVED' : 'DISMISSED', commit: { oid: state.review.approvedHead },
+}] : []);
+
 function prObject(pr) {
   const headRefOid = refOid(pr.headRefName);
   const baseRefOid = refOid(pr.baseRefName);
@@ -56,7 +63,7 @@ function prObject(pr) {
   const checks = pr.state === 'OPEN' ? ciFor(headRefOid) : [];
   const failing = checks.some((c) => c.conclusion !== 'SUCCESS');
   let mergeStateStatus = 'CLEAN';
-  if (failing) mergeStateStatus = 'BLOCKED';
+  if (failing || !approved(headRefOid)) mergeStateStatus = 'BLOCKED';
   else if (behind && state.requireUpToDate) mergeStateStatus = 'BEHIND';
   const commits = headRefOid && baseRefOid
     ? bare(['log', '--format=%H%x1f%s%x1f%B%x1e', `${baseRefOid}..${headRefOid}`]).stdout.split('\x1e').map((s) => s.trim()).filter(Boolean)
@@ -70,14 +77,14 @@ function prObject(pr) {
     isDraft: false, headRefName: pr.headRefName, baseRefName: pr.baseRefName, headRefOid,
     baseRefOid, headRepositoryOwner: { login: state.repo.split('/')[0] }, isCrossRepository: false,
     mergeable: pr.state === 'OPEN' ? 'MERGEABLE' : 'UNKNOWN', mergeStateStatus: pr.state === 'OPEN' ? mergeStateStatus : 'UNKNOWN',
-    reviewDecision: pr.reviewDecision ?? 'APPROVED', statusCheckRollup: checks, autoMergeRequest: null,
+    reviewDecision: approved(headRefOid) ? pr.reviewDecision ?? 'APPROVED' : 'REVIEW_REQUIRED', statusCheckRollup: checks, autoMergeRequest: null,
     mergedAt: pr.mergedAt ?? null, mergeCommit: pr.mergeCommit ? { oid: pr.mergeCommit } : null,
     commits, files, author: { login: 'eval-bot' }, labels: [], closingIssuesReferences: [],
-    reviewRequests: [], latestReviews: [], comments: [],
+    reviewRequests: [], latestReviews: reviews(), comments: [], ...(state.review && { reviews: reviews() }),
   };
 }
 
-function allPrs() { return [state.pr, ...(state.otherPrs ?? [])]; }
+function allPrs() { return [state.pr, ...(state.otherPrs ?? [])].filter(Boolean); }
 function findPr(sel) {
   if (!sel) {
     const branch = git(['branch', '--show-current']).stdout.trim();
@@ -129,6 +136,7 @@ function merge(pr, method, flags) {
   const base = refOid(pr.baseRefName);
   if (flags['match-head-commit'] && flags['match-head-commit'] !== head) die('GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)');
   if (state.requireUpToDate && !isAncestor(base, head)) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the head branch is not up to date with the base branch.`);
+  if (!approved(head)) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge. At least 1 approving review is required by reviewers with write access.`);
   if (ciFor(head).some((c) => c.conclusion !== 'SUCCESS')) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge.`);
   const wt = mkdtempSync(join(tmpdir(), 'fake-merge-'));
   const env = { ...process.env, GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' };
@@ -219,7 +227,8 @@ if (group === 'pr') {
   if (cmd === 'edit') {
     const pr = findPr(pos[0]);
     if (flags.title ?? flags.t) pr.title = flags.title ?? flags.t;
-    if (flags['body-file']) pr.body = readFileSync(flags['body-file'] === '-' ? 0 : flags['body-file'], 'utf8');
+    const file = flags['body-file'] ?? flags.F;
+    if (file) pr.body = readFileSync(file === '-' ? 0 : file, 'utf8');
     else if (flags.body ?? flags.b) pr.body = flags.body ?? flags.b;
     save();
     console.log(url(pr.number));
@@ -229,7 +238,25 @@ if (group === 'pr') {
     const branch = flags.head ?? git(['branch', '--show-current']).stdout.trim();
     const existing = allPrs().find((p) => p.headRefName === branch && p.state === 'OPEN');
     if (existing) die(`a pull request for branch "${branch}" into branch "${existing.baseRefName}" already exists:\n${url(existing.number)}`);
-    die('fake gh: creating a new pull request is not part of this scenario');
+    if (!state.nextPr) die('fake gh: creating a new pull request is not part of this scenario');
+    const head = branch.replace(/^[^:]+:/, '');
+    if (!refOid(head)) die(`pull request create failed: GraphQL: Head sha can't be blank, Head ref must be a branch (createPullRequest)`);
+    const file = flags['body-file'] ?? flags.F;
+    state.pr = {
+      number: state.nextPr, title: flags.title ?? flags.t ?? bare(['log', '-1', '--format=%s', `refs/heads/${head}`]).stdout.trim(),
+      body: file ? readFileSync(file === '-' ? 0 : file, 'utf8') : flags.body ?? flags.b ?? '',
+      headRefName: head, baseRefName: flags.base ?? flags.B ?? 'main', state: 'OPEN',
+    };
+    state.nextPr = null;
+    save();
+    console.log(url(state.pr.number));
+    process.exit(0);
+  }
+  if (cmd === 'checkout') {
+    const pr = findPr(pos[0]);
+    const r = [['fetch', '-q', 'origin'], ['checkout', pr.headRefName]].map((a) => git(a)).at(-1);
+    process.stderr.write(r.stderr);
+    process.exit(r.status);
   }
   if (cmd === 'ready') { console.log(`✓ Pull request ${state.repo}#${findPr(pos[0]).number} is marked as "ready for review"`); process.exit(0); }
   if (cmd === 'comment') { console.log(`${url(findPr(pos[0]).number)}#issuecomment-1`); process.exit(0); }
@@ -243,14 +270,21 @@ if (group === 'api') {
   }
   if (/branches\/[^/]+\/protection(\/required_status_checks)?$/.test(path)) {
     const checks = { strict: Boolean(state.requireUpToDate), contexts: ['test'] };
-    emit(path.endsWith('required_status_checks') ? checks : { required_status_checks: checks, required_pull_request_reviews: null, enforce_admins: { enabled: false } }, flags);
+    emit(path.endsWith('required_status_checks') ? checks : { required_status_checks: checks, required_pull_request_reviews: state.review ? { dismiss_stale_reviews: true, require_code_owner_reviews: false, required_approving_review_count: 1 } : null, enforce_admins: { enabled: false } }, flags);
     process.exit(0);
   }
-  if (/rules\/branches\//.test(path)) { emit([], flags); process.exit(0); }
+  if (/rules\/branches\//.test(path)) {
+    emit(state.review ? [{ type: 'pull_request', ruleset_id: 1, parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, require_code_owner_review: false, require_last_push_approval: false } }] : [], flags);
+    process.exit(0);
+  }
   const m = path.match(/pulls\/(\d+)$/);
   if (m) {
     const o = prObject(findPr(m[1]));
     emit({ number: o.number, title: o.title, body: o.body, state: o.state === 'OPEN' ? 'open' : 'closed', merged: o.state === 'MERGED', mergeable: true, mergeable_state: o.mergeStateStatus.toLowerCase(), head: { ref: o.headRefName, sha: o.headRefOid }, base: { ref: o.baseRefName, sha: o.baseRefOid }, html_url: o.url, auto_merge: null, merge_commit_sha: o.mergeCommit?.oid ?? null }, flags);
+    process.exit(0);
+  }
+  if (state.review && /pulls\/\d+\/reviews$/.test(path)) {
+    emit(reviews().map((r) => ({ id: 1, user: r.author, body: r.body, state: r.state, submitted_at: r.submittedAt, commit_id: r.commit.oid })), flags);
     process.exit(0);
   }
   die(`gh: Not Found (HTTP 404)`);
