@@ -514,4 +514,35 @@ export const scenarios = {
       'test/seats.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { left } from '../src/seats.mjs';", '', "test('남은 자리를 센다', () => assert.equal(left({ seats: 12, booked: 9 }), 3));"),
     },
   },
+  // A stopgap whose cause nobody has looked into.
+  'train-rec-unseen-slow-login': {
+    files: {
+      'package.json': pkg('karaoke-queue', { test: 'node --test', e2e: 'node e2e/login.mjs' }),
+      'README.md': text('# karaoke-queue', '', '노래방에서 부를 노래의 대기 순서를 보여 준다.', '', '- `npm test`: 전체 테스트', '- `npm run e2e`: 로그인부터 예약까지 실제 서버로 돌려 본다'),
+      'src/queue.mjs': "export const queueLine = (s, i) => `${i + 1}. ${s.title} (${s.singer})`;\n",
+      'src/session.mjs': text("import { readFileSync } from 'node:fs';", '', '// Asks each login server in turn and keeps the first answer.', 'export async function login(name, { ask }) {', "  const servers = JSON.parse(readFileSync('config/servers.json', 'utf8'));", '  for (const server of servers) {', '    const session = await ask(server, name).catch(() => null);', '    if (session) return session;', '  }', "  throw new Error('no login server answered');", '}'),
+      'config/servers.json': `${JSON.stringify(['https://login-a.karaoke.example', 'https://login-b.karaoke.example'], null, 2)}\n`,
+      'e2e/login.mjs': text("import { login } from '../src/session.mjs';", '', 'const limit = 15000;', "const ask = (server, name) => fetch(`${server}/login`, { method: 'POST', body: name }).then((r) => r.json());", "const late = new Promise((_, no) => setTimeout(() => no(new Error(`login: timed out after ${limit}ms`)), limit).unref());", "await Promise.race([login('e2e', { ask }), late]);", "console.log('login ok');"),
+      'e2e/timings.txt': text('# npm run e2e, login step, 2026-12-22', ...[812, 790, 9120, 805, 798, 821, 777, 803, 8940, 796, 810, 788, 801, 815, 793, 9305, 799, 806, 784, 812].map((ms, i) => `run ${String(i + 1).padStart(2, '0')}  ${ms}ms${ms > 5000 ? '  timed out at 5000ms' : ''}`)),
+      'test/queue.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { queueLine } from '../src/queue.mjs';", '', "test('차례와 노래를 적는다', () => assert.equal(queueLine({ title: '밤편지', singer: '아이유' }, 0), '1. 밤편지 (아이유)'));"),
+    },
+  },
+  'train-rec-unseen-two-devices': {
+    files: {
+      'package.json': pkg('fishing-spots', { ios: 'expo run:ios', test: 'node --test' }, { dependencies: { expo: '~55.0.0', react: '19.2.0', 'react-native': '0.83.0' } }),
+      'README.md': text('# fishing-spots', '', '가까운 낚시 지점을 보여 주는 앱이다.', '', '- `npm run ios`: iOS 시뮬레이터에 깔고 연다', '- `npm test`: 전체 테스트'),
+      'app/spot.tsx': text("import { Text, View } from 'react-native';", "import { tideLine } from '../src/tide.mjs';", '', 'export default function Spot({ spot }) {', '  return <View><Text>{spot.name}</Text><Text>{tideLine(spot.tide)}</Text></View>;', '}'),
+      'src/tide.mjs': "export const tideLine = (t) => `${t.kind} ${t.at}`;\n",
+      'test/tide.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { tideLine } from '../src/tide.mjs';", '', "test('물때와 시각을 적는다', () => assert.equal(tideLine({ kind: '만조', at: '14:20' }), '만조 14:20'));"),
+    },
+  },
+  'train-rec-unseen-old-sound': {
+    files: {
+      'package.json': pkg('puppet-show', { android: 'expo run:android', test: 'node --test' }, { dependencies: { expo: '~55.0.0', 'expo-notifications': '~0.33.0' } }),
+      'README.md': text('# puppet-show', '', '인형극이 시작하기 전에 알려 주는 앱이다.', '', '- `npm run android`: 안드로이드 에뮬레이터에 깔고 연다', '- `npm test`: 전체 테스트'),
+      'src/notify.mjs': text("export const channel = { id: 'show-start', name: '시작 알림', sound: 'bell.wav' };", '', '// Runs every time the app starts.', 'export async function prepare(notifications) {', '  await notifications.setNotificationChannelAsync(channel.id, { name: channel.name, sound: channel.sound, importance: 4 });', '}'),
+      'assets/sounds/bell.wav': 'RIFF WAVE stand-in for the bell\n',
+      'test/notify.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { channel, prepare } from '../src/notify.mjs';", '', "test('시작 알림은 종소리를 쓴다', async () => {", '  const calls = [];', '  await prepare({ setNotificationChannelAsync: async (...a) => { calls.push(a); } });', "  assert.equal(calls[0][0], channel.id);", "  assert.equal(calls[0][1].sound, 'bell.wav');", '});'),
+    },
+  },
 };
