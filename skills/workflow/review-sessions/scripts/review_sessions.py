@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Read and count what a person did in this machine's Claude Code and Codex sessions.
 
-    review_sessions.py read [PAGE]              the saved answers, then every wording of the last 14 days
-    review_sessions.py search REGEX...          the wordings of the last 90 days that match any of these
+    review_sessions.py read                     the saved answers, then every wording of the last 14 days
+    review_sessions.py search REGEX... [--not REGEX] [--ids]
+                                                the wordings of the last 90 days that match any of these, or
+                                                only their ids, ready for count
     review_sessions.py count IDS[@DATE]...      each group's sessions, period, and projects, after DATE if given
     review_sessions.py answer WHAT ANSWER...    save what the person decided, one line each
     review_sessions.py compare (IDS | --error REGEX) (--split DATE | --skill NAME)
                                                 sessions with it before and after a day, or by the version of
                                                 a skill each session loaded
+
+`read` and `search` say when more pages follow; `--page N` prints one.
 
 A wording is one thing the person typed, one command they called, or the name of one key they entered.
 Wordings that differ only in spacing, punctuation, or case share an id. Counts are of sessions, never of
@@ -35,7 +39,7 @@ NOW = dt.datetime.now().astimezone()
 READ_SINCE = NOW - dt.timedelta(days=14)
 COUNT_SINCE = NOW - dt.timedelta(days=90)
 REPEAT = 3     # sessions
-PAGE = 28_000  # characters; Claude Code cuts the output of a longer command
+PAGE = 28_000  # bytes; past 30,000 Claude Code saves a command's output to a file and shows only its start
 
 # kind: "said" (value: the words), "error", "load" (value: the skill's version), or "active" (a log's first
 # and last moment).
@@ -303,7 +307,7 @@ def projects(events):
     for name in [project for project in found if "/" not in project]:
         for path in [project for project in found if project.endswith("/" + name)][:1]:
             found[path] += found.pop(name)
-    return found.most_common()
+    return sorted(found.items(), key=lambda project: (-project[1], project[0]))
 
 
 def short(path):
@@ -332,6 +336,23 @@ def listing(said, keys, cut):
     return [line(key) for key in sorted(keys, key=lambda key: (-len(sessions(said[key])), said[key][0].time))]
 
 
+def show(lines, page):
+    """Print one page. Every line is on some page, so nothing is left out without a word."""
+    pages, size = [[]], 0
+    for line in lines:
+        length = len(line.encode("utf-8", "replace")) + 1
+        if size + length > PAGE:
+            pages.append([])
+            size = 0
+        pages[-1].append(line)
+        size += length
+    if not 0 < page <= len(pages):
+        sys.exit(f"There is no page {page}: the last one is {len(pages)}.")
+    print("\n".join(pages[page - 1]))
+    if page < len(pages):
+        print(f"\nPage {page} of {len(pages)}. The same command with --page {page + 1} goes on.")
+
+
 def read(args):
     events, logs = load()
     said = wordings(events)
@@ -339,24 +360,14 @@ def read(args):
         print(f"{logs} session logs hold no typed words this script recognizes. The log format may have changed: "
               "report that, not that nothing repeats.")
         return
+    try:
+        with open(ANSWERS, encoding="utf-8") as saved:
+            answers = ["Answers so far, as date | what | answer:", *saved.read().splitlines()]
+    except FileNotFoundError:
+        answers = ["No answers so far."]
     recent = [key for key, uses in said.items() if uses[-1].time >= READ_SINCE]
-    pages, size = [[]], 0
-    for line in listing(said, recent, lambda words: words if len(words) <= 1000 else words[:1000] + "…"):
-        size += len(line) + 1
-        if size > PAGE:
-            pages.append([])
-            size = len(line) + 1
-        pages[-1].append(line)
-    if args.page == 1:
-        try:
-            with open(ANSWERS, encoding="utf-8") as saved:
-                print("Answers so far, as date | what | answer:\n" + saved.read().strip() + "\n")
-        except FileNotFoundError:
-            print("No answers so far.\n")
-    print(f"Everything the person did in the last 14 days, {len(recent)} wordings. {LINES}")
-    print("\n".join(pages[args.page - 1]) if 0 < args.page <= len(pages) else "No such page.")
-    if args.page < len(pages):
-        print(f"\nPage {args.page} of {len(pages)}. Go on with: read {args.page + 1}")
+    show([*answers, "", f"Everything the person did in the last 14 days, {len(recent)} wordings. {LINES}",
+          *listing(said, recent, lambda words: words if len(words) <= 1000 else words[:1000] + "…")], args.page)
 
 
 def search(args):
@@ -372,18 +383,15 @@ def search(args):
         return None
 
     def cut(words):
-        start = max(0, find(words) - 60)
-        return ("…" if start else "") + words[start:start + 200] + ("…" if len(words) > start + 200 else "")
+        start = max(0, find(words) - 40)
+        return ("…" if start else "") + words[start:start + 120] + ("…" if len(words) > start + 120 else "")
 
-    lines = listing(said, [key for key, uses in said.items() if find(uses[-1].value) is not None], cut)
-    print(f"{len(lines)} wordings of the last 90 days match. {LINES}")
-    size = 0
-    for shown, line in enumerate(lines):
-        size += len(line) + 1
-        if size > PAGE:
-            print(f"\n{len(lines) - shown} more did not fit. Search more narrowly, or call a count made from this an estimate.")
-            return
-        print(line)
+    found = [key for key, uses in said.items() if find(uses[-1].value) is not None
+             and not (args.without and re.search(args.without, uses[-1].value, re.I))]
+    if args.ids:
+        print(",".join(found))
+        return
+    show([f"{len(found)} wordings of the last 90 days match. {LINES}", *listing(said, found, cut)], args.page)
 
 
 def count(args):
@@ -401,6 +409,8 @@ def count(args):
             outside = len(sessions(uses) - sessions(filter(in_project, uses)))
             line += f", {period(uses)}, {len(where)} project{'s' * (len(where) != 1)}" + (f" ({named})" if where else "")
             line += (f" and {outside} outside any project" if outside else "") + f", {len(recent)} in the last 14 days"
+            words = Counter(words for _, words in sorted({(event.session, event.value) for event in uses})).most_common(1)[0][0]
+            line += f', most often "{words[:60]}{"…" * (len(words) > 60)}"'
         if len(sessions(uses)) < REPEAT:
             print(line + f": fewer than {REPEAT}, no repeat")
         else:
@@ -454,8 +464,12 @@ def main():
     sys.stdout.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("read").add_argument("page", nargs="?", type=int, default=1)
-    commands.add_parser("search").add_argument("patterns", nargs="+", metavar="REGEX")
+    for name in ("read", "search"):
+        commands.add_parser(name).add_argument("--page", type=int, default=1)
+    searched = commands.choices["search"]
+    searched.add_argument("patterns", nargs="+", metavar="REGEX")
+    searched.add_argument("--not", dest="without", metavar="REGEX")
+    searched.add_argument("--ids", action="store_true")
     commands.add_parser("count").add_argument("groups", nargs="+", metavar="IDS[@DATE]")
     commands.add_parser("answer").add_argument("pairs", nargs="+", metavar="WHAT ANSWER")
     compared = commands.add_parser("compare")

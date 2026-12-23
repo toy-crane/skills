@@ -147,17 +147,26 @@ class ReviewSessions(unittest.TestCase):
                          {"화면 보여줘!": [1, 2], "바뀐 화면을 띄워 봐": [0, 1]})
         self.assertEqual(set(self.wordings("search", "띄워", "보여")), {"화면 보여줘!", "바뀐 화면을 띄워 봐"})
 
-    def test_pages_a_long_record_and_says_when_a_search_is_cut(self):
+    def test_pages_whatever_is_longer_than_a_command_may_print(self):
         self.claude(1, *[f"{n}번째 부탁입니다. " + "길게 적습니다. " * 60 for n in range(150)])
-        pages = [self.run_script("read", str(page)) for page in (1, 2, 3)]
-        self.assertIn("read 2", pages[0])
-        self.assertTrue(all(len(page) < 30_000 for page in pages))
-        seen = [set(re.findall(r"^[0-9a-f]{8} \d+/\d+ (\d+)번째", page, re.M)) for page in pages]
-        self.assertEqual(sum(map(len, seen)), len(set.union(*seen)))
-        found = self.run_script("search", "부탁")
-        shown = len(re.findall(r"번째 부탁", found))
-        self.assertGreater(shown, 0)
-        self.assertIn(f"{150 - shown} more", found)
+        self.write(".review-sessions/answers.md", "".join(f"2026-01-01 | {n}번째 답 | 고치기\n" for n in range(900)))
+        for command, lines in ((["read"], r"\| (\d+)번째 답"), (["read"], r"^[0-9a-f]{8} \d+/\d+ (\d+)번째"), (["search", "부탁"], r"^[0-9a-f]{8} \d+/\d+ (\d+)번째")):
+            pages = [self.run_script(*command)]
+            while f"--page {len(pages) + 1}" in pages[-1]:
+                pages.append(self.run_script(*command, "--page", str(len(pages) + 1)))
+            self.assertGreater(len(pages), 1)
+            self.assertEqual([len(page.encode()) for page in pages if len(page.encode()) > 30_000], [])  # bytes, not characters
+            seen = [int(n) for n in re.findall(lines, "".join(pages), re.M)]
+            self.assertEqual(sorted(seen), list(range(len(seen))))
+            self.assertIn(len(seen), (150, 900))
+
+    def test_gives_the_ids_of_every_match_for_a_group_too_large_to_pick_by_hand(self):
+        for ago in (1, 2, 3):
+            self.claude(ago, *[f"{n}번째 수박을 세어줘" for n in range(ago * 400, ago * 400 + 400)], "수박 말고 다른 것")
+        self.claude(4, "수박 말고 다른 것")
+        ids = self.run_script("search", "수박", "--not", "말고", "--ids").strip()
+        self.assertEqual(len(ids.split(",")), 1200)
+        self.assertIn("1. 3 sessions", self.run_script("count", ids))
 
     def test_says_so_when_no_typed_words_are_recognized(self):
         self.write(".claude/projects/-x/a.jsonl", '{"type":"person","words":"새 형식"}\nnot json "kind":"human"\n')
@@ -175,6 +184,7 @@ class ReviewSessions(unittest.TestCase):
         self.claude(50, "포도 몇 개야", cwd=str(self.home / "code/farm"))
         counted = self.run_script("count", self.ids("포도"))
         self.assertRegex(counted, rf"^1\. 4 sessions, {day(50)} to {day(3)}, 2 projects")
+        self.assertIn('most often "포도를 세어줘"', counted)
 
     def test_counts_a_session_without_a_project_folder_under_no_project(self):
         for cwd in ("/Users/dana/code/shop", "/private/tmp/try", "/Users/dana/Library/Application Support/Claude/scratch-workspaces/1/2/scratch-a",
