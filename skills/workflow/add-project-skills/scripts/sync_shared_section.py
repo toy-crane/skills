@@ -23,7 +23,7 @@ from pathlib import Path
 TEMPLATE = Path(__file__).resolve().parents[1] / "templates" / "shared-section.md"
 START = "<!-- toycrane-skills:start -->"
 END = "<!-- toycrane-skills:end -->"
-CODE = re.compile(r"^(`{3,}|~{3,}).*?^\1|`[^`\n]*`", re.DOTALL | re.MULTILINE)
+CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1|`[^`\n]*`", re.DOTALL | re.MULTILINE)
 IMPORT = re.compile(r"(?<!\S)@(\S+)")
 
 

@@ -146,11 +146,17 @@ class SyncSharedSectionTest(unittest.TestCase):
         self.assertEqual(self.sync(), {"files": {"AGENTS.md": "unchanged"}})
 
     def test_markers_shown_in_a_code_block_are_not_a_boundary(self) -> None:
-        shown = f"# Docs\n\n```md\n{START}\n- sample\n{END}\n```\n"
-        self.write("AGENTS.md", shown)
-        self.assertEqual(self.sync(), {"files": {"AGENTS.md": "created"}})
-        self.assertEqual(self.read("AGENTS.md"), shown + "\n" + SECTION)
-        self.assertEqual(self.sync(), {"files": {"AGENTS.md": "unchanged"}})
+        blocks = {
+            "fence": f"```md\n{START}\n- sample\n{END}\n```\n",
+            "indented fence": f"   ```md\n{START}\n- sample\n{END}\n   ```\n",
+            "fence in a list": f"- Example:\n\n    ```md\n    {START}\n    - sample\n    {END}\n    ```\n",
+        }
+        for name, shown in blocks.items():
+            with self.subTest(name):
+                self.write("AGENTS.md", shown)
+                self.assertEqual(self.sync(), {"files": {"AGENTS.md": "created"}})
+                self.assertEqual(self.read("AGENTS.md"), shown + "\n" + SECTION)
+                self.assertEqual(self.sync(), {"files": {"AGENTS.md": "unchanged"}})
 
     def test_markers_quoted_in_prose_are_not_a_boundary(self) -> None:
         self.write("AGENTS.md", f"The `{START}` marker opens it.\n")
