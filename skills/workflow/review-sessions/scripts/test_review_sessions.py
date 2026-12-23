@@ -249,13 +249,13 @@ class ReviewSessions(unittest.TestCase):
                   "010-1234-5678", "01012345678", "+82 10-1234-5678", "821012345678", "0123456789abcdef0123456789abcdef", "s3cr3tpw",
                   "abcdef123456", "sk_live_abcdefgh12345678", "pa55word1", "02 123 4567", "415 555 2671",
                   "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz", "re_AbCdEfGh_IjKlMnOpQrStUvWx", "QwErTyUiOpAs",
-                  "horse battery staple", "window seven"]
+                  "horse battery staple", "window seven", "02)345-6789"]
         self.claude(
             1, f"키는 {hidden[0]} 이야", f"깃허브는 {hidden[1]}", f"DB_PASSWORD={hidden[2]} 넣어줘", f"{hidden[3]}으로 메일 보내줘",
             f"{hidden[4]}로 문자", f"{hidden[5]} 저장", f"{hidden[6]} 로 전화", f"연락처 {hidden[7]}", f"해시 {hidden[8]}", f"비밀번호는 {hidden[9]} 이야",
             f"deploy --token {hidden[10]}", f"{hidden[11]} 로 결제", f"비밀번호 {hidden[12]} 로 로그인", f"{hidden[13]} 로 전화", f"call {hidden[14]}",
             f"새 토큰 {hidden[15]}", f"메일 키 {hidden[16]}", f"deploy --api-key {hidden[17]}",
-            f'deploy --password "correct {hidden[18]}"', f"비밀번호는 'tulip {hidden[19]}' 이야",
+            f'deploy --password "correct {hidden[18]}"', f"비밀번호는 'tulip {hidden[19]}' 이야", f"{hidden[20]} 로 전화",
             typed(f"<command-name>/login</command-name>\n<command-args>{hidden[3]}</command-args>"))
         shown = self.run_script("read") + self.run_script("search", ".")
         self.run_script("answer", f"{hidden[3]} 으로 메일 보내기", f"API_KEY={hidden[0]} 로 고치기")

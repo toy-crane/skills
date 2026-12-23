@@ -55,7 +55,7 @@ MASKS = [(re.compile(pattern, re.A), hidden) for pattern, hidden in (
     (r"\b(?:gh[pousr]_|xox[abp]-|lin_api_|[sr]k_(?:live|test)_|(?:sk-|re_)(?=[\w-]*[\dA-Z]))[\w-]{8,}|\bA[KS]IA[0-9A-Z]{16}\b|[0-9a-f]{32,}", "<secret>"),
     (r"(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[a-z])(?=[\w-]*[A-Z])[\w-]{20,}", "<secret>"),
     (r"\+(?=(?:[ ().-]{0,2}\d){9})[\d ().-]*\d|(?<!\d)(?:0|82)1[016789][ -]?\d{3,4}[ -]?\d{4}(?!\d)", "<phone>"),
-    (r"(?<![\d-])(?:\(\d{2,4}\) ?|\d{2,4}[ .-])\d{3,4}[ .-]\d{4}(?![\d-])", "<phone>"),
+    (r"(?<![\d-])\(?\d{2,4}(?:\) ?|[ .-])\d{3,4}[ .-]\d{4}(?![\d-])", "<phone>"),
 )]
 KEY_NAME = re.compile(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\W{0,3}<secret>")
 HOST_BLOCK = re.compile(r"<([a-z][a-z0-9]*(?:[-_][a-z0-9]+)+)\b[^>]*>.*?</\1\b[^>]*>", re.S)
