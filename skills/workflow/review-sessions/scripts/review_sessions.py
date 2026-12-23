@@ -49,8 +49,8 @@ MASKS = [(re.compile(pattern, re.A), hidden) for pattern, hidden in (
     (r"(://[^/\s:@]{1,64}:)[^@\s]{1,200}@", r"\1<secret>@"),
     (r"[\w.+-]{1,64}@[\w-]+(?:\.[\w-]+)+", "<email>"),
     (r"(?i)([\w.-]{0,40}(?:key|token|secret|password|passwd|credential)[\w.-]{0,40}[\"']?\s*[=:]\s*)(?:\"[^\"]*\"|'[^']*'|[!-~]+)", r"\1<secret>"),
-    (r"((?:비밀번호|비번|암호)\s*(?:는|은|:|=)\s*)[!-~]{4,}", r"\1<secret>"),
-    (r"(?i)(--[\w-]{0,40}(?:key|token|secret|password)\s+|(?:비밀번호|비번|암호|password|passwd)\s+(?:is\s+)?(?=[!-~]*\d))[!-~]{4,}", r"\1<secret>"),
+    (r"(?i)(--[\w-]{0,40}(?:key|token|secret|password)\s+|(?:비밀번호|비번|암호)\s*(?:는|은|:|=)\s*|(?:비밀번호|비번|암호|password|passwd)\s+(?:is\s+)?(?=[!-~]*\d))"
+     r"(?:\"[ -~]+?\"|'[ -~]+?'|[!-~]{4,})", r"\1<secret>"),
     (r"(?i)\b(bearer\s+)[\w.~+/=-]{8,}", r"\1<secret>"),
     (r"\b(?:gh[pousr]_|xox[abp]-|lin_api_|[sr]k_(?:live|test)_|(?:sk-|re_)(?=[\w-]*[\dA-Z]))[\w-]{8,}|\bA[KS]IA[0-9A-Z]{16}\b|[0-9a-f]{32,}", "<secret>"),
     (r"(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[a-z])(?=[\w-]*[A-Z])[\w-]{20,}", "<secret>"),
