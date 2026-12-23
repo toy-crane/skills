@@ -33,7 +33,8 @@ Acceptance criterion 4 of `docs/specs/eval-graduation/spec.md` was left unproven
 reported incomplete; criteria 1, 2, 3, and 6 were verified by reading the changed text,
 running `claude plugin validate . --strict`, and exercising the changed rules in three
 disposable workspaces. The 9 cases that criterion needs were written and committed, so
-a later runner can score them.
+a later runner can score them. Criteria 1 and 2 of `docs/specs/eval-result-reuse/spec.md`
+were left unscored for the same reason, with their cases committed beside the others.
 
 **Proposed next step**: Build the runner this repository owns, as
 `scripts/run-claude-trigger-evals.sh` already does for routing. Its entry point is a
