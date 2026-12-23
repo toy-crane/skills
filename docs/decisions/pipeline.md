@@ -352,11 +352,14 @@
   actually behaves and confirms it in the project. The spec records what was
   checked, what fell short, and the upstream change that would reopen the
   decision.
-- When execution applies a workaround whose root cause stays open, or observes
-  an out-of-scope defect with evidence, it records a follow-up at the moment of
-  discovery through `project-knowledge`. `implement` and each
-  runtime-verification skill carry this routing; `project-knowledge` owns the
-  criteria and format. A recorded
+- When execution applies a workaround whose root cause stays open, observes an
+  out-of-scope defect with evidence, or gets past an obstacle whose cause in
+  the repository would stop the next session, it records a follow-up at the
+  moment of discovery through `project-knowledge`. A cause that the current
+  work's scope allows removing is removed there instead. `implement` and each
+  runtime-verification skill carry this routing, and the shared section
+  ([skill-design](skill-design.md)) carries it for a session that invokes no
+  skill; `project-knowledge` owns the criteria and format. A recorded
   follow-up is a valid `shape-idea` input or a direct fix seed for a later
   session. `project-knowledge` routes each item by who moves next: a defect an
   agent can reproduce and fix against settled behavior goes to
@@ -364,6 +367,9 @@
   wait for time becomes a tracker issue when an `## Issue tracker` section
   exists, dated through the convention's `Due date` method, and falls back to
   a follow-up file with a reported reason when it does not.
+- A session with no person present publishes every follow-up file it wrote in a
+  pull request before it ends. Its checkout may not outlive it, so an
+  unpublished file is as lost as a remark in the closing message.
 - `setup-issue-tracker` keeps the always-loaded tracker section focused on
   purpose, explicit user authority to resume active work, and PR-linked closure.
   It routes issue work to `docs/issue-tracker.md`, which holds repository-specific
