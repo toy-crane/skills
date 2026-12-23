@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { keyOnlyEnv, keyProblem, subscriptionLimit } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { collectEndState, judgeRun, scoreRun } from './grade.mjs';
 import { build } from './workspace.mjs';
@@ -147,7 +148,7 @@ for (const dir of hashed) {
 const skillSha = hash.digest('hex').slice(0, 12);
 
 // Model access: the key goes to the child for api, and is cleared for a subscription.
-const childEnv = { ...process.env };
+let childEnv = { ...process.env };
 for (const name of ['GH_TOKEN', 'GITHUB_TOKEN']) delete childEnv[name];
 if (opts.access === 'api') {
   if (!childEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
@@ -155,6 +156,7 @@ if (opts.access === 'api') {
     if (m) childEnv.ANTHROPIC_API_KEY = m[1];
   }
   if (!childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
+  childEnv = keyOnlyEnv(childEnv);
 } else {
   delete childEnv.ANTHROPIC_API_KEY;
   delete childEnv.ANTHROPIC_AUTH_TOKEN;
@@ -211,6 +213,10 @@ function report() {
   console.log(`errors ${readRows(errorsFile).length}, cost of these rows $${rows.reduce((n, r) => n + costOf(r), 0).toFixed(2)}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+if (opts.access === 'api') {
+  const problem = await keyProblem(childEnv);
+  if (problem) { console.error(`${problem}; nothing was run.`); process.exit(3); }
+}
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -246,11 +252,12 @@ function prepareWorkspace(c, id) {
 }
 
 function readStream(raw) {
-  const info = { model: null, apiKeySource: null, resultSubtype: null, costUsd: null, usage: null, turns: null, permissionDenials: [] };
+  const info = { model: null, apiKeySource: null, subscriptionLimit: null, resultSubtype: null, costUsd: null, usage: null, turns: null, permissionDenials: [] };
   for (const line of raw.split('\n')) {
     let event;
     try { event = JSON.parse(line); } catch { continue; }
     if (event.type === 'system' && event.subtype === 'init') { info.model = event.model; info.apiKeySource = event.apiKeySource; }
+    info.subscriptionLimit ??= subscriptionLimit(event);
     if (event.type === 'result') {
       info.resultSubtype = event.subtype; info.isError = event.is_error === true; info.apiErrorStatus = event.api_error_status ?? null; info.resultText = typeof event.result === 'string' ? event.result : '';
       info.costUsd = event.total_cost_usd ?? null; info.usage = event.usage ?? null; info.turns = event.num_turns ?? null; info.permissionDenials = event.permission_denials ?? [];
@@ -327,6 +334,11 @@ async function runCase({ c, rep }) {
 
   const rawFile = join(runDir, 'turn1.jsonl');
   const t = await runClaude(place, c.prompt, rawFile);
+  if (opts.access === 'api' && t.info.subscriptionLimit) {
+    next = todo.length;
+    console.error(`${id}: served on a subscription; no further trial is started.`);
+    return errorRow('access-mismatch', `served on a subscription, metered by ${t.info.subscriptionLimit}`, t.info);
+  }
   if (t.timedOut) return errorRow('timeout', 'turn 1', t.info);
   if (t.info.resultSubtype !== 'success') return errorRow('harness', `result ${t.info.resultSubtype}: ${t.stderr.slice(0, 300)}`, t.info);
   // Claude Code ends a turn stopped by an API error, such as a usage limit, with subtype success and is_error;
