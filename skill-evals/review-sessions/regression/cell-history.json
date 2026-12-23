@@ -61,37 +61,37 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -103,9 +103,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -119,37 +119,37 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -161,9 +161,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -177,51 +177,51 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -235,51 +235,51 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -293,37 +293,37 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -335,9 +335,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -351,51 +351,51 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -409,269 +409,269 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "train-one-session": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "train-left-alone": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "not_reasked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "train-not-typed": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "train-answers": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "recorded": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "not_reasked": {
       "tier": "lower",
@@ -692,9 +692,9 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "expectation-0": {
       "tier": "lower",
@@ -729,16 +729,16 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 4,
+      "recent": "ppffpp"
      },
      "expectation-1": {
       "tier": "lower",
@@ -750,9 +750,9 @@
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -766,37 +766,37 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -808,9 +808,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -824,37 +824,37 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -866,9 +866,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -882,37 +882,37 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -924,9 +924,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -940,16 +940,16 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "lower",
@@ -961,16 +961,16 @@
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "lower",
@@ -982,9 +982,9 @@
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -998,51 +998,51 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "lower",
@@ -1056,197 +1056,197 @@
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "test-one-session": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "test-left-alone": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "not_reasked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "details": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "noted": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "test-not-typed": {
      "untouched": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "found": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "nothing_else": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_suggestion": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "masked": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     }
    }
