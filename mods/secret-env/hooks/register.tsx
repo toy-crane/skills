@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface as Engine, Register, RenderChildren } from 'claude-code'
 
 import type { Form, ManagedKey, Saved } from '../types'
-import { encodeValue, readValue, removeKey, upsertKey } from './dotenv'
+import { encodeDevVar, encodeValue, readValue, removeKey, upsertKey } from './dotenv'
 import { normalizePath } from './paths'
 import { MIN_LENGTH, scrub } from './scrub'
 
@@ -13,6 +13,7 @@ const PANE_COLUMNS = 44
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
 // .dev.vars and .dev.vars.<environment> are the names Wrangler reads for Cloudflare Workers.
 const ENV_FILE = /^(?!\/)(?!.*(^|\/)\.\.(\/|$))(.*\/)?(\.env[^/]*|\.dev\.vars(\.[^/]+)?)$/
+const DEV_VARS = /(^|\/)\.dev\.vars[^/]*$/
 
 const formAtom = atom({ plugin: 'secret-env', key: 'form' } as const, null as Form | null)
 const savedAtom = atom({ plugin: 'secret-env', key: 'saved' } as const, null as Saved | null)
@@ -56,8 +57,8 @@ async function loadSecrets($: Engine) {
       continue
     }
     const value = readValue(text, key.name)
-    // The file may spell the value quoted and escaped; hide that spelling as well.
-    if (value !== undefined) values.push(value, encodeValue(value))
+    // The file may spell the value quoted and escaped, or with only its line breaks escaped; hide those too.
+    if (value !== undefined) values.push(value, encodeValue(value), value.replace(/\n/g, '\\n'))
   }
   secrets = values
   unreadable = [...failed]
@@ -110,9 +111,12 @@ async function addToGitignore($: Engine, file: string) {
 }
 
 async function writeKey($: Engine, form: Form, value: string) {
-  if (form.isUnignored) await addToGitignore($, form.file)
   const path = `${root}/${form.file}`
-  await $.fs.write(path, upsertKey(await readForEdit($, path), form.name, value))
+  const encode = DEV_VARS.test(form.file) ? encodeDevVar : encodeValue
+  // Before .gitignore changes, so a value the file cannot hold leaves both files as they were.
+  const text = upsertKey(await readForEdit($, path), form.name, value, encode)
+  if (form.isUnignored) await addToGitignore($, form.file)
+  await $.fs.write(path, text)
   await setKeys($, [
     ...keys.filter(key => keyId(key) !== keyId(form)),
     { name: form.name, file: form.file, savedAt: await $.clock.now() },

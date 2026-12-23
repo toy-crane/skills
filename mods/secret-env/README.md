@@ -41,6 +41,9 @@ claude plugin disable secret-env@toycrane --scope local
 - The file is a `.env` file such as `.env.local`, or `.dev.vars` or
   `.dev.vars.<environment>`, in the project or one of its folders. Any other
   name and any path outside the project is refused.
+- Wrangler does not undo escapes in `.dev.vars`, so a value goes there as it
+  is, inside a quote it does not contain. When it mixes quotes or line breaks
+  so that no quote fits, the pane refuses it and changes no file.
 - `/secret-env` opens the list of keys this project manages. Add a key, or
   delete one, which removes its line from the file.
 - When the file is not covered by `.gitignore`, the pane warns you and offers

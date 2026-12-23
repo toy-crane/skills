@@ -154,6 +154,58 @@ test("Cloudflare Workers' .dev.vars files are accepted, per environment and in a
   }
 })
 
+// Wrangler parses .dev.vars with dotenv: it strips the quotes and undoes no escape but \n and \r in double quotes.
+test('a value saved to .dev.vars is written unescaped, so Wrangler reads it whole, and stays hidden', async ($, on) => {
+  const w = world(on, { ignored: ['.dev.vars'] })
+  let stdout = ''
+  on('tool.call', { tool: 'Bash' }, () => ({ result: { stdout, stderr: '', interrupted: false } }))
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  for (const [value, spelled] of [
+    ['pa$$word "x"', `'pa$$word "x"'`],
+    ["it's $5 now", `"it's $5 now"`],
+    [`it's "5" now`, '`it\'s "5" now`'],
+    [String.raw`it's C:\new`, '`it\'s C:\\new`'],
+    ['-----BEGIN KEY-----\nMII$v\n-----END KEY-----', String.raw`"-----BEGIN KEY-----\nMII$v\n-----END KEY-----"`],
+  ] as const) {
+    const before = w.opened.length
+    const asked = $.tool.call({ ...REQUEST, file: '.dev.vars' })
+    await until(() => w.opened.length > before)
+    const ui = await $.ui.mount(PANE)
+    await ui.input({ key: 'value', text: value, kind: 'change' })
+    await ui.press({ key: 'save' })
+    await asked
+    await ui.unmount()
+
+    const text = w.files.get(`${ROOT}/.dev.vars`)
+    expect(text).toBe(`STRIPE_SECRET_KEY=${spelled}\n`)
+
+    // Once as the file spells it, once as the Worker would print it.
+    stdout = `${text}key=${value}`
+    const ran = await $.tool.call({ tool: 'Bash', command: 'cat .dev.vars && npm run dev' })
+    const quote = spelled[0]
+    expect((ran.result as { stdout: string }).stdout).toBe(`STRIPE_SECRET_KEY=${quote}[hidden]${quote}\nkey=[hidden]`)
+  }
+})
+
+test('a value no quote in .dev.vars can hold is not saved, and the pane says why', async ($, on) => {
+  const w = world(on, { files: { '.gitignore': 'node_modules\n' }, ignored: [] })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const asked = $.tool.call({ ...REQUEST, file: '.dev.vars' })
+  await until(() => w.opened.includes('secret-env'))
+  const ui = await $.ui.mount(PANE)
+  await ui.input({ key: 'value', text: 'mix\'of"every`quote', kind: 'change' })
+  await ui.press({ key: 'save' })
+
+  expect(w.files.get(`${ROOT}/.dev.vars`)).toBe(undefined)
+  expect(w.files.get(`${ROOT}/.gitignore`)).toBe('node_modules\n')
+  expect(await ui.find({ type: 'Text', text: /\.dev\.vars에 저장하지 못했습니다\. .*Wrangler/ })).toBeDefined()
+  await ui.press({ key: 'cancel' })
+  await asked
+  await ui.unmount()
+})
+
 test('a .dev.vars path outside the project and a name Wrangler does not read are refused', async ($, on) => {
   const w = world(on)
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })

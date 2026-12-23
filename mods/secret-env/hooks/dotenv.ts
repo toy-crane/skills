@@ -7,11 +7,24 @@ function keyOf(line: string): string | undefined {
   return KEY_LINE.exec(line)?.[1]
 }
 
-// How a value is spelled on its line: bare when it can be, else double-quoted.
+// How a value is spelled on its line in a .env file: bare when it can be, else double-quoted.
 export function encodeValue(value: string): string {
   if (BARE.test(value)) return value
   // $ and backticks are escaped too, so sourcing the file keeps the value literal.
   return `"${value.replace(/[\\"$`]/g, ch => `\\${ch}`).replace(/\n/g, '\\n')}"`
+}
+
+// The same in a .dev.vars file. Wrangler undoes no escape there but \n and \r in double quotes,
+// so the value goes in as it is, inside a quote it does not contain.
+export function encodeDevVar(value: string): string {
+  if (BARE.test(value)) return value
+  const quote = ["'", '"', '`'].find(
+    one => !value.includes(one) && !(one === '"' ? /[\\\r]/ : /[\r\n]/).test(value),
+  )
+  if (quote === undefined) {
+    throw new Error('이 값은 따옴표나 줄바꿈이 섞여 있어, Wrangler가 그대로 읽을 수 있는 형태로 적을 수 없습니다.')
+  }
+  return `${quote}${value.replace(/\n/g, '\\n')}${quote}`
 }
 
 function decodeValue(raw: string): string {
@@ -30,15 +43,16 @@ function decodeValue(raw: string): string {
     }
     return out
   }
-  if (text.startsWith("'")) {
-    const end = text.indexOf("'", 1)
+  const quote = text[0]
+  if (quote === "'" || quote === '`') {
+    const end = text.indexOf(quote, 1)
     return text.slice(1, end < 0 ? undefined : end)
   }
   return text.replace(/\s+#.*$/, '')
 }
 
-export function upsertKey(text: string, name: string, value: string): string {
-  const line = `${name}=${encodeValue(value)}`
+export function upsertKey(text: string, name: string, value: string, encode = encodeValue): string {
+  const line = `${name}=${encode(value)}`
   const lines = text.split('\n')
   const at = lines.findIndex(one => keyOf(one) === name)
   if (at >= 0) {
