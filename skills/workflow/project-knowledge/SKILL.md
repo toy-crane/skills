@@ -1,6 +1,6 @@
 ---
 name: project-knowledge
-description: "Maintain a project's canonical terms and settled decisions that future work should reuse, and record follow-ups a session discovers but does not resolve. Use when project-specific terms are being clarified, when a choice that may constrain future work is being considered or settles, including during planning, or when a session applies a temporary workaround whose root cause stays open or observes an out-of-scope defect with evidence. Do not use for simple definitions, routine implementation details, or carrying out an already-settled decision."
+description: "Maintain a project's canonical terms and settled decisions that future work should reuse, and record follow-ups a session discovers but does not resolve. Use when project-specific terms are being clarified, when a choice that may constrain future work is being considered or settles, including during planning, or when a session applies a temporary workaround whose root cause stays open, gets past an obstacle whose cause stays in the repository, or observes an out-of-scope defect with evidence. Do not use for simple definitions, routine implementation details, carrying out an already-settled decision, or an obstacle whose cause is already gone."
 ---
 
 # Project Knowledge
@@ -89,14 +89,50 @@ with no screen contract has no `DESIGN.md`.
 
 ## Record follow-ups
 
-Record a follow-up when a workaround applied in this session is temporary and
-its root cause stays open, or when an out-of-scope defect or suspected cause is
-observed with evidence. Work that closed inside the session, a guess without
-evidence, and a defect already fixed in the current change do not qualify.
+Record a follow-up when one of these holds:
+
+- A workaround applied in this session is temporary and its root cause stays
+  open.
+- An out-of-scope defect or suspected cause is observed with evidence.
+- The session got past an obstacle whose cause is still in the repository, so
+  the next session under the same conditions stops at the same place. The
+  cause may sit in code, scripts, configuration, tests, skills, or agent
+  instructions.
+
+Getting past an obstacle does not close it; removing its cause does. While the
+work that met it is still open and its scope covers the cause, remove the cause
+now and record nothing. Otherwise the record is the only change you make: once
+that work has merged, or when its scope leaves the cause out, a fix slipped in
+here reaches no review. A cause already removed in the current change, a slip
+that says nothing about the repository, such as a mistyped command, and a guess
+without evidence do not qualify. Judge the obstacle itself, not the kind of
+mistake behind it: once the change has corrected what stopped the session,
+nothing stays, even when a later change could make a similar mistake unnoticed.
+
+For an obstacle, the proposed next step is one change to the repository after
+which no later session stops there. Take the first of these that can work:
+remove the cause, block the mistake, say it where the mistake happens, write it
+down in prose. Being careful, checking first, an option to remember, or a date
+moved forward is none of these. Take prose only when the item can say why none
+of the others works.
+
+Name that one change even when someone else owns the files or may prefer
+another. They decide when they review its pull request; a step that asks them
+first, or offers a choice, leaves the next session stopping in the same place.
+
+When the cause sits outside the project, such as in a library, name what the
+project can change to avoid it, such as a pinned version, a setting, or a check.
+When nobody has looked into the cause yet, name the change you expect to work
+and what to confirm before making it; an unseen cause is no reason to settle for
+prose or to record nothing. When there is still no change to the repository to
+name, as after an outage elsewhere, record nothing and mention the obstacle only
+in your report.
 
 Record each qualifying item at the moment of discovery, and choose where by who
 must move next. An item must let a later session act without this
 conversation. Reporting the discovery in conversation does not preserve it.
+When an open item already describes the symptom, add this session's evidence to
+that item instead of writing another.
 
 - An agent can reproduce and fix it alone because the correct behavior is
   already settled: write it to its own `docs/follow-ups/<slug>.md` using the
@@ -114,6 +150,14 @@ conversation. Reporting the discovery in conversation does not preserve it.
 - Without that section, or when its tool or its `Due date` method is
   unavailable, write the file as for the first case and say in your report
   that the item went to a file, or lacks its date, and why.
+
+When no person is present, because a schedule or another program started the
+session or the request says nobody can answer, the checkout may not outlive the
+session. Before ending, publish the files you wrote or extended in a pull
+request: the work's own when the session opens one, otherwise one that holds
+only those files, which you never merge. When the session may not write files,
+or publishing fails, put the five fields in your final report and say that the
+item was not saved.
 
 A follow-up records an open question, not a settled decision, so it does not
 enter `GLOSSARY.md` or a decision contract until its outcome settles on its own

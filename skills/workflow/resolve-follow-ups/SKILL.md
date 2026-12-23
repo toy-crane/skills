@@ -36,17 +36,26 @@ For each item:
 
 1. Reproduce the symptom through the recorded command, route, test, or
    environment before touching product source, and keep the failing output.
-   When it does not reproduce, stop the item as `not-reproduced` with what you
-   ran and the evidence that would help a later attempt.
+   Set up the conditions the item records, such as a fresh checkout, an unset
+   variable, or a time zone, and leave out the workaround it tried: a command
+   that passes only with the workaround still reproduces the symptom. When it
+   does not reproduce, stop the item as `not-reproduced` with what you ran and
+   the evidence that would help a later attempt.
 2. Fix only when the intended result is already settled by current tests,
    specs, decision contracts, or supported behavior and can be checked
    deterministically. When fixing needs a product decision, a public-contract
    change, or a real trade-off, stop the item as `needs-shaping` and name the
    choice a person must make.
-3. Make the smallest fix that makes the reproduction pass, with a regression
-   check through a public seam where one exists. Run the affected tests and,
-   for a runtime symptom, the runtime path; static checks alone do not close
-   it. When attempts stop producing new evidence, stop the item as `blocked`.
+3. Make the smallest fix that makes the reproduction pass under those
+   conditions without the workaround, with a regression check through a public
+   seam where one exists. Take out a workaround that was committed. For an
+   obstacle an earlier session got past, use the first of these that can work,
+   whichever one the item proposes: remove the cause, block the mistake, say so
+   in the output where the mistake happens. A change that only adds a caution in
+   prose resolves the item only when the pull request gives a reason for each of
+   the three why it cannot work. Run the affected tests and, for a runtime
+   symptom, the runtime path; static checks alone do not close it. When attempts
+   stop producing new evidence, stop the item as `blocked`.
 4. Delete the follow-up file in the same commit series as the fix, push the
    branch, and open one ready-for-review pull request into the default branch
    with the before-and-after reproduction and the checks run. Never merge it.

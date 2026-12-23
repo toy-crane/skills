@@ -201,11 +201,15 @@ later and final work blocked until that outcome's acceptance criteria and
 focused verification pass again. Complete means current proof, not historical
 success.
 
-Resolve in-scope discrepancies in the current work. Route a
-workaround whose root cause remains open, or an evidenced out-of-scope defect,
-through `project-knowledge` at discovery time, handing it the symptom, observed
-evidence, suspected cause, what was tried, and proposed next step, and keep
-the `docs/follow-ups/<slug>.md` path it reports for the handoff.
+Resolve in-scope discrepancies in the current work. Each time you get past an
+obstacle, such as a command that fails until something is done by hand, ask
+whether its cause is still in the repository: the next session would stop at
+the same place. Remove the cause when the spec's scope allows it. Route one
+that stays, a workaround whose root cause remains open, or an evidenced
+out-of-scope defect through `project-knowledge` at discovery time, handing it
+the symptom, observed evidence, suspected cause, what was tried, and proposed
+next step, and keep the `docs/follow-ups/<slug>.md` path it reports for the
+handoff.
 
 ## Complete deterministic verification before review
 
@@ -334,8 +338,8 @@ reverified. An uninspected required source or uncompared applicable criterion
 keeps the result incomplete. A completed review may leave recorded findings; zero
 findings is not the gate. Report the sources and reviewed scope used for the
 claim, each acceptance criterion with its checks and evidence, each probe with
-what it showed, the result or explicit waiver, what changed, and what remains
-open.
+what it showed, the result or explicit waiver, what changed, what remains
+open, and the path of every follow-up this run recorded.
 
 ## Make the delivered change directly reviewable
 
@@ -384,7 +388,9 @@ request or the repository has no GitHub remote, and say which applied.
 When the invoking skill says no person is present, skip the local server
 handoff below and put the screen and behavior evidence in the pull request
 body instead. Ask the user anything through the harness's question tool, not
-as chat text, and pass the same signal to `babysit-pr`. Without that signal,
+as chat text, and pass the same signal to `babysit-pr`. A run that opens no
+pull request for its work still publishes the follow-up files it wrote, in a
+pull request that holds only them and stays unmerged. Without that signal,
 everything here applies as written.
 
 ## Hand off the runnable product
