@@ -328,6 +328,9 @@ async function runCase({ c, rep }) {
   mkdirSync(runDir, { recursive: true });
   const workspace = prepareWorkspace(c, id);
   writeFileSync(join(runDir, 'workspace.txt'), `${workspace}\n`);
+  // Read before the run: the agent may commit, so HEAD afterwards does not show what it started from.
+  const productFile = join(workspace, 'PRODUCT.md');
+  const productBefore = existsSync(productFile) ? readFileSync(productFile, 'utf8') : null;
   const started = Date.now();
   const errorRow = (cls, detail, info) => appendFileSync(errorsFile, `${JSON.stringify({
     prompt_id: c.id, rep, class: cls, detail, workspace, model: info?.model ?? null, usage: info?.usage ?? null, at: new Date().toISOString(),
@@ -350,7 +353,7 @@ async function runCase({ c, rep }) {
 
   const turns = toTurns(rawFile, c.prompt);
   writeFileSync(join(setDir, 'traces', `${id}.json`), `${JSON.stringify(turns, null, 2)}\n`);
-  const endState = { ...collectEndState(workspace), extra: extraState?.(workspace) };
+  const endState = { ...collectEndState(workspace), productBefore, extra: extraState?.(workspace) };
   const skills = invokedSkills(turns);
   const grader = c.kind === 'expectations' ? expectationGrader : candidateGrader;
   const judged = grader.judgeRun(c, turns, endState, { env: childEnv, model: opts['judge-model'] });
