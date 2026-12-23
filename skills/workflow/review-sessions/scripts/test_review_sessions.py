@@ -245,11 +245,13 @@ class ReviewSessions(unittest.TestCase):
     def test_masks_keys_tokens_addresses_and_phone_numbers(self):
         hidden = ["sk-proj-7Qm2ZxV9tLr4Kc8WnB1eHd6Y", "ghp_Ab12Cd34Ef56Gh78Ij90", "hunter2pass", "dana.kim@example.com",
                   "010-1234-5678", "01012345678", "+82 10-1234-5678", "821012345678", "0123456789abcdef0123456789abcdef", "s3cr3tpw",
-                  "abcdef123456", "sk_live_abcdefgh12345678", "pa55word1", "02 123 4567", "415 555 2671"]
+                  "abcdef123456", "sk_live_abcdefgh12345678", "pa55word1", "02 123 4567", "415 555 2671",
+                  "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz", "re_AbCdEfGh_IjKlMnOpQrStUvWx", "QwErTyUiOpAs"]
         self.claude(
             1, f"키는 {hidden[0]} 이야", f"깃허브는 {hidden[1]}", f"DB_PASSWORD={hidden[2]} 넣어줘", f"{hidden[3]}으로 메일 보내줘",
             f"{hidden[4]}로 문자", f"{hidden[5]} 저장", f"{hidden[6]} 로 전화", f"연락처 {hidden[7]}", f"해시 {hidden[8]}", f"비밀번호는 {hidden[9]} 이야",
             f"deploy --token {hidden[10]}", f"{hidden[11]} 로 결제", f"비밀번호 {hidden[12]} 로 로그인", f"{hidden[13]} 로 전화", f"call {hidden[14]}",
+            f"새 토큰 {hidden[15]}", f"메일 키 {hidden[16]}", f"deploy --api-key {hidden[17]}",
             typed(f"<command-name>/login</command-name>\n<command-args>{hidden[3]}</command-args>"))
         shown = self.run_script("read") + self.run_script("search", ".")
         self.run_script("answer", f"{hidden[3]} 으로 메일 보내기", f"API_KEY={hidden[0]} 로 고치기")
@@ -259,7 +261,8 @@ class ReviewSessions(unittest.TestCase):
 
     def test_keeps_ordinary_words_about_keys_and_numbers(self):
         plain = ["비밀번호 칸을 넓혀줘", "2026-12-23 회의를 옮겨줘", "token 수를 세어줘", "주문 20261223001 을 찾아줘",
-                 "비밀번호 input 을 넓혀줘", "2026 12 23 회의", "sk_buff 구조를 설명해줘", "--token 옵션을 빼줘"]
+                 "비밀번호 input 을 넓혀줘", "2026 12 23 회의", "sk_buff 구조를 설명해줘", "--token 옵션을 빼줘",
+                 "re_render_component 이름을 바꿔줘", "sk-folding-cube 를 돌려줘"]
         self.claude(1, *plain)
         self.assertEqual(set(self.wordings("read")), set(plain))
 
