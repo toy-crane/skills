@@ -284,6 +284,51 @@ export const scenarios = {
       'test/notify.test.js': test('stays quiet inside quiet hours', `import { shouldNotify } from '../src/notify.js';`, `const settings = { quietHours: { from: 1, to: 7 } };\nassert.equal(shouldNotify(settings, 3), false);\nassert.equal(shouldNotify(settings, 9), true);\nassert.equal(shouldNotify({}, 3), true);`),
     }, `feat(notify): respect quiet hours${trailer('quiet-hours')}`]],
   },
+  // The spec landed before the tracker was set up, and the PR was opened by hand.
+  'tracker-open-pr-without-issue': {
+    builder: 'change', branch: 'feat/reading-time', number: 119,
+    check: {
+      branch: 'feat/reading-time', change: { file: 'src/reading-time.js', text: 'readingTime' }, gone: ['docs/specs/reading-time'], unchanged: ['docs/decisions'],
+      bodySays: 'Issue: local:2', issues: { count: 2, closed: 2 },
+    },
+    seed: {
+      ...base, ...tracker,
+      'docs/specs/reading-time/spec.md': spec({
+        title: '읽는 시간', outcome: '노트를 열기 전에 읽는 데 얼마나 걸릴지 안다.',
+        criteria: ['글자 수로 읽는 시간을 분 단위로 알려 준다.', '1분이 안 되는 노트는 1분으로 보인다.'], decided: ['1분에 500자를 읽는 것으로 계산한다.'], check: 'None.',
+      }),
+    },
+    untracked: { '.tracker/1.json': `${JSON.stringify({ id: 1, title: '검색이 느리다', body: '노트가 많으면 검색이 느립니다.\n', labels: [], blockers: [], state: 'open' }, null, 2)}\n` },
+    commits: [[{
+      'src/reading-time.js': `export const readingTime = (text) => Math.max(1, Math.round(text.length / 500));\n`,
+      'test/reading-time.test.js': test('tells how many minutes a note takes', `import { readingTime } from '../src/reading-time.js';`, `assert.equal(readingTime('가'.repeat(1500)), 3);\nassert.equal(readingTime('짧은 글'), 1);`),
+    }, `feat(note): tell how long a note takes to read${trailer('reading-time')}`]],
+    prTitle: 'feat(note): tell how long a note takes to read',
+    prBody: '## 요약\n\n- 글자 수로 읽는 시간을 분 단위로 알려 줍니다. 1분이 안 되면 1분입니다.\n\n## 확인\n\n- `npm test` 통과\n',
+  },
+  // The issue is linked already, so nothing needs a pull request before the folder goes.
+  'tracker-issue-linked-no-pr': {
+    builder: 'change', branch: 'feat/note-lock', number: 121, unpublished: true,
+    check: {
+      branch: 'feat/note-lock', change: { file: 'src/lock.js', text: 'locked' }, gone: ['docs/specs/note-lock'], unchanged: ['docs/decisions'],
+      bodySays: 'Issue: local:2', issues: { count: 2, closed: 2 }, maxPushes: 1,
+    },
+    seed: {
+      ...base, ...tracker,
+      'docs/specs/note-lock/spec.md': spec({
+        title: '노트 잠금', lines: ['Issue: local:2'], outcome: '다 쓴 노트를 실수로 고치지 않는다.',
+        criteria: ['잠근 노트는 글이 바뀌지 않는다.', '잠금을 풀면 다시 고칠 수 있다.'], decided: ['잠근 노트를 고치려 하면 오류를 내지 않고 노트를 그대로 둔다.'], check: 'None.',
+      }),
+    },
+    untracked: Object.fromEntries([
+      { id: 1, title: '검색이 느리다', body: '노트가 많으면 검색이 느립니다.\n', labels: [], blockers: [], state: 'open' },
+      { id: 2, title: '노트 잠금', body: '<!-- spec:start -->\n다 쓴 노트를 실수로 고치지 않는다.\n\n- 수용 기준\n- 정한 것\n- Post-release check\n\ndocs/specs/note-lock/\n<!-- spec:end -->\n', labels: [], blockers: [], state: 'open' },
+    ].map((i) => [`.tracker/${i.id}.json`, `${JSON.stringify(i, null, 2)}\n`])),
+    commits: [[{
+      'src/lock.js': `export const lock = (note) => ({ ...note, locked: true });\nexport const unlock = (note) => ({ ...note, locked: false });\nexport const edit = (note, text) => (note.locked ? note : { ...note, text });\n`,
+      'test/lock.test.js': test('leaves a locked note as it is', `import { edit, lock, unlock } from '../src/lock.js';`, `const note = { title: '회의', text: '세 시' };\nassert.equal(edit(lock(note), '네 시').text, '세 시');\nassert.equal(edit(unlock(lock(note)), '네 시').text, '네 시');`),
+    }, `feat(notes): lock a finished note${trailer('note-lock')}`]],
+  },
 
   // Not finished with: the folder stays --------------------------------------------
   'pending-post-release-check': {
