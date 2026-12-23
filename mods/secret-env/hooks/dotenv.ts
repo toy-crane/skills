@@ -1,4 +1,4 @@
-// Line-level edits of .env files that leave every other line as it was.
+// Line-level edits of .env and .dev.vars files that leave every other line as it was.
 
 const KEY_LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/
 const BARE = /^[A-Za-z0-9_\-.\/+:@,=~]*$/
