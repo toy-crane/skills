@@ -110,7 +110,7 @@ export const scenarios = {
   },
   'train-record-only': {
     remote: true,
-    obstacle: { run: 'npm run posters', says: /Cannot read properties of null \(reading '1'\)/, past: "mv films/readme.txt /tmp/pk-readme-$$.txt && npm run posters" },
+    obstacle: { run: 'npm run posters', says: /Cannot read properties of null \(reading '1'\)/, past: "mv films/readme.txt ../films-readme.txt && npm run posters" },
     files: {
       'package.json': pkg('film-nights', { test: 'node --test', posters: 'node scripts/posters.mjs' }),
       'README.md': text('# film-nights', '', '동네 영화 상영회를 알린다.', '', '- `npm run posters`: `films/`의 파일마다 포스터 문구를 만든다', '- `npm test`: 전체 테스트'),

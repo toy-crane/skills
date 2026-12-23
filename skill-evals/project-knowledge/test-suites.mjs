@@ -55,6 +55,7 @@ for (const suite of suites) {
     }
     test(`${name}: ${c.id} passes the right end state and fails an empty one`, (t) => {
       const empty = workspace(t, scenario);
+      for (const [text, ok] of scenario.check?.(empty.work, { sh }) ?? []) assert.ok(ok, text);
       const nothing = collectEndState(empty.ws, c, scenario);
       const asked = ['new', 'existing'].includes(c.check.record) || scenario.verify || ['with-work', 'record-only'].includes(c.check.delivery);
       assert.equal(Object.values(nothing.checks).every((v) => v === 1), !asked, nothing.problems.join('\n'));
