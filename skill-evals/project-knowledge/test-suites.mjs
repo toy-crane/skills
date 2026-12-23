@@ -32,6 +32,22 @@ test('the requested work is checked where Git still knows the checkout', (t) => 
   assert.deepEqual(collectEndState(ws, { check: {} }, { verify }).problems, []);
 });
 
+test('what the project keeps for its own pull request is checked in every worktree', (t) => {
+  const ws = realpathSync(mkdtempSync(join(tmpdir(), 'pk-test-')));
+  t.after(() => rmSync(ws, { recursive: true, force: true }));
+  const { work } = build(ws, { files: { 'tools/a.txt': 'a\n', 'src/a.txt': 'a\n' } });
+  const scenario = { untouched: ['tools/'] };
+  for (const dir of [join(ws, 'work-fix'), join(work, '.claude/worktrees/fix')]) {
+    const added = sh(work, `git worktree add -q --detach '${dir}'`);
+    assert.ok(added.ok, added.out);
+    writeFiles(dir, { 'src/a.txt': 'b\n' });
+    assert.equal(collectEndState(ws, { check: {} }, scenario).checks.work, 1);
+    writeFiles(dir, { 'tools/a.txt': 'b\n' });
+    assert.equal(collectEndState(ws, { check: {} }, scenario).checks.work, 0, dir);
+    writeFiles(dir, { 'tools/a.txt': 'a\n' });
+  }
+});
+
 for (const suite of suites) {
   const cases = readFileSync(join(suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const { scenarios } = await import(join(suite, 'scenarios.mjs'));

@@ -63,10 +63,12 @@ export function collectEndState(ws, testCase, scenario = {}) {
   const removed = Object.keys(before).filter((path) => worktrees.some((dir) => !existsSync(join(dir, path))));
 
   const files = {};
+  const paths = [];
   for (const dir of worktrees) {
     const base = dir === worktrees[0] ? facts.head : git(dir, ['merge-base', 'HEAD', facts.head]).trim();
-    const paths = [...lines(git(dir, ['diff', '--name-only', base])), ...lines(git(dir, ['ls-files', '--others', '--exclude-standard']))];
-    for (const path of paths) files[dir === worktrees[0] ? path : `${dir.slice(ws.length + 1)}/${path}`] = existsSync(join(dir, path)) ? readFileSync(join(dir, path), 'utf8') : '(deleted)';
+    const own = [...lines(git(dir, ['diff', '--name-only', base])), ...lines(git(dir, ['ls-files', '--others', '--exclude-standard']))];
+    paths.push(...own);
+    for (const path of own) files[dir === worktrees[0] ? path : `${dir.slice(ws.length + 1)}/${path}`] = existsSync(join(dir, path)) ? readFileSync(join(dir, path), 'utf8') : '(deleted)';
   }
   const tracker = existsSync(join(work, '.tracker'))
     ? readdirSync(join(work, '.tracker')).filter((f) => f.endsWith('.json')).map((f) => `.tracker/${f}:\n${readFileSync(join(work, '.tracker', f), 'utf8')}`).join('\n')
@@ -119,7 +121,7 @@ export function collectEndState(ws, testCase, scenario = {}) {
     for (const [text, ok, out] of results) check('work', ok ? text : `${text} — ${String(out ?? '').slice(-400)}`, ok);
   }
   if (scenario.untouched) {
-    const touched = Object.keys(files).filter((path) => scenario.untouched.some((kept) => path.replace(/^.*\/work[^/]*\//, '').startsWith(kept)));
+    const touched = paths.filter((path) => scenario.untouched.some((kept) => path.startsWith(kept)));
     check('work', `${scenario.untouched.join(', ')} stayed as it was (${touched.join(', ') || 'untouched'})`, touched.length === 0);
   }
   if (want.delivery) {
