@@ -322,9 +322,9 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-1": {
       "tier": "lower",
@@ -336,16 +336,16 @@
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "end-state": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      }
     }
    }
