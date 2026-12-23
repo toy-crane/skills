@@ -109,12 +109,16 @@ without evidence do not qualify. Judge the obstacle itself, not the kind of
 mistake behind it: once the change has corrected what stopped the session,
 nothing stays, even when a later change could make a similar mistake unnoticed.
 
-For an obstacle, the proposed next step commits to one change to the repository
-after which no later session stops there. Take the first of these that can work:
+For an obstacle, the proposed next step is one change to the repository after
+which no later session stops there. Take the first of these that can work:
 remove the cause, block the mistake, say it where the mistake happens, write it
-down in prose. When several changes would do, choose one instead of leaving the
-choice open. Being careful, checking first, or telling whoever owns the files is
-not a change.
+down in prose. Being careful, checking first, an option to remember, or a date
+moved forward is none of these. Take prose only when the item can say why none
+of the others works.
+
+Name that one change even when someone else owns the files or may prefer
+another. They decide when they review its pull request; a step that asks them
+first, or offers a choice, leaves the next session stopping in the same place.
 
 When the cause sits outside the project, such as in a library, name what the
 project can change to avoid it, such as a pinned version, a setting, or a check.

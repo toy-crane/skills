@@ -22,8 +22,8 @@ until confirmed.}
 left unchanged.}
 
 **Proposed next step**: {The first concrete action a later session should take.
-For an obstacle a session got past, the change to the repository that keeps the
-next session from stopping there.}
+For an obstacle a session got past, the one change to the repository after which
+the next session does not stop there.}
 ```
 
 All five fields are required; an item missing any of them cannot be acted on
