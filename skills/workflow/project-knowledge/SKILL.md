@@ -99,11 +99,13 @@ Record a follow-up when one of these holds:
   cause may sit in code, scripts, configuration, tests, skills, or agent
   instructions.
 
-Getting past an obstacle does not close it; removing its cause does. When the
-current work's scope allows removing the cause, remove it now and record
-nothing. A cause already removed in the current change, a slip that says
-nothing about the repository, such as a mistyped command, and a guess without
-evidence do not qualify.
+Getting past an obstacle does not close it; removing its cause does. While the
+work that met it is still open and its scope covers the cause, remove the cause
+now and record nothing. Otherwise the record is the only change you make: once
+that work has merged, or when its scope leaves the cause out, a fix slipped in
+here reaches no review. A cause already removed in the current change, a slip
+that says nothing about the repository, such as a mistyped command, and a guess
+without evidence do not qualify.
 
 For an obstacle, the proposed next step names the change to the repository that
 keeps the next session from stopping there. Take the first of these that can
