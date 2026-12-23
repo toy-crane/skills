@@ -406,9 +406,11 @@ project's declared cleanup commands and removes it.
 - **[merge](./skills/git/merge/SKILL.md)**: Carry a change through verified pull
   request merge, synchronizing through `pull`, creating or updating the PR
   through `pr`, and bringing it to ready through `babysit-pr`, choose squash or rebase by commit meaning, then hand the
-  merged branch to `clean-branches` for cleanup. When a delivered spec asks
-  for a post-release check and a tracker is configured, open one check issue
-  due after the spec's period.
+  merged branch to `clean-branches` for cleanup. Delete the spec folder the
+  pull request finishes as part of that pull request, leaving a link to its
+  last version in the PR body. A folder whose spec asks for a post-release
+  check stays, and with a tracker configured one check issue opens for it, due
+  after the spec's period.
 - **[clean-branches](./skills/git/clean-branches/SKILL.md)**: Sweep a
   repository's finished local work in one pass. Remove worktrees and local
   branches whose pull request merged or closed, detached worktrees the base

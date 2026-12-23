@@ -83,6 +83,42 @@ a rebase does not by itself call for repeating every check. An overlap decides
 only how much to re-verify, never whether to rebase: a branch behind its base
 still goes through `pull` and these checks before it merges.
 
+## Retire the spec folders this PR delivers
+
+A spec folder is working material for one change, and the pull request that
+finishes the change removes it. Do this after the rebase checks and before
+publishing, so the deletion rides on the same push. Look only at the folders
+this PR carries: those its diff touches and those its commits' `Spec-Folder:`
+trailers name. A spec that landed earlier shows only in the trailers, so read
+the full commit messages. A shipped folder another pull request left behind is
+not its work.
+
+Keep a folder whose spec this PR only adds or revises. Also keep one, and say
+why in the final report, when acceptance criteria remain for later work, when
+its `## Post-release check` holds a check rather than `None.`, when something
+outside the folder still uses a file in it, such as a test or a script, when
+pushing its deletion would by itself dismiss an approval the merge needs, or
+when you cannot tell whether all of it is delivered.
+
+Retire every other folder:
+
+- Note its `Issue:` line; the tracker steps below run after the file is gone.
+- Move a decision into the document that owns its subject only when other work
+  will face the same question, the spec gives the reason, and no decision
+  document has it yet. Keep the spec's reason and add none of your own. Every
+  other choice goes with the folder.
+- Delete the folder in its own commit, together with the `Blocked by:` lines
+  that name it in other specs, and point links to it at the permalink below.
+- In the PR body, put a permalink to the folder at the last commit that holds
+  it. A squash merge can leave the text out of the base's history, while GitHub
+  keeps the pull request's commits. A later rebase rewrites that commit, so
+  update the link with it.
+
+With a tracker and no PR open yet, create the PR below first, then retire:
+`pr` creates and links an issue only while the folder exists. When `pr` writes
+the body after the folder is gone, hand it the `Issue:` line, any closing
+reference, and the permalink.
+
 ## Create or update the PR with `pr`
 
 After verifying the synchronized HEAD, invoke the `pr` skill with the
@@ -104,10 +140,10 @@ head, invoke it again before merging. On needs a person, keep the
 pull request open, enable no auto-merge, and report the reason it gave.
 
 With a tracker configured, confirm on the remote PR before merging what the
-reconciliation below reads back: each spec folder the PR carries has its one
-issue, named by the `Issue: <tracker>:<id>` line in its `spec.md` and repeated
-in the PR body, and the body carries the convention's closing reference only
-when the PR delivers implementation. If a linked convention cannot be read,
+reconciliation below reads back: each spec folder the PR carries or retired has
+its one issue, named by the `Issue: <tracker>:<id>` line in its `spec.md` and
+repeated in the PR body, and the body carries the convention's closing
+reference only when the PR delivers implementation. If a linked convention cannot be read,
 report the missing information rather than guessing issue operations or
 claiming that the issue was linked or closed.
 
@@ -193,7 +229,8 @@ issue ID form, and operations. Read both files and use the first section found a
 linked detailed convention when present. Without the section, skip this entirely.
 
 Diff the merge range for `docs/specs/<slug>/` folders and find each folder's
-issue by the `Issue:` line in its `spec.md`, never by title. Create no issue
+issue by the `Issue:` line in its `spec.md`, never by title; for a folder this
+PR retired, use the line noted before deleting it. Create no issue
 here; a folder without the line has none yet. For each issue whose `spec.md`
 changed, refresh only its bounded spec section through the convention,
 keeping its title and every other part of its body, and recheck that content
@@ -260,7 +297,8 @@ check that was not opened and which of these stopped it. Verify the created
 issue's state and due date, and report its link.
 
 Finish with the merged pull request URL, merge strategy, verified remote state,
-cleanup result, the tracker issues created, updated, or closed, and each
-post-release check issue opened, found, or skipped with its reason. Keep a
+cleanup result, each spec folder retired or kept with its reason, the tracker
+issues created, updated, or closed, and each post-release check issue opened,
+found, or skipped with its reason. Keep a
 cleanup or tracker failure visible without misreporting the already verified
 merge.
