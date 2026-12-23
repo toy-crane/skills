@@ -43,8 +43,8 @@ Work outside the repository that implementation needs before it can run, such as
 _Avoid_: Prerequisite, manual setup
 
 **Follow-up**:
-An open item a session discovered but did not resolve, kept in `docs/follow-ups/<slug>.md`: a temporary workaround whose root cause stays open, or an out-of-scope defect observed with evidence. Carries symptom, observed evidence, suspected cause, what was tried, and a proposed next step, so a later session can act without the original conversation. Distinct from a spec's deferred points, which are decisions postponed during shaping.
-_Avoid_: Backlog item, ticket, TODO
+An open item a session discovered and left in place, kept in `docs/follow-ups/<slug>.md`: a temporary workaround whose root cause stays open, an out-of-scope defect observed with evidence, or an obstacle the session got past whose cause in the repository would stop the next session under the same conditions. Carries symptom, observed evidence, suspected cause, what was tried, and a proposed next step, so a later session can act without the original conversation. Distinct from a spec's deferred points, which are decisions postponed during shaping.
+_Avoid_: Backlog item, ticket, TODO, learning, lesson
 
 **Decision index**:
 The router at `docs/decisions/README.md`, one line per durable subject, saying when to read each current decision contract without restating its decision. Readers open the index and only the subjects relevant to their work.

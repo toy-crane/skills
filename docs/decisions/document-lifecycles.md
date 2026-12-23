@@ -27,13 +27,23 @@
   work ships. A folder whose `## Post-release check` holds a check stays until
   that check is done (its check issue closed, or the user confirms), because
   the measurement file it names lives in the folder.
-- `docs/follow-ups/<slug>.md` carries one open item a session discovered but did
-  not resolve: a temporary workaround whose root cause stays open, or an
-  out-of-scope defect observed with evidence. One file per item, written at the
-  moment of discovery, deleted when the work ships or the item is promoted into
-  a spec folder. Only items an agent can fix alone against settled behavior
-  stay files when an issue tracker convention exists; an item that needs a
-  person's decision or a wait becomes a tracker issue instead.
+- `docs/follow-ups/<slug>.md` carries one open item a session discovered and left
+  in place: a temporary workaround whose root cause stays open, an out-of-scope
+  defect observed with evidence, or an obstacle the session got past whose
+  cause in the repository would stop the next session under the same
+  conditions. The cause may sit in code, scripts, configuration, tests, skills,
+  or agent instructions. One file per item, written at the moment of
+  discovery, deleted when the work ships or the item is promoted into a spec
+  folder. Only items an agent can fix alone against settled behavior stay files
+  when an issue tracker convention exists; an item that needs a person's
+  decision or a wait becomes a tracker issue instead.
+- An item whose cause sits in another repository the user can write to becomes
+  an issue in that repository, because only a change there removes it. A
+  repository the user cannot write to never receives one.
+- For an obstacle a session got past, the next step names a change to the
+  repository, in the strongest form that fits: remove the cause, block the
+  mistake, say it where the mistake happens, and write prose only when none of
+  those can work. An obstacle with no such change to name is not recorded.
 - Root `DESIGN.md` is the permanent, current entry point for design work, not a
   design authority. Decision contracts stay the source of every UI rule. It
   carries values (semantic color tokens for each shipped theme, text roles,
@@ -85,8 +95,10 @@ intentional.
   reconciles. It preserves the lifecycle and decision authority of each source.
 - A follow-up records an open question, not a settled decision, so it does not
   enter the glossary or a decision contract until its outcome settles on its own
-  terms. Work that closed inside the session, a guess without evidence, and a
-  defect fixed in the current change are not follow-ups.
+  terms. Getting past an obstacle does not close it: work is closed when its
+  cause is gone. Work closed that way, a cause removed in the current change, a
+  slip that says nothing about the repository, and a guess without evidence are
+  not follow-ups.
 - Sweep attempt identities, owners, outcomes, and retry evidence are disposable
   local automation state, not fields in tracked follow-up files. Git history
   remains the archive after a verified fix deletes its follow-up.
@@ -109,6 +121,13 @@ keeps writing new rules to contracts. Updating the map at the moment a contract
 is written, in the skill that writes it, keeps it current without another
 skill or a per-project instruction.
 
+What a session learns by getting past an obstacle is worth most as a change to
+the repository. Every environment that works on the project receives the
+repository, while harness memory stays on one machine, and a script or a test
+works without being read, while prose must be found, read, and followed each
+time. So the record names a change and is deleted once the change ships,
+rather than becoming one more document to read.
+
 A one-time kickoff prompt disappears with the session, while copying the whole
 app premise into every work-unit spec makes those specs drift. One current
 app-level context keeps the product premise available across later shaping
@@ -124,6 +143,9 @@ without turning it into feature scope or implementation prediction.
   improve later shaping enough to justify another permanent read surface.
 - Subject contracts grow large enough that targeted reads routinely load
   unrelated decisions.
+- Obstacles that no change to a repository can remove, and that belong beside no
+  code, script, or skill, keep recurring; then reconsider a document kind for
+  them.
 - Git history proves too difficult to recover when a removed detail is genuinely
   needed.
 - A `DESIGN.md` value or component section is first observed out of step with
@@ -156,7 +178,13 @@ without turning it into feature scope or implementation prediction.
   and its lifecycle above is unchanged. `merge` maintains this mirror
   incrementally after each merge, while `maintain-project-context` periodically
   repairs the complete mirror; neither imports tracker prose into repository
-  context.
+  context. An item whose cause sits in another repository is the third: a file
+  here cannot reach the repository whose change would remove it.
+- A `docs/learnings/` folder for what a session learned by getting past an
+  obstacle, one file each with an index read before work — it helps only when
+  the next session finds, reads, and follows it, and it leaves the cause in
+  place. Its entry test, that nothing needs fixing, held only while product
+  code counted as the sole thing to fix. Reopen under the condition above.
 - A single `docs/follow-ups.md` backlog list — parallel worktree sessions
   appending to one file collide on merge, the same failure that sequential
   record numbers produced.
@@ -176,6 +204,18 @@ without turning it into feature scope or implementation prediction.
 
 ## Evidence worth preserving
 
+- A 30-day scan of 965 Claude Code sessions (2026-09-10 to 10-10) showed what
+  prose alone does. A flyn memory on how to call `codex review` was reread in 16
+  sessions and a turbo-repo-template memory of mobile environment traps in 18;
+  both held what a script or a fixed environment would settle. `expo-dev-loop`
+  told agents to wait with `--settle`, and 2,007 of 4,715 presses still used an
+  inline `sleep`. In the same scan all 104 worktree-guard blocks fell in
+  unattended Robo sessions of two app repositories, and 61 came in sessions
+  running this repository's `triage-issues`, whose `claim.sh` interface caused
+  them: the cause sat in another repository.
+- On 2026-12-23, local copies of six repositories using these skills showed 384
+  follow-ups added and 275 deleted, leaving 109, with 61 of those in one app
+  repository. The route drains, but unevenly.
 - Forward runs on 2026-11-11 (Opus 5.5) on a fixture with a local tracker
   convention: a decision-bound upload defect went to a follow-up file with the
   previous text and to a tracker issue in 2 of 2 runs with the new text; an
