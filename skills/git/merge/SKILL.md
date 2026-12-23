@@ -103,6 +103,8 @@ when you cannot tell whether all of it is delivered.
 Retire every other folder:
 
 - Note its `Issue:` line; the tracker steps below run after the file is gone.
+  When a tracker is configured and the line is missing, run the `pr` step below
+  first, because `pr` creates and links an issue only while the folder exists.
 - Move a decision into the document that owns its subject only when other work
   will face the same question, the spec gives the reason, and no decision
   document has it yet. Keep the spec's reason and add none of your own. Every
@@ -114,10 +116,8 @@ Retire every other folder:
   keeps the pull request's commits. A later rebase rewrites that commit, so
   update the link with it.
 
-With a tracker and no PR open yet, create the PR below first, then retire:
-`pr` creates and links an issue only while the folder exists. When `pr` writes
-the body after the folder is gone, hand it the `Issue:` line, any closing
-reference, and the permalink.
+When `pr` writes the body after the folder is gone, hand it the `Issue:` line,
+any closing reference, and the permalink.
 
 ## Create or update the PR with `pr`
 
