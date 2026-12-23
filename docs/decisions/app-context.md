@@ -70,6 +70,9 @@
 - App-wide capabilities describe stable product boundaries rather than a
   catalog of planned features.
 - Missing information does not become an assumption or unknown through silence.
+  When a request complete enough to write left a less central section
+  unaddressed, that section says `Not covered yet.` rather than `None
+  identified.`, so no later reader takes the gap for a decision.
   Record it in that state only after the user accepts the assumption or chooses
   to leave the point unknown. If the central user, situation, problem, current
   alternative, promised change, or core loop remains a guess, continue the

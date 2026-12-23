@@ -180,9 +180,11 @@ without guessing, and no existing product meaning conflicts with it. In that
 case, write without repeating questions or asking for another approval. Read
 the request for what it says indirectly: a stated problem usually says what
 people do today, as "restaurants throw leftovers away" does, and a stated core
-loop gives the key journeys. Restating that is not guessing, so do not ask for
-it again. When a section other than the central meaning was not covered, record
-`None identified.` and name it in the report instead of asking.
+loop gives the key journeys. Restating that in the request's own words is not
+guessing, so do not ask for it again; add nothing the request does not say. When
+the request did not cover a section other than the central meaning, write
+`Not covered yet.` there and name it in the report instead of asking, so no
+later reader takes the gap for a decision.
 
 ## Write the current product context
 

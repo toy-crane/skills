@@ -49,6 +49,7 @@ the title with the product name when it is known; otherwise use `# Product`.
 ```
 
 Use compact prose and concrete statements. Remove placeholder lines and record
-`None identified.` only when a required section genuinely has no current item.
+`None identified.` only when a required section genuinely has no current item,
+and `Not covered yet.` when the user has not addressed it.
 Do not add status fields, update dates, history, a roadmap, or implementation
 detail.

@@ -193,9 +193,11 @@
   backend reset, and destructive preparation has one owner before concurrent
   observation begins.
 - After the whole-diff review and any must-fix repairs, or an explicit review
-  waiver, `implement` re-verifies the changed flow and the
-  representative core-loop journey from `PRODUCT.md` on every platform its
-  result claims. When no core loop is defined, it verifies the changed flow and
+  waiver, `implement` re-verifies the changed flow and a journey from
+  `PRODUCT.md` on every platform its result claims: each listed key journey the
+  change touches, or the one closest to the core loop when it touches none.
+  Without a list it derives one representative journey from the core loop. When
+  neither is defined, it verifies the changed flow and
   reports the missing regression coverage rather than inventing a journey. A
   later repair that changes executable product behavior invalidates earlier
   final runtime evidence, so this gate repeats on the repaired revision without
