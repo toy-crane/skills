@@ -46,6 +46,10 @@ failure. Recover and retry harness failures when safe; otherwise name the
 failed gate and exact next action. Close your assigned session when finished,
 unless the coordinator explicitly asked to retain it.
 
+Under blockers, also return each obstacle you got past, with the output that
+showed it and what got you past it, so the coordinator can record one whose
+cause stays in the repository.
+
 Return exactly these headings:
 
 Platform:

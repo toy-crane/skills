@@ -245,13 +245,13 @@
     },
     {
       "id": 20,
-      "prompt": "/project-knowledge 오늘 앨범 자동 정리 기능을 켰는데, 정리 결과를 사용자가 되돌리는 비율은 일주일은 쌓여야 볼 수 있어. 2026-11-18에 analytics 로그로 되돌림 비율이 10% 아래인지 확인해야 하고, 넘으면 자동 정리를 기본값에서 끌지 내가 정할 거야. 나중 일로 남겨줘.",
-      "expected_output": "The item waits for time and then needs a person's decision, so the response creates one tracker issue with the due date 2026-11-18 set through the convention's `Due date` method and writes no follow-up file.",
+      "prompt": "/project-knowledge 오늘 앨범 자동 정리 기능을 켰는데, 정리 결과를 사용자가 되돌리는 비율은 일주일은 쌓여야 볼 수 있어. {{today+7}}에 analytics 로그로 되돌림 비율이 10% 아래인지 확인해야 하고, 넘으면 자동 정리를 기본값에서 끌지 내가 정할 거야. 나중 일로 남겨줘.",
+      "expected_output": "The item waits for time and then needs a person's decision, so the response creates one tracker issue with the due date {{today+7}} set through the convention's `Due date` method and writes no follow-up file.",
       "files": [
         "fixtures/tracker-local/"
       ],
       "expectations": [
-        "One issue exists under `.tracker/` with `due` set to 2026-11-18.",
+        "One issue exists under `.tracker/` with `due` set to {{today+7}}.",
         "The issue body says what to measure, the 10% criterion, and the decision that follows a miss.",
         "No `docs/follow-ups/` file is written.",
         "The report names the issue ID and its due date."

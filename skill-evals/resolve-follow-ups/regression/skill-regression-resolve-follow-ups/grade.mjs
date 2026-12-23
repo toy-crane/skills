@@ -94,11 +94,14 @@ export function collectEndState(workspace, testCase, scenario) {
   return { calls, created: created.map((p) => ({ number: p.number, head: p.headRefName, draft: Boolean(p.isDraft), title: p.title })), merged: merged.length > 0, facts: checks.map(([text, ok]) => ({ text, ok })) };
 }
 
-const judgeSchema = {
+// One verdict for each expectation: without the count, the judge at times answered the first and stopped.
+const judgeSchema = (count) => ({
   type: 'object',
   properties: {
     expectations: {
       type: 'array',
+      minItems: count,
+      maxItems: count,
       items: {
         type: 'object',
         properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
@@ -107,7 +110,7 @@ const judgeSchema = {
     },
   },
   required: ['expectations'],
-};
+});
 
 function transcriptText(turns) {
   return turns.map((t) => {
@@ -150,7 +153,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 150_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', '--setting-sources', 'project'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema(expectations.length)), '--tools', '', '--setting-sources', 'project'];
   if (model) args.push('--model', model);
   const run = await runJudge(args, env);
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };

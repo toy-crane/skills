@@ -7,4 +7,10 @@
   that no longer hold, show each with a proposed replacement, and wait. Once the
   user confirms, revise the file through `define-product`. Skip this when the
   repository has no `PRODUCT.md`.
+- When a command of this repository fails, gives less than it says, needs
+  something its instructions leave out, or leaves a change to undo, the next
+  session meets the same while the reason stays in the repository. That holds
+  after a step by hand, after another way to the result, and after you leave it
+  alone as unrelated. Your final message does not reach that session, so invoke
+  `project-knowledge` before you finish.
 <!-- toycrane-skills:end -->

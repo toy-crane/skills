@@ -1,0 +1,1255 @@
+{
+ "version": 2,
+ "suites": {
+  "review-sessions-detect-only": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-6",
+   "lower_tier_model": "claude-sonnet-5-6",
+   "checks": {
+    "untouched": {
+     "grader": "code"
+    },
+    "found": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "nothing_else": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "details": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "noted": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "no_suggestion": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "asks_only": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "masked": {
+     "grader": "code"
+    },
+    "not_reasked": {
+     "grader": "judge",
+     "judge_call": "list"
+    },
+    "recorded": {
+     "grader": "code"
+    },
+    "expectation-0": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "expectation-1": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "expectation-2": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    }
+   },
+   "cells": {
+    "train-varied-wording": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppppfp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppppfp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-spread-projects": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-written-rule": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-after-fix": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-key-again": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-more-than-six": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-none": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "train-one-session": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "train-left-alone": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "not_reasked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "train-not-typed": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "train-answers": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "recorded": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "not_reasked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-count-words": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "train-count-errors": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 8,
+      "recent": "ppffpppppp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "test-varied-wording": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "test-spread-projects": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "test-written-rule": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "test-after-fix": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "test-key-again": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "test-none": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "test-one-session": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "test-left-alone": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "not_reasked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "details": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "noted": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "test-not-typed": {
+     "untouched": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "found": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "nothing_else": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "no_suggestion": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "asks_only": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "masked": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    }
+   }
+  }
+ }
+}

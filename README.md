@@ -154,7 +154,7 @@ flowchart LR
     IM -. "hands criteria to test" .-> TDD[tdd]
     IM -. "hands LLM-output criteria" .-> EV[llm-evals]
     IM -. "proves affected surfaces" .-> RV["matching runtime skill<br/>or strongest usable path"]
-    IM -. "open workaround or<br/>out-of-scope defect" .-> FU["follow-up"]
+    IM -. "open workaround, obstacle whose<br/>cause stays, or out-of-scope defect" .-> FU["follow-up"]
 ```
 
 Invoke `define-product` when starting a from-scratch app whose rough direction
@@ -253,8 +253,14 @@ none, on every claimed platform, including when review is
 explicitly waived; missing core-loop coverage is reported rather than invented.
 An in-scope defect found at that final gate returns to repair, affected checks,
 and final verification of the repaired revision without a second review.
-Current-scope gaps stay in implementation. A workaround with an open root cause
-or an evidenced out-of-scope defect becomes a durable follow-up.
+Current-scope gaps stay in implementation. A workaround with an open root cause,
+an evidenced out-of-scope defect, or an obstacle the run got past whose cause
+stays in the repository becomes a durable follow-up. For an obstacle, the
+follow-up names the change to the repository that keeps the next session from
+stopping there, and a cause the current scope allows removing is removed
+instead. A line in the [shared section](#shared-section) brings the same to a
+session that invokes no skill, and a session with no person present publishes
+its follow-ups in a pull request before it ends.
 
 Pass the folder itself, not the `spec.md` file inside it.
 
@@ -511,12 +517,15 @@ available for an affected product surface.
   terms and settled decisions that future work should reuse whenever they are
   taking shape, including while a plan weighs alternatives. Keeps root
   `DESIGN.md`, the entry point for design work, mapped to the contracts that
-  own each on-screen element. Does not run for lookup, routine implementation
-  details, or execution of settled decisions.
+  own each on-screen element. Records what a session leaves in place as
+  follow-ups, including an obstacle it got past whose cause would stop the next
+  session. Does not run for lookup, routine implementation details, or
+  execution of settled decisions.
 - **[resolve-follow-ups](./skills/workflow/resolve-follow-ups/SKILL.md)**: Work
   through the evidence-backed `docs/follow-ups/` items, all of them or the ones
-  named: reproduce each symptom before editing, and publish each verified fix
-  as its own worktree-isolated pull request without merging.
+  named: reproduce each symptom under its recorded conditions before editing,
+  remove the cause rather than document the workaround, and publish each
+  verified fix as its own worktree-isolated pull request without merging.
 - **[explain-visually](./skills/workflow/explain-visually/SKILL.md)**: Render explanations
   with the best available tool. Use one sentence instead when one sentence fully
   answers the question.
@@ -527,14 +536,14 @@ available for an affected product surface.
   issue found by its `Issue:` line from the remote default branch, and leave
   ambiguous conflicts for
   explicit clarification.
-- **[review-sessions](./skills/workflow/review-sessions/SKILL.md)**: Mine this
-  machine's recent Claude Code and Codex session logs for work agents redo by
-  chance every session. A bundled script counts every session; the model reads
-  only the event windows and five strictly sampled sessions it selects. The
-  result is one offline HTML report of candidates with evidence, a proposed
-  deterministic owner and form, and a re-measurement check by date or by the
-  skill version each session loaded. It changes nothing; fixes stay with people
-  and other skills.
+- **[review-sessions](./skills/workflow/review-sessions/SKILL.md)**: Find what
+  you keep asking for, calling, or entering again across this machine's Claude
+  Code and Codex sessions. The result is a list of at most five items in the
+  conversation that ends with "What should we do with these?". It proposes no
+  fix and writes nothing before you answer. Answers stay in
+  `~/.review-sessions/`, and an item you leave alone never comes back. On
+  request it counts a phrase or an error again on either side of a fix. Start
+  it every week with a scheduled task in the Claude app, or call it yourself.
 - **[add-env-key](./skills/workflow/add-env-key/SKILL.md)**: Get a key the
   user must issue, such as an API key or token, into the project's `.env` file.
   It opens the vendor's issuance page, then collects the value through the

@@ -50,6 +50,7 @@ const RUNNERS = [
   { name: 'implement', caseId: 'evals-1', args: ['--suite', 'evals'] },
   { name: 'llm-evals', caseId: 'evals-1', args: [] },
   { name: 'merge', caseId: 'evals-1', args: ['--suite', 'evals'] },
+  { name: 'project-knowledge', caseId: 'evals-6', args: ['--suite', 'evals'] },
 ];
 
 function rows(file) {

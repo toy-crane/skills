@@ -114,5 +114,29 @@
   {
     "query": "테스트 돌려보니 반올림이 틀려서 방금 고쳤어. 이번 변경에 포함해서 커밋해줘.",
     "should_trigger": false
+  },
+  {
+    "query": "테스트가 안 돌길래 보니까 시험용 폴더를 먼저 만들어 둬야 하더라. 손으로 만들어서 통과시켰고 기능은 다 끝났어. 새로 받은 체크아웃에서는 누구든 똑같이 막힐 거야. 테스트 준비 쪽은 이번에 안 건드렸어.",
+    "should_trigger": true
+  },
+  {
+    "query": "배포 스크립트가 지금 있는 폴더 기준으로 설정을 읽어서, 하위 폴더에서 돌리면 설정을 못 찾고 죽더라. 루트로 가서 다시 돌리니 됐고 배포는 끝났어. 스크립트는 그대로야.",
+    "should_trigger": true
+  },
+  {
+    "query": "the seed command hangs unless you pass --env local, took me a while to find out. passed the flag by hand and the feature's done now. the script still doesn't say anything about it.",
+    "should_trigger": true
+  },
+  {
+    "query": "검색 결과 정렬 기능 다 만들었어. 중간에 막힌 것 없이 한 번에 됐고 테스트도 전부 통과해. 바뀐 파일만 짧게 정리해 줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "마이그레이션이 두 번 돌면 깨지던 건 이번에 원인까지 고쳤어. IF NOT EXISTS를 넣었고 같은 PR에 들어가. 이제 다음 화면 작업으로 넘어가자.",
+    "should_trigger": false
+  },
+  {
+    "query": "아까 테스트가 안 돌았던 건 내가 명령을 잘못 쳐서였어. 제대로 치니까 다 통과해. README에 새 옵션 설명 한 줄만 적어 줘.",
+    "should_trigger": false
   }
 ]
