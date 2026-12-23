@@ -462,12 +462,14 @@ available for an affected product surface.
 - **[add-project-skills](./skills/workflow/add-project-skills/SKILL.md)**: Install
   the published Toycrane skills a project lacks and has the context for, with
   their companion agents. Leaves out the Expo skills without Expo or React
-  Native, `triage-issues` without a recorded issue tracker, and `audit-evals`
-  without an eval regression suite, but always installs a skill another
-  installed skill requires. Keeps the [shared section](#shared-section) in the
-  project's agent instructions current, and installs the `secret-env` mod beside
-  `add-env-key`. It is the one place that chooses; `update-project-skills`
-  hands new installation to it.
+  Native, `triage-issues` without a recorded issue tracker, `audit-evals`
+  without an eval regression suite, and `add-env-key`, which you install by
+  name when you need it, but always installs a skill another installed skill
+  requires. Keeps the [shared section](#shared-section) in the project's agent
+  instructions current, and installs the
+  [secret-env](./mods/secret-env/README.md) mod where the `claude` CLI is
+  available. It is the one place that chooses; `update-project-skills` hands
+  new installation to it.
 - **[setup-issue-tracker](./skills/workflow/setup-issue-tracker/SKILL.md)**: Record
   once per repository which issue tracker coordinates spec folders and, when
   requested, general-issue triage. Each spec folder names its one issue with an
@@ -537,7 +539,11 @@ available for an affected product surface.
   [secret-env](./mods/secret-env/README.md) mod's pane when the session has
   it, or opens the file in the user's editor with an empty `NAME=` line ready.
   A bundled script adds that line and answers only `set` or `empty` when
-  checking it, so the value never reaches chat or the model's context.
+  checking it, so the value never reaches chat or the model's context. In
+  Claude Code the mod takes the key without this skill, so
+  `add-project-skills` leaves it out of a new install. For Codex or a session
+  without the mod, install it with
+  `npx skills@latest add toy-crane/skills --skill add-env-key`.
 
 ## Output styles
 
@@ -563,7 +569,10 @@ only.
 
 - **[secret-env](./mods/secret-env/README.md)**: Type an API key or token into
   a pane beside the chat. The value goes straight to a `.env` file, and every
-  tool result Claude reads shows `[hidden]` in its place. Install with
+  tool result Claude reads shows `[hidden]` in its place.
+  `add-project-skills` installs it by default, for the current checkout only;
+  to keep it off there, disable it rather than uninstall it, because the next
+  run brings an uninstalled one back. Without that skill, install it with
   `/plugin install secret-env@toycrane`.
 
 ## Acknowledgements

@@ -26,14 +26,17 @@
   installs. It installs every skill except those whose context the project
   lacks: the `expo` group without Expo or React Native, `triage-issues`
   without a recorded issue tracker, and `audit-evals` without an eval
-  regression suite. A skill another installed skill requires is always
+  regression suite. It also leaves `add-env-key` out of a new install, because
+  in Claude Code the `secret-env` mod's `request_secret` tool does the same
+  work. That skill stays published and is installed by name, since Codex and a
+  session without the mod still have a use for it, and a project that already
+  has it keeps it. A skill another installed skill requires is always
   installed, so a subset never reaches a required-skill stop.
   `update-project-skills` does not judge fit itself; it hands new
   installation to `add-project-skills`, so a first install and an update
-  never choose differently. `add-env-key`, `self-ship`, and
-  `resolve-follow-ups` are always installed, and the `secret-env` mod is
-  installed with `add-env-key` without asking, at `local` scope, because the
-  user chose that pairing.
+  never choose differently. `self-ship` and `resolve-follow-ups` are always
+  installed. The `secret-env` mod is installed by default whether or not
+  `add-env-key` is there ([mod-layout](mod-layout.md)).
 - `add-project-skills` also owns the shared section, one marked part of the
   project's always-loaded agent instructions, for rules that must hold in a
   session that invokes no skill. It writes the section from a single source in

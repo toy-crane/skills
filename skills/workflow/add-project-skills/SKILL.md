@@ -1,11 +1,11 @@
 ---
 name: add-project-skills
-description: Install the Toycrane skills from toy-crane/skills that fit the current project, together with their companion custom agents, the shared section in the project's agent instructions, and, beside `add-env-key`, the `secret-env` Claude Code mod. Use when a project has no Toycrane skills yet, when starting a new project, when the user asks to add or set up the Toycrane skills, or when another skill hands over new installation. Adds missing skills only; installed, third-party, and project-local skills stay untouched.
+description: Install the Toycrane skills from toy-crane/skills that fit the current project, together with their companion custom agents, the shared section in the project's agent instructions, and the `secret-env` Claude Code mod. Use when a project has no Toycrane skills yet, when starting a new project, when the user asks to add or set up the Toycrane skills, or when another skill hands over new installation. Adds missing skills only; installed, third-party, and project-local skills stay untouched.
 ---
 
 # Add Project Skills
 
-Install every published Toycrane skill the target project lacks and has the
+Install the published Toycrane skills the target project lacks and has the
 context for, so each installed skill finds the skills it requires. This skill
 is the one place that decides which Toycrane skills a project installs; other
 skills hand new installation here instead of choosing themselves.
@@ -34,7 +34,11 @@ skills hand new installation here instead of choosing themselves.
    the `expo` group when no `package.json` depends on `expo` or
    `react-native`, `triage-issues` when neither `AGENTS.md` nor `CLAUDE.md`
    carries an `## Issue tracker` section, and `audit-evals` when the project
-   holds no eval regression suite (`regression/log.md`). A skill that another
+   holds no eval regression suite (`regression/log.md`). A new install also
+   leaves out `add-env-key`, because the `secret-env` mod below asks for keys
+   in Claude Code; its reason carries the command that installs it by name for
+   Codex or a session without the mod. A project that already has it from
+   `toy-crane/skills` keeps it, listed under `present`. A skill that another
    selected skill requires is always selected. Take the lists as they come;
    they are the selection.
 4. A name under `collisions` exists in the project without a `toy-crane/skills`
@@ -87,15 +91,15 @@ replaces only the text between its markers, and prints `created`, `updated`,
 show the file and the problem, leave the file as it is, and continue with the
 rest of this run.
 
-## Install the secret-env mod with add-env-key
+## Install the secret-env mod
 
-When `add-env-key` is installed after this run and the `claude` CLI is on
-`PATH`, install the `secret-env` mod without asking: the user chose this
-pairing, because without the mod `add-env-key` falls back to a path that
-leaves the key visible. Leave it as it is when `claude plugin list --json`
-already shows `secret-env@toycrane` for this project: an entry with `user`
-scope, or `project` or `local` scope whose `projectPath` is the project root.
-Otherwise:
+When the `claude` CLI is on `PATH`, install the `secret-env` mod without
+asking, whether or not `add-env-key` is installed: it is part of the default
+install, because its `request_secret` tool takes a key in a pane beside the
+chat and keeps the value out of the conversation. Leave it as it is when
+`claude plugin list --json` already shows `secret-env@toycrane` for this
+project: an entry with `user` scope, or `project` or `local` scope whose
+`projectPath` is the project root. Otherwise:
 
 ```bash
 claude plugin marketplace update toycrane \
@@ -117,7 +121,8 @@ Claude Code. It takes effect in a new Claude Code session.
 - Remove the temporary clone.
 
 Report the installed skills, the ones already present, each excluded skill
-with its reason, each collision with the user's decision, the companion agents
-written, what happened to the shared section in each file, and the mod result. Then follow the project's commit policy. If the
-current session does not list a newly installed skill, say that a new session
-picks it up.
+with its reason (the project's runner in place of `<runner>`), each collision
+with the user's decision, the companion agents written, what happened to the
+shared section in each file, and the mod result. Then follow the project's
+commit policy. If the current session does not list a newly installed skill,
+say that a new session picks it up.

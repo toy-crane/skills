@@ -105,13 +105,13 @@ Keep retirement unscoped. An agent-scoped removal can leave the canonical
 
 Then invoke `add-project-skills` on the project root for new installation. It
 alone decides which missing Toycrane skills fit the project, installs them with
-their companion agents, asks about name collisions, and installs the
-`secret-env` mod beside `add-env-key`, and refreshes the shared section in the
+their companion agents, asks about name collisions, installs the `secret-env`
+mod when the project does not have it, and refreshes the shared section in the
 project's agent instructions. Invoke it even when no skill is missing; hand it
 the project root and carry its report (installed, excluded with reasons,
 collisions with the user's decision, shared section, mod result) into the final
-report. A skill already managed here keeps being
-updated even when its context is gone; only new installation is selected.
+report. A skill already managed here keeps being updated even when its context
+is gone or a new install would leave it out; only new installation is selected.
 
 ## Reconcile companion agents
 
@@ -155,8 +155,8 @@ identity before writing its canonical Claude Code and Codex pair.
 
 A mod is a Claude Code plugin from the `toycrane` marketplace other than
 `toycrane-skills`. It hooks tool calls or the interface, so installing one
-stays the user's choice. Skip this section when the `claude` CLI is not on
-`PATH`.
+stays the user's choice, except `secret-env`, which `add-project-skills`
+installs by default. Skip this section when the `claude` CLI is not on `PATH`.
 
 1. Refresh the marketplace, adding it first when it is missing, then read the
    published mods and the installed ones:
@@ -177,10 +177,10 @@ stays the user's choice. Skip this section when the `claude` CLI is not on
    claude plugin update <mod-name>@toycrane --scope <entry-scope> -y
    ```
 
-3. List each published mod that is not installed with its marketplace
-   description, and ask which to install. Install only the names the user
-   picks, at `local` scope so the choice stays with this checkout and is not
-   committed for teammates:
+3. List each published mod other than `secret-env` that is not installed, with
+   its marketplace description, and ask which to install. Install only the
+   names the user picks, at `local` scope so the choice stays with this
+   checkout and is not committed for teammates:
 
    ```bash
    claude plugin install <mod-name>@toycrane --scope local -y
@@ -197,9 +197,8 @@ Mod changes take effect in a new Claude Code session.
   `add-project-skills` reported as installed or present exists in
   `.agents/skills` and in `skills-lock.json` with source `toy-crane/skills`,
   and that `.claude/skills/<name>` is a relative link to
-  `../../.agents/skills/<name>`. A skill `add-project-skills` excluded for
-  missing context stays absent; report it with its reason instead of
-  installing it.
+  `../../.agents/skills/<name>`. A skill `add-project-skills` excluded stays
+  absent; report it with its reason instead of installing it.
 - Confirm retired Toycrane skills are absent from the lock and both skill
   paths, third-party lock entries still name their original sources, and
   project-local skills remain unchanged.

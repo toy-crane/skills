@@ -8,7 +8,8 @@ target project (--project), then prints JSON:
   present     fitting skills already installed from toy-crane/skills
   collisions  published names that exist locally without a toy-crane/skills
               lock entry; adopting one needs the user's approval
-  excluded    skills left out, each with the missing context as its reason
+  excluded    skills left out, each with its reason: the context the project
+              lacks, or that a new install does not include it by default
 """
 
 from __future__ import annotations
@@ -85,7 +86,7 @@ def has_regression_suite(project: Path) -> bool:
     return any(path.parent.name == "regression" for path in walk(project, "log.md"))
 
 
-def exclusions(project: Path) -> dict[str, str]:
+def exclusions(project: Path, toycrane_locked: set[str]) -> dict[str, str]:
     excluded: dict[str, str] = {}
     if not uses_expo(project):
         reason = "no package.json depends on expo or react-native"
@@ -95,12 +96,23 @@ def exclusions(project: Path) -> dict[str, str]:
         excluded["triage-issues"] = "AGENTS.md and CLAUDE.md carry no ## Issue tracker section"
     if not has_regression_suite(project):
         excluded["audit-evals"] = "no eval regression suite (regression/log.md)"
+    if "add-env-key" not in toycrane_locked:
+        excluded["add-env-key"] = (
+            "left out by default, since the secret-env mod asks for keys in Claude Code; "
+            "for Codex or a session without the mod, install it by name: "
+            "<runner> skills@latest add toy-crane/skills --skill add-env-key"
+        )
     return excluded
 
 
 def select(project: Path, source: Path) -> dict[str, object]:
     skills = published_skills(source)
-    excluded = {name: reason for name, reason in exclusions(project).items() if name in skills}
+
+    lock_path = project / "skills-lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8")).get("skills", {}) if lock_path.is_file() else {}
+    toycrane_locked = {name for name, entry in lock.items() if entry.get("source") == TOYCRANE_SOURCE}
+
+    excluded = {name: reason for name, reason in exclusions(project, toycrane_locked).items() if name in skills}
 
     selected = {name for name in skills if name not in excluded}
     pending = list(selected)
@@ -111,9 +123,6 @@ def select(project: Path, source: Path) -> dict[str, object]:
                 pending.append(required)
     excluded = {name: reason for name, reason in excluded.items() if name not in selected}
 
-    lock_path = project / "skills-lock.json"
-    lock = json.loads(lock_path.read_text(encoding="utf-8")).get("skills", {}) if lock_path.is_file() else {}
-    toycrane_locked = {name for name, entry in lock.items() if entry.get("source") == TOYCRANE_SOURCE}
     local = {
         name
         for name in selected
