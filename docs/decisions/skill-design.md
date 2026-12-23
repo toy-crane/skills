@@ -339,3 +339,14 @@ make a skill brittle across capable models.
   field for declaring that one skill requires another. A required skill can
   therefore be missing only after a one-skill skills.sh install, and the skill
   itself has to detect that at its start.
+- The shared section's line about follow-ups was reworded on training cases on
+  2026-12-23: sessions doing other work, two runs each on Sonnet 5.5, stopped by
+  something in the repository. "When something stops your work" left all 4 runs
+  unrecorded that went another way or ran only their own tests. Naming the
+  command that failed recorded those, and left all 4 unrecorded whose command
+  succeeded but needed an option its README leaves out or a change undone by
+  hand. Naming a command that fails, gives less than it says, needs something
+  its instructions leave out, or leaves a change to undo recorded 34 of 34 runs
+  that called for it, 32 of 34 after a later edit to the skill, and none of the
+  6 controls. Passes on nine held-out cases went from 3 to 8. A rule that has to
+  surface at a moment names what the agent sees then, not the kind of problem.

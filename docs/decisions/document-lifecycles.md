@@ -259,6 +259,14 @@ without turning it into feature scope or implementation prediction.
   the previous text deleted it in 5 of 6. With the sentence removed and the
   deletion sentence restored word for word, 5 of 7 deleted it, within the
   previous text's variance on a fixture whose fix is not in the repository.
+- What a session writes down after getting past an obstacle, on 36 held-out
+  situations run twice each on Sonnet 5.5 on 2026-12-23: the text before the
+  obstacle rule passed 60 of 72 runs and wrote an item in 11 of the 36 that
+  called for none, 10 of them for a cause the open work could still remove. The
+  final text passed 71 of 72 and did so once. The proposed next step went wrong
+  longest. When someone else owned the files, items asked that person first,
+  offered two ways, or documented the workaround, until the text said that the
+  owner decides when reviewing the pull request.
 - Shipped folders without an owner for their deletion: on 2026-12-23, seven
   repositories using these skills had shipped 354 spec folders and still held
   264. Of the 88 deletions that could be dated against the merge, 86 came
