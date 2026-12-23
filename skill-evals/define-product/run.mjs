@@ -76,8 +76,10 @@ if (opts.suite === 'evals') {
   suiteDir = [join(here, 'regression', opts.suite), join(here, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')));
   if (!suiteDir) fail(`unknown suite: ${opts.suite}`);
   cases = readFileSync(join(suiteDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  if (opts.split !== 'all') cases = cases.filter((c) => c.split === opts.split);
 }
+// The variant's hash covers the whole suite's skills, so a run of some cases can be resumed as a full one.
+const suiteCases = cases;
+if (opts.split !== 'all') cases = cases.filter((c) => c.split === opts.split);
 if (opts.cases) {
   const wanted = opts.cases.split(',').map((c) => c.trim());
   for (const id of wanted) if (!cases.some((c) => c.id === id)) fail(`unknown case in ${opts.suite}: ${id}`);
@@ -119,8 +121,8 @@ const skillDir = (name) => realpathSync(join(tree, '.claude/skills', name));
 // Writes the project's shared section; a tree from before it existed has no script and writes none.
 const sharedSection = join(tree, 'skills/workflow/add-project-skills');
 const hash = createHash('sha256');
-const hashed = [...new Set(cases.flatMap((c) => c.skills))].sort().map(skillDir);
-if (cases.some((c) => c.shared_section)) hashed.push(join(sharedSection, 'templates'));
+const hashed = [...new Set(suiteCases.flatMap((c) => c.skills))].sort().map(skillDir);
+if (suiteCases.some((c) => c.shared_section)) hashed.push(join(sharedSection, 'templates'));
 for (const dir of hashed.filter((d) => existsSync(d))) {
   for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !e.parentPath.includes('__pycache__')).map((e) => join(e.parentPath, e.name)).sort()) {
     hash.update(relative(realpathSync(tree), realpathSync(file))).update(readFileSync(file));
