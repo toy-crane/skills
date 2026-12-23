@@ -17,7 +17,7 @@ paragraph on obstacles or the last line of the shared section
 All four suites come from `docs/specs/follow-up-remaining-causes/`: a follow-up
 also covers an obstacle a session got past when its cause stays in the
 repository. Baseline is every skill at `bbcb028`; final is `project-knowledge`
-at `df2f9f8` (SKILL.md sha `9d700776e398`) and the shared section at `2ab4d52`.
+at `27fb352` (SKILL.md sha `9d700776e398`) and the shared section at `f70b30c`.
 Agent `claude-sonnet-5-5`, judge `claude-opus-5-5`, 2 reps, api.
 
 - 2026-12-23 · `follow-up-remaining-causes-judgment` criterion 5 (what to record and what not) · held-out 60/72 rows, 29/36 cases, 11 of 36 no-record rows recorded something (baseline) → 71/72, 35/36, 1; train 37/40 → 40/40 · noise floor ±12 points held-out · the twelve cases of the first set, which the spec's target of 10 counts: 9/12, 3 cases wrongly recorded → 11/12, 1; two more sets of twelve were written because the first two together (41/48 → 47/48) could not show the gain outside the noise · rounds: v2 the scope of removing against recording (train 29/34 → 31/34), v3 judge the obstacle and not the kind of mistake (34/34), v5 the next step commits to one change, v6 an unseen cause still gets an item, v8 one change even when others own the files (40/40) · $59.29 for every variant · 55 cases graduated (held-out 35, train 20), 223 cells: 42 upper, 181 lower. Known failure: held-out `not-fixed-together` 1/2; one rep recorded that nothing checks the case of file names before CI, although the change it reports had renamed the file.

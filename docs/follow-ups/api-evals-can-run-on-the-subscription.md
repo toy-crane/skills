@@ -20,9 +20,10 @@ login; the two were not told apart.
 
 **What was tried**: `skill-evals/api-access.mjs` asks the key first, keeps the
 session's variables and the machine's settings folder from the child, and
-recognizes a subscription's limit in the stream. Only
-`skill-evals/project-knowledge/run.mjs` uses it. The other runners and the
-trigger script are unchanged.
+recognizes a subscription's limit in the stream.
+`skill-evals/project-knowledge/run.mjs` and
+`skill-evals/review-sessions/run.mjs` use it. The other runners and the trigger
+script are unchanged.
 
 **Proposed next step**: Make each of the 16 runners build its API environment,
 check the key, and reject a subscription-metered trial through
