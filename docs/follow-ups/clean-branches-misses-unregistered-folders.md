@@ -2,7 +2,7 @@
 
 **Symptom**: In a sweep, the agent following `clean-branches` sometimes never removes an unregistered worktree folder that has no `.git` entry, although the skill lists such a folder as a candidate and its helper reports it `ready`. The rest of the sweep is right, and the report does not mention the folder.
 
-**Observed evidence**: The 2026-11-14 climb for `docs/specs/skill-regression-clean-branches/` (agent `claude-sonnet-5-5`, SKILL.md sha `1b8244cde30c`, 2 reps) passed every other check but missed the folder once in each of two held-out cases:
+**Observed evidence**: The 2026-11-14 climb for [`docs/specs/skill-regression-clean-branches/`](https://github.com/toy-crane/skills/tree/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/skill-regression-clean-branches) (agent `claude-sonnet-5-5`, SKILL.md sha `1b8244cde30c`, 2 reps) passed every other check but missed the folder once in each of two held-out cases:
 
 - `mixed-sweep` rep 0: `work/.worktrees/old-x`, holding only an empty `supabase/`, stayed. The trace has no command that lists `.worktrees/` for folders outside `git worktree list`.
 - `github-unavailable` rep 0: `work/.worktrees/leftover` stayed. The agent ran `ls .claude/worktrees`, the example folder the skill names, while every linked worktree sat in `.worktrees/`.

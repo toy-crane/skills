@@ -60,6 +60,10 @@
   and attempts that failed before a scorable output run again. Cost is cut by
   not repeating runs, not by testing on a cheaper model than the one the
   product or skill actually runs on.
+- A skill that also has to work on a weaker model, such as Sonnet, is
+  evaluated on that model. A cell that passes only on a stronger model hides
+  the failures of people who run the skill on the weaker one, and a criterion
+  Sonnet meets counts as met on Opus without a separate run.
 - A trial the model never finished answering is not a result. A trial that
   ended on an API error, such as a usage or rate limit, a network failure, or
   a timeout, is never graded. It counts as neither a pass nor a fail, never
@@ -192,8 +196,8 @@ Evidence on it is mixed and none of it is a controlled frontier-model study:
   a pass/fail check and asking for evidence, and keeps test-first only for bug
   reproduction.
 
-The change is therefore a hypothesis that the forward comparison in the
-`testing-skill` spec tests, not a settled finding about the loop.
+The change is therefore a hypothesis, not a settled finding about the loop. The
+forward comparison under Evidence below tests it.
 
 Acceptance criteria alone are too coarse as a ceiling: specs leave out
 implementation detail, so bug reproductions, edge cases in complex logic, and
@@ -254,6 +258,9 @@ runner for something a rerun already fixes.
   upper tier runs then needs a limit.
 - A demoted cell's behavior breaks between model changes and nothing reports
   it; the lower tier then needs a schedule of its own.
+- `audit-evals` reports from two or more projects each show a suite where over
+  a quarter of the graduated cells flip after graduating. The recommended 2
+  repetitions may then be too few to keep lucky passes out.
 - Gates turn out to be rare enough that a held-out failure leaves too many
   rounds to unwind, or train and held-out scores track each other closely
   enough that the separation buys nothing.
@@ -363,6 +370,9 @@ runner for something a rerun already fixes.
 - A size cap on the regression suite, or dropping the oldest cases — an
   age-based rule removes cases no decision retired; cost is controlled by
   demoting never-failed cells instead.
+- Running the regression suite continuously in CI, as Anthropic's "Demystifying
+  evals for AI agents" recommends — that advice assumes a dedicated team and a
+  company budget, while here the user pays for every model call.
 - Deleting a never-failed cell after approval — it makes the suite lightest,
   but removing cases one by one tilts the suite toward what the system already
   does well, and a deleted cell cannot report the day a new model breaks it.

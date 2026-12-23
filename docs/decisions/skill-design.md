@@ -22,6 +22,10 @@
   a follow-up through `project-knowledge`, is required the same way as a main
   step. A name that only appears in a message to the user, such as "rerun
   `setup-issue-tracker`", or in a boundary sentence, is not a dependency.
+- A skill never points by path at a script inside another skill's installed
+  folder, because install locations differ from skill to skill. It invokes the
+  skill that ships the script, as `merge` hands cleanup to `clean-branches`,
+  and does not carry its own copy ([worktree-cleanup](worktree-cleanup.md)).
 - `add-project-skills` is the one owner of which skills of this set a project
   installs. It installs every skill except those whose context the project
   lacks: the `expo` group without Expo or React Native, `triage-issues`
