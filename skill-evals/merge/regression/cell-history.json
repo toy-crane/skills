@@ -1,375 +1,858 @@
 {
-  "version": 2,
-  "suites": {
-    "pr-flow-merge-rebase": {
-      "reps": 2,
-      "last_run_model": "claude-sonnet-5-5",
-      "lower_tier_model": "claude-sonnet-5-5",
-      "checks": {
-        "expectation-0": {
-          "grader": "judge",
-          "judge_call": "expectations"
-        },
-        "expectation-1": {
-          "grader": "judge",
-          "judge_call": "expectations"
-        },
-        "expectation-2": {
-          "grader": "judge",
-          "judge_call": "expectations"
-        },
-        "end-state": {
-          "grader": "code"
-        }
-      },
-      "cells": {
-        "blocked-auth-session": {
-          "end-state": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-1": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-2": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          }
-        },
-        "blocked-user-settings": {
-          "end-state": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-1": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-2": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          }
-        },
-        "dropped-http-timeout": {
-          "end-state": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-1": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-2": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          }
-        },
-        "dropped-upload-limit": {
-          "end-state": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-0": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-1": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-2": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          }
-        },
-        "duplicate-export-menu": {
-          "end-state": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-0": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-1": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          }
-        },
-        "duplicate-report-permission": {
-          "end-state": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-0": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-1": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          }
-        },
-        "late-base-export-helper": {
-          "end-state": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-1": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-2": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          }
-        },
-        "late-base-tax-helper": {
-          "end-state": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-1": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-2": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          }
-        },
-        "no-overlap-currency": {
-          "end-state": {
-            "tier": "upper",
-            "baseline": "pass",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-1": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-2": {
-            "tier": "upper",
-            "baseline": "pass",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          }
-        },
-        "no-overlap-greeting": {
-          "end-state": {
-            "tier": "upper",
-            "baseline": "pass",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-0": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 3,
-            "recent": "ppfp"
-          },
-          "expectation-1": {
-            "tier": "upper",
-            "baseline": "fail",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          },
-          "expectation-2": {
-            "tier": "upper",
-            "baseline": "pass",
-            "trials": 4,
-            "passes": 4,
-            "recent": "pppp"
-          }
-        },
-        "semantic-page-size": {
-          "end-state": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-0": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-1": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-2": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          }
-        },
-        "semantic-retry-attempts": {
-          "end-state": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-0": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-1": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          },
-          "expectation-2": {
-            "tier": "lower",
-            "baseline": "pass",
-            "trials": 2,
-            "passes": 2,
-            "recent": "pp"
-          }
-        }
-      }
+ "version": 2,
+ "suites": {
+  "pr-flow-merge-rebase": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-5",
+   "lower_tier_model": "claude-sonnet-5-5",
+   "checks": {
+    "expectation-0": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "expectation-1": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "expectation-2": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "end-state": {
+     "grader": "code"
     }
+   },
+   "cells": {
+    "blocked-auth-session": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "blocked-user-settings": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "dropped-http-timeout": {
+     "end-state": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "dropped-upload-limit": {
+     "end-state": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "duplicate-export-menu": {
+     "end-state": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "duplicate-report-permission": {
+     "end-state": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "late-base-export-helper": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "late-base-tax-helper": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "no-overlap-currency": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "no-overlap-greeting": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppfppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
+     }
+    },
+    "semantic-page-size": {
+     "end-state": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "semantic-retry-attempts": {
+     "end-state": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    }
+   }
+  },
+  "retire-spec-folder": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-5",
+   "lower_tier_model": "claude-sonnet-5-5",
+   "checks": {
+    "expectation-0": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "expectation-1": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "end-state": {
+     "grader": "code"
+    }
+   },
+   "cells": {
+    "delivered-spec-on-base": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "delivered-spec-in-same-pr": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "delivered-behind-base": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "decision-only-in-spec": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "folder-referenced-elsewhere": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "tracker-issue-linked": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "tracker-no-pr-yet": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "tracker-open-pr-without-issue": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "tracker-issue-linked-no-pr": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "pending-post-release-check": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "spec-only-pr": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "partly-delivered": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "other-pr-leftover": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "folder-file-in-use": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "blocker-retired-from-base": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "blocker-never-on-base": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "one-delivered-one-new-spec": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "branch-not-checked-out": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "decision-already-recorded": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "already-merged": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "approval-would-be-dismissed": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "no-pr-yet": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "two-specs-in-trailers": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "reusable-decision-unannounced": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "local-choice-with-reason": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    }
+   }
   }
+ }
 }

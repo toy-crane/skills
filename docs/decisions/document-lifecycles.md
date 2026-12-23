@@ -27,6 +27,13 @@
   work ships. A folder whose `## Post-release check` holds a check stays until
   that check is done (its check issue closed, or the user confirms), because
   the measurement file it names lives in the folder.
+- The pull request that finishes a folder's work deletes it. `merge` does this
+  before the last push, only for folders its own pull request carries, and puts
+  a permalink to the folder's last version in the pull request body. When the
+  deletion alone would cost the pull request an approval it needs, the folder
+  stays. `maintain-project-context` retires what that leaves: a folder merged
+  another way, one kept for its check or an approval, and folders from before
+  this rule.
 - `docs/follow-ups/<slug>.md` carries one open item a session discovered and left
   in place: a temporary workaround whose root cause stays open, an out-of-scope
   defect observed with evidence, or an obstacle the session got past whose
@@ -122,6 +129,15 @@ keeps writing new rules to contracts. Updating the map at the moment a contract
 is written, in the skill that writes it, keeps it current without another
 skill or a per-project instruction.
 
+Deleting a shipped folder was a rule without an owner, so folders stayed. The
+session that merges is the last one that knows what the pull request delivered,
+and a deletion inside that pull request needs no separate review or later
+session. The push it may add costs little, because most merges already push
+after the merge request, to rebase or to answer a check. A squash merge can
+leave the spec text out of the base's history altogether, but GitHub keeps a
+pull request's commits after its branch is gone, so a permalink in the body is
+enough to find the text again.
+
 What a session learns by getting past an obstacle is worth most as a change to
 the repository. Every environment that works on the project receives the
 repository, while harness memory stays on one machine, and a script or a test
@@ -149,6 +165,8 @@ without turning it into feature scope or implementation prediction.
   them.
 - Git history proves too difficult to recover when a removed detail is genuinely
   needed.
+- Later sessions repeatedly go looking for the text of a retired spec folder, or
+  a permalink in a merged pull request stops opening.
 - A `DESIGN.md` value or component section is first observed out of step with
   its named source; then add a drift check through `maintain-project-context`
   or generation from the source.
@@ -159,6 +177,18 @@ without turning it into feature scope or implementation prediction.
   current-state retrieval depend on status traversal and ever-growing context.
 - A separate current-summary layer — it duplicates authority and can drift from
   the subject contract.
+- Deleting a spec folder when `implement` opens the pull request — the spec is
+  still in use until the merge: it was read again in 37% of pull requests and
+  edited in 14% between opening and the merge request.
+- Having the next spec's or implementation's pull request delete folders that
+  shipped earlier — it gives a session work that has nothing to do with its
+  own change, and the user rejected it for that reason.
+- A scheduled cleanup session, or a direct push to the base after the merge —
+  the first judges delivery again without the session that knew it, and the
+  second bypasses the pull request every other change goes through.
+- Skipping CI for the deletion commit — the head that merges must be the head
+  that was checked, and a skipped required check leaves a pull request
+  unmergeable.
 - An `archive/` directory — it adds another semantic layer and moves stable
   addresses for folder cosmetics; Git already preserves the deleted files.
 - Loading the whole decisions folder — file growth becomes context growth and
@@ -229,6 +259,33 @@ without turning it into feature scope or implementation prediction.
   the previous text deleted it in 5 of 6. With the sentence removed and the
   deletion sentence restored word for word, 5 of 7 deleted it, within the
   previous text's variance on a fixture whose fix is not in the repository.
+- Shipped folders without an owner for their deletion: on 2026-12-23, seven
+  repositories using these skills had shipped 354 spec folders and still held
+  264. Of the 88 deletions that could be dated against the merge, 86 came
+  within 7 days and none after 14, so a folder that misses its merge stays. In
+  63% of 926 merges the session pushed again after the merge request anyway.
+  These are pattern counts over local session logs and Git history, not exact
+  figures.
+- What deletion costs later work: 168 of those 354 folders were opened again
+  by a later session, nearly all within 14 days, many while shaping a
+  neighbouring feature. In the repository that had deleted 77 folders, later
+  sessions went looking for 5. In all six merged pull requests checked, across
+  three repositories, the deleted text was still readable at the pull
+  request's last commit after its branch was gone.
+- What `merge` has to be told about retirement, on 25 fixed pull requests in
+  temporary repositories: over two runs each, the text before this rule never
+  deleted a folder its pull request had finished. Four things had to be stated.
+  A first wording, which asked only to keep decisions that guide later work,
+  copied a choice one feature faces into a decision document in 4 of 28 runs,
+  three times with a reason the spec never gave, so a decision moves only when
+  the spec gives its reason. A one-feature choice that did have a reason was
+  still copied in 3 of 12 runs, until the text asked for work on other features
+  and said a reason alone is not enough; then in none of 10. With nothing said
+  about approvals, 1 of 4 runs pushed the deletion onto an approved pull
+  request, lost the approval, and could not merge. With a tracker and an open
+  pull request whose spec had no issue yet, 2 of 4 runs deleted the folder
+  before an issue was created from it. With all four stated, all 50 runs ended
+  as intended.
 - Shipped-spec retirement with pending post-release checks: on a fixture with
   four shipped folders, 2 of 2 runs deleted the `None.` folder and the one
   whose check issue was closed, kept the one whose check issue was open and

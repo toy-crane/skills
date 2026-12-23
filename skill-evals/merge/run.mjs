@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Runner for merge's evals in the llm-evals layout. This folder is the skill's eval root.
-// --suite pr-flow-merge-rebase runs the regression suite graduated from docs/specs/pr-flow-merge-rebase/:
-// each case builds a fixed situation in temporary Git repositories (origin.git standing in for
+// --suite <name> runs one regression suite: pr-flow-merge-rebase, graduated from
+// docs/specs/pr-flow-merge-rebase/, or retire-spec-folder, which spec folders a merge deletes.
+// Each case builds a fixed situation in temporary Git repositories (origin.git standing in for
 // GitHub, a stand-in gh CLI) and grades the end state plus a judge's verdicts on its expectations.
 // --suite evals runs evals.json's cases with their expectations unchanged, judged by the same grader.
 import { spawn, spawnSync } from 'node:child_process';
@@ -184,7 +185,7 @@ if (!existsSync(summaryFile)) {
 if (!existsSync(stateFile)) {
   const all = opts.suite === 'evals' ? [] : readFileSync(join(suiteDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   writeFileSync(stateFile, `${JSON.stringify({
-    goal: opts.suite === 'evals' ? 'merge keeps evals.json at or above its baseline' : 'docs/specs/pr-flow-merge-rebase/ criterion 2: every held-out case meets every expectation on every rep',
+    goal: opts.suite === 'evals' ? 'merge keeps evals.json at or above its baseline' : `${opts.suite}: every case meets every expectation and end-state check on every rep`,
     suite: opts.suite,
     train: all.filter((c) => c.split === 'train').map((c) => c.id),
     test: all.filter((c) => c.split === 'test').map((c) => c.id),
@@ -245,8 +246,13 @@ function readStream(raw) {
 }
 
 function runClaude({ ws, work }, prompt, rawFile) {
+  // Runs that inherited a desktop session had a folder for temporary files; runs with only an API key in
+  // their environment had none. Then /tmp is refused, and a pull request body written into .git/ is denied too.
+  const scratch = join(ws, 'scratch');
+  mkdirSync(scratch, { recursive: true });
   const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
+    '--add-dir', scratch, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(gh:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',
     'Bash(sed:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(diff:*)', 'Bash(wc:*)', 'Bash(jq:*)', 'Bash(pwd)', 'Bash(echo:*)',
