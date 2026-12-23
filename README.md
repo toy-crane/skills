@@ -93,6 +93,16 @@ The plugin installs the managed skill bundle for Claude Code. Run the
 project-local sync workflow above when the same project also needs companion
 agents in Claude Code and Codex.
 
+### Shared section
+
+`add-project-skills` keeps one marked section in the project's `AGENTS.md`, and
+in a `CLAUDE.md` that does not load it, for the few rules that must hold in a
+session that invokes no skill. Every install and update through
+`add-project-skills` or `update-project-skills` refreshes the text between
+`<!-- toycrane-skills:start -->` and `<!-- toycrane-skills:end -->` and leaves
+the rest of the file untouched. Plugin-only projects and skills picked by hand
+with `npx skills add` do not get it until one of those two runs.
+
 ## The pipeline
 
 Nine skills cover product definition through implementation.
@@ -100,13 +110,15 @@ Nine skills cover product definition through implementation.
 ```mermaid
 flowchart LR
     DP["define-product<br/>(rough direction known)"] --> READY{"whole direction clear<br/>without guessing?"}
-    READY -- "no" --> ASK["ask about real use<br/>(no guessed answers)"]
+    READY -- "no, use scene unknown" --> ASK["ask about real use<br/>(no guessed answers)"]
     ASK --> READY
+    READY -- "no, use scene known" --> SHOW["show candidates to react to<br/>(AI proposals, each with its cost)"]
+    SHOW --> READY
     READY -- "yes" --> REQUEST{"writing already<br/>requested?"}
     REQUEST -- "yes" --> PRODUCT[/PRODUCT.md/]
     REQUEST -- "no" --> DRAFT["show the whole direction"]
     DRAFT --> CONFIRM{"confirmed?"}
-    CONFIRM -- "not yet" --> ASK
+    CONFIRM -- "not yet" --> SHOW
     CONFIRM -- "yes" --> PRODUCT
     PRODUCT --> LOOP{"core loop already<br/>runs in the repo?"}
     LOOP -- "no" --> CAND["report names one candidate:<br/>thinnest pass through the core loop"]
@@ -146,13 +158,22 @@ flowchart LR
 ```
 
 Invoke `define-product` when starting a from-scratch app whose rough direction
-or problem is already known. It starts from a concrete use scene and draws out
-the user's product meaning instead of filling gaps from the initial solution
-idea. After the complete direction is confirmed, it creates or revises root
-`PRODUCT.md` with the users and situations, problem and alternatives, promised
-change, core loop, capabilities and boundaries, experience principles, success
+or problem is already known. It first asks about a concrete use scene without
+guessing at it. Once that is known, it shows a few candidates for one unsettled
+meaning at a time, marked as AI proposals with what each gives up, because
+people recognize what they mean more easily than they state it. After the
+complete direction is confirmed, it creates or revises root `PRODUCT.md` with
+the users and situations, problem and alternatives, promised change, core loop,
+key journeys, capabilities and boundaries, experience principles, success
 signals, assumptions, and unknowns. Blank-page idea discovery is outside this
 workflow.
+
+`PRODUCT.md` lists only the journeys that carry the promised change; a project's
+end-to-end tests hold the complete list. Product meaning also changes outside
+this skill, so two paths lead back to it: a line in the
+[shared section](#shared-section) makes any session that settles such a change
+propose the sentence to revise, and `triage-issues` does the same when a
+post-release result bears on one.
 
 When the repository does not yet run the core loop from start to end, the
 completion report also names one next work-unit candidate: the thinnest outcome
@@ -227,7 +248,8 @@ the strongest usable runtime path instead of asking the user to approve the
 method. After focused checks and reconciliation, it runs the complete
 deterministic checks, then the whole-diff review and any must-fix repairs with
 affected verification. It finally verifies the changed flow and the
-`PRODUCT.md` core loop on every claimed platform, including when review is
+`PRODUCT.md` key journeys the change touches, or its core loop when it lists
+none, on every claimed platform, including when review is
 explicitly waived; missing core-loop coverage is reported rather than invented.
 An in-scope defect found at that final gate returns to repair, affected checks,
 and final verification of the repaired revision without a second review.
@@ -263,8 +285,8 @@ new session or a closing-message handoff is not required for correctness.
 - **[define-product](./skills/workflow/define-product/SKILL.md)**: Draw out the
   product meaning behind a rough app direction, confirm it with the user, and
   preserve it in one current root `PRODUCT.md`. Keep app-level users, problem,
-  promise, core loop, boundaries, experience principles, success signals,
-  assumptions, and unknowns available across later work units without
+  promise, core loop, key journeys, boundaries, experience principles, success
+  signals, assumptions, and unknowns available across later work units without
   absorbing technical or feature-level detail.
 - **[shape-idea](./skills/workflow/shape-idea/SKILL.md)**: Clarify a chosen problem and
   direction through correctable drafts, project evidence, and rendered UI
@@ -442,7 +464,8 @@ available for an affected product surface.
   their companion agents. Leaves out the Expo skills without Expo or React
   Native, `triage-issues` without a recorded issue tracker, and `audit-evals`
   without an eval regression suite, but always installs a skill another
-  installed skill requires. Installs the `secret-env` mod beside
+  installed skill requires. Keeps the [shared section](#shared-section) in the
+  project's agent instructions current, and installs the `secret-env` mod beside
   `add-env-key`. It is the one place that chooses; `update-project-skills`
   hands new installation to it.
 - **[setup-issue-tracker](./skills/workflow/setup-issue-tracker/SKILL.md)**: Record
@@ -458,7 +481,8 @@ available for an affected product surface.
   by hand, handle one named issue or up to three issues no earlier run
   triaged, including Backlog, each once when it comes due: on arrival, or on
   its due date. Run due post-release checks and leave their measured values
-  for a person's decision. Return one report of what needs a person, with an
+  for a person's decision, with a proposed `PRODUCT.md` revision when a result
+  contradicts or answers one of its sentences. Return one report of what needs a person, with an
   optional summary of what is waiting, and copy it through the project's
   notification method when one is configured.
   Investigate and raise one verified implementation or spec PR when ready, or
@@ -471,9 +495,9 @@ available for an affected product surface.
   native rebuild and completing only with device evidence.
 - **[expo-smoke-test](./skills/expo/expo-smoke-test/SKILL.md)**: Before delivery,
   prepare a known-app, fresh-device, or preserved-prior state as the scenario
-  requires, then drive the current change and the `PRODUCT.md` core loop on iOS
-  and Android development builds through one isolated `expo-smoke-runner` per
-  platform.
+  requires, then drive the current change and the `PRODUCT.md` key journeys it
+  touches, or the core loop, on iOS and Android development builds through one
+  isolated `expo-smoke-runner` per platform.
 - **[update-project-skills](./skills/workflow/update-project-skills/SKILL.md)**:
   Update every skill installed in the project to its latest published version
   with `skills.sh`, reconcile the Toycrane set, and install, refresh, or retire
