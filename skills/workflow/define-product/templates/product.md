@@ -26,6 +26,10 @@ the title with the product name when it is known; otherwise use `# Product`.
 
 {The recurring sequence through which the user receives that value.}
 
+## Key journeys
+
+- {Who accomplishes what, on a path that must hold for the promised change.}
+
 ## Capabilities and boundaries
 
 - {Stable app-wide capability or product boundary.}

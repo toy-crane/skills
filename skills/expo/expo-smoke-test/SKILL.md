@@ -19,10 +19,13 @@ bundle support the result but do not replace device verification.
 Inspect the request, the current diff, the Expo config, and the package
 manifest to identify the flow the change affects and its observable result.
 
-Read root `PRODUCT.md` when it exists and derive one representative journey
-from its core loop. Read that file only; never create or edit it. When
-`PRODUCT.md` or its core loop is absent, verify the change flow alone and
-report the missing regression coverage.
+Read root `PRODUCT.md` when it exists. When it lists key journeys, take each one
+the change touches. When it touches none, still take the one closest to the core
+loop, because this run also catches what the change was not supposed to affect.
+Without a list, derive one representative journey from its core loop. The
+core-loop journey below means what you took here. Read that file only; never create or
+edit it. When `PRODUCT.md` is absent, or holds neither, verify the change flow
+alone and report the missing regression coverage.
 
 Use the installed CLI's version-matched guidance instead of remembered command
 shapes:
@@ -249,9 +252,9 @@ reachable; report what the screenshot shows rather than retrying the dismissal.
 ## Drive the core loop
 
 Drive the core-loop journey on the running app every run, on each platform.
-Derive it from `PRODUCT.md` so that file stays its single definition, and
-confirm the derived journey with the user when the core loop admits more than
-one reasonable reading.
+Take it from `PRODUCT.md` so that file stays its single definition. When it had
+to be derived and the core loop admits more than one reasonable reading, confirm
+it with the user.
 
 Assert readiness before the first interaction, then work from the current
 screen: read it, act, and assert the outcome each step establishes. End on an
