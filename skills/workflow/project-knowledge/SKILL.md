@@ -114,10 +114,15 @@ after which no later session stops there. Take the first of these that can work:
 remove the cause, block the mistake, say it where the mistake happens, write it
 down in prose. When several changes would do, choose one instead of leaving the
 choice open. Being careful, checking first, or telling whoever owns the files is
-not a change. When the cause sits outside the project, such as in a library,
-name what the project can change to avoid it, such as a pinned version, a
-setting, or a check. When there is nothing in the repository to change, record
-nothing and mention the obstacle only in your report.
+not a change.
+
+When the cause sits outside the project, such as in a library, name what the
+project can change to avoid it, such as a pinned version, a setting, or a check.
+When nobody has looked into the cause yet, name the change you expect to work
+and what to confirm before making it; an unseen cause is no reason to settle for
+prose or to record nothing. When there is still no change to the repository to
+name, as after an outage elsewhere, record nothing and mention the obstacle only
+in your report.
 
 Record each qualifying item at the moment of discovery, and choose where by who
 must move next. An item must let a later session act without this
