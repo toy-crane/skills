@@ -101,11 +101,20 @@
   After a rebase it re-verifies only behavior that incoming base commits
   overlap, not every check on every rebase.
 - A bundled deterministic script also earns its place when a measurement must
-  be comparable across runs. `review-sessions` ships its session extraction
-  and aggregation so a later pass counts the same sessions, exclusions, and
-  signals as the first; prompt-driven mining cannot guarantee that, and the
-  skill's re-measurement after a fix depends on it. The model reads only the
-  event windows the script selects.
+  be comparable across runs. `review-sessions` ships the reader that tells
+  what a person typed, called, or entered from everything else in a session
+  log, masks secrets, and counts sessions, so that a later list and the count
+  after a fix follow the same rules as the first; prompt-driven mining cannot
+  guarantee that. The model decides only which wordings ask for the same thing.
+- `review-sessions` finds repeats and stops there: it proposes no fix and no
+  place to put one, and never asks again about an item the user leaves alone.
+  Its earlier report proposed an owner and a form for every candidate, and no
+  change followed from it. What stops an agent is not on its list, because
+  the session that met the obstacle records it as a follow-up
+  ([document-lifecycles](document-lifecycles.md)).
+- A skill that a scheduled task in the Claude app starts does not set
+  `disable-model-invocation`. The app hands over the prompt without expanding
+  a slash command in it, so the model has to be able to call the skill.
 - Deterministic Git helpers earn their fixed procedure only where ownership is
   unsafe to infer. The worktree removal helper decides whether a worktree is
   used by the current session, an attached process, or a left-over one, and
