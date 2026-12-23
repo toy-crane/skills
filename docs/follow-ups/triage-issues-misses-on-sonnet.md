@@ -1,6 +1,6 @@
 # triage-issues misses four of its own rules on Sonnet
 
-**Symptom**: With the current `triage-issues` `SKILL.md` (sha `7fb5bad7e4df`) on `claude-sonnet-5-5`, 6 of 17 regression cases fail on at least one of 2 reps. The held-out score is 85.9% against the 90% target in `docs/specs/skill-regression-triage-issues/`. Four behaviors break:
+**Symptom**: With the current `triage-issues` `SKILL.md` (sha `7fb5bad7e4df`) on `claude-sonnet-5-5`, 6 of 17 regression cases fail on at least one of 2 reps. The held-out score is 85.9% against the 90% target in [`docs/specs/skill-regression-triage-issues/`](https://github.com/toy-crane/skills/tree/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/skill-regression-triage-issues). Four behaviors break:
 
 - **(a) Long nothing-to-see report.** When nothing is due, the report is not one line. The agent writes the right first line, then adds a bullet for each skipped issue and a closing line. Failed in `nothing-due-gh` (0/2 reps), `check-not-due-linear` (0/2), and `nothing-due-linear-notify` (1/2).
 - **(b) Dropped claim token.** The agent ran `claim.sh` in a loop and kept only the SHA (`awk '{print $1}'`). It lost the secret token, so it could not verify or release the claims, and it stopped without triaging. Seen in `limit-three-gh` rep 1, `limit-three-linear` rep 0, and `triaged-batch-gh` rep 1.

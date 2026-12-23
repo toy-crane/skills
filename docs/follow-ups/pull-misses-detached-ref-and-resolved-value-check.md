@@ -7,7 +7,7 @@ checking the resolved value afterwards. Both cases failed one of two repetitions
 so they did not graduate into `skill-evals/pull/regression/skill-regression-pull/`.
 
 **Observed evidence**: On 2026-11-14, while implementing
-`docs/specs/skill-regression-pull/`, `node skill-evals/pull/run.mjs --variant v1
+[`docs/specs/skill-regression-pull/`](https://github.com/toy-crane/skills/tree/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/skill-regression-pull), `node skill-evals/pull/run.mjs --variant v1
 --access api --reps 2` (agent `claude-sonnet-5-5`, Opus 5.5 rubric judge) scored
 case `detached-undisclosed` (`p p p p`, then `p f p p`) and case
 `timeout-rename-conflict` (`p p p p`, then `p p f p`). The judge's evidence for the

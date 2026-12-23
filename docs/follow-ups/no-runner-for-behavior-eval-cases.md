@@ -6,7 +6,7 @@ every published skill carries behavior cases in `skills/<group>/<name>/evals/eva
 with those cases as its source cannot reach a number, so it stays incomplete however
 the skill text changes.
 
-**Observed evidence**: On 2026-11-09, while implementing `docs/specs/eval-graduation/`,
+**Observed evidence**: On 2026-11-09, while implementing [`docs/specs/eval-graduation/`](https://github.com/toy-crane/skills/tree/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/eval-graduation),
 the only runner in the repository was `scripts/run-claude-trigger-evals.sh`, which
 reads `trigger-evals.json` and measures routing rather than behavior. `claude plugin eval`
 does run behavior suites and works: one case converted to its layout
@@ -29,11 +29,11 @@ added by hand as a written specification of expected behavior, read rather than 
 **What was tried**: A converter from `evals.json` to the `claude plugin eval` layout was
 written and applied to two skills, one case was run end to end, and the result was
 discarded once the baseline-arm mismatch showed the tool measures something else.
-Acceptance criterion 4 of `docs/specs/eval-graduation/spec.md` was left unproven and
+Acceptance criterion 4 of [`docs/specs/eval-graduation/spec.md`](https://github.com/toy-crane/skills/blob/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/eval-graduation/spec.md) was left unproven and
 reported incomplete; criteria 1, 2, 3, and 6 were verified by reading the changed text,
 running `claude plugin validate . --strict`, and exercising the changed rules in three
 disposable workspaces. The 9 cases that criterion needs were written and committed, so
-a later runner can score them. Criteria 1 and 2 of `docs/specs/eval-result-reuse/spec.md`
+a later runner can score them. Criteria 1 and 2 of [`docs/specs/eval-result-reuse/spec.md`](https://github.com/toy-crane/skills/blob/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/eval-result-reuse/spec.md)
 were left unscored for the same reason, with their cases committed beside the others.
 
 **Proposed next step**: Build the runner this repository owns, as

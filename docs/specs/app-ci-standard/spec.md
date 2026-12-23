@@ -118,7 +118,7 @@ dearly와 flyn은 같은 스택(bun, turborepo, Expo, Supabase)이고, PR 검사
 - 큐 후보에서 삭제 migration 승인 라벨을 원래 PR에서 읽어야 한다. 임시 PR에는 원래 PR의 라벨이 없다.
 - Mergify CLI는 기기마다 설치와 `mergify auth login`이 필요하다. 브라우저가 없는 클라우드 세션에서는 Mergify 애플리케이션 키를 환경 변수로 넣어야 디버깅 명령이 동작한다. 그 전까지 에이전트는 GitHub에 보이는 체크와 댓글로만 원인을 찾는다.
 - Mergify의 Merge Queue 기능은 저장소마다 대시보드에서 켜야 한다. 켜지 않아도 `Configuration changed` 체크는 붙지만 `@mergifyio queue`는 거절된다. Mergify API(`PUT /v1/products/{owner}/{repository}`)로도 켤 수 있지만, Mergify 인증이 필요해서 이번에는 사용자가 대시보드에서 켠다.
-- `docs/specs/merge-auto-merge/`도 `merge` 스킬을 바꾸는 진행 중인 spec이다. 두 작업이 같은 파일을 고치므로, 먼저 나간 쪽에 맞춰 다른 쪽을 `babysit-specs`로 갱신해야 한다.
+- [`docs/specs/merge-auto-merge/`](https://github.com/toy-crane/skills/tree/68e72af8d053ffe3422bb4a5dfd80c16f8538082/docs/specs/merge-auto-merge)도 `merge` 스킬을 바꾸는 spec이고 이미 병합됐다. 두 작업이 같은 파일을 고치므로, 먼저 나간 쪽에 맞춰 다른 쪽을 `babysit-specs`로 갱신해야 한다.
 
 ## Setup before implementation
 
