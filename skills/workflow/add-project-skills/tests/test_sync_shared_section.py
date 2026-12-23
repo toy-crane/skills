@@ -98,6 +98,14 @@ class SyncSharedSectionTest(unittest.TestCase):
         self.assertTrue((self.project / "CLAUDE.md").is_symlink())
         self.assertEqual(self.read("AGENTS.md").count(START), 1)
 
+    def test_claude_files_linked_to_each_other_keep_the_section(self) -> None:
+        self.write("AGENTS.md", "# Codex\n")
+        self.write(".claude/CLAUDE.md", "# Claude\n")
+        os.symlink(".claude/CLAUDE.md", self.project / "CLAUDE.md")
+        self.assertEqual(self.sync(), {"files": {"AGENTS.md": "created", "CLAUDE.md": "created"}})
+        self.assertEqual(self.sync(), {"files": {"AGENTS.md": "unchanged", "CLAUDE.md": "unchanged"}})
+        self.assertEqual(self.read(".claude/CLAUDE.md"), "# Claude\n\n" + SECTION)
+
     def test_old_section_is_replaced_in_place(self) -> None:
         self.write("AGENTS.md", "# Before\n\n" + OLD_SECTION + "\n# After\n끝")
         self.assertEqual(self.sync(), {"files": {"AGENTS.md": "updated"}})

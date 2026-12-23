@@ -46,6 +46,8 @@ def sections(project: Path, section: str) -> dict[Path, str]:
     """Map each instruction file to the section it should hold, empty for a file that should hold none."""
     agents = project / "AGENTS.md"
     claude_files = [p for p in (project / "CLAUDE.md", project / ".claude" / "CLAUDE.md") if p.is_file()]
+    if len({p.resolve() for p in claude_files}) == 1:
+        claude_files = claude_files[:1]
     wanted = {agents: section}
     needs_own = not any(loads(path, agents) for path in claude_files)
     for path in claude_files:
