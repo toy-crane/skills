@@ -57,9 +57,13 @@ def sections(project: Path, section: str) -> dict[Path, str]:
 
 
 def boundary(text: str) -> tuple[list[int], list[int]]:
-    """Line numbers of the start and end markers, leaving out markers shown as code."""
+    """Line numbers of the start and end markers.
+
+    The script writes markers at the start of a line, so an indented one, or one inside a fence, is
+    an example in the user's own text.
+    """
     lines = CODE.sub(lambda code: "\n" * code.group().count("\n"), text).split("\n")
-    return tuple([i for i, line in enumerate(lines) if line.strip() == marker] for marker in (START, END))
+    return tuple([i for i, line in enumerate(lines) if line.rstrip() == marker] for marker in (START, END))
 
 
 def with_section(text: str, section: str) -> str:

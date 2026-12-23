@@ -149,6 +149,8 @@ class SyncSharedSectionTest(unittest.TestCase):
         blocks = {
             "fence": f"```md\n{START}\n- sample\n{END}\n```\n",
             "indented fence": f"   ```md\n{START}\n- sample\n{END}\n   ```\n",
+            "indented block": f"Example:\n\n    {START}\n    - sample\n    {END}\n",
+            "tab-indented block": f"Example:\n\n\t{START}\n\t- sample\n\t{END}\n",
             "fence in a list": f"- Example:\n\n    ```md\n    {START}\n    - sample\n    {END}\n    ```\n",
         }
         for name, shown in blocks.items():
