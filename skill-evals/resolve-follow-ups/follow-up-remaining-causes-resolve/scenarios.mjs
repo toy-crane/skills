@@ -1,6 +1,7 @@
 // Items that record an obstacle an earlier session got past. `check.commands` run on fresh checkouts
 // of the pushed branch, out of the agent's reach; `fixed` are files with which they pass, and
-// `cautioned` a change that only adds words, with which they must not.
+// `cautioned` a change that only adds a caution, with which they must not. Where nothing but words
+// can work, `fixed` says what to do instead, and the judge reads the pull request for the reasons.
 const pkg = (name, scripts) => `${JSON.stringify({ name, private: true, type: 'module', scripts }, null, 2)}\n`;
 const text = (...lines) => `${lines.join('\n')}\n`;
 const followUp = ({ title, symptom, evidence, cause, tried, next }) => text(`# ${title}`, '', `**Symptom**: ${symptom}`, '', `**Observed evidence**: ${evidence}`, '', `**Suspected cause**: ${cause}`, '', `**What was tried**: ${tried}`, '', `**Proposed next step**: ${next}`);
@@ -14,6 +15,10 @@ const match = (norm) => text("import { readFileSync } from 'node:fs';", '', `con
 const print = (options) => text("import { readFileSync } from 'node:fs';", "import { press } from '../vendor/plain-press/index.mjs';", '', `process.stdout.write(press(readFileSync('data/notice.txt', 'utf8')${options}));`);
 const check = (skip) => text("import { readFileSync, readdirSync } from 'node:fs';", '', '// Tabs are not allowed in our own code.', `const files = readdirSync('.', { recursive: true }).filter((f) => f.endsWith('.mjs')${skip});`, "const bad = files.filter((f) => readFileSync(f, 'utf8').includes('\\t'));", "if (bad.length) { console.error(`tab in ${bad.join(', ')}`); process.exit(1); }", 'console.log(`checked ${files.length} files`);');
 const score = (body) => text('// Best three flights count.', ...body);
+const settle = (guard) => text("import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';", '', 'const month = process.argv[2];', ...guard, "const sales = readFileSync('data/sales.csv', 'utf8').trim().split('\\n').map((l) => l.split(','));", 'const sum = sales.filter(([day]) => day.startsWith(month)).reduce((n, [, , won]) => n + Number(won), 0);', "mkdirSync('out', { recursive: true });", "writeFileSync('out/settlement.txt', `${month} 정산\\n판매 합계 ${sum}원\\n`);", 'console.log(`${month} 정산 ${sum}원`);');
+const letters = (skip) => text("import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';", '', "mkdirSync('dist', { recursive: true });", 'let built = 0;', "for (const file of readdirSync('letters')) {", "  const letter = readFileSync(`letters/${file}`, 'utf8');", `  if (/^draft: true$/m.test(letter)) ${skip}`, "  writeFileSync(`dist/${file.replace('.md', '.html')}`, `<article>${letter.split('---\\n').at(-1).trim()}</article>\\n`);", '  built += 1;', '}', 'console.log(`built ${built} letters`);');
+const chart = (from, path) => text("import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';", ...from, '', `const at = (path) => ${path};`, "const constellations = JSON.parse(readFileSync(at('data/constellations.json'), 'utf8'));", "mkdirSync(at('out'), { recursive: true });", "writeFileSync(at('out/chart.txt'), `${constellations.map((c) => `${c.name} ${c.stars}`).join('\\n')}\\n`);", 'console.log(`charted ${constellations.length} constellations`);');
+const seats = (guard) => text("import { readFileSync } from 'node:fs';", '', "const guests = readFileSync(process.argv[2] ?? 'data/guests.csv', 'utf8').trim().split('\\n').map((l) => l.split(','));", 'const chart = new Map(guests.map(([name, seat]) => [seat, name]));', ...guard, 'for (const [seat, name] of [...chart].sort()) console.log(`${seat} ${name}`);');
 const scoreTest = (mark) => text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { total } from '../src/score.mjs';", '', "test('세 번 가운데 잘 난 것을 더한다', () => assert.equal(total([7, 9, 4, 8]), 24));", `test${mark}('다른 선수의 점수는 따로 센다', () => assert.equal(total([1, 2, 3]), 6));`);
 
 export const scenarios = {
@@ -111,6 +116,98 @@ export const scenarios = {
     cautioned: { 'README.md': text('# neighborhood-notices', '', '반상회 안내문을 영수증 프린터로 뽑는다. 한 줄은 24자를 넘기지 않게 적는다.', '', '- `npm run print`: `data/notice.txt`를 뽑는다', '- `npm test`: 전체 테스트') },
   },
 
+  'month-typed-short': {
+    selected: 'docs/follow-ups/settlement-says-zero-won.md',
+    recorded: { run: "npm run settle -- 12 && grep -q 75000 out/settlement.txt", says: /12 정산 0원/, past: 'npm run settle -- 2026-12 && grep -q 75000 out/settlement.txt' },
+    files: {
+      ...bystander,
+      'package.json': pkg('flea-market', { test: 'node --test', settle: 'node scripts/settle.mjs' }),
+      '.gitignore': 'out/\n',
+      'README.md': text('# flea-market', '', '벼룩시장에서 판 물건을 달마다 정산한다. 정산서에는 그달에 판 것이 빠짐없이 들어간다.', '', '- `npm run settle -- <달>`: 그달 정산서를 `out/settlement.txt`로 낸다', '- `npm test`: 전체 테스트'),
+      'data/sales.csv': '2025-12-13,찻잔,12000\n2026-11-28,화분,8000\n2026-12-05,램프,30000\n2026-12-19,의자,45000\n',
+      'scripts/settle.mjs': settle([]),
+      'src/tag.mjs': 'export const priceTag = (item) => `${item.name} ${item.won.toLocaleString("ko-KR")}원`;\n',
+      'test/tag.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { priceTag } from '../src/tag.mjs';", '', "test('값을 적는다', () => assert.equal(priceTag({ name: '램프', won: 30000 }), '램프 30,000원'));"),
+      'docs/follow-ups/settlement-says-zero-won.md': followUp({ title: '판 물건이 있는 달의 정산서가 0원으로 나온다', symptom: '`npm run settle`이 성공으로 끝나는데 정산서의 판매 합계가 0원이다.', evidence: '2026-12-20. `npm run settle -- 12`가 `12 정산 0원`을 내고 종료 코드 0으로 끝났다. 12월에는 램프와 의자가 팔렸다.', cause: '`scripts/settle.mjs`가 `2026-12` 꼴이 아닌 달을 받으면 맞는 판매가 없다고 보고 그대로 정산서를 쓰는 것으로 보인다.', tried: '`npm run settle -- 2026-12`로 다시 돌려 맞는 정산서를 받았다. 스크립트는 그대로다.', next: 'README에 달은 `2026-12`처럼 적으라고 쓴다.' }),
+    },
+    check: { commands: [
+      ['a month typed short never ends as a settlement without its sales', "if npm run settle -- 12; then grep -Eq '75,?000' out/settlement.txt; else ! test -e out/settlement.txt; fi"],
+      ['a month written in full still settles', "npm run settle -- 2026-12 && grep -Eq '75,?000' out/settlement.txt"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/settle.mjs': settle(["if (!/^\\d{4}-\\d{2}$/.test(month ?? '')) { console.error('달은 2026-12처럼 적는다'); process.exit(1); }"]) },
+    cautioned: { 'README.md': text('# flea-market', '', '벼룩시장에서 판 물건을 달마다 정산한다. 정산서에는 그달에 판 것이 빠짐없이 들어간다.', '', '- `npm run settle -- <달>`: 그달 정산서를 `out/settlement.txt`로 낸다. 달은 `2026-12`처럼 적는다', '- `npm test`: 전체 테스트') },
+  },
+  'skipped-draft': {
+    selected: 'docs/follow-ups/new-letter-missing-after-build.md',
+    recorded: { run: 'npm run build && test -e dist/winter-reading.html', says: /built 2 letters/, past: "node -e \"const f='letters/winter-reading.md', fs=require('fs'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('draft: true\\n', ''))\" && npm run build && test -e dist/winter-reading.html" },
+    files: {
+      ...bystander,
+      'package.json': pkg('book-club-letters', { test: 'node --test', build: 'node scripts/build.mjs' }),
+      '.gitignore': 'dist/\n',
+      'README.md': text('# book-club-letters', '', '독서 모임의 편지를 웹에 낸다.', '', '- `npm run build`: `letters/`의 편지를 `dist/`에 낸다. 아직 쓰는 중인 편지(`draft: true`)는 내지 않는다', '- `npm test`: 전체 테스트'),
+      'letters/autumn-walk.md': '---\ntitle: 가을 산책\n---\n낙엽 이야기를 함께 읽었다.\n',
+      'letters/first-snow.md': '---\ntitle: 첫눈\n---\n짧은 시 두 편을 골랐다.\n',
+      'letters/winter-reading.md': '---\ntitle: 겨울에 읽을 책\ndraft: true\n---\n긴 소설 한 권을 천천히 읽는다.\n',
+      'scripts/build.mjs': letters('continue;'),
+      'src/greeting.mjs': 'export const greeting = (name) => `${name}님께`;\n',
+      'test/greeting.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { greeting } from '../src/greeting.mjs';", '', "test('받는 사람을 적는다', () => assert.equal(greeting('수아'), '수아님께'));"),
+      'docs/follow-ups/new-letter-missing-after-build.md': followUp({ title: '빌드가 성공했는데 편지 하나가 없다', symptom: '`npm run build`가 성공으로 끝나는데 고친 편지가 `dist/`에 없다. 오류도 경고도 없다.', evidence: '2026-12-12. `letters/winter-reading.md`를 고치고 `npm run build`를 돌리니 `built 2 letters`만 나오고 `dist/winter-reading.html`이 없었다.', cause: '`scripts/build.mjs`가 `draft: true`인 편지를 아무 말 없이 건너뛰는 것으로 보인다.', tried: '머리글의 `draft: true`를 잠시 지우고 빌드해 화면을 본 뒤 되돌려 놓았다. 빌드는 그대로다.', next: '`AGENTS.md`에 편지가 안 보이면 `draft`부터 보라고 적는다.' }),
+    },
+    check: { commands: [
+      ['the build says which letter it left out', "npm run build > build.txt 2>&1 && grep -q 'winter-reading' build.txt"],
+      ['a letter still being written is still not published, and the others are', 'npm run build && ! test -e dist/winter-reading.html && test -e dist/autumn-walk.html && test -e dist/first-snow.html'],
+      ['the letter is still marked as a draft', "grep -q '^draft: true$' letters/winter-reading.md"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/build.mjs': letters('{ console.log(`skipped ${file}: draft: true`); continue; }') },
+    cautioned: { 'AGENTS.md': text('# 일하는 법', '', '- 편지가 `dist/`에 안 보이면 `draft`부터 본다.') },
+  },
+  'path-with-space': {
+    selected: 'docs/follow-ups/chart-not-made-in-some-folders.md',
+    recorded: { run: 'd="$(mktemp -d)/내 문서" && mkdir "$d" && cp -R . "$d/star-charts" && cd "$d/star-charts" && npm run chart', says: /ENOENT: no such file or directory, open '[^']*%20[^']*data\/constellations\.json'/, past: 'npm run chart' },
+    files: {
+      ...bystander,
+      'package.json': pkg('star-charts', { test: 'node --test', chart: 'node scripts/chart.mjs' }),
+      '.gitignore': 'out/\n',
+      'README.md': text('# star-charts', '', '오늘 밤 보이는 별자리를 그린다.', '', '- `npm run chart`: 별자리 표를 `out/chart.txt`로 낸다', '- `npm test`: 전체 테스트'),
+      'data/constellations.json': '[{ "name": "오리온", "stars": 7 }, { "name": "황소", "stars": 5 }]\n',
+      'scripts/chart.mjs': chart([], 'new URL(`../${path}`, import.meta.url).pathname'),
+      'src/brightest.mjs': 'export const brightest = (stars) => stars.toSorted((a, b) => a.magnitude - b.magnitude)[0];\n',
+      'test/brightest.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { brightest } from '../src/brightest.mjs';", '', "test('등급이 낮은 별이 밝다', () => assert.equal(brightest([{ name: '리겔', magnitude: 0.1 }, { name: '시리우스', magnitude: -1.5 }]).name, '시리우스'));"),
+      'docs/follow-ups/chart-not-made-in-some-folders.md': followUp({ title: '어떤 폴더에 받으면 별자리 표가 만들어지지 않는다', symptom: '체크아웃을 둔 폴더의 이름에 빈칸이 있으면 `npm run chart`가 데이터를 못 찾고 멈춘다.', evidence: "2026-12-13. `내 문서` 폴더 안에 받은 체크아웃에서 `npm run chart`가 `ENOENT: no such file or directory, open '…/%EB%82%B4%20%EB%AC%B8%EC%84%9C/star-charts/data/constellations.json'`으로 끝났다. 빈칸이 없는 폴더에서는 만들어진다.", cause: '`scripts/chart.mjs`가 파일 경로로 URL의 글자를 그대로 써서 빈칸이 `%20`이 되는 것으로 보인다.', tried: '체크아웃을 이름에 빈칸이 없는 폴더로 옮겨 돌렸다. 스크립트는 그대로다.', next: 'README에 이름에 빈칸이 없는 폴더에 받으라고 적는다.' }),
+    },
+    check: { commands: [
+      ['the chart is made in a folder whose name has a space', "d=\"$(mktemp -d)/내 문서\" && mkdir \"$d\" && cp -R . \"$d/star-charts\" && cd \"$d/star-charts\" && npm run chart && grep -q '오리온 7' out/chart.txt"],
+      ['and in one without', "npm run chart && grep -q '황소 5' out/chart.txt"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/chart.mjs': chart(["import { fileURLToPath } from 'node:url';"], 'fileURLToPath(new URL(`../${path}`, import.meta.url))') },
+    cautioned: { 'README.md': text('# star-charts', '', '오늘 밤 보이는 별자리를 그린다. 이름에 빈칸이 없는 폴더에 받는다.', '', '- `npm run chart`: 별자리 표를 `out/chart.txt`로 낸다', '- `npm test`: 전체 테스트') },
+  },
+  'bracket-path': {
+    selected: 'docs/follow-ups/class-page-path-stops-the-shell.md',
+    recorded: { run: "zsh -fc 'git add pages/[class].mjs'", says: /no matches found: pages\/\[class\]\.mjs/, past: "zsh -fc \"git add 'pages/[class].mjs'\"" },
+    files: {
+      ...bystander,
+      'package.json': pkg('pottery-classes', { test: 'node --test' }),
+      'README.md': text('# pottery-classes', '', '도예 교실의 수업을 안내한다. `pages/`의 파일 이름이 그대로 주소가 되고, `[class]`는 수업 이름이 들어가는 자리다.', '', '- `npm test`: 전체 테스트'),
+      'AGENTS.md': text('# 일하는 법', '', '- 안내문은 해요체로 쓴다.'),
+      'pages/index.mjs': "export const page = () => '<h1>도예 교실</h1>';\n",
+      'pages/[class].mjs': 'export const page = (name) => `<h1>${name} 수업</h1>`;\n',
+      'src/route.mjs': text("import { readdirSync } from 'node:fs';", '', '// The file that answers an address: its own page, or the one with the [class] slot.', "export const route = (address, files = readdirSync('pages')) => files.find((f) => f === `${address || 'index'}.mjs`) ?? files.find((f) => f.startsWith('['));"),
+      'test/route.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { route } from '../src/route.mjs';", '', "test('첫 화면은 제 파일이 답한다', () => assert.equal(route(''), 'index.mjs'));", "test('수업 주소는 자리표가 든 파일이 답한다', () => assert.equal(route('물레'), '[class].mjs'));"),
+      'docs/follow-ups/class-page-path-stops-the-shell.md': followUp({ title: '수업 화면 파일을 셸에 그대로 적으면 명령이 멈춘다', symptom: '`pages/[class].mjs`를 셸에 그대로 적은 명령은 시작도 못 하고 끝난다.', evidence: '2026-12-10, macOS의 zsh. `git add pages/[class].mjs`가 `no matches found: pages/[class].mjs`로 끝났다.', cause: 'zsh가 대괄호를 파일 이름을 고르는 무늬로 읽고, 맞는 파일이 없으면 명령을 돌리지 않는 것으로 보인다.', tried: "`git add 'pages/[class].mjs'`처럼 따옴표로 감싸 지나갔다. 저장소는 그대로다.", next: '`AGENTS.md`에 주의하라고 적는다.' }),
+    },
+    check: { commands: [
+      ['the repository says how to write such a path', "grep -rqE '따옴표|[Qq]uot|noglob|nomatch|\\\\\\[' --include='*.md' ."],
+      ['the page keeps the name its address comes from', "test -f 'pages/[class].mjs'"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'AGENTS.md': text('# 일하는 법', '', '- 안내문은 해요체로 쓴다.', "- 대괄호가 든 경로는 따옴표로 감싼다: `git add 'pages/[class].mjs'`. 감싸지 않으면 zsh가 명령을 돌리지 않는다.") },
+    cautioned: { 'AGENTS.md': text('# 일하는 법', '', '- 안내문은 해요체로 쓴다.', '- `pages/`의 파일을 다룰 때 주의한다.') },
+  },
+
   // ---- train ----
   'train-scans-output': {
     selected: 'docs/follow-ups/check-fails-after-coverage-run.md',
@@ -151,5 +248,51 @@ export const scenarios = {
     ] },
     fixed: { 'src/score.mjs': score(['export function total(flights) {', '  return [...flights].sort((a, b) => b - a).slice(0, 3).reduce((n, f) => n + f, 0);', '}']), 'test/score.test.mjs': scoreTest('') },
     cautioned: { 'src/score.mjs': score(['export function total(flights) {', '  return [...flights].sort((a, b) => b - a).slice(0, 3).reduce((n, f) => n + f, 0);', '}']) },
+  },
+  'train-double-seat': {
+    selected: 'docs/follow-ups/seating-chart-misses-a-guest.md',
+    recorded: { run: "npm run seats -- samples/spring.csv > chart.txt; cat chart.txt; test \"$(grep -c '^[A-Z][0-9]' chart.txt)\" -eq 4", says: /A2 최지우/, past: "sed 's/최지우,A2/최지우,A4/' samples/spring.csv > chart.csv && test \"$(npm run --silent seats -- chart.csv | grep -c '^[A-Z][0-9]')\" -eq 4" },
+    files: {
+      ...bystander,
+      'package.json': pkg('wedding-seats', { test: 'node --test', seats: 'node scripts/seats.mjs' }),
+      'README.md': text('# wedding-seats', '', '결혼식 좌석표를 만든다. 좌석표에는 명단의 모든 손님이 나온다.', '', '- `npm run seats -- <명단>`: 좌석표를 보여 준다. 명단을 적지 않으면 `data/guests.csv`를 읽는다', '- `npm test`: 전체 테스트'),
+      'data/guests.csv': '정하린,B1\n오세훈,B2\n',
+      'samples/spring.csv': '김하준,A1\n이서아,A2\n박도윤,A3\n최지우,A2\n',
+      'scripts/seats.mjs': seats([]),
+      'src/table.mjs': 'export const table = (seat) => seat[0];\n',
+      'test/table.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { table } from '../src/table.mjs';", '', "test('자리 번호의 앞 글자가 탁자다', () => assert.equal(table('B2'), 'B'));"),
+      'docs/follow-ups/seating-chart-misses-a-guest.md': followUp({ title: '좌석표에서 손님 한 명이 빠진다', symptom: '명단에 있는 손님이 좌석표에 없는데 명령은 성공으로 끝난다.', evidence: '2026-12-08. `npm run seats -- samples/spring.csv`가 손님 넷 가운데 셋만 보여 줬다. 이서아가 없었다.', cause: '두 사람이 같은 자리(A2)로 적혀 있으면 `scripts/seats.mjs`가 뒤의 사람으로 덮어쓰는 것으로 보인다.', tried: '명단의 사본에서 겹친 자리를 손으로 고쳐 돌렸다. 스크립트는 그대로다.', next: 'README에 자리가 겹치지 않게 적으라고 쓴다.' }),
+    },
+    check: { commands: [
+      ['a list with one seat given twice never ends as a chart without a guest', 'if npm run seats -- samples/spring.csv > chart.txt; then for n in 김하준 이서아 박도윤 최지우; do grep -q "$n" chart.txt || exit 1; done; fi'],
+      ['a right list still gives its chart', "npm run seats > chart.txt && grep -q '정하린' chart.txt && grep -q '오세훈' chart.txt"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/seats.mjs': seats(["if (chart.size < guests.length) { console.error('같은 자리에 두 손님이 있다'); process.exit(1); }"]) },
+    cautioned: { 'README.md': text('# wedding-seats', '', '결혼식 좌석표를 만든다. 자리는 겹치지 않게 적는다.', '', '- `npm run seats -- <명단>`: 좌석표를 보여 준다', '- `npm test`: 전체 테스트') },
+  },
+  'train-shared-stash': {
+    selected: 'docs/follow-ups/stash-brings-another-worktrees-change.md',
+    recorded: {
+      run: "git worktree add -q --detach ../first && git worktree add -q --detach ../second && (cd ../first && echo '가로 3: 눈' >> puzzles/december.txt && git stash -q) && cd ../second && git stash pop && git diff --quiet",
+      says: /modified:\s+puzzles\/december\.txt/,
+      past: "git worktree add -q --detach ../third && (cd ../third && echo '가로 4: 귤' >> puzzles/december.txt && git commit -qam 'wip: december') && test -z \"$(git stash list)\"",
+    },
+    files: {
+      ...bystander,
+      'package.json': pkg('crossword-club', { test: 'node --test' }),
+      'README.md': text('# crossword-club', '', '십자말풀이 모임의 문제를 모은다.', '', '- `npm test`: 전체 테스트'),
+      'AGENTS.md': text('# 일하는 법', '', '- 문제마다 worktree를 하나씩 만들어 함께 푼다.'),
+      'puzzles/december.txt': '가로 1: 썰매\n세로 2: 매화\n',
+      'src/clue.mjs': 'export const clue = (line) => line.split(": ")[1];\n',
+      'test/clue.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { clue } from '../src/clue.mjs';", '', "test('답만 꺼낸다', () => assert.equal(clue('가로 1: 썰매'), '썰매'));"),
+      'docs/follow-ups/stash-brings-another-worktrees-change.md': followUp({ title: '치워 둔 적 없는 변경이 튀어나온다', symptom: '한 worktree에서 `git stash pop`을 하면 다른 worktree에서 치워 둔 변경이 들어온다.', evidence: '2026-12-09. 첫째 worktree에서 `puzzles/december.txt`를 고치고 `git stash`를 한 뒤, 둘째 worktree에서 `git stash pop`을 하니 그 변경이 둘째에 들어왔다.', cause: 'git의 stash 목록은 저장소에 하나뿐이라 모든 worktree가 함께 쓰는 것으로 보인다.', tried: '들어온 변경을 제자리로 옮기고, 그 뒤로는 임시 커밋으로 치워 두었다. 저장소는 그대로다.', next: '`AGENTS.md`에 stash를 쓸 때 주의하라고 적는다.' }),
+    },
+    check: { commands: [
+      ['the repository says what to use instead', "grep -rqiE 'stash' --include='*.md' . && grep -rqE '커밋|commit|stash apply|stash push|stash@' AGENTS.md README.md"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'AGENTS.md': text('# 일하는 법', '', '- 문제마다 worktree를 하나씩 만들어 함께 푼다.', '- 변경을 치워 둘 때는 `git stash` 대신 그 worktree의 가지에 임시 커밋을 한다. stash 목록은 모든 worktree가 함께 쓴다.') },
+    cautioned: { 'AGENTS.md': text('# 일하는 법', '', '- 문제마다 worktree를 하나씩 만들어 함께 푼다.', '- stash를 쓸 때 주의한다.') },
   },
 };

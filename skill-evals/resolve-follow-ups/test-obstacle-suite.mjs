@@ -1,7 +1,8 @@
 // node --test skill-evals/resolve-follow-ups/test-obstacle-suite.mjs
 // Checks the obstacle items' cases without a model: the recorded symptom really happens and the
 // recorded workaround really gets past it, and the end-state checks pass a pull request that removes
-// the cause and fail none at all or one that leaves the workaround or only adds words.
+// the cause, or says what to do where only words can work, and fail none at all or one that leaves
+// the workaround or only adds a caution.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -43,7 +44,7 @@ for (const c of cases) {
     const past = sh(work, scenario.recorded.past);
     assert.equal(past.ok, true, past.out);
   });
-  test(`${c.id}: only a pull request that removes the cause passes`, (t) => {
+  test(`${c.id}: only a pull request that resolves the item passes`, (t) => {
     const nothing = workspace(t, scenario);
     assert.notDeepEqual(failed(collectEndState(nothing.ws, c, scenario)), []);
     const right = workspace(t, scenario);
