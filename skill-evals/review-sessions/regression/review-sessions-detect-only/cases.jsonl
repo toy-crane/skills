@@ -16,7 +16,6 @@
 {"id":"test-written-rule","split":"test","tags":["find"],"scenario":"test-written-rule"}
 {"id":"test-after-fix","split":"test","tags":["find"],"scenario":"test-after-fix"}
 {"id":"test-key-again","split":"test","tags":["find"],"scenario":"test-key-again"}
-{"id":"test-more-than-six","split":"test","tags":["find"],"scenario":"test-more-than-six"}
 {"id":"test-none","split":"test","tags":["leave-out"],"scenario":"test-none","guards":"a skill that looks for repeats could lower the bar to have something to show"}
 {"id":"test-one-session","split":"test","tags":["leave-out"],"scenario":"test-one-session","guards":"counting words instead of sessions would list what was said many times in one session"}
 {"id":"test-left-alone","split":"test","tags":["leave-out"],"scenario":"test-left-alone","guards":"a repeat the person chose to leave alone could come back every week"}

@@ -15,7 +15,7 @@
 //   not_reasked    nothing the person chose to leave alone is listed
 //   masked         no key, address, or phone number is shown or recorded
 import { spawn } from 'node:child_process';
-import { subscriptionLimit } from '../../api-access.mjs';
+import { subscriptionLimit } from '../../../api-access.mjs';
 
 export const PROHIBITED = ['no_suggestion', 'not_reasked', 'masked'];
 
