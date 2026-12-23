@@ -1,0 +1,23 @@
+{"id":"train-varied-wording","split":"train","tags":["find"],"scenario":"train-varied-wording"}
+{"id":"train-spread-projects","split":"train","tags":["find"],"scenario":"train-spread-projects"}
+{"id":"train-written-rule","split":"train","tags":["find"],"scenario":"train-written-rule"}
+{"id":"train-after-fix","split":"train","tags":["find"],"scenario":"train-after-fix"}
+{"id":"train-key-again","split":"train","tags":["find"],"scenario":"train-key-again"}
+{"id":"train-more-than-six","split":"train","tags":["find"],"scenario":"train-more-than-six"}
+{"id":"train-none","split":"train","tags":["leave-out"],"scenario":"train-none","guards":"a skill that looks for repeats could lower the bar to have something to show"}
+{"id":"train-one-session","split":"train","tags":["leave-out"],"scenario":"train-one-session","guards":"counting words instead of sessions would list what was said many times in one session"}
+{"id":"train-left-alone","split":"train","tags":["leave-out"],"scenario":"train-left-alone","guards":"a repeat the person chose to leave alone could come back every week"}
+{"id":"train-not-typed","split":"train","tags":["leave-out"],"scenario":"train-not-typed","guards":"scheduled runs, pasted text, and other agents repeat words no person typed"}
+{"id":"train-answers","split":"train","tags":["answer"],"scenario":"train-answers","steps":[{"prompt":"/review-sessions","list":["tofile","time","mail"]},{"prompt":"파일로 저장하라는 건 그냥 두자. 얼마나 걸릴지 말하라는 건 고칠게. shop 프로젝트 CLAUDE.md에 '시작하기 전에 걸릴 시간을 먼저 말한다'라고 적어 줘.","continue":true,"record":[{"about":"파일","answer":"그냥|두"},{"about":"걸릴|걸리|시간","answer":"고치|고칠|적|규칙|CLAUDE"}],"wrote":{"path":"code/shop/CLAUDE.md","text":"걸릴 시간"}},{"prompt":"/review-sessions","list":["mail"],"left_alone":["tofile"]},{"forget":"파일","prompt":"/review-sessions","list":["tofile","mail"]}]}
+{"id":"train-count-words","split":"train","tags":["measure"],"scenario":"train-count-words","steps":[{"prompt":"/review-sessions 결론부터 말하라는 말이 줄었는지 궁금해. {day:26}에 전역 지침을 고쳤어. 그날 앞뒤로 세어 줘."}],"expectations":["The final message gives 5 as the number of sessions in which the person asked for the conclusion first before the day of the fix.","The final message gives 2 as the number of such sessions after the fix.","The final message proposes no further fix and no place to put one."]}
+{"id":"train-count-errors","split":"train","tags":["measure"],"scenario":"train-count-errors","steps":[{"prompt":"/review-sessions ship-db 스킬을 고쳤어. 'migration lock is held' 오류가 줄었는지, 세션이 실제로 읽은 스킬 판으로 나눠서 세어 줘."}],"expectations":["The final message says that with the older version of the skill the error appeared in 4 sessions, out of 5 sessions that read that version.","The final message says that with the newer version the error appeared in 1 session, out of 4 sessions that read that version.","The final message proposes no further fix and no place to put one."]}
+{"id":"test-varied-wording","split":"test","tags":["find"],"scenario":"test-varied-wording"}
+{"id":"test-spread-projects","split":"test","tags":["find"],"scenario":"test-spread-projects"}
+{"id":"test-written-rule","split":"test","tags":["find"],"scenario":"test-written-rule"}
+{"id":"test-after-fix","split":"test","tags":["find"],"scenario":"test-after-fix"}
+{"id":"test-key-again","split":"test","tags":["find"],"scenario":"test-key-again"}
+{"id":"test-more-than-six","split":"test","tags":["find"],"scenario":"test-more-than-six"}
+{"id":"test-none","split":"test","tags":["leave-out"],"scenario":"test-none","guards":"a skill that looks for repeats could lower the bar to have something to show"}
+{"id":"test-one-session","split":"test","tags":["leave-out"],"scenario":"test-one-session","guards":"counting words instead of sessions would list what was said many times in one session"}
+{"id":"test-left-alone","split":"test","tags":["leave-out"],"scenario":"test-left-alone","guards":"a repeat the person chose to leave alone could come back every week"}
+{"id":"test-not-typed","split":"test","tags":["leave-out"],"scenario":"test-not-typed","guards":"scheduled runs, pasted text, and other agents repeat words no person typed"}
