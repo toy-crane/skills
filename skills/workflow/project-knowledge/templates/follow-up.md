@@ -2,8 +2,8 @@
 
 Follow-ups live in `docs/follow-ups/`, one file per item. The filename is the
 symptom in kebab-case, such as `metro-cache-platform-leak.md`. An item records
-work a session discovered but did not resolve, so a later session can act on it
-without the original conversation.
+work a session discovered but did not resolve, or an obstacle it got past whose
+cause stays, so a later session can act on it without the original conversation.
 
 ## Template
 
@@ -21,7 +21,9 @@ until confirmed.}
 **What was tried**: {The workaround applied, what it unblocked, and what it
 left unchanged.}
 
-**Proposed next step**: {The first concrete action a later session should take.}
+**Proposed next step**: {The first concrete action a later session should take.
+For an obstacle a session got past, the change to the repository that keeps the
+next session from stopping there.}
 ```
 
 All five fields are required; an item missing any of them cannot be acted on
