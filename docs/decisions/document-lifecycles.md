@@ -37,9 +37,10 @@
   folder. Only items an agent can fix alone against settled behavior stay files
   when an issue tracker convention exists; an item that needs a person's
   decision or a wait becomes a tracker issue instead.
-- An item whose cause sits in another repository the user can write to becomes
-  an issue in that repository, because only a change there removes it. A
-  repository the user cannot write to never receives one.
+- When an obstacle's cause sits outside the repository, such as in a library or
+  an installed skill, the item records what this repository can change to avoid
+  it, such as a pinned version, a setting, or a check. With nothing to change
+  here, it appears only in the closing report.
 - For an obstacle a session got past, the next step names a change to the
   repository, in the strongest form that fits: remove the cause, block the
   mistake, say it where the mistake happens, and write prose only when none of
@@ -178,8 +179,10 @@ without turning it into feature scope or implementation prediction.
   and its lifecycle above is unchanged. `merge` maintains this mirror
   incrementally after each merge, while `maintain-project-context` periodically
   repairs the complete mirror; neither imports tracker prose into repository
-  context. An item whose cause sits in another repository is the third: a file
-  here cannot reach the repository whose change would remove it.
+  context.
+- Filing an issue on its own in the other repository an obstacle came from — no
+  clear line says which repositories an agent may write to unasked, and a
+  library's repository is not the user's.
 - A `docs/learnings/` folder for what a session learned by getting past an
   obstacle, one file each with an index read before work — it helps only when
   the next session finds, reads, and follows it, and it leaves the cause in
@@ -209,10 +212,7 @@ without turning it into feature scope or implementation prediction.
   sessions and a turbo-repo-template memory of mobile environment traps in 18;
   both held what a script or a fixed environment would settle. `expo-dev-loop`
   told agents to wait with `--settle`, and 2,007 of 4,715 presses still used an
-  inline `sleep`. In the same scan all 104 worktree-guard blocks fell in
-  unattended Robo sessions of two app repositories, and 61 came in sessions
-  running this repository's `triage-issues`, whose `claim.sh` interface caused
-  them: the cause sat in another repository.
+  inline `sleep`.
 - On 2026-12-23, local copies of six repositories using these skills showed 384
   follow-ups added and 275 deleted, leaving 109, with 61 of those in one app
   repository. The route drains, but unevenly.

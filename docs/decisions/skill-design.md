@@ -70,10 +70,15 @@
   triggers when project terms are being clarified, when choices that may
   constrain future work are being considered or settled in any session including
   planning, or when a session applies a temporary workaround whose root cause
-  stays open or observes an out-of-scope defect with evidence, but not for
-  lookup or execution of settled work.
+  stays open, observes an out-of-scope defect with evidence, or gets past an
+  obstacle whose cause stays in the repository, but not for lookup or execution
+  of settled work.
 - `project-knowledge` owns the follow-up criteria, format, and lifecycle.
-  Execution skills carry only a routing sentence to it and require it.
+  Execution skills carry only a routing sentence to it and require it. The
+  shared section carries one too, beside the skill's own description, because
+  an obstacle comes up in the middle of work that invoked no skill, and in five
+  earlier runs the skill alone did not surface at that moment
+  ([document-lifecycles](document-lifecycles.md)).
 - Evaluate suspected counter-defaults against realistic prompts. When wording is
   revised after seeing a failure, test the revision on a new held-out control.
 - Git delivery skills state the requested repository outcome, the authority the
