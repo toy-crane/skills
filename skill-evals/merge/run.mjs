@@ -246,8 +246,13 @@ function readStream(raw) {
 }
 
 function runClaude({ ws, work }, prompt, rawFile) {
+  // Runs that inherited a desktop session had a folder for temporary files; runs with only an API key in
+  // their environment had none. Then /tmp is refused, and a pull request body written into .git/ is denied too.
+  const scratch = join(ws, 'scratch');
+  mkdirSync(scratch, { recursive: true });
   const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
+    '--add-dir', scratch, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(gh:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',
     'Bash(sed:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(diff:*)', 'Bash(wc:*)', 'Bash(jq:*)', 'Bash(pwd)', 'Bash(echo:*)',
