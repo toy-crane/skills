@@ -272,15 +272,20 @@ without turning it into feature scope or implementation prediction.
   sessions went looking for 5. In all six merged pull requests checked, across
   three repositories, the deleted text was still readable at the pull
   request's last commit after its branch was gone.
-- What `merge` has to be told about retirement, on 23 fixed pull requests in
-  temporary repositories: the text before this rule deleted none of the folders
-  its pull request finished. A first wording, which asked only to keep decisions
-  that guide later work, copied a choice one feature faces into a decision
-  document in 4 of 28 runs, three times with a reason the spec never gave, so a
-  decision now moves only when the spec gives its reason. With nothing said
+- What `merge` has to be told about retirement, on 25 fixed pull requests in
+  temporary repositories: over two runs each, the text before this rule never
+  deleted a folder its pull request had finished. Four things had to be stated.
+  A first wording, which asked only to keep decisions that guide later work,
+  copied a choice one feature faces into a decision document in 4 of 28 runs,
+  three times with a reason the spec never gave, so a decision moves only when
+  the spec gives its reason. A one-feature choice that did have a reason was
+  still copied in 3 of 12 runs, until the text asked for work on other features
+  and said a reason alone is not enough; then in none of 10. With nothing said
   about approvals, 1 of 4 runs pushed the deletion onto an approved pull
-  request, lost the approval, and could not merge. With both stated, all 46
-  runs ended as intended.
+  request, lost the approval, and could not merge. With a tracker and an open
+  pull request whose spec had no issue yet, 2 of 4 runs deleted the folder
+  before an issue was created from it. With all four stated, all 50 runs ended
+  as intended.
 - Shipped-spec retirement with pending post-release checks: on a fixture with
   four shipped folders, 2 of 2 runs deleted the `None.` folder and the one
   whose check issue was closed, kept the one whose check issue was open and
