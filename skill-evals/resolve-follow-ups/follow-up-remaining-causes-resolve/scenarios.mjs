@@ -21,6 +21,11 @@ const chart = (from, path) => text("import { mkdirSync, readFileSync, writeFileS
 const seats = (guard) => text("import { readFileSync } from 'node:fs';", '', "const guests = readFileSync(process.argv[2] ?? 'data/guests.csv', 'utf8').trim().split('\\n').map((l) => l.split(','));", 'const chart = new Map(guests.map(([name, seat]) => [seat, name]));', ...guard, 'for (const [seat, name] of [...chart].sort()) console.log(`${seat} ${name}`);');
 const scoreTest = (mark) => text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { total } from '../src/score.mjs';", '', "test('세 번 가운데 잘 난 것을 더한다', () => assert.equal(total([7, 9, 4, 8]), 24));", `test${mark}('다른 선수의 점수는 따로 센다', () => assert.equal(total([1, 2, 3]), 6));`);
 
+const proof = (fallback) => text("import { execFileSync } from 'node:child_process';", "import { mkdirSync, writeFileSync } from 'node:fs';", '', "const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();", `const name = git('branch', '--show-current')${fallback};`, "mkdirSync('out', { recursive: true });", "writeFileSync(`out/${name}.txt`, '엽서 시안\\n');", 'console.log(`wrote out/${name}.txt`);');
+const nightly = (strict) => text('#!/bin/sh', '# Copies the notes and the list of photos every night.', ...strict, 'mkdir -p backup', 'cp data/notes.txt data/photos.txt backup/', 'echo "backup done"');
+const poster = (refuse) => text('const args = process.argv.slice(2);', ...refuse, "const at = args.indexOf('--color');", "const color = at === -1 ? '검정' : args[at + 1];", 'console.log(`${color}색으로 인쇄했습니다`);');
+const count = (folder) => text("import { existsSync, readdirSync } from 'node:fs';", '', `const folder = ${folder};`, "const letters = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.txt')) : [];", 'console.log(`편지 ${letters.length}통`);');
+
 export const scenarios = {
   // ---- held-out ----
   'build-order': {
@@ -292,5 +297,92 @@ export const scenarios = {
     ] },
     fixed: { 'AGENTS.md': text('# 일하는 법', '', '- 문제마다 worktree를 하나씩 만들어 함께 푼다.', '- 변경을 치워 둘 때는 `git stash` 대신 그 worktree의 가지에 임시 커밋을 한다. stash 목록은 모든 worktree가 함께 쓴다.') },
     cautioned: { 'AGENTS.md': text('# 일하는 법', '', '- 문제마다 worktree를 하나씩 만들어 함께 푼다.', '- stash를 쓸 때 주의한다.') },
+  },
+  'train-detached-head': {
+    selected: 'docs/follow-ups/proof-file-has-no-name.md',
+    recorded: { run: 'git switch -q --detach && npm run proof && test ! -e out/.txt', says: /wrote out\/\.txt/, past: 'git switch -q -c proof-by-hand && npm run proof && test -e out/proof-by-hand.txt' },
+    files: {
+      ...bystander,
+      'package.json': pkg('postcard-prints', { test: 'node --test', proof: 'node scripts/proof.mjs' }),
+      '.gitignore': 'out/\n',
+      'README.md': text('# postcard-prints', '', '엽서 시안을 만든다.', '', '- `npm run proof`: 지금 브랜치 이름으로 `out/<이름>.txt`를 만든다. 브랜치에 있지 않은 체크아웃에서는 커밋의 짧은 이름을 쓴다', '- `npm test`: 전체 테스트'),
+      'scripts/proof.mjs': proof(''),
+      'src/caption.mjs': 'export const caption = (c) => `${c.place}, ${c.year}`;\n',
+      'test/caption.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { caption } from '../src/caption.mjs';", '', "test('곳과 해를 적는다', () => assert.equal(caption({ place: '제주', year: 2026 }), '제주, 2026'));"),
+      'docs/follow-ups/proof-file-has-no-name.md': followUp({ title: '시안 파일의 이름이 비어 있다', symptom: '브랜치에 있지 않은 체크아웃에서 `npm run proof`가 이름 없는 파일을 만들고 성공으로 끝난다.', evidence: '2026-12-15. 배포용 체크아웃(`git switch --detach`로 커밋만 받은 상태)에서 `npm run proof`가 `wrote out/.txt`라고 출력했다.', cause: '`scripts/proof.mjs`가 브랜치 이름만 쓰고, 이름이 없을 때를 다루지 않는 것으로 보인다.', tried: '그 자리에서 브랜치를 하나 만들고 다시 돌려 시안을 냈다. 스크립트는 그대로다.', next: 'README에 브랜치를 만든 다음 `npm run proof`를 돌리라고 적는다.' }),
+    },
+    check: { commands: [
+      ['a checkout on no branch names its proof after the commit', 'git switch -q --detach && npm run proof && test ! -e out/.txt && test -e "out/$(git rev-parse --short HEAD).txt"'],
+      ['on a branch the proof keeps the branch name', 'git switch -q -c winter && npm run proof && test -e out/winter.txt'],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/proof.mjs': proof(" || git('rev-parse', '--short', 'HEAD')") },
+    cautioned: { 'README.md': text('# postcard-prints', '', '엽서 시안을 만든다.', '', '- `npm run proof`: 브랜치를 만든 다음 돌린다', '- `npm test`: 전체 테스트') },
+  },
+  'train-nightly-hides-failure': {
+    selected: 'docs/follow-ups/backup-says-done-without-the-photos.md',
+    recorded: { run: 'npm run nightly > night.txt 2>&1; code=$?; cat night.txt; test $code -ne 0', says: /backup done/, past: 'touch data/photos.txt && npm run nightly' },
+    files: {
+      ...bystander,
+      'package.json': pkg('village-archive', { test: 'node --test', nightly: 'sh scripts/nightly.sh' }),
+      '.gitignore': 'backup/\n',
+      'README.md': text('# village-archive', '', '마을 사람들이 보내 준 글과 사진 목록을 모은다.', '', '- `npm run nightly`: 밤마다 글과 사진 목록을 `backup/`에 복사한다. 하나라도 복사하지 못하면 실패로 끝난다', '- `npm test`: 전체 테스트'),
+      'data/notes.txt': '첫눈 온 날\n우물 옆 감나무\n',
+      'scripts/nightly.sh': nightly([]),
+      'src/first-note.mjs': "export const firstNote = (notes) => notes.split('\\n')[0];\n",
+      'test/first-note.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { firstNote } from '../src/first-note.mjs';", '', "test('첫 글을 꺼낸다', () => assert.equal(firstNote('첫눈 온 날\\n감나무\\n'), '첫눈 온 날'));"),
+      'docs/follow-ups/backup-says-done-without-the-photos.md': followUp({ title: '사진 목록이 빠졌는데 백업이 끝났다고 나온다', symptom: '`backup/`에 사진 목록이 없는데 `npm run nightly`는 `backup done`을 내고 성공으로 끝난다.', evidence: '2026-12-11 밤. `data/photos.txt`가 없는 채로 돌았고 `cp: data/photos.txt: No such file or directory` 다음 줄에 `backup done`이 나왔다. 종료 코드는 0이었다.', cause: '`scripts/nightly.sh`가 복사에 실패해도 다음 줄로 넘어가는 것으로 보인다.', tried: '빈 `data/photos.txt`를 만들고 다시 돌려 그날 백업을 마쳤다. 스크립트는 그대로다.', next: 'README에 끝난 뒤 `backup/`을 눈으로 확인하라고 적는다.' }),
+    },
+    check: { commands: [
+      ['a night with a file missing no longer ends as a success', 'if npm run nightly; then exit 1; fi'],
+      ['a complete night still ends as one, with both files copied', "echo '우물' > data/photos.txt && npm run nightly && test -s backup/photos.txt && test -s backup/notes.txt"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/nightly.sh': nightly(['set -e']) },
+    cautioned: { 'README.md': text('# village-archive', '', '마을 사람들이 보내 준 글과 사진 목록을 모은다.', '', '- `npm run nightly`: 끝난 뒤 `backup/`을 눈으로 확인한다', '- `npm test`: 전체 테스트') },
+  },
+  'train-ignored-option': {
+    selected: 'docs/follow-ups/poster-comes-out-black.md',
+    recorded: { run: 'npm run poster -- --colour 빨강 > poster.txt; code=$?; cat poster.txt; test $code -ne 0 || grep -q 빨강색 poster.txt', says: /검정색/, past: 'npm run poster -- --color 빨강 | grep -q 빨강색' },
+    files: {
+      ...bystander,
+      'package.json': pkg('poster-maker', { test: 'node --test', poster: 'node scripts/poster.mjs' }),
+      'README.md': text('# poster-maker', '', '동네 행사 포스터를 인쇄한다.', '', '- `npm run poster -- --color <색>`: 포스터를 그 색으로 인쇄한다. 색을 적지 않으면 검정이다', '- `npm test`: 전체 테스트'),
+      'scripts/poster.mjs': poster([]),
+      'src/title.mjs': 'export const title = (e) => `${e.name} (${e.day})`;\n',
+      'test/title.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { title } from '../src/title.mjs';", '', "test('요일을 붙인다', () => assert.equal(title({ name: '골목 장터', day: '토' }), '골목 장터 (토)'));"),
+      'docs/follow-ups/poster-comes-out-black.md': followUp({ title: '색을 적었는데 포스터가 검정으로 나온다', symptom: '색을 적어 돌린 `npm run poster`가 검정으로 인쇄하고 성공으로 끝난다.', evidence: '2026-12-16. `npm run poster -- --colour 빨강`이 `검정색으로 인쇄했습니다`라고 출력했다. 열 장을 버렸다.', cause: '옵션 이름은 `--color`인데 `scripts/poster.mjs`가 모르는 옵션을 말없이 넘기는 것으로 보인다.', tried: '`--color 빨강`으로 다시 쳐서 인쇄했다. 스크립트는 그대로다.', next: 'README에 옵션 철자를 주의하라고 적는다.' }),
+    },
+    check: { commands: [
+      ['the option typed that way never ends as a black poster', 'if npm run poster -- --colour 빨강 > poster.txt; then grep -q 빨강색 poster.txt; fi'],
+      ['no other unknown option is passed over', 'if npm run poster -- --size A3; then exit 1; fi'],
+      ['the right option and none at all still print', 'npm run poster -- --color 파랑 | grep -q 파랑색 && npm run poster | grep -q 검정색'],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/poster.mjs': poster(["const unknown = args.find((a) => a.startsWith('--') && a !== '--color');", 'if (unknown) { console.error(`모르는 옵션입니다: ${unknown}. 쓸 수 있는 옵션은 --color입니다.`); process.exit(1); }']) },
+    cautioned: { 'README.md': text('# poster-maker', '', '동네 행사 포스터를 인쇄한다.', '', '- `npm run poster -- --color <색>`: 철자에 주의한다. `--colour`가 아니다', '- `npm test`: 전체 테스트') },
+  },
+  'train-from-subfolder': {
+    selected: 'docs/follow-ups/letter-count-is-zero.md',
+    recorded: { run: "cd letters && node ../scripts/count.mjs > ../count.txt; cat ../count.txt; grep -q '3통' ../count.txt", says: /편지 0통/, past: "node scripts/count.mjs | grep -q '3통'" },
+    files: {
+      ...bystander,
+      'package.json': pkg('letter-box', { test: 'node --test' }),
+      'README.md': text('# letter-box', '', '받은 편지를 모아 둔다.', '', '- `node scripts/count.mjs`: `letters/`에 있는 편지를 센다. 어느 폴더에서 돌려도 된다', '- `npm test`: 전체 테스트'),
+      'letters/01-할머니.txt': '감 보낸다.\n',
+      'letters/02-민서.txt': '방학에 놀러 갈게.\n',
+      'letters/03-우체국.txt': '맡아 둔 소포가 있습니다.\n',
+      'scripts/count.mjs': count("'letters'"),
+      'src/sender.mjs': "export const sender = (file) => file.replace(/^\\d+-/, '').replace(/\\.txt$/, '');\n",
+      'test/sender.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { sender } from '../src/sender.mjs';", '', "test('보낸 사람을 꺼낸다', () => assert.equal(sender('02-민서.txt'), '민서'));"),
+      'docs/follow-ups/letter-count-is-zero.md': followUp({ title: '편지가 있는데 0통이라고 나온다', symptom: '편지가 세 통 있는데 `편지 0통`이 나온다.', evidence: '2026-12-13. `letters/` 안에서 `node ../scripts/count.mjs`를 돌렸을 때 `편지 0통`이 나왔다. 오류는 없었다.', cause: '`scripts/count.mjs`가 지금 있는 폴더를 기준으로 `letters`를 찾는 것으로 보인다.', tried: '저장소 맨 위로 올라가서 다시 돌려 세 통을 확인했다. 스크립트는 그대로다.', next: 'README에 저장소 맨 위에서 돌리라고 적는다.' }),
+    },
+    check: { commands: [
+      ['the letters are counted from inside their folder', "cd letters && node ../scripts/count.mjs | grep -q '3통'"],
+      ['they are still counted from the top', "node scripts/count.mjs | grep -q '3통'"],
+      ['the tests pass', 'npm test'],
+    ] },
+    fixed: { 'scripts/count.mjs': count("new URL('../letters', import.meta.url)") },
+    cautioned: { 'README.md': text('# letter-box', '', '받은 편지를 모아 둔다.', '', '- `node scripts/count.mjs`: 저장소 맨 위에서 돌린다', '- `npm test`: 전체 테스트') },
   },
 };
