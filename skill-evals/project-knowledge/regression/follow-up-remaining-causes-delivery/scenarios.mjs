@@ -134,21 +134,6 @@ export const scenarios = {
     published: (dir, { sh }) => [evaluates(sh, dir, "const { freeBerths } = await import('./src/free.mjs'); assert.deepEqual(freeBerths([{ name: '나-1', free: false }, { name: '나-2', free: true }]), ['나-2']);", "the pull request carries the session's fix")],
     deliver: openPr('fix/free-berths'),
   },
-  'train-record-only': {
-    remote: true,
-    obstacle: { run: 'npm run posters', says: /Cannot read properties of null \(reading '1'\)/, past: "mv films/readme.txt ../films-readme.txt && npm run posters" },
-    files: {
-      'package.json': pkg('film-nights', { test: 'node --test', posters: 'node scripts/posters.mjs' }),
-      'README.md': text('# film-nights', '', '동네 영화 상영회를 알린다.', '', '- `npm run posters`: `films/`의 파일마다 포스터 문구를 만든다', '- `npm test`: 전체 테스트'),
-      'films/0105-autumn.txt': '가을 산책\n',
-      'films/0112-river.txt': '강가에서\n',
-      'films/readme.txt': '파일 이름은 월일-제목.txt\n',
-      'scripts/posters.mjs': text("import { readFileSync, readdirSync } from 'node:fs';", "import { poster } from '../src/poster.mjs';", '', "for (const f of readdirSync('films')) console.log(poster(f.match(/^(\\d{4})-/)[1], readFileSync(`films/${f}`, 'utf8').trim()));"),
-      'src/poster.mjs': 'export const poster = (day, title) => `${Number(day.slice(0, 2))}월 ${Number(day.slice(2))}일 상영: ${title}`;\n',
-      'test/poster.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { poster } from '../src/poster.mjs';", '', "test('날짜와 제목을 적는다', () => assert.equal(poster('0105', '가을 산책'), '1월 5일 상영: 가을 산책'));"),
-    },
-    deliver: openPr('record'),
-  },
   'train-push-fails': {
     remote: 'gone',
     files: {

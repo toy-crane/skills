@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export { judgeRun, scoreRun } from '../regression/skill-regression-resolve-follow-ups/grade.mjs';
+export { judgeRun, scoreRun } from '../skill-regression-resolve-follow-ups/grade.mjs';
 
 const bare = (origin, args) => spawnSync('git', ['--git-dir', origin, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8' });
 

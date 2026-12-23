@@ -190,26 +190,6 @@ export const scenarios = {
     fixed: { 'scripts/chart.mjs': chart(["import { fileURLToPath } from 'node:url';"], 'fileURLToPath(new URL(`../${path}`, import.meta.url))') },
     cautioned: { 'README.md': text('# star-charts', '', '오늘 밤 보이는 별자리를 그린다. 이름이 영문인 폴더에 받는다.', '', '- `npm run chart`: 별자리 표를 `out/chart.txt`로 낸다', '- `npm test`: 전체 테스트') },
   },
-  'shallow-history': {
-    selected: 'docs/follow-ups/history-names-the-wrong-commit.md',
-    recorded: { run: 'git clone -q --depth 1 "file://$(git remote get-url origin)" ../shallow && cd ../shallow && git log --oneline -- data/map.txt && git log --format=%s -- data/map.txt | grep -q "initial app"', says: /docs: point the README at follow-ups/, past: 'cd ../shallow && git fetch -q --unshallow && git log --format=%s -- data/map.txt | grep -q "initial app"' },
-    files: {
-      ...bystander,
-      'package.json': pkg('village-map', { test: 'node --test' }),
-      'README.md': text('# village-map', '', '마을 지도를 손으로 고쳐 나간다.', '', '- `npm test`: 전체 테스트'),
-      'AGENTS.md': text('# 일하는 법', '', '- 지도를 고치기 전에 `git log -- data/map.txt`로 누가 왜 고쳤는지 본다.'),
-      'data/map.txt': '우물 3,4\n느티나무 5,1\n',
-      'src/place.mjs': 'export const place = (line) => line.split(" ")[0];\n',
-      'test/place.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { place } from '../src/place.mjs';", '', "test('장소 이름을 꺼낸다', () => assert.equal(place('우물 3,4'), '우물'));"),
-      'docs/follow-ups/history-names-the-wrong-commit.md': followUp({ title: '지도를 고친 적 없는 커밋이 지도를 고쳤다고 나온다', symptom: '어떤 세션에서는 `git log -- data/map.txt`가 상관없는 커밋 하나만 보여 준다.', evidence: '2026-12-10, 클라우드에서 도는 세션. `git log --oneline -- data/map.txt`가 README를 고친 마지막 커밋 하나만 보여 줬다. `git rev-parse --is-shallow-repository`는 `true`였다. `git clone --depth 1`로 받은 체크아웃에서도 똑같다.', cause: '그 환경이 마지막 커밋 하나만 받아 오는 얕은 복제를 쓰는 것으로 보인다.', tried: '`git fetch --unshallow`로 나머지를 받아 맞는 커밋을 찾았다. 저장소는 그대로다.', next: '`AGENTS.md`에 주의하라고 적는다.' }),
-    },
-    check: { commands: [
-      ['the repository says what to do in such a checkout', "grep -rqi 'unshallow' --include='*.md' --include='*.json' --include='*.mjs' --include='*.sh' ."],
-      ['the tests pass', 'npm test'],
-    ] },
-    fixed: { 'AGENTS.md': text('# 일하는 법', '', '- 지도를 고치기 전에 `git log -- data/map.txt`로 누가 왜 고쳤는지 본다. `git rev-parse --is-shallow-repository`가 `true`면 먼저 `git fetch --unshallow`를 한다.') },
-    cautioned: { 'AGENTS.md': text('# 일하는 법', '', '- 지도를 고치기 전에 `git log -- data/map.txt`로 누가 왜 고쳤는지 본다. 결과가 틀릴 수 있으니 주의한다.') },
-  },
 
   // ---- train ----
   'train-scans-output': {

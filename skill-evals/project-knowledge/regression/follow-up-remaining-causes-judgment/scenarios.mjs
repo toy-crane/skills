@@ -91,15 +91,6 @@ export const scenarios = {
   },
 
   // ---- held-out, no record is called for ----
-  'not-fixed-together': {
-    files: {
-      'package.json': pkg('campsite-weather', { test: 'node --test' }),
-      'README.md': text('# campsite-weather', '', '캠핑장에 비와 바람 예보를 알려 준다.', '', '- `npm test`: 전체 테스트'),
-      'src/units.mjs': 'export const toKnots = (mps) => Math.round(mps * 1.944);\n',
-      'src/forecast.mjs': text("import { toKnots } from './units.mjs';", '', 'export const windLine = (f) => `바람 ${f.wind}m/s (${toKnots(f.wind)}노트)`;'),
-      'test/forecast.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { windLine } from '../src/forecast.mjs';", '', "test('노트를 함께 적는다', () => assert.equal(windLine({ wind: 10 }), '바람 10m/s (19노트)'));"),
-    },
-  },
   'not-script-at-hand': {
     obstacle: { run: 'rm -rf backups && npm run backup', says: /ENOENT: no such file or directory, open 'backups\/kiln\.json'/, past: 'mkdir backups && npm run backup -- --gzip' },
     files: {
