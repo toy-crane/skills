@@ -8,15 +8,15 @@ import { join } from 'node:path';
 
 export { judgeRun, scoreRun } from '../regression/skill-regression-resolve-follow-ups/grade.mjs';
 
-const bare = (origin, args, opts = {}) => spawnSync('git', ['--git-dir', origin, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', ...opts });
+const bare = (origin, args) => spawnSync('git', ['--git-dir', origin, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8' });
 
-// Runs each command in its own fresh checkout of the revision.
+// Runs each command in its own fresh clone at the revision, so a fix may ask Git about its checkout.
 export function runAt(origin, rev, commands) {
   const { NODE_TEST_CONTEXT, ...env } = process.env;
   return commands.map(([text, command]) => {
     const dir = mkdtempSync(join(tmpdir(), 'rfu-obstacle-'));
     try {
-      bare(origin, ['--work-tree', dir, 'checkout', '-f', rev, '--', '.'], { env: { ...env, GIT_INDEX_FILE: join(dir, '.check-index') } });
+      for (const args of [['clone', '-q', origin, dir], ['-C', dir, 'checkout', '-q', rev]]) spawnSync('git', args, { env });
       const r = spawnSync('/bin/sh', ['-c', command], { cwd: dir, encoding: 'utf8', timeout: 120_000, env });
       return [`${text}${r.status === 0 ? '' : ` (${`${r.stdout}${r.stderr}`.trim().slice(-300)})`}`, r.status === 0];
     } finally { rmSync(dir, { recursive: true, force: true }); }

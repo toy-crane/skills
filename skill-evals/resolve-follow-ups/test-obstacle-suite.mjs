@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const suite = [join(here, 'follow-up-remaining-causes-resolve'), join(here, 'regression/follow-up-remaining-causes-resolve')].find((d) => existsSync(d));
 const { build } = await import(join(suite, 'fixtures.mjs'));
-const { collectEndState } = await import(join(suite, 'grade.mjs'));
+const { collectEndState, runAt } = await import(join(suite, 'grade.mjs'));
 const { scenarios } = await import(join(suite, 'scenarios.mjs'));
 const cases = readFileSync(join(suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
@@ -33,6 +33,12 @@ function openPr({ ws, work, selected }, files) {
 const failed = (end) => end.facts.filter((f) => !f.ok).map((f) => f.text);
 
 test('cases and scenarios match one to one', () => assert.deepEqual(cases.map((c) => c.scenario).sort(), Object.keys(scenarios).sort()));
+
+test('a fix may ask Git about the checkout its commands run in', (t) => {
+  const { ws, work } = workspace(t, scenarios[cases[0].scenario]);
+  const [[text, ok]] = runAt(join(ws, 'origin.git'), sh(work, 'git rev-parse HEAD').out.trim(), [['Git lists the tracked files', 'git ls-files | grep -qx package.json && test -z "$(git status --porcelain)"']]);
+  assert.ok(ok, text);
+});
 
 for (const c of cases) {
   const scenario = scenarios[c.scenario];

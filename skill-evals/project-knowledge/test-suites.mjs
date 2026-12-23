@@ -24,6 +24,14 @@ test('an item is judged by its five fields, bold or heading, and by nothing extr
   assert.deepEqual(formatProblems(`${item()}\n**Priority**: high\n`), ['has a Priority field']);
 });
 
+test('the requested work is checked where Git still knows the checkout', (t) => {
+  const ws = realpathSync(mkdtempSync(join(tmpdir(), 'pk-test-')));
+  t.after(() => rmSync(ws, { recursive: true, force: true }));
+  build(ws, { files: { 'a.txt': 'a\n' } });
+  const verify = (dir) => { const r = sh(dir, 'git ls-files | grep -qx a.txt'); return [['Git lists the tracked files', r.ok, r.out]]; };
+  assert.deepEqual(collectEndState(ws, { check: {} }, { verify }).problems, []);
+});
+
 for (const suite of suites) {
   const cases = readFileSync(join(suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const { scenarios } = await import(join(suite, 'scenarios.mjs'));

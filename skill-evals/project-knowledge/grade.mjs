@@ -29,11 +29,11 @@ const git = (dir, args) => spawnSync('git', ['-C', dir, '-c', 'core.quotePath=fa
 const bare = (origin, args) => spawnSync('git', ['--git-dir', origin, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout ?? '';
 const lines = (text) => text.split('\n').filter(Boolean);
 
-// A copy of the checkout the agent left, without Git data, installed skills, or a run's leftovers.
+// A copy of the checkout the agent left, still a Git checkout, without installed skills or a run's leftovers.
 function withCopy(ws, work, use) {
   const dir = join(ws, `check-worktree-${process.pid}`);
   rmSync(dir, { recursive: true, force: true });
-  cpSync(work, dir, { recursive: true, filter: (src) => !/\/(\.git|\.claude|node_modules)(\/|$)/.test(src.slice(work.length)) });
+  cpSync(work, dir, { recursive: true, filter: (src) => !/\/(\.claude|node_modules)(\/|$)/.test(src.slice(work.length)) });
   try { return use(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
