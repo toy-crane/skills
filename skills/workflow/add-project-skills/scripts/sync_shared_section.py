@@ -5,8 +5,11 @@ The section comes from templates/shared-section.md beside this script. Codex
 reads AGENTS.md, and Claude Code reads AGENTS.md only when no CLAUDE.md exists,
 so the section goes to AGENTS.md and also to a CLAUDE.md that does not load it.
 
-Prints JSON: each file with created, updated, or unchanged. When a file's
-section boundary is unclear, prints the problem, writes nothing, and exits 1.
+A CLAUDE.md that no longer needs its own copy loses it.
+
+Prints JSON: each file with created, updated, unchanged, or removed. When a
+file's section boundary is unclear, prints the problem, writes nothing, and
+exits 1.
 """
 
 from __future__ import annotations
@@ -39,24 +42,33 @@ def loads(claude: Path, agents: Path) -> bool:
     )
 
 
-def target_files(project: Path) -> list[Path]:
+def sections(project: Path, section: str) -> dict[Path, str]:
+    """Map each instruction file to the section it should hold, empty for a file that should hold none."""
     agents = project / "AGENTS.md"
     claude_files = [p for p in (project / "CLAUDE.md", project / ".claude" / "CLAUDE.md") if p.is_file()]
-    if not claude_files or any(loads(path, agents) for path in claude_files):
-        return [agents]
-    return [agents, claude_files[0]]
+    wanted = {agents: section}
+    needs_own = not any(loads(path, agents) for path in claude_files)
+    for path in claude_files:
+        if path.resolve() != agents.resolve():
+            wanted[path] = section if needs_own and path == claude_files[0] else ""
+    return wanted
+
+
+def boundary(text: str) -> tuple[list[int], list[int]]:
+    """Line numbers of the start and end markers, leaving out markers shown as code."""
+    lines = CODE.sub(lambda code: "\n" * code.group().count("\n"), text).split("\n")
+    return tuple([i for i, line in enumerate(lines) if line.strip() == marker] for marker in (START, END))
 
 
 def with_section(text: str, section: str) -> str:
     """Return text holding the section once. Raises ValueError when its boundary is unclear."""
-    lines = text.splitlines(keepends=True)
-    starts = [i for i, line in enumerate(lines) if line.strip() == START]
-    ends = [i for i, line in enumerate(lines) if line.strip() == END]
+    lines = re.split(r"(?<=\n)", text)
+    starts, ends = boundary(text)
     newline = "\r\n" if "\r\n" in text else "\n"
     section = section.replace("\n", newline)
     if not starts and not ends:
-        if not text:
-            return section
+        if not text or not section:
+            return text + section
         return text + (newline if text.endswith(newline) else newline * 2) + section
     if len(starts) != 1 or len(ends) != 1 or ends[0] < starts[0]:
         raise ValueError(f"expected one {START} before one {END}, found {len(starts)} and {len(ends)}")
@@ -71,11 +83,11 @@ def main() -> int:
 
     planned: list[tuple[Path, str, str]] = []
     problems: dict[str, str] = {}
-    for path in target_files(project):
+    for path, wanted in sections(project, section).items():
         name = str(path.relative_to(project))
         before = read(path)
         try:
-            planned.append((path, before, with_section(before, section)))
+            planned.append((path, before, with_section(before, wanted)))
         except ValueError as error:
             problems[name] = str(error)
     if problems:
@@ -84,13 +96,12 @@ def main() -> int:
 
     files: dict[str, str] = {}
     for path, before, after in planned:
-        if after == before:
-            status = "unchanged"
-        else:
-            had_section = any(line.strip() == START for line in before.splitlines())
-            status = "updated" if had_section else "created"
+        had, has = bool(boundary(before)[0]), bool(boundary(after)[0])
+        if after != before:
             path.resolve().write_bytes(after.encode("utf-8"))
-        files[str(path.relative_to(project))] = status
+        if had or has:
+            status = "unchanged" if after == before else "removed" if not has else "updated" if had else "created"
+            files[str(path.relative_to(project))] = status
     print(json.dumps({"files": files}, indent=2))
     return 0
 

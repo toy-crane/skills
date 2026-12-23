@@ -81,8 +81,9 @@ python3 <temp-dir>/skills/workflow/add-project-skills/scripts/sync_shared_sectio
 ```
 
 It writes `AGENTS.md`, and also a `CLAUDE.md` that does not load `AGENTS.md`,
-replaces only the text between its markers, and prints `created`, `updated`, or
-`unchanged` for each file. When it reports a problem instead, it wrote nothing:
+replaces only the text between its markers, and prints `created`, `updated`,
+`unchanged`, or `removed` for each file. It removes the section from a
+`CLAUDE.md` that has come to load `AGENTS.md`. When it reports a problem instead, it wrote nothing:
 show the file and the problem, leave the file as it is, and continue with the
 rest of this run.
 
