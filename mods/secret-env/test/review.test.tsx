@@ -85,8 +85,8 @@ test('a target using backslashes or a drive letter is refused', async ($, on) =>
   const back = await $.tool.call({ ...ASK, file: '.env\\..\\..\\outside.txt' })
   const drive = await $.tool.call({ ...ASK, file: 'C:\\other\\.env' })
 
-  expect(back.result).toContain('must be a .env file inside the project')
-  expect(drive.result).toContain('must be a .env file inside the project')
+  expect(back.result).toContain('must be a .env or .dev.vars file inside the project')
+  expect(drive.result).toContain('must be a .env or .dev.vars file inside the project')
   expect(w.opened).toEqual([])
 })
 

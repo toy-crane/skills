@@ -128,8 +128,44 @@ test('a request for a file outside the project or not a .env file is refused wit
   const outside = await $.tool.call({ ...REQUEST, file: '../other/.env' })
   const notEnv = await $.tool.call({ ...REQUEST, file: 'config.json' })
 
-  expect(outside.result).toContain('must be a .env file inside the project')
-  expect(notEnv.result).toContain('must be a .env file inside the project')
+  expect(outside.result).toContain('must be a .env or .dev.vars file inside the project')
+  expect(notEnv.result).toContain('must be a .env or .dev.vars file inside the project')
+  expect(w.opened).toEqual([])
+})
+
+test("Cloudflare Workers' .dev.vars files are accepted, per environment and in a subfolder", async ($, on) => {
+  const w = world(on, { ignored: ['.dev.vars', 'apps/api/.dev.vars.staging'] })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  for (const file of ['.dev.vars', 'apps/api/.dev.vars.staging']) {
+    // A refusal answers at once; an accepted request opens the pane and waits there.
+    const before = w.opened.length
+    let answer: unknown
+    const asked = $.tool.call({ ...REQUEST, file }).then(ran => (answer = ran.result))
+    await until(() => answer !== undefined || w.opened.length > before)
+    expect(answer).toBe(undefined)
+
+    const ui = await $.ui.mount(PANE)
+    await ui.input({ key: 'value', text: 'sk_test_51Q8xK2LmZq', kind: 'change' })
+    await ui.press({ key: 'save' })
+    await asked
+    expect(w.files.get(`${ROOT}/${file}`)).toBe('STRIPE_SECRET_KEY=sk_test_51Q8xK2LmZq\n')
+    await ui.unmount()
+  }
+})
+
+test('a .dev.vars path outside the project and a name Wrangler does not read are refused', async ($, on) => {
+  const w = world(on)
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  for (const file of ['../x/.dev.vars', '/work/other/.dev.vars', '.dev.varsx', '.dev.vars.', 'dev.vars']) {
+    let answer: unknown
+    void $.tool.call({ ...REQUEST, file }).then(ran => (answer = ran.result))
+    await until(() => answer !== undefined || w.opened.length > 0)
+    expect(answer).toBe(
+      `${file} must be a .env or .dev.vars file inside the project, such as .env.local or .dev.vars.staging.`,
+    )
+  }
   expect(w.opened).toEqual([])
 })
 

@@ -11,7 +11,8 @@ const TOOL = 'request_secret'
 // Narrow enough to leave the chat readable beside the docked pane.
 const PANE_COLUMNS = 44
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
-const ENV_FILE = /^(?!\/)(?!.*(^|\/)\.\.(\/|$))(.*\/)?\.env[^/]*$/
+// .dev.vars and .dev.vars.<environment> are the names Wrangler reads for Cloudflare Workers.
+const ENV_FILE = /^(?!\/)(?!.*(^|\/)\.\.(\/|$))(.*\/)?(\.env[^/]*|\.dev\.vars(\.[^/]+)?)$/
 
 const formAtom = atom({ plugin: 'secret-env', key: 'form' } as const, null as Form | null)
 const savedAtom = atom({ plugin: 'secret-env', key: 'saved' } as const, null as Saved | null)
@@ -170,7 +171,9 @@ function savedWhen(ms: number): string {
 
 function refusal(name: string, file: string): string | undefined {
   if (!NAME.test(name)) return `${name} is not a valid environment variable name.`
-  if (file.includes('\\') || /^[A-Za-z]:/.test(file) || !ENV_FILE.test(file)) return `${file} must be a .env file inside the project, such as .env or .env.local.`
+  if (file.includes('\\') || /^[A-Za-z]:/.test(file) || !ENV_FILE.test(file)) {
+    return `${file} must be a .env or .dev.vars file inside the project, such as .env.local or .dev.vars.staging.`
+  }
   return undefined
 }
 
@@ -188,7 +191,7 @@ export const register: Register = on => {
     await $.tool.register({
       name: TOOL,
       description:
-        'Ask the user to type a secret (API key, token) into a pane beside the chat. The value is written to the given .env file and never shown to you; refer to it by its variable name. Waits until the user saves or cancels.',
+        'Ask the user to type a secret (API key, token) into a pane beside the chat. The value is written to the given .env or .dev.vars file and never shown to you; refer to it by its variable name. Waits until the user saves or cancels.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -196,7 +199,8 @@ export const register: Register = on => {
           purpose: { type: 'string', description: 'What the key is for, shown to the user' },
           file: {
             type: 'string',
-            description: 'The .env file relative to the project root that the app reads, e.g. .env.local',
+            description:
+              'The file the app reads, relative to the project root: a .env file, e.g. .env.local, or for Cloudflare Workers .dev.vars or .dev.vars.<environment>',
           },
         },
         required: ['name', 'purpose', 'file'],

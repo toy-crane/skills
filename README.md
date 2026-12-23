@@ -568,11 +568,10 @@ its own, separate from the skills plugin, and ships through the plugin channel
 only.
 
 - **[secret-env](./mods/secret-env/README.md)**: Type an API key or token into
-  a pane beside the chat. The value goes straight to a `.env` file, and every
-  tool result Claude reads shows `[hidden]` in its place.
-  `add-project-skills` installs it by default, for the current checkout only;
-  to keep it off there, disable it rather than uninstall it, because the next
-  run brings an uninstalled one back. Without that skill, install it with
+  a pane beside the chat. The value goes straight to a `.env` file, or to
+  `.dev.vars` for Cloudflare Workers, and every tool result Claude reads shows
+  `[hidden]` in its place. `add-project-skills` installs it by default, for the
+  current checkout only; without that skill, install it with
   `/plugin install secret-env@toycrane`.
 
 ## Acknowledgements
