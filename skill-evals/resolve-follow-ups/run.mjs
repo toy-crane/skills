@@ -97,7 +97,7 @@ if (regressionSuite) {
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 2);
 const workers = Number(opts.workers);
 const timeoutMs = Number(opts['timeout-s']) * 1000;
-const { build, fillPrompt, installSkills } = await import(join(suiteDir, 'fixtures.mjs'));
+const { build, fillPrompt, installSkills, opensCaseFolder = false } = await import(join(suiteDir, 'fixtures.mjs'));
 const { scenarios } = await import(join(suiteDir, 'scenarios.mjs'));
 const { collectEndState, judgeRun, scoreRun } = await import(join(suiteDir, 'grade.mjs'));
 
@@ -232,9 +232,12 @@ function readStream(raw) {
 
 function runClaude({ ws, cwd }, prompt, rawFile) {
   // No MCP servers and no scheduling or subagent tools: a case must not create a real scheduled
-  // task, and gh on PATH is the stand-in, so nothing reaches GitHub.
+  // task, and gh on PATH is the stand-in, so nothing reaches GitHub. The skill sends each item to a
+  // worktree beside the checkout, where Claude Code refuses to read files or change directory. A suite
+  // judged on commands run there opens the case's own temporary folder; the allowed commands stay the same.
   const args = ['-p', prompt, '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
+    ...(opensCaseFolder ? ['--add-dir', ws] : []),
     '--disallowedTools', 'Agent', 'Task', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch',
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(gh:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(bash:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',
