@@ -135,6 +135,32 @@ class SelectSkillsTest(unittest.TestCase):
         self.add_source("workflow", "triage-issues", "This skill requires `audit-evals`.")
         self.assertIn("audit-evals", self.select()["install"])
 
+    def test_new_install_leaves_out_add_env_key_and_says_how_to_add_it_by_name(self) -> None:
+        self.add_source("workflow", "add-env-key")
+        result = self.select()
+        self.assertNotIn("add-env-key", result["install"])
+        reasons = {item["name"]: item["reason"] for item in result["excluded"]}
+        self.assertIn("skills@latest add toy-crane/skills --skill add-env-key", reasons["add-env-key"])
+
+    def test_add_env_key_installed_from_toycrane_stays_present(self) -> None:
+        self.add_source("workflow", "add-env-key")
+        self.write(
+            "skills-lock.json",
+            json.dumps({"version": 2, "skills": {"add-env-key": {"source": "toy-crane/skills"}}}),
+        )
+        self.write(".agents/skills/add-env-key/SKILL.md", skill_md("add-env-key"))
+        result = self.select()
+        self.assertEqual(result["present"], ["add-env-key"])
+        self.assertNotIn("add-env-key", result["install"])
+        self.assertNotIn("add-env-key", [item["name"] for item in result["excluded"]])
+
+    def test_add_env_key_is_installed_when_an_installed_skill_requires_it(self) -> None:
+        self.add_source("workflow", "add-env-key")
+        self.add_source("workflow", "connect-vendor", "This skill requires `add-env-key`.")
+        result = self.select()
+        self.assertIn("add-env-key", result["install"])
+        self.assertNotIn("add-env-key", [item["name"] for item in result["excluded"]])
+
     def test_published_set_of_this_repository_for_an_empty_project(self) -> None:
         result = self.select(REPO_ROOT)
         self.assertEqual(
@@ -142,13 +168,17 @@ class SelectSkillsTest(unittest.TestCase):
             sorted(
                 [
                     "babysit-pr", "clean-branches", "commit", "merge", "pr", "pull", "push",
-                    "add-env-key", "add-project-skills", "add-stack-context", "babysit-specs",
+                    "add-project-skills", "add-stack-context", "babysit-specs",
                     "build-prototype", "define-product", "explain-visually", "implement",
                     "llm-evals", "maintain-project-context", "project-knowledge",
                     "resolve-follow-ups", "review-sessions", "self-ship", "setup-issue-tracker",
                     "setup-project", "shape-idea", "tdd", "update-project-skills",
                 ]
             ),
+        )
+        self.assertEqual(
+            [item["name"] for item in result["excluded"]],
+            ["add-env-key", "audit-evals", "expo-dev-loop", "expo-smoke-test", "triage-issues"],
         )
 
 
