@@ -320,6 +320,8 @@ class ReviewSessions(unittest.TestCase):
         self.claude(4, *locked, session="bbbb")
         fork = self.home / ".claude/projects/-Users-dana-code-shop/bbbb.jsonl"
         fork.write_text(first.replace('"aaaa"', '"bbbb"') + fork.read_text(encoding="utf-8"), encoding="utf-8")
+        idle = self.home / ".claude/projects/-Users-dana-code-shop/cccc.jsonl"  # a copy that met nothing of its own
+        idle.write_text(first.replace('"aaaa"', '"cccc"'), encoding="utf-8")
         compared = self.run_script("compare", "--error", "lock is held", "--skill", "ship")
         self.assertIn("1 of 2 sessions", compared)
         self.assertIn("0 sessions had it without", compared)

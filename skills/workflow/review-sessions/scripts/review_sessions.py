@@ -220,7 +220,8 @@ def load(error=None, skill=None):
     """Every event of the last 90 days in order of time, and how many logs were read.
 
     A forked session starts with copies of the records it forked from, so a record that sits in several
-    logs belongs to one session: the one whose id sorts first. A skill stays loaded in every fork.
+    logs belongs to one session: the one whose id sorts first. Only skill loads
+    stay in every log, for `compare` to know a fork's version.
     """
     paths = [path for pattern in (".claude/projects/*/*.jsonl", ".codex/sessions/*/*/*/*.jsonl")
              for path in glob.glob(os.path.join(HOME, pattern)) if os.path.getmtime(path) >= COUNT_SINCE.timestamp()]
@@ -448,17 +449,19 @@ def compare(args):
             if name != "on" or had | of:
                 print(f"{name} {args.split}: {len(had)} of {len(had | of)} sessions")
         return
-    loaded, loads, had, without, hits = {}, defaultdict(list), defaultdict(set), set(), set(hits)
+    loaded, loads, had, without, hits, copied = {}, defaultdict(list), defaultdict(set), set(), set(hits), set()
     for event in events:
         if event.kind == "load":
             loaded[event.session] = event.value
-            loads[event.value].append(event)
+            if event.uid not in copied:  # a fork counts only when it had the error itself
+                loads[event.value].append(event)
+            copied.add(event.uid)
         elif event in hits and event.session in loaded:
             had[loaded[event.session]].add(event.session)
         elif event in hits:
             without.add(event.session)
     for version, uses in loads.items():
-        print(f"{args.skill} {version}, loaded {period(uses)}: {len(had[version])} of {len(sessions(uses))} sessions")
+        print(f"{args.skill} {version}, loaded {period(uses)}: {len(had[version])} of {len(had[version] | sessions(uses))} sessions")
     print(f"{len(without)} sessions had it without {args.skill} loaded")
 
 
