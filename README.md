@@ -527,14 +527,14 @@ available for an affected product surface.
   issue found by its `Issue:` line from the remote default branch, and leave
   ambiguous conflicts for
   explicit clarification.
-- **[review-sessions](./skills/workflow/review-sessions/SKILL.md)**: Mine this
-  machine's recent Claude Code and Codex session logs for work agents redo by
-  chance every session. A bundled script counts every session; the model reads
-  only the event windows and five strictly sampled sessions it selects. The
-  result is one offline HTML report of candidates with evidence, a proposed
-  deterministic owner and form, and a re-measurement check by date or by the
-  skill version each session loaded. It changes nothing; fixes stay with people
-  and other skills.
+- **[review-sessions](./skills/workflow/review-sessions/SKILL.md)**: Find what
+  you keep asking for, calling, or entering again across this machine's Claude
+  Code and Codex sessions. The result is a list of at most five items in the
+  conversation that ends with "What should we do with these?". It proposes no
+  fix and writes nothing before you answer. Answers stay in
+  `~/.review-sessions/`, and an item you leave alone never comes back. On
+  request it counts a phrase or an error again on either side of a fix. Start
+  it every week with a scheduled task in the Claude app, or call it yourself.
 - **[add-env-key](./skills/workflow/add-env-key/SKILL.md)**: Get a key the
   user must issue, such as an API key or token, into the project's `.env` file.
   It opens the vendor's issuance page, then collects the value through the
