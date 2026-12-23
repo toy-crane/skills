@@ -74,8 +74,10 @@ let scenarios = {};
 let suiteDir = here;
 if (opts.suite === 'evals') {
   // The skill's existing behavior cases, with their expectations unchanged. A fixture folder is the
-  // project itself; a lone fixture file is the follow-up its prompt names.
-  cases = JSON.parse(readFileSync(join(here, 'evals.json'), 'utf8')).evals.map((e) => ({
+  // project itself; a lone fixture file is the follow-up its prompt names. `{{today+7}}` becomes the
+  // date seven days from now, so a case about a later day never falls into the past.
+  const dated = readFileSync(join(here, 'evals.json'), 'utf8').replace(/\{\{today\+(\d+)\}\}/g, (_, days) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('sv-SE'));
+  cases = JSON.parse(dated).evals.map((e) => ({
     id: `evals-${e.id}`, tags: ['evals'], prompt: e.prompt, expectations: e.expectations, skills: [SKILL], scenario: `evals-${e.id}`, files: e.files ?? [],
   }));
   for (const c of cases) {
