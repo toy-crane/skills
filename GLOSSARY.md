@@ -54,6 +54,14 @@ _Avoid_: Standing-position summary, ADR list
 The settled current decisions for one durable subject, stored in one mutable `docs/decisions/<subject>.md` file. A decision settles when the user confirms it or it is made under authority the user explicitly delegated for that class of decision. The contract carries the rules and minimum reasons needed now, plus boundaries, reconsideration conditions, still-relevant rejected alternatives, and expensive evidence when they matter. Git history carries prior versions.
 _Avoid_: ADR, decision log, record cluster
 
+**Key journey**:
+A path through the product that, if broken, keeps the user from receiving the promised change. `PRODUCT.md` lists each as one line saying who accomplishes what. A path that must work but does not carry the promise is covered only by the project's end-to-end tests.
+_Avoid_: Core loop, user flow, critical user journey
+
+**Shared section**:
+The marked part of a project's always-loaded agent instructions that `add-project-skills` writes from this repository and keeps current, holding rules that must apply in a session that invokes no skill.
+_Avoid_: Setup workflow, global instructions
+
 **Mod**:
 A Claude Code plugin whose behavior comes from a hooks module that changes Claude Code's own interface or behavior, such as a pane, a slash command, or a hook on tool calls. Lives in `mods/<name>/` and installs separately from the skills plugin.
 _Avoid_: Hook plugin, extension
