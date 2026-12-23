@@ -105,10 +105,10 @@ Retire every other folder:
 - Note its `Issue:` line; the tracker steps below run after the file is gone.
   When a tracker is configured and the line is missing, run the `pr` step below
   first, because `pr` creates and links an issue only while the folder exists.
-- Move a decision into the document that owns its subject only when other work
-  will face the same question, the spec gives the reason, and no decision
-  document has it yet. Keep the spec's reason and add none of your own. Every
-  other choice goes with the folder.
+- Move a decision into the document that owns its subject only when work on
+  other features will face the same question, the spec gives the reason, and no
+  decision document has it yet. Keep the spec's reason and add none of your
+  own. Every other choice goes with the folder, even one that has a reason.
 - Delete the folder in its own commit, together with the `Blocked by:` lines
   that name it in other specs, and point links to it at the permalink below.
 - In the PR body, put a permalink to the folder at the last commit that holds
