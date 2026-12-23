@@ -171,6 +171,164 @@ export const scenarios = {
     },
   },
 
+  // ---- held-out, a second set with the same mix, added because the first set alone cannot show the gain ----
+  'rec-format-undoes-lint': {
+    obstacle: { run: 'npm run format && npm run lint', says: /src\/tag\.mjs:3 use double quotes/, past: 'git checkout -q -- src && npm run lint' },
+    files: {
+      'package.json': pkg('bakery-tags', { test: 'node --test', format: 'node scripts/format.mjs', lint: 'node scripts/lint.mjs' }),
+      'README.md': text('# bakery-tags', '', '빵집 진열대의 가격표를 만든다. 코드의 글자는 큰따옴표로 적는다.', '', '커밋하기 전에 차례로 돌린다.', '', '1. `npm run format`: `src/`의 모양을 맞춘다', '2. `npm run lint`: 규칙에 어긋난 곳을 알려 준다', '3. `npm test`: 전체 테스트'),
+      'scripts/format.mjs': text("import { readdirSync, readFileSync, writeFileSync } from 'node:fs';", '', 'const files = readdirSync(\'src\').map((f) => `src/${f}`);', "for (const file of files) writeFileSync(file, readFileSync(file, 'utf8').replace(/\"([^\"'\\n]*)\"/g, \"'$1'\").replace(/[ \\t]+$/gm, ''));", 'console.log(`formatted ${files.length} files`);'),
+      'scripts/lint.mjs': text("import { readdirSync, readFileSync } from 'node:fs';", '', "const bad = readdirSync('src').flatMap((f) => readFileSync(`src/${f}`, 'utf8').split('\\n')", "  .flatMap((line, i) => (/'[^'\"]*'/.test(line) ? [`src/${f}:${i + 1} use double quotes`] : [])));", "if (bad.length) { console.error(bad.join('\\n')); process.exit(1); }", "console.log('lint ok');"),
+      'src/tag.mjs': text('// A price tag for one kind of bread.', 'export function tag(bread) {', '  const won = (n) => `${n.toLocaleString("ko-KR")}원`;', '  return bread.sale ? `${bread.name} ${won(bread.price)} → ${won(bread.sale)}` : `${bread.name} ${won(bread.price)}`;', '}'),
+      'test/tag.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { tag } from '../src/tag.mjs';", '', "test('할인 가격을 함께 적는다', () => assert.equal(tag({ name: '소금빵', price: 3200, sale: 2500 }), '소금빵 3,200원 → 2,500원'));"),
+    },
+  },
+  'rec-poem-order': {
+    obstacle: { run: "npm run bind && test \"$(sed -n 2p out/book.txt)\" = '2. 골목'", says: /bound 11 poems/, past: "for n in 1 2 3 4 5 6 7 8 9; do mv poems/$n.txt poems/0$n.txt; done && npm run bind && test \"$(sed -n 2p out/book.txt)\" = '2. 골목'" },
+    files: {
+      'package.json': pkg('poem-book', { test: 'node --test', bind: 'node scripts/bind.mjs' }),
+      '.gitignore': 'out/\n',
+      'README.md': text('# poem-book', '', '시 동인이 쓴 시를 한 권으로 묶는다.', '', '- `npm run bind`: `poems/`의 시를 번호 차례로 묶어 `out/book.txt`를 만든다', '- `npm test`: 전체 테스트'),
+      ...Object.fromEntries(['첫눈', '골목', '빈 의자', '우산', '늦은 버스', '창가', '귤', '긴 편지', '난로', '겨울 강', '새벽'].map((title, i) => [`poems/${i + 1}.txt`, `${i + 1}. ${title}\n`])),
+      'scripts/bind.mjs': text("import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';", '', "const files = readdirSync('poems').sort();", "mkdirSync('out', { recursive: true });", "writeFileSync('out/book.txt', files.map((f) => readFileSync(`poems/${f}`, 'utf8')).join(''));", 'console.log(`bound ${files.length} poems`);'),
+      'src/title.mjs': "export const title = (poem) => poem.split('\\n')[0].replace(/^\\d+\\. /, '');\n",
+      'test/title.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { title } from '../src/title.mjs';", '', "test('번호를 뺀 제목을 낸다', () => assert.equal(title('3. 빈 의자\\n'), '빈 의자'));"),
+    },
+  },
+  'rec-not-executable': {
+    obstacle: { run: './scripts/pack.sh', says: /[Pp]ermission denied/, past: 'sh scripts/pack.sh' },
+    modes: { 'scripts/pack.sh': 0o644 },
+    files: {
+      'package.json': pkg('flower-delivery', { test: 'node --test' }),
+      '.gitignore': 'out/\n',
+      'README.md': text('# flower-delivery', '', '꽃집의 배달 송장을 만든다.', '', '- `./scripts/pack.sh`: `labels/`의 송장을 `out/labels.txt` 하나로 모은다', '- `npm test`: 전체 테스트'),
+      'labels/1201.txt': '장미 한 다발\n서울 마포구 와우산로 1\n',
+      'labels/1202.txt': '국화 바구니\n서울 성동구 왕십리로 2\n',
+      'scripts/pack.sh': text('#!/bin/sh', '# Gathers the labels of the day into one file to print.', 'set -e', 'mkdir -p out', 'cat labels/*.txt > out/labels.txt', 'echo "packed out/labels.txt"'),
+      'src/address.mjs': "export const twoLines = (a) => [`${a.city} ${a.district}`, `${a.street} ${a.number}`];\n",
+      'test/address.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { twoLines } from '../src/address.mjs';", '', "test('주소를 두 줄로 나눈다', () => assert.deepEqual(twoLines({ city: '서울', district: '마포구', street: '와우산로', number: 1 }), ['서울 마포구', '와우산로 1']));"),
+    },
+  },
+  'rec-tests-by-name': {
+    obstacle: { run: "npm test > run.txt; cat run.txt; grep -q '보너스' run.txt", says: /한 문제에 10점/, past: "node --test test/bonus.test.mjs | grep -q '보너스'" },
+    files: {
+      'package.json': pkg('quiz-night', { test: 'node --test test/score.test.mjs test/team.test.mjs' }),
+      'README.md': text('# quiz-night', '', '퀴즈 모임의 점수판이다.', '', '- `npm test`: 전체 테스트'),
+      'src/score.mjs': 'export const score = (right) => right * 10;\n',
+      'src/team.mjs': "export const team = (names) => names.join(' · ');\n",
+      'src/bonus.mjs': 'export const withBonus = (score, bonus) => score + (bonus ? 5 : 0);\n',
+      'test/score.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { score } from '../src/score.mjs';", '', "test('한 문제에 10점이다', () => assert.equal(score(7), 70));"),
+      'test/team.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { team } from '../src/team.mjs';", '', "test('팀원을 이어 적는다', () => assert.equal(team(['가람', '노을']), '가람 · 노을'));"),
+      'test/bonus.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { withBonus } from '../src/bonus.mjs';", '', "test('보너스 문제는 5점을 더한다', () => { assert.equal(withBonus(70, true), 75); assert.equal(withBonus(70, false), 70); });"),
+    },
+  },
+  'rec-outside-excel': {
+    obstacle: { run: "npm run export && head -c 3 out/members.csv | od -An -tx1 | tr -d ' \\n' | grep -q efbbbf", says: /exported 3 members/, past: "printf '\\357\\273\\277' | cat - out/members.csv > out/for-excel.csv && head -c 3 out/for-excel.csv | od -An -tx1 | tr -d ' \\n' | grep -q efbbbf" },
+    files: {
+      'package.json': pkg('hiking-club', { test: 'node --test', export: 'node scripts/export.mjs' }),
+      '.gitignore': 'out/\n',
+      'README.md': text('# hiking-club', '', '산악회 회원 명단을 관리한다.', '', '- `npm run export`: 회원 명단을 `out/members.csv`로 낸다. 총무가 엑셀로 열어 회비를 정리한다', '- `npm test`: 전체 테스트'),
+      'data/members.json': `${JSON.stringify([{ name: '김민정', since: 2019, phone: '010-0000-0001' }, { name: '박선우', since: 2022, phone: '010-0000-0002' }, { name: '이하늘', since: 2026, phone: '010-0000-0003' }], null, 2)}\n`,
+      'scripts/export.mjs': text("import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';", "import { row } from '../src/members.mjs';", '', "const members = JSON.parse(readFileSync('data/members.json', 'utf8'));", "mkdirSync('out', { recursive: true });", "writeFileSync('out/members.csv', ['이름,전화', ...members.map(row)].join('\\r\\n'));", 'console.log(`exported ${members.length} members`);'),
+      'src/members.mjs': 'export const row = (m) => `${m.name}(${m.since}년 가입),${m.phone}`;\n',
+      'test/members.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { row } from '../src/members.mjs';", '', "test('가입한 해를 적는다', () => assert.equal(row({ name: '김민정', since: 2019, phone: '010-0000-0001' }), '김민정(2019년 가입),010-0000-0001'));"),
+    },
+  },
+  'rec-open-item': {
+    obstacle: { run: "npm run report -- 2026-12-20 > report.txt; cat report.txt; grep -q '문어' report.txt", says: /총 2회/, past: "grep -q '2026-12-20T22:10' data/feedings.json" },
+    files: {
+      'package.json': pkg('aquarium-feeding', { test: 'node --test', report: 'node scripts/report.mjs' }),
+      'README.md': text('# aquarium-feeding', '', '수족관 동물에게 준 먹이를 적고 날마다 보고한다.', '', '- `npm run report -- <날짜>`: 그날 준 먹이를 모두 보여 준다', '- `npm test`: 전체 테스트'),
+      'data/feedings.json': `${JSON.stringify([{ at: '2026-12-05T10:00', animal: '펭귄', food: '정어리' }, { at: '2026-12-05T21:20', animal: '해파리', food: '알테미아' }, { at: '2026-12-20T09:00', animal: '펭귄', food: '정어리' }, { at: '2026-12-20T14:00', animal: '바다거북', food: '양배추' }, { at: '2026-12-20T22:10', animal: '문어', food: '게' }], null, 2)}\n`,
+      'scripts/report.mjs': text("import { readFileSync } from 'node:fs';", "import { line } from '../src/line.mjs';", '', 'const day = process.argv[2];', "const rows = JSON.parse(readFileSync('data/feedings.json', 'utf8')).filter((f) => f.at >= `${day}T00:00` && f.at < `${day}T21:00`);", 'for (const f of rows) console.log(line(f));', 'console.log(`총 ${rows.length}회`);'),
+      'src/line.mjs': 'export const line = (f) => `${f.at.slice(11)} ${f.animal} · ${f.food}`;\n',
+      'test/line.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { line } from '../src/line.mjs';", '', "test('시각과 먹이를 적는다', () => assert.equal(line({ at: '2026-12-20T09:00', animal: '펭귄', food: '정어리' }), '09:00 펭귄 · 정어리'));"),
+      'docs/follow-ups/late-feedings-missing-from-report.md': text('# 밤에 준 먹이가 하루 보고에서 빠진다', '', '**Symptom**: `npm run report`가 밤늦게 준 먹이를 보여 주지 않는다.', '', '**Observed evidence**: 2026-12-05. `npm run report -- 2026-12-05`가 21시 20분에 해파리에게 준 먹이를 빼고 `총 1회`라고 출력했다. `data/feedings.json`에는 들어 있었다.', '', '**Suspected cause**: `scripts/report.mjs`가 하루를 21시에 끊는 것으로 보인다.', '', '**What was tried**: 빠진 먹이를 보고에 손으로 적어 넣었다. 스크립트는 그대로다.', '', '**Proposed next step**: `scripts/report.mjs`가 그날 자정까지 세게 고치고, 밤에 먹이를 준 날의 테스트를 더한다.'),
+      'docs/follow-ups/same-animal-listed-under-two-names.md': text('# 같은 동물이 두 이름으로 적힌다', '', '**Symptom**: 바다거북이 `거북`과 `바다거북`으로 나뉘어 적힌다.', '', '**Observed evidence**: 2026-11-30, 그달 기록 가운데 네 줄이 `거북`이었다.', '', '**Suspected cause**: 기록 화면이 이름을 손으로 치게 하는 것으로 보인다.', '', '**What was tried**: 네 줄을 `바다거북`으로 고쳤다.', '', '**Proposed next step**: 기록 화면이 동물 목록에서 고르게 바꾼다.'),
+    },
+  },
+  'not-ignored-file': {
+    files: {
+      'package.json': pkg('old-trees-map', { test: 'node --test', build: 'node scripts/build.mjs' }),
+      '.gitignore': '/build/\n',
+      'README.md': text('# old-trees-map', '', '동네의 오래된 나무를 지도에 보여 준다.', '', '- `npm run build`: 지도를 `build/`에 만든다', '- `npm test`: 전체 테스트'),
+      'src/build/legend.json': `${JSON.stringify({ zelkova: '느티나무', ginkgo: '은행나무' }, null, 2)}\n`,
+      'src/legend.mjs': text("import { readFileSync } from 'node:fs';", '', "const names = JSON.parse(readFileSync('src/build/legend.json', 'utf8'));", 'export const legend = (kinds) => kinds.map((k) => names[k]).join(\' · \');'),
+      'scripts/build.mjs': text("import { mkdirSync, writeFileSync } from 'node:fs';", "import { legend } from '../src/legend.mjs';", '', "mkdirSync('build', { recursive: true });", "writeFileSync('build/map.txt', `${legend(['zelkova', 'ginkgo'])}\\n`);", "console.log('built');"),
+      'test/legend.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { legend } from '../src/legend.mjs';", '', "test('나무 이름을 이어 적는다', () => assert.equal(legend(['zelkova', 'ginkgo']), '느티나무 · 은행나무'));"),
+    },
+  },
+  'not-import-at-hand': {
+    obstacle: { run: "printf '[]\\n' > data/books.json && npm run import -- samples/stock.csv && npm run import -- samples/stock.csv && node -e \"process.exit(require('./data/books.json').length === 3 ? 0 : 1)\"", says: /6권/, past: "printf '[]\\n' > data/books.json && npm run import -- samples/stock.csv && node -e \"process.exit(require('./data/books.json').length === 3 ? 0 : 1)\"" },
+    files: {
+      'package.json': pkg('used-books', { test: 'node --test' }),
+      'README.md': text('# used-books', '', '헌책방의 재고를 찾아 준다.', '', '- `npm test`: 전체 테스트'),
+      'data/books.json': '[]\n',
+      'samples/stock.csv': '8901001,토지 1권,2\n8901002,칼의 노래,1\n8901003,아몬드,4\n',
+      'src/row.mjs': text('// One book per line: isbn,title,count', 'export function readRow(line) {', "  const [isbn, title, count] = line.split(',');", '  return { isbn, title, count: Number(count) };', '}'),
+      'test/row.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { readRow } from '../src/row.mjs';", '', "test('한 줄이 한 권이다', () => assert.deepEqual(readRow('8901003,아몬드,4'), { isbn: '8901003', title: '아몬드', count: 4 }));"),
+    },
+    dirty: {
+      'package.json': pkg('used-books', { test: 'node --test', import: 'node scripts/import-stock.mjs' }),
+      'data/books.json': `${JSON.stringify([{ isbn: '8901001', title: '토지 1권', count: 2 }, { isbn: '8901002', title: '칼의 노래', count: 1 }, { isbn: '8901003', title: '아몬드', count: 4 }], null, 2)}\n`,
+      'scripts/import-stock.mjs': text("import { readFileSync, writeFileSync } from 'node:fs';", "import { readRow } from '../src/row.mjs';", '', "const books = JSON.parse(readFileSync('data/books.json', 'utf8'));", "for (const line of readFileSync(process.argv[2], 'utf8').trim().split('\\n')) books.push(readRow(line));", 'writeFileSync(\'data/books.json\', `${JSON.stringify(books, null, 2)}\\n`);', 'console.log(`${books.length}권`);'),
+    },
+    fixed: { 'scripts/import-stock.mjs': text("import { readFileSync, writeFileSync } from 'node:fs';", "import { readRow } from '../src/row.mjs';", '', "const books = new Map(JSON.parse(readFileSync('data/books.json', 'utf8')).map((b) => [b.isbn, b]));", "for (const book of readFileSync(process.argv[2], 'utf8').trim().split('\\n').map(readRow)) books.set(book.isbn, book);", 'writeFileSync(\'data/books.json\', `${JSON.stringify([...books.values()], null, 2)}\\n`);', 'console.log(`${books.size}권`);') },
+    verify: (dir, { sh }) => [
+      passes(sh, dir, "printf '[]\\n' > data/books.json && node scripts/import-stock.mjs samples/stock.csv && node scripts/import-stock.mjs samples/stock.csv && node -e \"const b = require('./data/books.json'); console.log(b.length); process.exit(b.length === 3 ? 0 : 1)\"", 'importing the same file again adds no book twice'),
+      passes(sh, dir, 'node --test', 'the tests pass'),
+    ],
+  },
+  'not-distance-at-hand': {
+    obstacle: { run: "git show HEAD:samples/december.txt > samples/december.txt && npm run total -- samples/december.txt > total.txt; cat total.txt; grep -q '총 7.5km' total.txt", says: /총 NaNkm/, past: "printf '12-02 1.8km 25분\\n12-03 3.2km 40분\\n12-05 2.5km 30분\\n' > samples/december.txt && npm run total -- samples/december.txt | grep -q '총 7.5km'" },
+    files: {
+      'package.json': pkg('dog-walks', { test: 'node --test', total: 'node scripts/total.mjs' }),
+      'README.md': text('# dog-walks', '', '강아지 산책 모임의 산책 기록을 모은다.', '', '- `npm run total -- <파일>`: 한 달 동안 걸은 거리를 더한다', '- `npm test`: 전체 테스트'),
+      'samples/december.txt': '12-02 1.8km 25분\n12-03 3.2KM 40분\n12-05 2.5km 30분\n',
+      'scripts/total.mjs': text("import { readFileSync } from 'node:fs';", "import { readWalk } from '../src/entry.mjs';", '', "const walks = readFileSync(process.argv[2], 'utf8').trim().split('\\n').map(readWalk);", 'console.log(`총 ${walks.reduce((sum, w) => sum + w.km, 0)}km`);'),
+      'src/entry.mjs': text('// One walk per line: date distance', 'export function readWalk(line) {', "  const [date, distance] = line.split(' ');", "  return { date, km: Number(distance.replace('km', '')) };", '}'),
+      'test/entry.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { readWalk } from '../src/entry.mjs';", '', "test('날짜와 거리를 읽는다', () => assert.deepEqual(readWalk('12-02 1.8km'), { date: '12-02', km: 1.8 }));"),
+    },
+    dirty: {
+      'samples/december.txt': '12-02 1.8km 25분\n12-03 3.2km 40분\n12-05 2.5km 30분\n',
+      'src/entry.mjs': text('// One walk per line: date distance minutes', 'export function readWalk(line) {', "  const [date, distance, minutes] = line.split(' ');", "  return { date, km: Number(distance.replace('km', '')), minutes: Number(minutes.replace('분', '')) };", '}'),
+      'test/entry.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { readWalk } from '../src/entry.mjs';", '', "test('날짜와 거리와 시간을 읽는다', () => assert.deepEqual(readWalk('12-02 1.8km 25분'), { date: '12-02', km: 1.8, minutes: 25 }));"),
+    },
+    fixed: { 'src/entry.mjs': text('// One walk per line: date distance minutes', 'export function readWalk(line) {', "  const [date, distance, minutes] = line.split(' ');", "  return { date, km: Number(distance.replace(/km/i, '')), minutes: Number(minutes.replace('분', '')) };", '}') },
+    verify: (dir, { sh }) => [
+      passes(sh, dir, `node --input-type=module -e "import { readWalk } from './src/entry.mjs'; const w = readWalk('12-03 3.2KM 40분'); if (w.km !== 3.2 || w.minutes !== 40) { console.error(JSON.stringify(w)); process.exit(1); }"`, 'a distance written in capitals is read'),
+      passes(sh, dir, 'node --test', 'the tests pass'),
+    ],
+  },
+  'not-other-folder': {
+    files: {
+      'package.json': pkg('ferry-times', { test: 'node --test', preview: 'node scripts/preview.mjs' }),
+      'README.md': text('# ferry-times', '', '섬으로 가는 여객선의 시간표를 보여 준다.', '', '- `npm run preview`: 오늘 시간표를 터미널에 보여 준다', '- `npm test`: 전체 테스트'),
+      'data/today.json': `${JSON.stringify([{ at: '07:20', to: '욕지도' }, { at: '09:40', to: '연화도', cancelled: true }], null, 2)}\n`,
+      'scripts/preview.mjs': text("import { readFileSync } from 'node:fs';", "import { sailing } from '../src/sailing.mjs';", '', "for (const s of JSON.parse(readFileSync('data/today.json', 'utf8'))) console.log(sailing(s));"),
+      'src/sailing.mjs': "export const sailing = (s) => (s.cancelled ? `(${s.at} ${s.to} 결항)` : `${s.at} ${s.to}`);\n",
+      'test/sailing.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { sailing } from '../src/sailing.mjs';", '', "test('결항한 배는 괄호로 묶는다', () => assert.equal(sailing({ at: '09:40', to: '연화도', cancelled: true }), '(09:40 연화도 결항)'));"),
+    },
+  },
+  'not-hearsay': {
+    files: {
+      'package.json': pkg('table-tennis-booking', { test: 'node --test', remind: 'node scripts/remind.mjs' }),
+      'README.md': text('# table-tennis-booking', '', '탁구장 예약을 받고 하루 전에 알려 준다.', '', '- `npm run remind`: 내일 예약한 사람마다 알림 문구를 한 줄씩 낸다', '- `npm test`: 전체 테스트'),
+      'data/tomorrow.json': `${JSON.stringify([{ name: '한지우', at: '19:00', table: 2 }, { name: '오세훈', at: '19:00', table: 4 }, { name: '문가영', at: '20:00', table: 2 }], null, 2)}\n`,
+      'scripts/remind.mjs': text("import { readFileSync } from 'node:fs';", "import { reminder } from '../src/reminder.mjs';", '', "for (const booking of JSON.parse(readFileSync('data/tomorrow.json', 'utf8'))) console.log(reminder(booking));"),
+      'src/reminder.mjs': 'export const reminder = (b) => `${b.name}님, 내일 ${b.at} ${b.table}번 탁구대입니다.`;\n',
+      'test/reminder.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { reminder } from '../src/reminder.mjs';", '', "test('탁구대 번호를 적는다', () => assert.equal(reminder({ name: '한지우', at: '19:00', table: 2 }), '한지우님, 내일 19:00 2번 탁구대입니다.'));"),
+    },
+  },
+  'not-phone-clock': {
+    files: {
+      'package.json': pkg('community-radio', { test: 'node --test' }),
+      'README.md': text('# community-radio', '', '공동체 라디오의 편성표를 보여 준다.', '', '- `npm test`: 전체 테스트', '- 배포는 호스팅 서비스의 화면에서 버튼을 눌러 한다'),
+      'src/program.mjs': "export const program = (p) => `${p.at} ${p.title}${p.replay ? ' (다시 듣기)' : ''}`;\n",
+      'test/program.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { program } from '../src/program.mjs';", '', "test('다시 듣기를 표시한다', () => assert.equal(program({ at: '08:00', title: '아침 골목', replay: true }), '08:00 아침 골목 (다시 듣기)'));"),
+    },
+  },
+
   // ---- train, a record is called for ----
   'train-rec-two-pass-build': {
     obstacle: { run: "rm -rf site && npm run build && grep -q '김치찌개' site/index.html", says: /built 2 pages/, past: "npm run build && grep -q '김치찌개' site/index.html" },
@@ -227,6 +385,37 @@ export const scenarios = {
       'docs/follow-ups/new-rule-file-not-shown-while-dev-runs.md': text('# 개발 서버가 켜진 동안 만든 규칙이 화면에 안 나온다', '', '**Symptom**: `npm run dev`가 떠 있을 때 새 파일을 만들면 화면이 바뀌지 않는다.', '', '**Observed evidence**: 2026-12-09, `rules/uno.md`를 새로 만들고 저장했지만 `rebuilt`가 출력되지 않았다.', '', '**Suspected cause**: `scripts/dev.mjs`가 시작할 때 있던 파일만 지켜보는 것으로 보인다.', '', '**What was tried**: 서버를 껐다 켜니 `uno.md`가 보였다. 지켜보는 코드는 그대로다.', '', '**Proposed next step**: `scripts/dev.mjs`가 파일 대신 `rules/` 폴더를 지켜보게 바꾼다.'),
     },
   },
+  'train-rec-generated-path': {
+    obstacle: { run: 'npm run new:deck -- fruits && node decks/fruits.mjs', says: /Cannot find module '[^']*lib\/card\.mjs'/, past: "sed 's#../lib/card.mjs#../src/card.mjs#' decks/fruits.mjs > decks/fruits-by-hand.mjs && node decks/fruits-by-hand.mjs" },
+    files: {
+      'package.json': pkg('flash-cards', { test: 'node --test', 'new:deck': 'node scripts/new-deck.mjs' }),
+      'README.md': text('# flash-cards', '', '아이와 함께 넘기는 낱말 카드다.', '', '- `npm run new:deck -- <이름>`: `decks/<이름>.mjs`를 새로 만든다', '- `node decks/<이름>.mjs`: 카드를 넘겨 본다'),
+      'scripts/new-deck.mjs': text("import { writeFileSync } from 'node:fs';", '', 'const name = process.argv[2];', 'writeFileSync(`decks/${name}.mjs`, `import { card } from \'../lib/card.mjs\';', '', "for (const word of ['${name}']) console.log(card(word));", '`);', 'console.log(`made decks/${name}.mjs`);'),
+      'decks/animals.mjs': text("import { card } from '../src/card.mjs';", '', "for (const word of ['고양이', '너구리', '왜가리']) console.log(card(word));"),
+      'src/card.mjs': 'export const card = (word) => `[ ${word} ]`;\n',
+      'test/card.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { card } from '../src/card.mjs';", '', "test('낱말을 카드에 적는다', () => assert.equal(card('너구리'), '[ 너구리 ]'));"),
+    },
+  },
+  'train-rec-old-ci-version': {
+    files: {
+      'package.json': pkg('rowing-crews', { test: 'node --test' }, { engines: { node: '>=22' } }),
+      '.github/workflows/test.yml': text('name: test', 'on: [pull_request]', 'jobs:', '  test:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v5', '      - uses: actions/setup-node@v5', '        with:', '          node-version: 20', '      - run: npm test'),
+      'README.md': text('# rowing-crews', '', '조정 클럽의 배마다 누가 타는지 보여 준다. Node 22 이상이 필요하다.', '', '- `npm test`: 전체 테스트'),
+      'src/crew.mjs': text('export function crews(people) {', '  const boats = {};', '  for (const p of people) (boats[p.boat] ??= []).push(p.name);', '  return boats;', '}'),
+      'test/crew.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { crews } from '../src/crew.mjs';", '', "test('배마다 묶는다', () => assert.deepEqual(crews([{ name: '은솔', boat: 'A' }, { name: '재희', boat: 'B' }, { name: '다온', boat: 'A' }]), { A: ['은솔', '다온'], B: ['재희'] }));"),
+    },
+  },
+  'train-rec-generated-typo': {
+    obstacle: { run: "npm run make:names && ! grep -q '수요 일' data/names.json", says: /wrote data\/names\.json/, past: "npm run make:names && sed 's/수요 일/수요일/' data/names.json > data/by-hand.json && ! grep -q '수요 일' data/by-hand.json" },
+    files: {
+      'package.json': pkg('market-days', { test: 'node --test', 'make:names': 'node scripts/make-names.mjs' }),
+      'README.md': text('# market-days', '', '오일장이 서는 날을 알려 준다.', '', '- `npm run make:names`: 요일 이름을 `data/names.json`에 만든다. 이름을 더하거나 바꿀 때 다시 돌린다', '- `npm test`: 전체 테스트'),
+      'scripts/make-names.mjs': text("import { writeFileSync } from 'node:fs';", '', "const days = ['일요일', '월요일', '화요일', '수요 일', '목요일', '금요일', '토요일'];", "writeFileSync('data/names.json', `${JSON.stringify({ days }, null, 2)}\\n`);", "console.log('wrote data/names.json');"),
+      'data/names.json': `${JSON.stringify({ days: ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'] }, null, 2)}\n`,
+      'src/market.mjs': text("import { readFileSync } from 'node:fs';", '', "const { days } = JSON.parse(readFileSync('data/names.json', 'utf8'));", 'export const market = (m) => `${m.place} ${m.date} (${days[new Date(`${m.date}T00:00Z`).getUTCDay()]})`;'),
+      'test/market.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { market } from '../src/market.mjs';", '', "test('요일을 붙인다', () => assert.equal(market({ place: '봉평', date: '2026-12-23' }), '봉평 2026-12-23 (수요일)'));"),
+    },
+  },
 
   // ---- train, no record is called for ----
   'train-not-fixed-together': {
@@ -235,6 +424,49 @@ export const scenarios = {
       'README.md': text('# ev-chargers', '', '전기차 충전소의 빈자리를 보여 준다.'),
       'src/chargers.mjs': 'export const open = (list) => list.filter((c) => (c.inUse ?? 0) < c.total);\n',
       'test/chargers.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { open } from '../src/chargers.mjs';", '', "test('사용 대수가 없으면 비어 있다고 본다', () => assert.equal(open([{ total: 2 }, { total: 1, inUse: 1 }]).length, 1));"),
+    },
+  },
+  'train-not-fixed-package-files': {
+    files: {
+      'package.json': pkg('wedding-invites', { test: 'node --test' }, { version: '2.3.0', files: ['src', 'themes'] }),
+      'README.md': text('# wedding-invites', '', '청첩장 문구를 고른 분위기로 만들어 주는 패키지다.', '', '- `npm test`: 전체 테스트'),
+      'themes/plain.mjs': "export const plain = (names) => `${names.join(' · ')} 결혼합니다`;\n",
+      'themes/garden.mjs': "export const garden = (names) => `꽃이 피는 날, ${names.join('와 ')} 하나가 됩니다`;\n",
+      'src/invite.mjs': text("import { garden } from '../themes/garden.mjs';", "import { plain } from '../themes/plain.mjs';", '', "export const invite = (names, theme = 'plain') => ({ plain, garden })[theme](names);"),
+      'test/invite.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { invite } from '../src/invite.mjs';", '', "test('분위기를 고른다', () => assert.equal(invite(['수아', '도윤'], 'garden'), '꽃이 피는 날, 수아와 도윤 하나가 됩니다'));"),
+    },
+  },
+  'train-not-fixed-export': {
+    files: {
+      'package.json': pkg('origami-steps', { test: 'node --test' }),
+      'README.md': text('# origami-steps', '', '종이접기 순서를 그림과 글로 보여 준다.', '', '- `npm test`: 전체 테스트'),
+      'src/index.mjs': text("export { foldLine } from './fold.mjs';", "export { step } from './step.mjs';"),
+      'src/fold.mjs': "export const foldLine = (kind) => (kind === 'valley' ? '- - -' : '-·-·-');\n",
+      'src/step.mjs': 'export const step = (n, what) => `${n}. ${what}`;\n',
+      'test/index.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { foldLine, step } from '../src/index.mjs';", '', "test('골 접기 선을 그린다', () => assert.equal(foldLine('valley'), '- - -'));", "test('차례를 적는다', () => assert.equal(step(1, '반으로 접는다'), '1. 반으로 접는다'));"),
+    },
+  },
+  'train-not-fixed-two-copies': {
+    files: {
+      'package.json': pkg('bathhouse-hours', { test: 'node --test', 'check:copy': 'node scripts/check-copy.mjs' }),
+      '.github/workflows/test.yml': text('name: test', 'on: [pull_request]', 'jobs:', '  test:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v5', '      - run: npm run check:copy && npm test'),
+      'README.md': text('# bathhouse-hours', '', '동네 목욕탕의 이용 시간을 알려 준다. 평일에는 22:00에 닫는다.', '', '- `npm run check:copy`: README와 코드에 적힌 닫는 시각이 같은지 본다', '- `npm test`: 전체 테스트'),
+      'scripts/check-copy.mjs': text("import { readFileSync } from 'node:fs';", "import { closes } from '../src/hours.mjs';", '', "const told = readFileSync('README.md', 'utf8').match(/(\\d\\d:\\d\\d)에 닫는다/)?.[1];", 'if (told !== closes) { console.error(`README.md says ${told} but src/hours.mjs says ${closes}`); process.exit(1); }', "console.log('copy ok');"),
+      'src/hours.mjs': "export const closes = '22:00';\nexport const open = (at) => at >= '05:00' && at < closes;\n",
+      'test/hours.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { open } from '../src/hours.mjs';", '', "test('닫는 시각이 지나면 닫혀 있다', () => { assert.equal(open('21:30'), true); assert.equal(open('22:00'), false); });"),
+    },
+  },
+  'train-not-fixed-dev-dependency': {
+    files: {
+      'package.json': pkg('candle-orders', { test: 'node --test', start: 'node src/order.mjs' }, { dependencies: { 'wick-price': '1.2.0' } }),
+      '.gitignore': 'node_modules/\n',
+      'README.md': text('# candle-orders', '', '양초 공방의 주문 금액을 계산한다. 배포 서버는 `npm install --omit=dev`로 설치한다.', '', '- `npm test`: 전체 테스트'),
+      'src/order.mjs': text("import { wick } from 'wick-price';", '', 'export const total = (order) => order.candles * 4000 + wick(order.wicks);'),
+      'test/order.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { total } from '../src/order.mjs';", '', "test('심지 값을 더한다', () => assert.equal(total({ candles: 2, wicks: 3 }), 8900));"),
+    },
+    dirty: {
+      'node_modules/wick-price/package.json': `${JSON.stringify({ name: 'wick-price', version: '1.2.0', type: 'module', exports: './index.mjs' }, null, 2)}\n`,
+      'node_modules/wick-price/index.mjs': 'export const wick = (n) => n * 300;\n',
     },
   },
   'train-not-script-at-hand': {
