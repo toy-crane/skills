@@ -70,13 +70,15 @@ class ReviewSessions(unittest.TestCase):
         self.write(f".claude/projects/{re.sub('[^a-zA-Z0-9]', '-', cwd)}/{session}.jsonl", text)
         return text
 
-    def codex(self, ago, *texts, **meta):
+    def codex(self, ago, *texts, outputs=(), **meta):
         when = (NOW - dt.timedelta(days=ago)).astimezone(dt.timezone.utc)
         session = str(uuid.uuid4())
         head = {"id": session, "cwd": "/Users/dana/code/shop", "originator": "codex-tui", "source": "cli", "thread_source": "user", **meta}
         lines = [{"timestamp": when.isoformat(), "type": "session_meta", "payload": head}] + [
             {"timestamp": when.isoformat(), "type": "response_item", "payload": {
-                "type": "message", "role": "user", "content": [{"type": "input_text", "text": text}]}} for text in texts]
+                "type": "message", "role": "user", "content": [{"type": "input_text", "text": text}]}} for text in texts] + [
+            {"timestamp": (NOW - dt.timedelta(days=later)).astimezone(dt.timezone.utc).isoformat(), "type": "response_item",
+             "payload": {"type": "function_call_output", "output": output}} for later, output in outputs]
         self.write(f".codex/sessions/{when:%Y/%m/%d}/rollout-{session}.jsonl",
                    "".join(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n" for line in lines))
 
@@ -308,14 +310,15 @@ class ReviewSessions(unittest.TestCase):
         self.assertIn(f"after {day(20)}: 1 of 2 sessions", compared)
 
     def test_compares_a_codex_error_whose_exit_code_follows_long_output(self):
-        self.codex(3, "잣을 세어줘")
-        log = next(self.home.glob(".codex/sessions/*/*/*/*.jsonl"))
-        output = json.dumps({"output": "the lock is held " + "x" * 2000, "metadata": {"exit_code": 1}})
-        when = (NOW - dt.timedelta(days=3)).astimezone(dt.timezone.utc).isoformat()
-        with log.open("a", encoding="utf-8") as lines:
-            lines.write(json.dumps({"timestamp": when, "type": "response_item", "payload": {"type": "function_call_output", "output": output}},
-                                   separators=(",", ":")) + "\n")
+        self.codex(3, outputs=[(3, json.dumps({"output": "the lock is held " + "x" * 2000, "metadata": {"exit_code": 1}}))])
         self.assertIn(f"after {day(20)}: 1 of 1 sessions", self.run_script("compare", "--error", "lock is held", "--split", day(20)))
+
+    def test_compares_codex_sessions_that_went_on_after_the_fix(self):
+        for output in ("Process exited with code 1\nthe lock is held", "Process exited with code 0\nok"):
+            self.codex(30, outputs=[(4, output)])
+        compared = self.run_script("compare", "--error", "lock is held", "--split", day(20))
+        self.assertIn(f"before {day(20)}: 0 of 2 sessions", compared)
+        self.assertIn(f"after {day(20)}: 1 of 2 sessions", compared)
 
     def test_compares_a_fork_by_the_version_it_was_forked_with(self):
         locked = tool_call("Bash", {}, "Exit code 1\nerror: the lock is held", error=True)

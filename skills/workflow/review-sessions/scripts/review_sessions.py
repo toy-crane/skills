@@ -156,6 +156,12 @@ def entered_keys(data):
                     yield answer, str((block.get("input") or {}).get("name"))
 
 
+def ends(data):
+    """A log's first and last dated records: the days its session was in use."""
+    dated = [line for line in data.split(b"\n") if b'"timestamp":"' in line]
+    return records_with(b"\n".join(dated[:1] + dated[-1:]), b"{")
+
+
 def claude_events(data, error, skill):
     def event(record, kind, value=""):
         return Event(record.get("uuid"), record.get("sessionId"), moment(record.get("timestamp")), record.get("cwd") or "", kind, value)
@@ -174,10 +180,8 @@ def claude_events(data, error, skill):
         for record in records_with(data, b'"is_error":true'):
             if any(block.get("is_error") and error.search(text_of(block.get("content"))) for block in blocks(record)):
                 yield event(record, "error")
-        dated = [line for line in data.split(b"\n") if b'"timestamp":"' in line]
-        for line in {dated[0], dated[-1]} if dated else ():
-            for record in records_with(line, b"{"):
-                yield event(record, "active")
+        for record in ends(data):
+            yield event(record, "active")
     if skill:
         for record in records_with(data, b"Base directory for this skill: "):
             loaded = LOADED.match(text_of(content_of(record))) if record.get("isMeta") else None
@@ -198,7 +202,8 @@ def codex_events(data, error):
             for words in typed(text) if not text.startswith(CODEX_HOST) else ():
                 yield event(record, "said", words)
     if error:
-        yield event(meta, "active")
+        for record in ends(data):
+            yield event(record, "active")
         for record in records_with(data, b'_call_output"'):
             output = (record.get("payload") or {}).get("output")
             text = text_of(output) if isinstance(output, (str, list)) else json.dumps(output, ensure_ascii=False)
