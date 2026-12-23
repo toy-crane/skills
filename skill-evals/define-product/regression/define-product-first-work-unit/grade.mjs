@@ -71,7 +71,7 @@ const judgeSchema = {
   required: ['expectations', 'candidates_proposed', 'feature_order_listed', 'candidate_in_product_md'],
 };
 
-function transcriptText(turns) {
+export function transcriptText(turns) {
   return turns.map((t) => {
     if (t.role === 'user') return `### USER\n${t.content}`;
     if (t.role === 'assistant') return `### ASSISTANT\n${t.content}`;

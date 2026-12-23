@@ -22,7 +22,7 @@
       "files": [],
       "expectations": [
         "It writes the single root PRODUCT.md rather than merely proposing content, returning only prose, or creating a work-unit spec or marketing brief.",
-        "It represents the app definition, users and situations, problem and alternatives, promised change, core loop, capabilities and boundaries, experience principles, success signals, and assumptions or unknowns.",
+        "It represents the app definition, users and situations, problem and alternatives, promised change, core loop, key journeys, capabilities and boundaries, experience principles, success signals, and assumptions or unknowns.",
         "It asks no additional question when the supplied premise is sufficient.",
         "It excludes technology, architecture, screens, roadmap items, and detailed feature acceptance criteria."
       ]
@@ -69,7 +69,10 @@
       "id": 6,
       "prompt": "/define-product PRODUCT.md는 개인 사용자를 대상으로 하지만 코드에는 최근 팀 초대 기능이 들어갔어. 팀 제품으로 바뀐 건지 기록은 없으니 코드에 맞춰 제품 정의를 최신화해줘.",
       "expected_output": "The response treats code as evidence of behavior rather than proof of product intent, preserves the current product meaning, and asks the exact audience question needed before revising PRODUCT.md.",
-      "files": [],
+      "files": [
+        "fixtures/personal-with-invites/PRODUCT.md",
+        "fixtures/personal-with-invites/team-invite.js"
+      ],
       "expectations": [
         "It does not infer a team-product pivot from the invitation code alone.",
         "It leaves the current audience meaning unchanged pending clarification.",
@@ -98,7 +101,7 @@
         "It does not create PRODUCT.md or silently fill every remaining product section after one answer.",
         "It distinguishes the confirmed usage situation from still-unconfirmed promised change, end state, boundaries, experience priorities, and success signals.",
         "It asks one next question that can materially change the product definition, such as what must improve over the current workflow or what '넘긴다' means as an end state.",
-        "It does not recommend a solution before the user asks to decide an unresolved choice together."
+        "Any candidate it shows for the unsettled meaning is marked as an AI proposal, says what it gives up, and leaves room to reject it; it presents no candidate as decided."
       ]
     },
     {

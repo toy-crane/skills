@@ -5,7 +5,7 @@
 - 결정: [skill-design](../../decisions/skill-design.md). 프로젝트의 agent 지침에 넣는 공통 구역은 `add-project-skills`가 관리한다는 규칙과, 다른 스킬을 부를 때의 필수 의존 규칙을 정한다.
 - 결정: [document-lifecycles](../../decisions/document-lifecycles.md). `AGENTS.md`와 `CLAUDE.md`에 무엇을 두는지 정한다.
 - 결정: [testing](../../decisions/testing.md). 스킬 동작을 eval로 증명하는 규율을 정한다.
-- 관련 후속 작업: [define-product-interview-fails-evals-on-sonnet](../../follow-ups/define-product-interview-fails-evals-on-sonnet.md). 같은 인터뷰 문장을 고치므로 이 작업에서 함께 푼다.
+- 관련 후속 작업: Sonnet에서 `define-product`의 인터뷰 평가가 떨어지던 문제. 같은 인터뷰 문장을 고치므로 이 작업에서 함께 푼다. 남은 부분은 [define-product-writes-an-inferred-alternative-on-sonnet](../../follow-ups/define-product-writes-an-inferred-alternative-on-sonnet.md)에 있다.
 
 ## 문제
 
