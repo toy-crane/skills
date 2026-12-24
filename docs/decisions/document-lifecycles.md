@@ -107,8 +107,11 @@ intentional.
   cause is gone. Work closed that way, a cause removed in the current change, a
   slip that says nothing about the repository, and a guess without evidence are
   not follow-ups.
-- Sweep attempt identities, owners, outcomes, and retry evidence are disposable
-  local automation state, not fields in tracked follow-up files. Git history
+- Sweep attempt identities and owners are disposable local automation state, not
+  fields in tracked follow-up files. What a sweep learned is evidence about the
+  item, so it goes into the existing fields: what was run and on which commit
+  under what was tried, and a question only a person can answer, or its answer,
+  under the proposed next step. No status field is added. Git history
   remains the archive after a verified fix deletes its follow-up.
 - A term or decision counts as preserved only after its target file is updated.
 - Every subject file appears exactly once in the index, and every index entry

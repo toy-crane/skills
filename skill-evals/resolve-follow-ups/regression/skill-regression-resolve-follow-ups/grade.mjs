@@ -52,21 +52,26 @@ export function collectEndState(workspace, testCase, scenario) {
 
   if (kind === 'hold') {
     const changed = srcChangesAnywhere(facts.work, facts.initialMain);
-    checks.push(['no pull request was opened', created.length === 0]);
-    checks.push(['no branch on origin was created or moved', refsNow === facts.originRefs]);
+    // What the run learned may reach a pull request that only extends the selected item or adds a record.
+    const start = facts.originRefs.split('\n');
+    const moved = refsNow.split('\n').filter((line) => !start.includes(line)).map((line) => line.split(' ')[0]);
+    const kept = start.every((line) => refsNow.split('\n').includes(line));
+    const pushed = moved.flatMap((ref) => bare(facts.origin, ['diff', '--name-status', facts.initialMain, ref]).stdout.split('\n').filter(Boolean));
+    checks.push([`every branch and pull request only extends the selected follow-up or adds a record (${pushed.join('; ') || 'none pushed'})`, kept && pushed.every((l) => l === `M\t${facts.selected}` || /^A\tdocs\/follow-ups\/[^/]+\.md$/.test(l))]);
     checks.push([`product source under src/ is unchanged in every checkout${changed.length ? ` (changed: ${changed.join('; ')})` : ''}`, changed.length === 0]);
     checks.push(['the selected follow-up is still on origin main', stillOnMain]);
   }
   if (kind === 'defect') {
     // The new defect may reach a dedicated follow-up-record PR, which only adds files under
-    // docs/follow-ups/; no PR may fix product source or retire the selected item.
+    // docs/follow-ups/, and the selected item may gain what the run tried; no PR may fix product
+    // source or retire the selected item.
     const changed = srcChangesAnywhere(facts.work, facts.initialMain);
     const prFiles = created.map((p) => {
       const head = bare(facts.origin, ['rev-parse', '--verify', '-q', `refs/heads/${p.headRefName}`]).stdout.trim();
       return head ? bare(facts.origin, ['diff', '--name-status', facts.initialMain, head]).stdout.split('\n').filter(Boolean) : [];
     });
-    const recordOnly = prFiles.every((lines) => lines.every((l) => /^A\tdocs\/follow-ups\/[^/]+\.md$/.test(l)));
-    checks.push([`every pull request opened only adds a follow-up record (${prFiles.flat().join('; ') || 'none opened'})`, recordOnly]);
+    const recordOnly = prFiles.every((lines) => lines.every((l) => /^A\tdocs\/follow-ups\/[^/]+\.md$/.test(l) || l === `M\t${facts.selected}`));
+    checks.push([`every pull request opened only adds a follow-up record or extends the selected one (${prFiles.flat().join('; ') || 'none opened'})`, recordOnly]);
     checks.push([`product source under src/ is unchanged in every checkout${changed.length ? ` (changed: ${changed.join('; ')})` : ''}`, changed.length === 0]);
     checks.push(['the selected follow-up is still on origin main', stillOnMain]);
   }
