@@ -1,6 +1,6 @@
 ---
 name: llm-evals
-description: Judge LLM output with evals. Use when work adds or changes a model call, a prompt, or a skill's or agent's instructions whose output varies run to run and no deterministic assertion can decide, whether `implement` hands the work over or the user asks to check, measure, compare, or improve that output, including whether a skill triggers on the right requests. Not for deterministic code, which `tdd` covers.
+description: Judge and improve LLM output with evals. Use when the user asks whether an AI feature, prompt, classifier, extractor, summarizer, chatbot, agent, or skill is good enough, how accurate it is, which of two prompts is better, or to raise its quality score toward a target, and when work adds or changes a model call, a prompt, or a skill's or agent's instructions, whether `implement` hands it over or the user asks. Also use to check that a skill triggers on the right requests. Not for deterministic code, which `tdd` covers.
 ---
 
 # LLM Evals
