@@ -18,6 +18,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -57,16 +58,7 @@ if (!/^[\w.-]+$/.test(opts.variant ?? '')) fail('--variant needs a label such as
 if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api or subscription');
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
 
-// API access reads the key from the repository's untracked .env.local when the shell has none.
-const childEnv = { ...process.env };
-if (opts.access === 'api' && !childEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
-  for (const line of readFileSync(join(repoRoot, '.env.local'), 'utf8').split('\n')) {
-    const m = line.match(/^\s*ANTHROPIC_API_KEY\s*=\s*(.*)\s*$/);
-    if (m) childEnv.ANTHROPIC_API_KEY = m[1].replace(/^["']|["']$/g, '');
-  }
-}
-if (opts.access === 'api' && !childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY.'); process.exit(3); }
-if (opts.access === 'subscription') { delete childEnv.ANTHROPIC_API_KEY; delete childEnv.ANTHROPIC_AUTH_TOKEN; }
+const childEnv = await modelEnv(opts.access);
 // The Rust toolchain is installed without shims on PATH on this runner.
 const rustBin = join(homedir(), '.rustup/toolchains/stable-aarch64-apple-darwin/bin');
 if (existsSync(rustBin)) childEnv.PATH = `${rustBin}:${childEnv.PATH}`;
@@ -163,8 +155,8 @@ function readStream(raw) {
 }
 
 function runClaude(run, prompt, rawFile, resume) {
-  const args = ['-p', prompt, '--setting-sources', 'user,project', '--output-format', 'stream-json', '--verbose',
-    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'bypassPermissions', '--model', opts.model, '--strict-mcp-config'];
+  const args = ['-p', prompt, ...agentFlags.with(1, 'user,project'), // user is the run's own settings folder, which holds the required skills
+    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'bypassPermissions', '--model', opts.model];
   if (resume) args.push('--resume', resume);
   return new Promise((settle) => {
     const child = spawn('claude', args, { cwd: run.ws, env: run.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });

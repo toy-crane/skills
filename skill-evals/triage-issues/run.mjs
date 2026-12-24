@@ -17,6 +17,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -127,22 +128,7 @@ else if (opts['skill-ref']) {
 }
 const skillSha = skillText === null ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription. A worktree
-// has no .env.local of its own, so the main checkout's is read too.
-const baseEnv = { ...process.env };
-for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN', 'LINEAR_API_KEY', 'SLACK_BOT_TOKEN', 'SLACK_TOKEN']) delete baseEnv[k];
-if (opts.access === 'api') {
-  const common = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
-  for (const file of [join(repoRoot, '.env.local'), common && join(dirname(common), '.env.local')].filter(Boolean)) {
-    if (baseEnv.ANTHROPIC_API_KEY || !existsSync(file)) continue;
-    const m = readFileSync(file, 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) baseEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!baseEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete baseEnv.ANTHROPIC_API_KEY;
-  delete baseEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const baseEnv = await modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/triage-issues', `${opts.suite}${opts['known-failures'] ? '-known-failures' : ''}`));
 const variantDir = join(flowDir, opts.variant);
@@ -239,9 +225,9 @@ function readStream(raw) {
 }
 
 function runClaude({ ws, work }, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
-    '--mcp-config', join(ws, 'mcp.json'), '--strict-mcp-config',
+    '--mcp-config', join(ws, 'mcp.json'),
     // Agents chain shell freely (loops, variable assignments), which a command allowlist keeps denying in a
     // headless run. So Bash is allowed whole, but only inside Claude Code's sandbox: no network, writes only
     // inside this workspace and the temp dir, and no command may leave the sandbox.

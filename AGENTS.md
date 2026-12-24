@@ -18,7 +18,9 @@ so they never ship. That folder is the skill's eval root for `llm-evals`: its
 graduated regression suites sit in `skill-evals/<name>/regression/`, with
 `regression/log.md`, and run through the folder's own runner, such as
 `skill-evals/define-product/run.mjs`. A skill without its own runner uses the
-shared `skill-evals/run.mjs --skill <name>`. Run
+shared `skill-evals/run.mjs --skill <name>`. Every runner and grader takes its
+login and isolation flags from `skill-evals/claude.mjs`, which
+`node --test skill-evals/test-isolation.mjs` checks without calling a model. Run
 `claude plugin validate . --strict` after touching either `.claude-plugin/`
 manifest.
 

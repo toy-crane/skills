@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { keyOnlyEnv, keyProblem, subscriptionLimit } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, findKey } from '../claude.mjs';
 
 const SKILL = 'review-sessions';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -94,8 +95,7 @@ const skillSha = skillHash.digest('hex').slice(0, 12);
 const realHome = homedir();
 const claude = spawnSync('/bin/sh', ['-c', 'command -v claude'], { encoding: 'utf8' }).stdout.trim();
 if (!claude) fail('claude is not on PATH');
-let key = process.env.ANTHROPIC_API_KEY;
-if (!key && existsSync(join(repoRoot, '.env.local'))) key = readFileSync(join(repoRoot, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m)?.[1];
+const key = findKey();
 if (!key) { console.error('The runs need ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
 // Nothing else of this shell reaches a trial: no login, no session variable, no path into the real home.
 const { ANTHROPIC_API_KEY, CLAUDE_CONFIG_DIR } = keyOnlyEnv({ ANTHROPIC_API_KEY: key });
@@ -170,7 +170,7 @@ function runClaude(ws, prompt, resume, rawFile) {
     sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false, filesystem: { allowWrite: [ws], denyRead: [realHome] }, network: { allowedDomains: [], strictAllowlist: true } },
     permissions: { deny: [`Read(/${realHome}/**)`, `Edit(/${realHome}/**)`] },
   };
-  const args = ['-p', prompt, ...(resume ? ['--resume', resume] : []), '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...(resume ? ['--resume', resume] : []), ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model, '--settings', JSON.stringify(settings),
     '--add-dir', join(ws, 'home'), temp, '--append-system-prompt', `Scratchpad directory: ${temp}. Put temporary files there, not in /tmp or the repository.`,
     '--disallowedTools', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch', '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash'];

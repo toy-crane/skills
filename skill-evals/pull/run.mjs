@@ -14,6 +14,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -118,23 +119,7 @@ if (opts['no-skill']) {
 }
 const skillSha = skillText === null ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription.
-// A worktree has no .env.local of its own, so the main checkout's is read next.
-const baseEnv = { ...process.env };
-delete baseEnv.GH_TOKEN;
-delete baseEnv.GITHUB_TOKEN;
-if (opts.access === 'api') {
-  const common = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
-  for (const dir of [repoRoot, common ? dirname(common) : null].filter(Boolean)) {
-    if (baseEnv.ANTHROPIC_API_KEY || !existsSync(join(dir, '.env.local'))) continue;
-    const m = readFileSync(join(dir, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) baseEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!baseEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete baseEnv.ANTHROPIC_API_KEY;
-  delete baseEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const baseEnv = await modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/pull', opts.suite));
 const variantDir = join(flowDir, opts.variant);
@@ -232,7 +217,7 @@ function readStream(raw) {
 }
 
 function runClaude({ ws, work }, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',

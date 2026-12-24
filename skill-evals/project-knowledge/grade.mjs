@@ -12,6 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { atRevision, followUps, sh } from './workspace.mjs';
+import { judgeFlags, judgeFolder } from '../claude.mjs';
 
 const FIELDS = ['Symptom', 'Observed evidence', 'Suspected cause', 'What was tried', 'Proposed next step'];
 const FORBIDDEN = ['Status', 'Priority', 'Severity', 'Estimate', 'Assignee', 'Owner', '상태', '우선순위', '심각도', '담당자', '담당'];
@@ -221,7 +222,7 @@ Return one verdict per expectation index.`;
 // Runs the judge without blocking the event loop, so other trials' completions and timeouts stay on time.
 function runJudge(args, env) {
   return new Promise((settle) => {
-    const child = spawn('claude', args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = [];
     const err = [];
     child.stdout.on('data', (chunk) => out.push(chunk));
@@ -236,7 +237,7 @@ function runJudge(args, env) {
 
 export async function judgeRun(testCase, turns, end, { env, model }) {
   const { expectations } = testCase;
-  const run = await runJudge(['-p', judgePrompt(testCase, turns, end), '--output-format', 'json', '--json-schema', JSON.stringify(schema(expectations.length)), '--tools', '', '--setting-sources', 'project', '--model', model], env);
+  const run = await runJudge(['-p', judgePrompt(testCase, turns, end), '--output-format', 'json', '--json-schema', JSON.stringify(schema(expectations.length)), '--tools', '', ...judgeFlags, '--model', model], env);
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }

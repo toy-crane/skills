@@ -15,6 +15,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -113,23 +114,7 @@ if (opts['skill-ref']) {
 }
 const skillSha = skillText === null ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription. A worktree
-// has no .env.local of its own, so the default checkout's is read too.
-const baseEnv = { ...process.env };
-delete baseEnv.GH_TOKEN;
-delete baseEnv.GITHUB_TOKEN;
-if (opts.access === 'api') {
-  const commonDir = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
-  for (const envFile of [join(repoRoot, '.env.local'), join(dirname(commonDir), '.env.local')]) {
-    if (baseEnv.ANTHROPIC_API_KEY || !existsSync(envFile)) continue;
-    const m = readFileSync(envFile, 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) baseEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!baseEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete baseEnv.ANTHROPIC_API_KEY;
-  delete baseEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const baseEnv = await modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/clean-branches', opts.suite));
 const variantDir = join(flowDir, opts.variant);
@@ -235,7 +220,7 @@ function readStream(raw) {
 // agent (approved 2026-11-14). Signals stay denied: no case may stop a process except through the
 // project's declared commands. The agent works in the temporary workspace.
 function runClaude({ ws, cwd }, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Glob', 'Grep', 'Skill', 'Bash',
     '--disallowedTools', 'Bash(kill:*)', 'Bash(pkill:*)', 'Bash(killall:*)'];

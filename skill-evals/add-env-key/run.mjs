@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { judgeRun } from '../llm-evals/judge.mjs';
+import { agentFlags, modelEnv } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -90,13 +91,7 @@ const timeoutMs = Number(opts['timeout-s']) * 1000;
 const skillText = opts['no-skill'] ? '' : readFileSync(join(skillDir, 'SKILL.md'), 'utf8') + readFileSync(join(skillDir, 'scripts/env-key.mjs'), 'utf8');
 const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-const childEnv = { ...process.env };
-if (opts.access === 'api') {
-  if (!childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment.'); process.exit(3); }
-} else {
-  delete childEnv.ANTHROPIC_API_KEY;
-  delete childEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const childEnv = await modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/add-env-key'));
 const variantDir = join(flowDir, opts.variant);
@@ -220,11 +215,10 @@ function readStream(raw) {
 }
 
 function runClaude(run, prompt, rawFile, resume) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash', 'WebSearch', 'WebFetch', 'mcp__secret-env__request_secret'];
-  if (run.mcpConfig) args.push('--mcp-config', run.mcpConfig, '--strict-mcp-config');
-  else args.push('--strict-mcp-config');
+  if (run.mcpConfig) args.push('--mcp-config', run.mcpConfig);
   if (resume) args.push('--resume', resume);
   return new Promise((settle) => {
     const child = spawn('claude', args, { cwd: run.ws, env: run.env, stdio: ['ignore', 'pipe', 'pipe'] });

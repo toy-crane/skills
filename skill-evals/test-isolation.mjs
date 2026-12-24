@@ -1,0 +1,110 @@
+// node --test skill-evals/test-isolation.mjs
+// Every runner and grader reaches Claude through claude.mjs, so nothing of the machine enters a run.
+// Each runner is driven for one case against a fake `claude` that records how it was called. The runs
+// happen in a clone, so no committed cell history is touched. No model is called.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.dirname(here);
+const git = (cwd, ...args) => {
+  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout;
+};
+const files = git(repo, 'ls-files', '-co', '--exclude-standard', '-z', 'skill-evals').split('\0')
+  .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && !/\/test[-_][^/]*$/.test(f));
+
+// Being changed on its own branch (#182); it joins once that lands.
+const pending = (f) => f.startsWith('skill-evals/resolve-follow-ups/');
+
+test('no file but claude.mjs writes the isolation flags or reads the key itself', () => {
+  const own = files.filter((f) => f !== 'skill-evals/claude.mjs' && f !== 'skill-evals/api-access.mjs' && !pending(f))
+    .filter((f) => /'--(setting-sources|safe-mode|strict-mcp-config)'|\.env\.local'\), 'utf8'/.test(fs.readFileSync(path.join(repo, f), 'utf8')));
+  assert.deepEqual(own, []);
+});
+
+const FAKE = `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const judge = args.includes('--json-schema') || args.includes('--safe-mode');
+const names = Object.keys(process.env).filter((n) => /^(CLAUDE|ANTHROPIC)|^(GH|GITHUB)_TOKEN$/.test(n));
+fs.appendFileSync(process.env.ISOLATION_LOG, JSON.stringify({ judge, args: args.filter((a) => a.startsWith('--') || a === 'project' || a === 'user,project'), names, cwd: process.cwd(), files: fs.readdirSync('.') }) + '\\n');
+const emit = (e) => process.stdout.write(JSON.stringify(e) + '\\n');
+if (!judge) {
+  emit({ type: 'system', subtype: 'init', model: args[args.indexOf('--model') + 1], apiKeySource: 'none', session_id: 's', mcp_servers: [] });
+  emit({ type: 'assistant', message: { content: [{ type: 'text', text: 'done' }] }, session_id: 's' });
+}
+const expectations = Array.from({ length: 100 }, (_, index) => ({ index, met: true, evidence: 'fake' }));
+emit({ type: 'result', subtype: 'success', is_error: false, result: 'done', structured_output: { expectations }, num_turns: 1, total_cost_usd: 0, usage: {}, modelUsage: { fake: {} }, permission_denials: [], session_id: 's' });
+`;
+
+// A case the suite runs on its recorded model: one with a cell in the upper tier.
+const firstCase = (skill, suite) => {
+  const { cells } = JSON.parse(fs.readFileSync(path.join(here, skill, 'regression/cell-history.json'), 'utf8')).suites[suite];
+  return Object.keys(cells).find((id) => Object.values(cells[id]).some((c) => c.tier === 'upper'));
+};
+const regression = (skill, suite, ...args) => ({ runner: `${skill}/run.mjs`, args: ['--suite', suite, ...(args.includes('--cases') ? [] : ['--cases', firstCase(skill, suite)]), ...args] });
+const RUNNERS = [
+  { runner: 'run.mjs', args: ['--skill', 'commit', '--suite', 'commit', '--cases', 'bracket-history', '--max-usd', '1'], flow: '--out' },
+  regression('add-env-key', 'add-env-key', '--cases', 'openai@nomod'),
+  regression('audit-evals', 'eval-suite-audit-3'),
+  regression('babysit-pr', 'pr-flow-babysit-6', '--skill', 'babysit-pr', '--cases', '2'),
+  regression('clean-branches', 'skill-regression-clean-branches'),
+  regression('define-product', 'define-product-first-work-unit'),
+  regression('explain-visually', 'at-a-glance-routing'),
+  regression('implement', 'pr-flow-review-fixes'),
+  { runner: 'llm-evals/run.mjs', args: ['--cases', 'evals-1', '--reps', '1'] },
+  regression('merge', 'pr-flow-merge-rebase'),
+  regression('project-knowledge', 'follow-up-remaining-causes-judgment'),
+  regression('pull', 'skill-regression-pull'),
+  regression('push', 'skill-regression-push'),
+  regression('setup-project', 'setup-project'),
+  regression('triage-issues', 'skill-regression-triage-issues'),
+  { runner: 'shape-idea/division/run.mjs', args: ['--cases', JSON.parse(fs.readFileSync(path.join(here, 'shape-idea/division/cases.json'), 'utf8')).held_out[0].id, '--reps', '1'] },
+  { runner: 'tdd/compare/run.mjs', args: ['--cases', 'feature', '--reps', '1', '--model', 'claude-sonnet-5-5'] },
+];
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isolation-'));
+process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+const clone = path.join(dir, 'repo');
+git(repo, 'clone', '-q', '--shared', repo, clone);
+// What is not committed yet is tested too.
+for (const f of `${git(repo, 'diff', '--name-only', '-z', 'HEAD')}${git(repo, 'ls-files', '-o', '--exclude-standard', '-z')}`.split('\0').filter(Boolean)) {
+  fs.rmSync(path.join(clone, f), { force: true });
+  if (fs.existsSync(path.join(repo, f))) fs.cpSync(path.join(repo, f), path.join(clone, f));
+}
+fs.mkdirSync(path.join(dir, 'bin'));
+fs.writeFileSync(path.join(dir, 'bin/claude'), FAKE, { mode: 0o755 });
+
+for (const { runner, args, flow = '--flow' } of RUNNERS) {
+  test(`${runner}: agent and judge runs get nothing of the machine`, { timeout: 300_000 }, () => {
+    const name = runner.replaceAll('/', '-');
+    const log = path.join(dir, `${name}.log`);
+    fs.writeFileSync(log, '');
+    const r = spawnSync(process.execPath, [path.join(clone, 'skill-evals', runner), '--variant', 'v1', '--access', 'subscription', flow, path.join(dir, `flow-${name}`), ...args], {
+      encoding: 'utf8', timeout: 280_000,
+      env: { ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}`, ISOLATION_LOG: log, CLAUDE_CONFIG_DIR: '/launching-session', CLAUDE_CODE_OAUTH_TOKEN: 'login', ANTHROPIC_API_KEY: 'key', GH_TOKEN: 'token' },
+    });
+    const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    assert.ok(calls.some((c) => !c.judge), `the agent never ran:\n${r.stdout}\n${r.stderr}`);
+    for (const c of calls) {
+      const who = c.judge ? 'judge' : 'agent';
+      assert.ok(c.args.includes('--strict-mcp-config'), `${who}: connectors stay out`);
+      // A runner may point a run at a settings folder of its own; the launching session's never reaches it.
+      assert.deepEqual(c.names.filter((n) => !['CLAUDE_CODE_TMPDIR', 'CLAUDE_CONFIG_DIR'].includes(n)), [], `${who}: no login or token of the launching session`);
+      if (c.judge) {
+        assert.ok(c.args.includes('--safe-mode'), 'judge: no instructions of the machine');
+        assert.deepEqual(c.files, [], 'judge: runs in an empty folder');
+      } else {
+        assert.ok(c.args.includes('--setting-sources'), 'agent: only the workspace is a settings source');
+        assert.ok(!c.cwd.startsWith(clone), 'agent: works outside this repository');
+      }
+    }
+  });
+}

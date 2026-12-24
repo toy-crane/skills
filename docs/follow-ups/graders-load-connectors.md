@@ -17,14 +17,13 @@ only a call that makes a second one pays for them. Bounding the verdict array,
 which `judge-leaves-out-verdicts.md` proposes for every judge, causes such a
 second request whenever the first answer is short.
 
-**What was tried**: `skill-evals/llm-evals/judge.mjs` now passes `--safe-mode`
-and `--strict-mcp-config` and runs in an empty folder, and
-`skill-evals/llm-evals/run.mjs` passes `--strict-mcp-config`, as do
-`skill-evals/implement/run.mjs` and its `pr-flow-review-fixes` grader. The other
-runners and graders are unchanged.
+**What was tried**: Every runner and grader now takes its flags from
+`skill-evals/claude.mjs`, and `skill-evals/test-isolation.mjs` fails when one
+does not. `skill-evals/resolve-follow-ups/` is left out of both because its
+runner and grader were being changed in #182 at the same time.
 
-**Proposed next step**: Pass `--strict-mcp-config` in every other `claude -p`
-call under `skill-evals/`; on 2026-12-24, 21 files still passed
-`--setting-sources` without it. Do `skill-evals/project-knowledge/grade.mjs` and
+**Proposed next step**: Once #182 is merged, move
+`skill-evals/resolve-follow-ups/run.mjs` and
 `skill-evals/resolve-follow-ups/regression/skill-regression-resolve-follow-ups/grade.mjs`
-first, because they already bound the array.
+to `claude.mjs`, add the runner to the test's list, remove its `pending`
+exception, and delete this file.

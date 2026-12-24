@@ -7,6 +7,7 @@
 //   (a fenced block with box or arrow art) and no markdown table.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { judgeFlags, judgeFolder } from '../../claude.mjs';
 
 const judgeSchema = {
   type: 'object',
@@ -22,7 +23,7 @@ const judgeSchema = {
 
 function runJudge(args, env) {
   return new Promise((settle) => {
-    const child = spawn('claude', args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = [];
     const err = [];
     child.stdout.on('data', (c) => out.push(c));
@@ -55,7 +56,7 @@ Return the stage list, the hidden stages, both verdicts, and one or two sentence
 
 export async function judgeFirstView(input, { env, model }) {
   const args = ['-p', judgePrompt(input), '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema),
-    '--tools', 'Read', '--allowedTools', 'Read', '--setting-sources', 'project', '--strict-mcp-config'];
+    '--tools', 'Read', '--allowedTools', 'Read', ...judgeFlags];
   if (model) args.push('--model', model);
   const run = await runJudge(args, env);
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };

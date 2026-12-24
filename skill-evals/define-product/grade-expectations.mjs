@@ -2,6 +2,7 @@
 // checks that the run left PRODUCT.md as it was when the case says so.
 import { spawnSync } from 'node:child_process';
 import { transcriptText } from './regression/define-product-first-work-unit/grade.mjs';
+import { judgeFlags, judgeFolder } from '../claude.mjs';
 
 const schema = {
   type: 'object',
@@ -39,8 +40,8 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index.`;
-  const run = spawnSync('claude', ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', '--setting-sources', 'project', '--model', model],
-    { encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
+  const run = spawnSync('claude', ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', ...judgeFlags, '--model', model],
+    { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
