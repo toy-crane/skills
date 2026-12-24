@@ -473,15 +473,32 @@
   listing are not read for compatibility, and no skill detects them: on
   2026-12-22 no project of the user's still used them, so the migration
   guidance was removed.
-- `resolve-follow-ups` takes the named follow-ups, or every one on the fetched
-  remote default branch. Each item gets its own worktree on a
-  `follow-up/<slug>` branch cut from that branch, and its own ready-for-review
-  pull request. It edits only after reproducing the symptom and finding a
-  settled deterministic success condition, and it never merges.
-- An open pull request that changes or deletes a follow-up is the only record
-  that the item is in progress, so the skill keeps no attempt state, claims, or
-  dispatcher of its own. An item that ended without a pull request stays in the
-  backlog and is tried again on the next run.
+- `resolve-follow-ups` exists to clear recorded problems without spending a
+  person's attention. It asks a person only for what that person alone can give:
+  what they want, a fact only they know, or permission that carries
+  responsibility. Difficulty, low confidence, and a choice between methods are
+  not reasons to ask; it investigates, decides, and gives the reason in the pull
+  request. It asks the question whose one answer settles the most items, with a
+  recommendation. The skill states this purpose rather than a list of cases;
+  the cases live in its evals.
+- It takes the named follow-ups, or every one on the fetched remote default
+  branch, with no cap. Each item gets its own worktree on a `follow-up/<slug>`
+  branch cut from that branch, and its own ready-for-review pull request; items
+  one fix resolves together share one. It edits only after reproducing the
+  symptom. One session picks the items, gathers the questions, and merges one
+  pull request at a time; subagents may carry single items up to their pull
+  request.
+- It merges through `merge` only where the repository's own instructions let an
+  agent merge and their conditions are met. Without such a rule, or when the
+  change is one a person must merge or may be one, the pull request stays open.
+  The skill carries no merge conditions of its own.
+- Every run starts with no memory, so what the next run needs is in the
+  repository. An open pull request is the only record that an item is in
+  progress, and a run finishes the ones earlier runs left before starting new
+  items. An item that did not reproduce, or that waits for an answer, says so
+  in its existing fields and is taken up again only when the related code or
+  conditions changed or the answer is there. The skill keeps no attempt state,
+  claims, or dispatcher of its own.
 
 ## Boundaries
 
@@ -530,9 +547,11 @@
 - Conversation history is useful while available but is not durable evidence.
   After a real interruption, repository artifacts determine what remains. A
   discovery reported only in the closing message is therefore not preserved.
-- A follow-up that does not reproduce remains unchanged. A reproduced item that
-  needs a product decision or material trade-off returns to `shape-idea`; the
-  sweep does not invent intent to keep automation moving. A different defect
+- A follow-up that does not reproduce stays open and gains only what was tried
+  and on which commit. A reproduced item whose intended result only a person can
+  give waits with the question and a recommendation written in it; the sweep
+  does not invent intent to keep automation moving. An item too large for one
+  fix returns to `shape-idea`. A different defect
   found while reproducing is recorded through `project-knowledge` in its own
   pull request that only adds the record, never mixed into an item's fix.
 - Reconciliation is an outcome-completion responsibility inside `implement`,
@@ -639,12 +658,18 @@ spec leaves open into an unapproved product decision.
 Meaningful code checkpoints preserve useful recovery evidence without turning
 Git into a second orchestration state machine.
 
-Follow-up resolution is run by hand to clear the backlog, not by competing
-schedules, so the open pull request is enough to keep one item from being
-worked twice. Fetching first, one worktree and pull request per item, and the
-reproduction and authority gates keep each fix reviewable; the attempt state,
-claims, and recovery that guarded against concurrent sweeps cost more to
-follow than the races they prevented had ever cost.
+Follow-up resolution runs one session at a time, by hand or on one schedule, so
+the open pull request is enough to keep one item from being worked twice. A
+sweep that left every pull request, retry, and unanswered question to a person
+moved the bottleneck to that person's attention, so merging follows the
+repository's rule and results stay in the items. Each repository owns its merge
+rule because what is dangerous differs between them. One session with subagents
+keeps the questions and the merge order in one place; a session per item would
+give the person more sessions to watch. Fetching first, one worktree and pull
+request per item, and the reproduction and authority gates keep each fix
+reviewable; the attempt state, claims, and recovery that guarded against
+concurrent sweeps cost more to follow than the races they prevented had ever
+cost.
 
 ## Reconsider when
 
@@ -683,8 +708,10 @@ follow than the races they prevented had ever cost.
   pruning pass rather than only per-item deletion.
 - Follow-up resolution starts running on a schedule or from several machines,
   and two runs open duplicate pull requests for one item.
-- Items that end without a pull request are retried run after run with
-  nothing new to try, justifying a record of the last attempt.
+- Items are still retried with nothing new to try, or an answered question is
+  asked again, although the item records it.
+- Merges made by a sweep are reverted repeatedly in a repository that allows
+  them.
 - Users repeatedly forget to invoke `babysit-specs` and `implement`'s load-time
   check keeps catching stale specs only at the next implementation, justifying
   a closing mention of remaining spec folders despite `implement`'s
@@ -823,7 +850,7 @@ follow than the races they prevented had ever cost.
   `project-knowledge` already owns durable project memory.
 - One recurring schedule per follow-up — schedule state grows with the backlog
   and duplicates selection that one manual run can own.
-- Several follow-ups in one checkout or pull request — one failure or
+- Several unrelated follow-ups in one checkout or pull request — one failure or
   overlap couples otherwise independent evidence and review.
 - A speculative fix from a recorded symptom, a stale local base, or unsettled
   product intent — none establishes that the proposed patch is the verified
