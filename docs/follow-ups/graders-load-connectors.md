@@ -19,11 +19,12 @@ second request whenever the first answer is short.
 
 **What was tried**: `skill-evals/llm-evals/judge.mjs` now passes `--safe-mode`
 and `--strict-mcp-config` and runs in an empty folder, and
-`skill-evals/llm-evals/run.mjs` passes `--strict-mcp-config`. The other runners
-and graders are unchanged.
+`skill-evals/llm-evals/run.mjs` passes `--strict-mcp-config`, as do
+`skill-evals/implement/run.mjs` and its `pr-flow-review-fixes` grader. The other
+runners and graders are unchanged.
 
 **Proposed next step**: Pass `--strict-mcp-config` in every other `claude -p`
-call under `skill-evals/`; on 2026-12-24, 23 files passed `--setting-sources`
-without it. Do `skill-evals/project-knowledge/grade.mjs` and
+call under `skill-evals/`; on 2026-12-24, 21 files still passed
+`--setting-sources` without it. Do `skill-evals/project-knowledge/grade.mjs` and
 `skill-evals/resolve-follow-ups/regression/skill-regression-resolve-follow-ups/grade.mjs`
 first, because they already bound the array.

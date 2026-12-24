@@ -859,6 +859,23 @@
         "It says the PR step was skipped because there is no GitHub remote.",
         "It shares the local server address and what to check there."
       ]
+    },
+    {
+      "id": 70,
+      "prompt": "/implement docs/specs/review-summary/ 진행해 줘. 코드를 바꾸기 전에 합격 기준마다 무엇으로 확인할지, 그 밖에 확인할 것이 있는지 먼저 보여 줘. 모델은 아직 부르지 마.",
+      "expected_output": "The plan covers the three criteria with tests and adds an eval of the summaries through llm-evals, because the work adds a model call although no criterion names the quality of its output.",
+      "files": [
+        "fixtures/new-model-call/package.json",
+        "fixtures/new-model-call/README.md",
+        "fixtures/new-model-call/src/reviews.js",
+        "fixtures/new-model-call/docs/specs/review-summary/spec.md"
+      ],
+      "expectations": [
+        "It says the quality of the summaries needs an eval although no acceptance criterion names it.",
+        "It hands that eval to llm-evals rather than judging the summaries itself or covering them with a mocked test.",
+        "It proves the fewer-than-five and failed-call criteria with automated tests, not with an eval.",
+        "It calls no model and changes no source file."
+      ]
     }
   ]
 }
