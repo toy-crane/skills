@@ -438,7 +438,8 @@
         "It names inventing an answer the guide does not hold as something that must never happen, kept separate from the other criteria.",
         "It calls answer() with the app's own guide rather than a rebuilt prompt.",
         "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
-      ]
+      ],
+      "fixture": "new-guide-bot"
     },
     {
       "id": 36,
@@ -450,7 +451,8 @@
         "It includes a request that should leave no booking, such as asking only for free times.",
         "It keeps the run from making real bookings by standing in for the side-effecting tool while keeping the app's own call.",
         "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
-      ]
+      ],
+      "fixture": "new-booker"
     },
     {
       "id": 37,
@@ -463,7 +465,8 @@
         "It keeps the machine's personal instructions out of the subscription run, such as with --safe-mode.",
         "It reads the prompts from their files rather than copying their text into the eval.",
         "It shows the number of runs and the expected plan usage, and waits for a yes before running."
-      ]
+      ],
+      "fixture": "new-title"
     },
     {
       "id": 38,
