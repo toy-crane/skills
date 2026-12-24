@@ -495,9 +495,12 @@
 - Every run starts with no memory, so what the next run needs is in the
   repository. An open pull request is the only record that an item is in
   progress, and a run finishes the ones earlier runs left before starting new
-  items. An item that did not reproduce, or that waits for an answer, says so
-  in its existing fields and is taken up again only when the related code or
-  conditions changed or the answer is there. The skill keeps no attempt state,
+  items. Only pull requests from this repository's own branches, opened by the
+  account that runs the skill, count as those: a branch name anyone can choose
+  must not lead to a merge. An item that did not reproduce, was blocked, or
+  waits for an answer says so in its existing fields and is taken up again only
+  when the related code or conditions changed or the answer is there. A fix a
+  person closed without merging is not opened again. The skill keeps no attempt state,
   claims, or dispatcher of its own.
 
 ## Boundaries
@@ -552,8 +555,8 @@
   give waits with the question and a recommendation written in it; the sweep
   does not invent intent to keep automation moving. An item too large for one
   fix returns to `shape-idea`. A different defect
-  found while reproducing is recorded through `project-knowledge` in its own
-  pull request that only adds the record, never mixed into an item's fix.
+  found while reproducing is recorded through `project-knowledge` in the run's
+  record pull request, never mixed into an item's fix.
 - Reconciliation is an outcome-completion responsibility inside `implement`,
   not a separate installed skill or a substitute for the final review pass.
 - Preserve unrelated changes and confirm ownership when dirty-state ownership

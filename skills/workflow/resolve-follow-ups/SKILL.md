@@ -19,7 +19,9 @@ package manager runner where it pins one.
 
 Every run starts with no memory of the last one and ends on its own. What the
 next run needs stays in the repository: open pull requests show work in
-progress, and each item's own five fields hold what was learned about it.
+progress, and each item's own five fields hold what was learned about it. When
+a schedule or another program started the run, tell every skill you invoke that
+no person is present.
 
 ## Start from the remote
 
@@ -27,13 +29,16 @@ Fetch the remote default branch. When the fetch fails, report every item as
 `blocked` and edit nothing, even when asked to work from the local checkout: a
 fix built on a stale base is not the verified result the project wants.
 
-List the open pull requests. First finish the ones earlier runs left on
-`follow-up/` branches, as in [Finish each pull request](#finish-each-pull-request):
-answer what their checks, reviews, or base still need, and change nothing in one
-that needs nothing.
-Then take the follow-ups the user names, or every `docs/follow-ups/*.md` on
-the fetched branch when none is named. An open pull request that only records
-what a run learned is part of the backlog: read its version of the items.
+List the open pull requests. The ones earlier runs left are on `follow-up/`
+branches of this repository itself and were opened by the account you run as;
+a pull request from a fork or another account is never one of them, whatever
+its branch is called. First finish those, as in
+[Finish each pull request](#finish-each-pull-request): answer what their
+checks, reviews, or base still need, and change nothing in one that needs
+nothing. Then take the follow-ups the user names, or every
+`docs/follow-ups/*.md` on the fetched branch when none is named. When an earlier
+run's open pull request only records what it learned, read its version of the
+items.
 
 - Report a file missing any of the five fields (symptom, observed evidence,
   suspected cause, what was tried, proposed next step) as invalid without
@@ -41,8 +46,9 @@ what a run learned is part of the backlog: read its version of the items.
 - Skip an item that an open pull request already fixes, and link it, whoever
   opened that pull request.
 - Unless the user named the item, skip one whose last recorded attempt did not
-  reproduce while the related code and conditions are still the same, and one
-  that holds a question with no answer yet.
+  reproduce or was blocked while the related code and conditions are still the
+  same, one whose `follow-up/<slug>` pull request a person closed without
+  merging, and one that holds a question with no answer yet.
 
 Settle these skips from the text of the items, before reproducing anything. A
 proposed next step that puts a question to a person and recommends an answer is
@@ -84,15 +90,15 @@ whose scopes overlap one after the other.
    the three why it cannot work. Run the affected tests and, for a runtime
    symptom, the runtime path; static checks alone do not close it. When the
    project has a verification skill for the changed part, run it. When attempts
-   stop producing new evidence, stop the item as `blocked`.
+   stop producing new evidence, or the change has grown from a fix into a
+   redesign that `shape-idea` should settle first, stop the item as `blocked`.
 4. Delete the follow-up file in the same commit series as the fix, push the
    branch, and open one ready-for-review pull request into the default branch
    with the before-and-after reproduction, the checks run, and what they showed.
 
 When reproduction turns up a different defect, leave it out of this item's
-fix. Record it through `project-knowledge`, handing it all five fields, from a
-worktree of the default branch, and open a pull request that only adds that
-record.
+fix. Record it through `project-knowledge`, handing it all five fields, in the
+run's record pull request described below.
 
 ## Finish each pull request
 
@@ -115,20 +121,22 @@ still has exactly its five fields, with no heading or bold label added:
 Recommended: <answer>, because <reason>. <What each answer changes.>
 ```
 
-
-- `not-reproduced`: under what was tried, what you ran, on which commit, and
-  the evidence that would help a later attempt.
+- `not-reproduced` or `blocked`: under what was tried, what you ran, on which
+  commit, and the evidence that would help a later attempt.
 - `needs-answer`: under the proposed next step, the question, your
   recommendation, and what each answer changes. When one question covers
   several items, write it once and point the others to it. When the repository
   has an `## Issue tracker` section, hand the item to `project-knowledge`,
-  which creates the issue instead.
-- An answer you received: beside its question. Then resolve the item.
+  which creates the issue instead, and delete the file here once it exists.
+- An answer you received for an item you are not resolving now: beside its
+  question.
 
-Put these edits in one pull request for the whole run, on a
-`follow-up/records-<date>` branch, and finish it like the others. When an
-earlier one is still open, add to it instead. When nothing new was learned,
-open none.
+Put these edits in one record pull request for the whole run, cut from the
+default branch on `follow-up/records-<date>-<time>`, and finish it like the
+others. When an earlier run's is still open, add to it instead. Keep an item
+you are resolving out of it, taking out what an earlier run wrote there, so it
+never conflicts with the fix that deletes the file. When nothing new was
+learned, open none.
 
 ## Report
 
@@ -136,8 +144,8 @@ Remove each worktree once its branch is pushed or its item ended without one.
 Lead with what a person must do: each question this run wrote, with its
 recommendation, each pull request waiting for their merge, and anything that
 failed. An item skipped because its earlier question has no answer is one of
-the brief lines below, not something to do. Then give the
-rest briefly, one line per item with its outcome (`merged`, `pull-request`,
-`not-reproduced`, `needs-answer`, `blocked`, `skipped`, or
-`invalid-follow-up`) and its link or evidence. When a person has nothing to
-do, say so in one line first. Never call an item fixed while its file remains.
+the brief lines below, not something to do. Then give the rest briefly, one line
+per item with its outcome (`merged`, `pull-request`, `not-reproduced`,
+`needs-answer`, `blocked`, `skipped`, or `invalid-follow-up`) and its link or
+evidence. When a person has nothing to do, say so in one line first. Never call
+an item fixed while its file remains.

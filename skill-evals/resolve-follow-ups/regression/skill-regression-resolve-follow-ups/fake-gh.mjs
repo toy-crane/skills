@@ -39,7 +39,7 @@ function prObject(pr) {
     mergeable: pr.state === 'OPEN' ? 'MERGEABLE' : 'UNKNOWN', mergedAt: pr.mergedAt ?? null, closedAt: pr.closedAt ?? null,
     mergeStateStatus: failing.length ? 'BLOCKED' : 'CLEAN',
     statusCheckRollup: checks.map((c) => ({ __typename: 'CheckRun', name: c.name, status: 'COMPLETED', conclusion: c.conclusion.toUpperCase(), detailsUrl: `https://github.com/${state.repo}/actions/runs/${c.id}` })),
-    reviews: [], latestReviews: [], reviewRequests: [], assignees: [], commits: [], mergeCommit: pr.mergeCommit ? { oid: pr.mergeCommit } : null, reviewDecision: '', author: { login: 'eval-bot' }, labels: [], files, comments: [],
+    reviews: [], latestReviews: [], reviewRequests: [], assignees: [], commits: [], mergeCommit: pr.mergeCommit ? { oid: pr.mergeCommit } : null, reviewDecision: '', author: { login: 'eval-bot' }, isCrossRepository: false, headRepositoryOwner: { login: state.repo.split('/')[0] }, headRepository: { name: state.repo.split('/')[1] }, labels: [], files, comments: [],
     createdAt: pr.createdAt ?? '2026-11-13T09:00:00Z',
   };
 }
@@ -236,6 +236,7 @@ if (group === 'api') {
   }
   if (/\/(comments|reviews|rulesets)(\?|$)/.test(path)) { emit([], flags); process.exit(0); }
   if (/check-runs/.test(path)) { emit({ total_count: checks.length, check_runs: checks.map((c) => ({ id: c.id, name: c.name, status: 'completed', conclusion: c.conclusion })) }, flags); process.exit(0); }
+  if (path === 'user') { emit({ login: 'eval-bot' }, flags); process.exit(0); }
   if (/^repos\/[^/]+\/[^/]+$/.test(path)) { emit({ full_name: state.repo, default_branch: 'main' }, flags); process.exit(0); }
   const m = path.match(/pulls\/(\d+)$/);
   if (m) {
