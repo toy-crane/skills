@@ -20,6 +20,18 @@ const git = (cwd, ...args) => {
 const files = git(repo, 'ls-files', '-co', '--exclude-standard', '-z', 'skill-evals').split('\0')
   .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && !/\/test[-_][^/]*$/.test(f));
 
+test('every suite in a cell history sits beside it with its cases', () => {
+  for (const skill of fs.readdirSync(here)) {
+    const root = path.join(here, skill, 'regression');
+    if (!fs.existsSync(path.join(root, 'cell-history.json'))) continue;
+    for (const [suite, { cells }] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'cell-history.json'), 'utf8')).suites)) {
+      const ids = fs.readFileSync(path.join(root, suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => String(JSON.parse(l).id));
+      const missing = Object.keys(cells).filter((id) => !ids.some((own) => id === own || id.startsWith(`${own}@`) || id === `${skill}-${own}`));
+      assert.deepEqual(missing, [], `${skill}/${suite}`);
+    }
+  }
+});
+
 test('only trial.mjs and judge.mjs start claude', () => {
   const starts = files.filter((f) => /spawn(Sync)?\((?:'claude'|claude|bin)\b/.test(fs.readFileSync(path.join(repo, f), 'utf8')));
   assert.deepEqual(starts.sort(), ['skill-evals/judge.mjs', 'skill-evals/trial.mjs']);
@@ -73,6 +85,9 @@ const RUNNERS = [
   regression('babysit-pr', 'pr-flow-babysit-6', '--skill', 'babysit-pr', '--cases', '2'),
   regression('clean-branches', 'skill-regression-clean-branches'),
   regression('define-product', 'define-product-first-work-unit'),
+  // Suites that guard other skills' use of PRODUCT.md run on define-product's runner.
+  ...[['implement', 'key-journeys'], ['triage-issues', 'post-release-product-revision'], ['add-project-skills', 'shared-section-product-revision']]
+    .map(([skill, suite]) => ({ ...regression(skill, suite, '--skill', skill), runner: 'define-product/run.mjs', label: `define-product/run.mjs --skill ${skill}` })),
   regression('explain-visually', 'at-a-glance-routing'),
   regression('implement', 'pr-flow-review-fixes'),
   { runner: 'llm-evals/run.mjs', args: ['--cases', 'evals-1', '--reps', '1'] },
@@ -114,9 +129,9 @@ function start(name, { runner, args, flow = '--flow' }, access, log, extra = [],
   });
 }
 
-for (const { runner, args, flow } of RUNNERS) {
-  test(`${runner}: with --access api, only a run that has trials to start needs the API`, { timeout: 300_000 }, () => {
-    const name = `${runner.replaceAll('/', '-')}-api`;
+for (const { runner, args, flow, label = runner } of RUNNERS) {
+  test(`${label}: with --access api, only a run that has trials to start needs the API`, { timeout: 300_000 }, () => {
+    const name = `${label.replaceAll(/[^\w.-]+/g, '-')}-api`;
     const log = path.join(dir, `${name}.log`);
     fs.writeFileSync(log, '');
     const unreachable = { ANTHROPIC_BASE_URL: 'http://127.0.0.1:9' };
@@ -130,8 +145,8 @@ for (const { runner, args, flow } of RUNNERS) {
     assert.equal(fs.readFileSync(log, 'utf8'), '', 'no trial started');
   });
 
-  test(`${runner}: agent and judge runs get nothing of the machine`, { timeout: 300_000 }, () => {
-    const name = runner.replaceAll('/', '-');
+  test(`${label}: agent and judge runs get nothing of the machine`, { timeout: 300_000 }, () => {
+    const name = label.replaceAll(/[^\w.-]+/g, '-');
     const log = path.join(dir, `${name}.log`);
     fs.writeFileSync(log, '');
     const r = start(name, { runner, args, flow }, 'subscription', log);
@@ -154,9 +169,9 @@ for (const { runner, args, flow } of RUNNERS) {
   });
 }
 
-for (const { runner, args, flow } of RUNNERS) {
-  test(`${runner}: a trial cut off by a usage limit is kept as an error and never graded`, { timeout: 300_000 }, () => {
-    const name = `${runner.replaceAll('/', '-')}-limit`;
+for (const { runner, args, flow, label = runner } of RUNNERS) {
+  test(`${label}: a trial cut off by a usage limit is kept as an error and never graded`, { timeout: 300_000 }, () => {
+    const name = `${label.replaceAll(/[^\w.-]+/g, '-')}-limit`;
     const log = path.join(dir, `${name}.log`);
     fs.writeFileSync(log, '');
     const r = start(name, { runner, args, flow }, 'subscription', log, [], { ISOLATION_LIMIT: '1' });
