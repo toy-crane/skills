@@ -27,6 +27,7 @@ const { values: opts } = parseArgs({
     variant: { type: 'string' },
     access: { type: 'string' },
     'max-usd': { type: 'string' },
+    'trial-usd': { type: 'string', default: '0.5' },
     'no-skill': { type: 'boolean', default: false },
     cases: { type: 'string' },
     reps: { type: 'string' },
@@ -41,6 +42,8 @@ for (const name of ['skill', 'suite', 'variant', 'access', 'max-usd']) if (!opts
 if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api or subscription');
 const maxUsd = Number(opts['max-usd']);
 if (!(maxUsd > 0)) fail('--max-usd is the approved spend in dollars');
+const trialUsd = Number(opts['trial-usd']);
+if (!(trialUsd > 0)) fail('--trial-usd is the most one trial may draw in dollars');
 
 const root = join(here, opts.skill);
 const suiteDir = [join(root, opts.suite), join(root, 'regression', opts.suite)].find((dir) => existsSync(join(dir, 'cases.jsonl')));
@@ -98,7 +101,7 @@ console.log(`${opts.skill}/${opts.suite} ${opts.variant}: skill ${skillSha}, ${o
 
 function runClaude(work, scratch, c) {
   const args = ['-p', c.prompt, '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
-    '--max-budget-usd', String(maxUsd), '--permission-mode', 'acceptEdits', '--model', opts.model, '--allowedTools',
+    '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model, '--allowedTools',
     'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run'].map((name) => `Bash(${name}:*)`)];
   return new Promise((settle) => {
     // gh finds no login in an empty config folder, so no trial reaches GitHub.
@@ -130,7 +133,8 @@ async function trial({ c, rep }) {
   writeFileSync(join(outDir, 'traces', `${id}.json`), `${JSON.stringify(events, null, 1)}\n`);
   const init = events.find((e) => e.type === 'system' && e.subtype === 'init');
   const result = events.findLast((e) => e.type === 'result');
-  const cost = result?.total_cost_usd ?? 0;
+  // A run that ended without a result, such as one that timed out, may have drawn all it was allowed.
+  const cost = result?.total_cost_usd ?? trialUsd;
   spent += cost;
   const metered = events.map(subscriptionLimit).find(Boolean) ?? null;
   const problem = timedOut ? 'timeout'
@@ -160,8 +164,14 @@ async function trial({ c, rep }) {
 }
 
 let next = 0;
+let running = 0;
+// A trial starts only when the approved spend covers it on top of everything the running ones may still draw.
+const affordable = () => spent + (running + 1) * trialUsd <= maxUsd;
 await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.length) }, async () => {
-  while (next < todo.length && spent < maxUsd) await trial(todo[next++]);
+  while (next < todo.length && affordable()) {
+    running += 1;
+    try { await trial(todo[next++]); } finally { running -= 1; }
+  }
 }));
 if (next < todo.length) console.log(`stopped at the approved spend with ${todo.length - next} not run`);
 if (history) {
