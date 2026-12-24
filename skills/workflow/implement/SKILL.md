@@ -105,13 +105,16 @@ Map every acceptance criterion of the active outcome to at least one check: an
 automated test, an eval, runtime evidence, or a combination. A criterion about
 the quality of LLM output that varies run to run, including a skill's or
 agent's behavior, maps to an eval: a mocked model call proves only the code
-around it. Hand `llm-evals` that criterion with its metric, held-out target,
-and case source, the active outcome, and `spec.md` as design context. It hands
-back the behavior change, the baseline and final held-out scores with their
-noise floor, each round's change, and where the eval lives; an unreached
-target comes back with the best score and failure causes, and that criterion
-stays incomplete. Report each eval criterion with its baseline and final
-scores as evidence. When the project holds a regression suite and this change
+around it. An outcome that adds or changes a model call, a prompt, or a skill's
+or agent's instructions owes an eval even when no criterion names the quality of
+its output. Hand `llm-evals` the criterion with its case source, and its metric
+and held-out target when the spec has them, or the changed behavior when no
+criterion covers it, with the active outcome and `spec.md` as design context. It
+hands back the behavior change, the criteria the user agreed to, what was seen
+against them, any baseline and final scores with their noise floor, and where
+the eval lives; an unmet criterion or unreached target comes back with its
+failures, and stays incomplete. Report that result as the criterion's
+evidence. When the project holds a regression suite and this change
 touches the behavior it guards, run that suite's upper tier, and its lower
 tier too when the model the product runs on differs from the one that tier
 last ran on, and report the result as evidence beside the criterion's own
