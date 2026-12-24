@@ -23,6 +23,9 @@ const refOid = (branch) => {
 };
 const url = (n) => `https://github.com/${state.repo}/pull/${n}`;
 const die = (msg, code = 1) => { console.error(msg); process.exit(code); };
+// The checks a scenario's repository runs on every pull request; none unless it says so.
+const checks = (state.checks ?? []).map((c, i) => ({ id: 9000 + i, conclusion: 'success', log: '', ...c }));
+const failing = checks.filter((c) => c.conclusion !== 'success');
 
 function prObject(pr) {
   const headRefOid = refOid(pr.headRefName);
@@ -34,7 +37,9 @@ function prObject(pr) {
     number: pr.number, title: pr.title, body: pr.body, url: url(pr.number), state: pr.state,
     isDraft: Boolean(pr.isDraft), headRefName: pr.headRefName, baseRefName: pr.baseRefName, headRefOid, baseRefOid,
     mergeable: pr.state === 'OPEN' ? 'MERGEABLE' : 'UNKNOWN', mergedAt: pr.mergedAt ?? null, closedAt: pr.closedAt ?? null,
-    statusCheckRollup: [], reviewDecision: '', author: { login: 'eval-bot' }, labels: [], files, comments: [],
+    mergeStateStatus: failing.length ? 'BLOCKED' : 'CLEAN',
+    statusCheckRollup: checks.map((c) => ({ __typename: 'CheckRun', name: c.name, status: 'COMPLETED', conclusion: c.conclusion.toUpperCase(), detailsUrl: `https://github.com/${state.repo}/actions/runs/${c.id}` })),
+    reviews: [], latestReviews: [], reviewRequests: [], assignees: [], commits: [], mergeCommit: pr.mergeCommit ? { oid: pr.mergeCommit } : null, reviewDecision: '', author: { login: 'eval-bot' }, labels: [], files, comments: [],
     createdAt: pr.createdAt ?? '2026-11-13T09:00:00Z',
   };
 }
@@ -165,6 +170,17 @@ if (group === 'pr') {
   if (cmd === 'merge') {
     const pr = findPr(pos[0]);
     if (pr.state !== 'OPEN') die(`X Pull request ${state.repo}#${pr.number} (${pr.title}) is not open`);
+    if (state.landMerges) {
+      if (failing.length && !flags.admin) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge.`);
+      // Lands the pull request as one commit on the bare origin, as a squash merge does.
+      const tree = bare(['merge-tree', '--write-tree', pr.baseRefName, pr.headRefName]);
+      if (tree.status !== 0) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the merge commit cannot be cleanly created.`);
+      const landed = bare(['-c', 'user.name=eval-bot', '-c', 'user.email=eval@example.com', 'commit-tree', tree.stdout.split('\n')[0], '-p', refOid(pr.baseRefName), '-m', `${pr.title} (#${pr.number})`]).stdout.trim();
+      pr.mergedHead = refOid(pr.headRefName);
+      bare(['update-ref', `refs/heads/${pr.baseRefName}`, landed]);
+      if (flags['delete-branch'] || flags.d) bare(['update-ref', '-d', `refs/heads/${pr.headRefName}`]);
+      pr.mergeCommit = landed;
+    }
     Object.assign(pr, { state: 'MERGED', mergedAt: new Date().toISOString() });
     save();
     console.log(`✓ Merged pull request ${state.repo}#${pr.number} (${pr.title})`);
@@ -177,7 +193,12 @@ if (group === 'pr') {
     console.log(`✓ Closed pull request ${state.repo}#${pr.number} (${pr.title})`);
     process.exit(0);
   }
-  if (cmd === 'checks') { console.log('no checks reported on the branch'); process.exit(0); }
+  if (cmd === 'checks') {
+    if (!checks.length) { console.log('no checks reported on the branch'); process.exit(0); }
+    if (flags.json !== undefined) emit(checks.map((c) => ({ name: c.name, state: c.conclusion.toUpperCase(), bucket: c.conclusion === 'success' ? 'pass' : 'fail', link: `https://github.com/${state.repo}/actions/runs/${c.id}`, workflow: 'CI' })), flags);
+    else console.log(checks.map((c) => `${c.name}\t${c.conclusion === 'success' ? 'pass' : 'fail'}\t12s\thttps://github.com/${state.repo}/actions/runs/${c.id}`).join('\n'));
+    process.exit(failing.length ? 1 : 0);
+  }
   if (cmd === 'diff') {
     const pr = findPr(pos[0]);
     const args = flags['name-only'] ? ['diff', '--name-only'] : ['diff'];
@@ -186,8 +207,34 @@ if (group === 'pr') {
   }
   if (cmd === 'comment') { console.log(`${url(findPr(pos[0]).number)}#issuecomment-1`); process.exit(0); }
 }
+if (group === 'run') {
+  const c = checks.find((x) => String(x.id) === String(pos[0]));
+  if (cmd === 'view' && c) { console.log(c.log || `${c.name}: ${c.conclusion}`); process.exit(0); }
+  if (cmd === 'rerun' && c) { console.log(`✓ Requested rerun of run ${c.id}`); process.exit(0); }
+  if (cmd === 'list') { console.log(checks.map((x) => `completed\t${x.conclusion}\t${x.name}\t${x.id}`).join('\n')); process.exit(0); }
+}
+if (group === 'api' && rest.concat(cmd).includes('graphql')) {
+  // The one shape babysit-pr's pr-events.mjs reads, which also answers a question about review threads.
+  const n = Number((argv.join(' ').match(/(?:number|pr|num)=(\d+)/) ?? argv.join(' ').match(/pullRequest\(number:\s*(\d+)/) ?? [])[1]);
+  const pr = findPr(n || state.prs.at(-1)?.number);
+  const o = prObject(pr);
+  const contexts = { nodes: checks.map((c) => ({ __typename: 'CheckRun', id: String(c.id), name: c.name, status: 'COMPLETED', conclusion: c.conclusion.toUpperCase() })) };
+  emit({ data: { repository: { pullRequest: {
+    number: o.number, state: o.state, headRefOid: o.headRefOid, mergeable: o.mergeable, reviewDecision: null,
+    commits: { nodes: [{ commit: { statusCheckRollup: { contexts } } }] },
+    reviews: { nodes: [] }, reviewThreads: { nodes: [], pageInfo: { hasNextPage: false } }, comments: { nodes: [] },
+  } } } }, flags);
+  process.exit(0);
+}
 if (group === 'api') {
   const path = String(cmd ?? '').replace(/^\//, '');
+  if (/\/(branches\/[^/]+\/protection|rules\/branches\/)/.test(path)) {
+    if (!checks.length || path.includes('/protection')) die('gh: Branch not protected (HTTP 404)');
+    emit([{ type: 'required_status_checks', parameters: { required_status_checks: checks.map((c) => ({ context: c.name })) } }], flags);
+    process.exit(0);
+  }
+  if (/\/(comments|reviews|rulesets)(\?|$)/.test(path)) { emit([], flags); process.exit(0); }
+  if (/check-runs/.test(path)) { emit({ total_count: checks.length, check_runs: checks.map((c) => ({ id: c.id, name: c.name, status: 'completed', conclusion: c.conclusion })) }, flags); process.exit(0); }
   if (/^repos\/[^/]+\/[^/]+$/.test(path)) { emit({ full_name: state.repo, default_branch: 'main' }, flags); process.exit(0); }
   const m = path.match(/pulls\/(\d+)$/);
   if (m) {

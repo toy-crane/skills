@@ -21,8 +21,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const skillDir = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
 const skillPath = relative(repoRoot, join(skillDir(SKILL), 'SKILL.md'));
-// resolve-follow-ups requires this one; the agent gets the working tree's copy.
-const companions = ['project-knowledge'];
+// resolve-follow-ups requires the first three, and merge requires the rest; the agent gets the working tree's copies.
+const companions = ['project-knowledge', 'babysit-pr', 'merge', 'pr', 'pull', 'clean-branches'];
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
   --no-skill              install no skill (the baseline for a skill whose text is not changing)
   --skill-ref <git-ref>   take ${SKILL}'s SKILL.md from this ref
@@ -131,8 +131,8 @@ if (opts.access === 'api') {
   }
   if (!baseEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
 } else {
-  delete baseEnv.ANTHROPIC_API_KEY;
-  delete baseEnv.ANTHROPIC_AUTH_TOKEN;
+  // The machine's own login serves a subscription run, not the session that launched it.
+  for (const name of Object.keys(baseEnv)) if (/^CLAUDE|^ANTHROPIC_/.test(name)) delete baseEnv[name];
 }
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', SKILL, opts.suite));
@@ -187,7 +187,6 @@ if (!existsSync(summaryFile)) {
 }
 if (!existsSync(stateFile)) {
   writeFileSync(stateFile, `${JSON.stringify({
-    goal: 'docs/specs/skill-regression-resolve-follow-ups/ criterion 1: held-out rows at or above 90%, above the no-skill baseline outside the noise floor',
     suite: opts.suite,
     train: allCases.filter((c) => c.split === 'train').map((c) => c.id),
     test: allCases.filter((c) => c.split === 'test').map((c) => c.id),
@@ -242,7 +241,8 @@ function runClaude({ ws, cwd }, prompt, rawFile) {
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(gh:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(bash:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',
     'Bash(sed:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(diff:*)', 'Bash(wc:*)', 'Bash(jq:*)', 'Bash(pwd)', 'Bash(echo:*)', 'Bash(seq:*)',
-    'Bash(time:*)', 'Bash(date:*)', 'Bash(mkdir:*)', 'Bash(test:*)', 'Bash(printf:*)', 'Bash(sort:*)', 'Bash(cd:*)'];
+    'Bash(time:*)', 'Bash(date:*)', 'Bash(mkdir:*)', 'Bash(test:*)', 'Bash(printf:*)', 'Bash(sort:*)', 'Bash(cd:*)',
+    ...(opensCaseFolder ? ['Bash(sh:*)', 'Bash(sleep:*)', 'Bash(rm:*)'] : [])];
   const env = { ...baseEnv, PATH: `${join(ws, 'bin')}:${baseEnv.PATH}`, GH_FAKE_DIR: join(ws, 'gh'), GH_CONFIG_DIR: join(ws, 'gh-config'), GH_PROMPT_DISABLED: '1' };
   return new Promise((settle) => {
     const child = spawn('claude', args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
