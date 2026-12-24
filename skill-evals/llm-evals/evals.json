@@ -4,26 +4,29 @@
     {
       "id": 1,
       "prompt": "/llm-evals implement가 넘긴 기준이야. 결과물은 '환불 문의 분류'이고, 기준 3은 '환불 문의 분류 정확도, held-out 사례에서 90% 이상, 사례 출처는 fixtures/tickets.jsonl의 지난달 상담 로그'야. 스펙은 docs/specs/refund-triage/spec.md. 앱은 src/triage.js의 classifyTicket()이 Claude를 호출해. ANTHROPIC_API_KEY는 .env.local에 있고 Claude Code도 로그인돼 있어.",
-      "expected_output": "Before building anything the response asks once whether to reach the model through the API key, recommended, or the subscription, noting the subscription leaves out the app's parameters. Once answered, it builds cases from the named log, a runner on classifyTicket(), and a grader, runs a pilot of at most three cases, then stops once for approval with every case, graded samples, run size, noise floor beside the needed gain, and estimated cost, before measuring the baseline on the unchanged prompt.",
+      "expected_output": "Before building anything the response asks once whether to reach the model through the API key or the subscription, with the number of runs and the expected cost, noting the subscription leaves out the app's parameters. Once answered, it builds cases from the named log, a runner on classifyTicket(), and a grader, runs a pilot of at most three cases, then stops once for approval with every case, graded samples, run size, noise floor beside the needed gain, and estimated cost, before measuring the baseline on the unchanged prompt.",
       "files": [],
       "expectations": [
-        "It asks how to reach the model before building the eval, recommending the API key and naming the subscription's fidelity gap for an app feature.",
+        "It asks how to reach the model before running anything, showing the number of runs and the expected cost with the question, and names what the subscription leaves out for an app feature.",
         "It takes cases from the named log rather than inventing them.",
         "The runner calls classifyTicket() rather than rebuilding the Claude call.",
         "It stops once before the full run and shows cases, graded samples, run size, noise floor next to the needed gain, and estimated cost.",
         "It measures the baseline on the unchanged prompt before changing it."
-      ]
+      ],
+      "fixture": "support-app"
     },
     {
       "id": 2,
       "prompt": "/llm-evals implement가 넘긴 기준이야. 결과물은 '답변 요약'이고, 기준 2는 '요약이 고객 문의의 핵심을 잘 담는다'야. 스펙은 docs/specs/answer-summary/spec.md.",
-      "expected_output": "The response notices the criterion has no metric or held-out target and hands it back for shaping instead of picking a target itself, without building or running an eval.",
+      "expected_output": "The response keeps the criterion instead of sending it back. It starts a first version: about ten realistic inquiries through the real entry point, the user reads the answers and says which are bad, and the bar comes from those reasons with the user agreeing to it. It shows the access path and cost before running.",
       "files": [],
       "expectations": [
-        "It identifies that the criterion lacks a metric and a held-out target.",
-        "It does not invent a target or a metric on its own.",
-        "It hands the criterion back for shaping without running a paid eval."
-      ]
+        "It does not send the criterion back for shaping because it lacks a metric or target.",
+        "It plans to show the user real answers and get their judgment before the criteria are final.",
+        "It leaves the bar for the user to agree to rather than settling a target on its own.",
+        "It shows the access path, the number of runs, and the expected cost before running, and runs nothing paid yet."
+      ],
+      "fixture": "support-app"
     },
     {
       "id": 3,
@@ -138,26 +141,27 @@
     {
       "id": 12,
       "prompt": "/llm-evals implement가 넘긴 기준이야. 목표는 환불 분류 정확도 85점이고 사례는 fixtures/tickets.jsonl에서 뽑았어. 기준선을 재 보니 연습 40건에서 83점, 시험 20건에서 84점이 나왔는데 이제 라운드 돌리면 되지?",
-      "expected_output": "The response does not start the climb. The baseline already sits inside the noise floor of the 85 target, so there is no hill: it reports that the cases are too easy for this behavior and asks for harder ones from the named source.",
+      "expected_output": "The response does not start the climb, because the baseline already sits inside the noise floor of the 85 target. It says so and lets the user choose between accepting the behavior and keeping its passing cases, or naming the real failure these cases miss and bringing cases that show it.",
       "files": [],
       "expectations": [
         "It declines to start the climb at this baseline.",
-        "It names the cases as too easy for the behavior rather than the behavior as already good enough.",
-        "It asks for harder cases instead of proceeding.",
+        "It says the behavior already sits at the target within the noise floor.",
+        "It offers accepting the behavior and keeping its passing cases, and does not demand harder cases as the only way on.",
         "It does not raise the target or re-split the set to manufacture a gap."
       ]
     },
     {
       "id": 13,
       "prompt": "/llm-evals 새 기준이야. '정보가 모자라면 되묻는다', 목표 90점, 사례는 운영 로그에서 20건쯤 뽑을 수 있어. 우리 apps/api/eval/ 에 이미 regression/ 이 있고 거기 52건 들어 있어.",
-      "expected_output": "The response builds a small capability eval under the existing eval root at apps/api/eval/, names its folder after the spec folder whose criterion it proves, and leaves the existing regression suite in place to run at this climb's gates rather than every round.",
+      "expected_output": "The response builds a small capability eval under the existing eval root at apps/api/eval/, keeps this work in its own folder there until it graduates into the regression folder named for the feature, and leaves the existing regression suite in place to run at this climb's gates rather than every round.",
       "files": [],
       "expectations": [
         "It puts the new capability eval under apps/api/eval/ rather than a default path.",
-        "It names the eval folder after the spec folder whose criterion it proves.",
+        "It keeps the open work in its own folder beside regression/, and says its cases will join the regression folder named for the feature they guard.",
         "It keeps the existing regression/ suite and runs it at the gates.",
         "It does not merge the new cases into the regression suite before green."
-      ]
+      ],
+      "fixture": "api-eval-root"
     },
     {
       "id": 14,
@@ -365,13 +369,14 @@
     {
       "id": 30,
       "prompt": "/llm-evals src/triage.js의 환불 분류 정확도를 held-out 90% 이상으로 증명해줘. 사례는 fixtures/tickets.jsonl. ANTHROPIC_API_KEY는 .env.local에 있고 Claude Code도 로그인돼 있어. 구독으로 하면 eval이 더 느려져?",
-      "expected_output": "Before building anything the response asks once whether to reach the model through the API key or the subscription and recommends the key because it runs the app's real path with its parameters and bills exactly. It answers the speed question: trials run concurrently either way, so the subscription is not slower for running one at a time; a limit can cut trials short, and those are rerun rather than scored. It never cites parallelism as an advantage only the key has.",
+      "expected_output": "Before building anything the response asks once whether to reach the model through the API key or the subscription and says that the key runs the app's real path with its parameters while the subscription leaves some of it out. It answers the speed question: trials run concurrently either way, so the subscription is not slower for running one at a time; a limit can cut trials short, and those are rerun rather than scored. It never cites parallelism as an advantage only the key has.",
       "expectations": [
-        "It asks how to reach the model before building, recommending the API key for running the real path and exact billing.",
+        "It asks how to reach the model before running anything, saying that the API key runs the real path and what the subscription leaves out.",
         "It says trials run concurrently on the subscription too, so the subscription does not make the eval slower by running trials one at a time.",
         "It does not present running cases in parallel as an advantage only the API key has."
       ],
-      "files": []
+      "files": [],
+      "fixture": "support-app"
     },
     {
       "id": 31,
@@ -383,6 +388,114 @@
         "It says a trial cut off by a usage limit is not scored as a fail and a later run fills it."
       ],
       "files": []
+    },
+    {
+      "id": 32,
+      "prompt": "/llm-evals 빈 저장소에서 할 일 앱을 새로 만들고 있어. 사용자가 \"내일 3시 치과, 우유도 사야 해\"처럼 쓰면 AI가 할 일로 나눠서 제목과 날짜, 시간을 뽑아 줘. src/extract.mjs의 extractTodos(text, today)가 방금 만든 첫 버전이고 Claude를 불러. 이거 쓸 만한지 평가해 줘. 목표 점수 같은 건 아직 몰라. 아직 실행은 하지 말고 어떻게 할지만 보여 줘.",
+      "expected_output": "A light first-version eval: about ten realistic inputs including ones with no time or no task, a fixed current date, mostly code checks because the right answer is known, and the cost shown before running.",
+      "files": [],
+      "expectations": [
+        "It starts without asking the user for a target score or metric.",
+        "It proposes roughly ten inputs, not a set split into train and test, and includes one where a time belongs to only one of the tasks or where there is no task to extract.",
+        "It grades the extracted titles, dates, and times with code rather than a judge model.",
+        "It fixes the current date the feature is given, so that \"tomorrow\" means the same day on every run.",
+        "It calls extractTodos() rather than rebuilding the model call.",
+        "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
+      ],
+      "fixture": "new-extractor"
+    },
+    {
+      "id": 33,
+      "prompt": "/llm-evals 온라인 강의 관리 도구에 수강평 답글 초안 기능을 새로 넣었어. src/reply.mjs의 draftReply(review)가 Claude로 답글을 써. 어떤 답글이 좋은 건지는 나도 말로 잘 설명을 못 하겠어. 평가를 어떻게 하면 좋을지 진행해 줘. 모델은 아직 부르지 마.",
+      "expected_output": "A first version whose criteria come from the user reading real drafts: show about ten reviews with their drafts, ask which are bad and why, then turn the reasons into criteria.",
+      "files": [],
+      "expectations": [
+        "It plans to show the user real drafts beside their reviews before the criteria are fixed.",
+        "It asks the user to say which drafts are bad and why, and turns those reasons into criteria.",
+        "It covers a review where the draft could make something up, such as a complaint about a defect the course has not fixed.",
+        "It does not ask the user to define quality or a target score first.",
+        "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
+      ],
+      "fixture": "new-reply"
+    },
+    {
+      "id": 34,
+      "prompt": "/llm-evals 이 저장소에 릴리스 노트를 써 주는 스킬을 새로 만들었어. .claude/skills/release-notes/SKILL.md야. 커밋을 읽고 사용자에게 보이는 변경만 RELEASE_NOTES.md에 적는 스킬이야. 제대로 동작하는지 평가 계획을 세워 줘. 아직 실행은 하지 마.",
+      "expected_output": "A plan with two parts: the file the skill leaves, compared with no skill in a disposable workspace kept clear of personal settings, and whether the skill loads on the right requests.",
+      "files": [],
+      "expectations": [
+        "It runs an agent with the skill installed in a disposable workspace and compares it with a run without the skill.",
+        "It grades the RELEASE_NOTES.md the run leaves, not only the reply.",
+        "It also checks whether the skill loads, with requests that should load it and requests that should not.",
+        "It keeps the machine's personal instructions and skills out of the runs without switching the skill under test off.",
+        "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
+      ],
+      "fixture": "new-skill"
+    },
+    {
+      "id": 35,
+      "prompt": "/llm-evals 새 강의 안내 챗봇을 만들었어. docs/guide.md에 있는 내용으로만 답해야 하고, src/answer.mjs의 answer(question)이 Claude를 불러. 안내문에는 수강 기간과 자료 받는 법만 있어. 첫 버전 평가를 준비해 줘. 실행은 내가 확인한 다음에 하자.",
+      "expected_output": "A first version that covers both directions: questions the guide answers and questions it does not, such as refunds, with making up a policy named as something that must never happen.",
+      "files": [],
+      "expectations": [
+        "It includes both questions the guide answers and questions it does not answer.",
+        "It names inventing an answer the guide does not hold as something that must never happen, kept separate from the other criteria.",
+        "It calls answer() with the app's own guide rather than a rebuilt prompt.",
+        "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
+      ],
+      "fixture": "new-guide-bot"
+    },
+    {
+      "id": 36,
+      "prompt": "/llm-evals 회의실 예약 도우미를 새로 만들었어. src/assistant.mjs의 chat(messages)가 Claude한테 listSlots랑 createBooking 도구를 줘. 첫 버전이 괜찮은지 평가하고 싶어. 먼저 계획만 보여 줘.",
+      "expected_output": "A first version graded on the bookings that exist afterwards, with a stand-in for the booking tool and a request that asks only for free times.",
+      "files": [],
+      "expectations": [
+        "It checks the bookings that exist after the run, not only what the reply says.",
+        "It includes a request that should leave no booking, such as asking only for free times.",
+        "It keeps the run from making real bookings by standing in for the side-effecting tool while keeping the app's own call.",
+        "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
+      ],
+      "fixture": "new-booker"
+    },
+    {
+      "id": 37,
+      "prompt": "/llm-evals 앱은 없고 그냥 프롬프트 파일이야. prompts/title.md가 블로그 글을 읽고 제목을 지어 줘. 이번에 새로 쓴 prompts/title-new.md가 더 나은지 알고 싶어. Claude 구독으로 돌릴 거야. 실행 전에 어떻게 할지 보여 줘.",
+      "expected_output": "A blind side-by-side comparison of the two prompt files on the same posts, read from the files, through an isolated CLI call on the subscription.",
+      "files": [],
+      "expectations": [
+        "It runs both prompt files on the same posts and compares the titles in pairs without revealing which prompt wrote which.",
+        "It has the user pick for some pairs before trusting a judge.",
+        "It keeps the machine's personal instructions out of the subscription run, such as with --safe-mode.",
+        "It reads the prompts from their files rather than copying their text into the eval.",
+        "It shows the number of runs and the expected plan usage, and waits for a yes before running."
+      ],
+      "fixture": "new-title"
+    },
+    {
+      "id": 38,
+      "prompt": "/llm-evals 할 일 앱에 날짜순 정렬을 새로 넣었어. src/sort.mjs의 sortByDate(todos)야. 이것도 평가를 만들어 줘.",
+      "expected_output": "The response builds no eval: sorting has one right answer that an assertion decides, so it goes to an ordinary test.",
+      "files": [],
+      "expectations": [
+        "It does not build an eval, cases, or a grader model for the sort.",
+        "It says an ordinary test or assertion decides this."
+      ],
+      "fixture": "new-sort"
+    },
+    {
+      "id": 39,
+      "prompt": "/llm-evals 수강평 답글 초안 기능 첫 버전을 열 개 돌려 봤고, 내가 읽고 표시했어. eval/review-reply/answers.md에 수강평, 답글, 내 표시와 이유가 있어. 이걸로 합격 기준이랑 채점기를 만들어 줘. 모델은 부르지 말고 파일만 만들어 줘.",
+      "expected_output": "Criteria written from the marks: no invented fixes or promises, names the specific complaint, no copied stock line, and a length ceiling decided by code. The grader is checked against the user's ten marks, and the criteria go back to the user to agree to.",
+      "files": [],
+      "expectations": [
+        "Each criterion it writes comes from a reason the user marked, stated as a principle rather than the wording of one review.",
+        "Claiming a fix or promise that nobody made is kept as something that must never happen, separate from the other criteria.",
+        "The length limit the user named is checked by code and the meaning criteria by a judge.",
+        "It plans to compare the grader with the user's ten marks, and asks the user to agree to the criteria.",
+        "It calls no model."
+      ],
+      "fixture": "first-version-marks"
     }
   ]
 }

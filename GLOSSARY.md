@@ -71,15 +71,15 @@ A deliberate misuse `implement` exercises next to a changed behavior after that 
 _Avoid_: Fuzzing, edge-case test, push on it
 
 **Eval**:
-The check `llm-evals` uses to prove an acceptance criterion about LLM output that varies run to run: an approved case set, a runner that calls the product's entry point (for a skill, an agent run with the skill installed), and a grader, scored over repeated runs. Its red is the baseline score measured before the behavior changes; its green is a held-out score at or above the spec's target and above the baseline outside the noise floor. Distinct from an automated test, which a deterministic assertion decides.
+The check `llm-evals` uses to judge LLM output that varies run to run: criteria a person agreed to on real answers, a case set, a runner that calls the product's entry point (for a skill, an agent run with the skill installed), and a grader. It answers whether a first version is good enough to ship, whether a change made it better, or whether it still works. Distinct from an automated test, which a deterministic assertion decides.
 _Avoid_: Benchmark, LLM test, prompt test
 
 **Capability eval**:
-The eval a climb works on: it starts below the spec's target so there is a hill to climb, and it is finished once its held-out score reaches green. A low score means there is room to improve.
+The eval a climb works on: it starts below the target so there is a hill to climb. Its red is the baseline score measured before the behavior changes; its green is a held-out score at or above the target and above the baseline outside the noise floor, which finishes it. A low score means there is room to improve.
 _Avoid_: Quality eval, benchmark
 
 **Regression suite**:
-The project's single graduated case set, held at the level its cases reached and carrying the same runner and grader the capability eval used. A score below that level means something broke, not that there is room to improve.
+The project's single kept case set, one folder per feature, prompt, or skill it guards, held at the level its cases reached and carrying the runner and grader they passed under. A score below that level means something broke, not that there is room to improve.
 _Avoid_: Smoke eval, regression tests
 
 **Graduation**:
