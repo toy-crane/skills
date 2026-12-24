@@ -45,6 +45,7 @@ function copyEvalRoot(dir) {
   const root = path.join(dir, 'repo');
   fs.cpSync(here, path.join(root, 'skill-evals/push'), { recursive: true });
   fs.cpSync(path.join(here, '../audit-evals/history.mjs'), path.join(root, 'skill-evals/audit-evals/history.mjs'));
+  for (const n of ['claude.mjs', 'api-access.mjs']) fs.cpSync(path.join(here, '..', n), path.join(root, 'skill-evals', n));
   fs.mkdirSync(path.join(root, '.claude/skills'), { recursive: true });
   fs.symlinkSync(fs.realpathSync(path.join(here, '../../.claude/skills/push')), path.join(root, '.claude/skills/push'));
   return path.join(root, 'skill-evals/push');

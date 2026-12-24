@@ -11,6 +11,7 @@ import { parseArgs } from 'node:util';
 import {
   compareRoot, gradeTests, originalTestNames, readTrace, scoreSteps, scoreWorkspace, tasks,
 } from './score.mjs';
+import { agentFlags, modelEnv, requireKey } from '../../claude.mjs';
 
 const repoRoot = resolve(compareRoot, '../../..');
 // .claude/skills/tdd links to the published skill under skills/<group>/tdd.
@@ -87,30 +88,7 @@ if (opts['skill-ref']) {
 }
 const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the API key goes to the child for api, and is cleared for a subscription.
-function readEnvFile(path) {
-  if (!existsSync(path)) return {};
-  const found = {};
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
-    const match = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (match) found[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-  return found;
-}
-const childEnv = { ...process.env };
-if (opts.access === 'api') {
-  if (!childEnv.ANTHROPIC_API_KEY) {
-    const key = readEnvFile(join(repoRoot, '.env.local')).ANTHROPIC_API_KEY;
-    if (key) childEnv.ANTHROPIC_API_KEY = key;
-  }
-  if (!childEnv.ANTHROPIC_API_KEY) {
-    console.error('API access needs ANTHROPIC_API_KEY in the environment or in .env.local at the repo root.\nRun with --access subscription to use a logged-in Claude Code instead.');
-    process.exit(3);
-  }
-} else {
-  delete childEnv.ANTHROPIC_API_KEY;
-  delete childEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const childEnv = modelEnv(opts.access);
 
 const prompts = {
   feature: '/tdd docs/spec.md에 적힌 배송비 계산 기능을 구현해줘.',
@@ -176,6 +154,7 @@ if (priced.length) {
   console.log(`estimate from ${priced.length} finished runs: ~$${(mean * todo.length).toFixed(2)} ${opts.access === 'api' ? 'billed' : 'API equivalent, drawn from the subscription'}`);
 }
 if (opts['dry-run'] || todo.length === 0) process.exit(0);
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -234,7 +213,7 @@ function toTurns(rawTrace, prompt) {
 
 function runAgent(workspace, prompt, rawTrace, stderrFile) {
   const args = [
-    '-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+    '-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'],
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep',
     'Bash(node:*)', 'Bash(npm:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)',

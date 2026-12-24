@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { collectChanges, judgeRun, scoreJudged } from './judge.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -118,18 +119,7 @@ if (opts['skill-ref']) {
 const skillText = readFileSync(opts['skill-file'] ? resolve(opts['skill-file']) : join(skillFolder, 'SKILL.md'), 'utf8');
 const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription.
-const childEnv = { ...process.env };
-if (opts.access === 'api') {
-  if (!childEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
-    const m = readFileSync(join(repoRoot, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) childEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete childEnv.ANTHROPIC_API_KEY;
-  delete childEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', SKILL, opts.suite));
 const setDir = join(flowDir, opts.variant);
@@ -178,6 +168,7 @@ function report() {
   console.log(`errors: ${readRows(errorsFile).length}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(setDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -231,7 +222,7 @@ function readStream(raw) {
 }
 
 function runClaude(workspace, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(ls:*)', 'Bash(cat:*)', 'Bash(git:*)', 'Bash(find:*)', 'Bash(grep:*)', 'Bash(head:*)', 'Bash(wc:*)',

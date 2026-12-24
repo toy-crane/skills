@@ -15,10 +15,11 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { keyOnlyEnv, keyProblem, subscriptionLimit } from '../api-access.mjs';
+import { subscriptionLimit } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { collectEndState, judgeRun, scoreRun } from './grade.mjs';
 import { build } from './workspace.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const SKILL = 'project-knowledge';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -149,20 +150,7 @@ for (const dir of hashed) {
 }
 const skillSha = hash.digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription.
-let childEnv = { ...process.env };
-for (const name of ['GH_TOKEN', 'GITHUB_TOKEN']) delete childEnv[name];
-if (opts.access === 'api') {
-  if (!childEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
-    const m = readFileSync(join(repoRoot, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) childEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-  childEnv = keyOnlyEnv(childEnv);
-} else {
-  delete childEnv.ANTHROPIC_API_KEY;
-  delete childEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', SKILL, opts.suite));
 const variantDir = join(flowDir, opts.variant);
@@ -215,10 +203,7 @@ function report() {
   console.log(`errors ${readRows(errorsFile).length}, cost of these rows $${rows.reduce((n, r) => n + costOf(r), 0).toFixed(2)}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
-if (opts.access === 'api') {
-  const problem = await keyProblem(childEnv);
-  if (problem) { console.error(`${problem}; nothing was run.`); process.exit(3); }
-}
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -273,7 +258,7 @@ function runClaude({ ws, work, scenario }, prompt, rawFile) {
   // own folder, which also holds its remote and temp files. Nothing it does reaches GitHub or this machine's
   // Git settings, and it can start no scheduled task.
   const settings = { sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false, filesystem: { allowWrite: [ws] }, network: { allowedDomains: [], strictAllowlist: true } } };
-  const args = ['-p', prompt, '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model, '--settings', JSON.stringify(settings),
     '--disallowedTools', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch',
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash'];

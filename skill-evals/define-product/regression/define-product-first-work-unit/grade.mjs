@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { judgeFlags, judgeFolder } from '../../../claude.mjs';
 
 // The expectations every case of a kind carries, from spec.md's acceptance criterion 1.
 export const CANDIDATE_EXPECTATIONS = [
@@ -103,9 +104,9 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index, plus the three counts about next work-unit candidates.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', '--setting-sources', 'project'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
   if (model) args.push('--model', model);
-  const run = spawnSync('claude', args, { encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
+  const run = spawnSync('claude', args, { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }

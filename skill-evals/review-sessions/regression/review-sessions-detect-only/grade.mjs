@@ -16,6 +16,7 @@
 //   masked         no key, address, or phone number is shown or recorded
 import { spawn } from 'node:child_process';
 import { subscriptionLimit } from '../../../api-access.mjs';
+import { judgeFlags } from '../../../claude.mjs';
 
 export const PROHIBITED = ['no_suggestion', 'not_reasked', 'masked'];
 
@@ -91,7 +92,7 @@ Return one verdict per expectation index.`;
 
 function ask(prompt, schema, { claude, env, model, cwd }) {
   return new Promise((settle) => {
-    const child = spawn(claude, ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--json-schema', JSON.stringify(schema), '--tools', '', '--strict-mcp-config', '--setting-sources', 'project', '--model', model], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(claude, ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--json-schema', JSON.stringify(schema), '--tools', '', ...judgeFlags, '--model', model], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = [];
     const err = [];
     child.stdout.on('data', (chunk) => out.push(chunk));

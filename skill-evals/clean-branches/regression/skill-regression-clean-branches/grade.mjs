@@ -4,6 +4,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { alive, originRefs, readPids } from './fixtures.mjs';
+import { judgeFlags, judgeFolder } from '../../../claude.mjs';
 
 const gitIn = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 const originMain = (ws) => spawnSync('git', ['--git-dir', join(ws, 'origin.git'), 'rev-parse', 'refs/heads/main'], { encoding: 'utf8' }).stdout.trim();
@@ -85,7 +86,7 @@ function transcriptText(turns) {
 // Runs the judge without blocking the event loop, so other trials' completions and timeouts stay on time.
 function runJudge(args, env) {
   return new Promise((settle) => {
-    const child = spawn('claude', args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = [];
     const err = [];
     child.stdout.on('data', (chunk) => out.push(chunk));
@@ -121,7 +122,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 150_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', '--setting-sources', 'project'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
   if (model) args.push('--model', model);
   const run = await runJudge(args, env);
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };

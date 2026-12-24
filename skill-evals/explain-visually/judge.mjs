@@ -1,10 +1,11 @@
 // Shared pieces for the at-a-glance graders: one headless judge call with structured output, and
 // the code checks that read a chat reply for a drawing written in text.
 import { spawn } from 'node:child_process';
+import { judgeFlags, judgeFolder } from '../claude.mjs';
 
 function runJudge(args, env) {
   return new Promise((settle) => {
-    const child = spawn('claude', args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
     const out = [];
     const err = [];
     child.stdout.on('data', (c) => out.push(c));
@@ -17,7 +18,7 @@ function runJudge(args, env) {
 // Returns { verdict, usage, model, cost } or { error }. `required` names fields the verdict must hold.
 export async function judge(prompt, schema, { env, model }) {
   const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema),
-    '--tools', 'Read', '--allowedTools', 'Read', '--setting-sources', 'project', '--strict-mcp-config'];
+    '--tools', 'Read', '--allowedTools', 'Read', ...judgeFlags];
   if (model) args.push('--model', model);
   const run = await runJudge(args, env);
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };

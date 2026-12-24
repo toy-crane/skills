@@ -15,6 +15,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -123,20 +124,7 @@ if (opts['skill-ref']) {
 }
 const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription.
-const baseEnv = { ...process.env };
-delete baseEnv.GH_TOKEN;
-delete baseEnv.GITHUB_TOKEN;
-if (opts.access === 'api') {
-  if (!baseEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
-    const m = readFileSync(join(repoRoot, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) baseEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!baseEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete baseEnv.ANTHROPIC_API_KEY;
-  delete baseEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const baseEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/merge', opts.suite));
 const variantDir = join(flowDir, opts.variant);
@@ -177,6 +165,7 @@ function report() {
   if (unstable.length) console.log(`not every rep: ${unstable.join(' ')}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(baseEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -250,7 +239,7 @@ function runClaude({ ws, work }, prompt, rawFile) {
   // their environment had none. Then /tmp is refused, and a pull request body written into .git/ is denied too.
   const scratch = join(ws, 'scratch');
   mkdirSync(scratch, { recursive: true });
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--add-dir', scratch, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',

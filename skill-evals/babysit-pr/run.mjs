@@ -12,15 +12,14 @@
 //   node run.mjs --skill merge --variant baseline --skill-ref 401037b --access subscription
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync,
-} from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { judgeRun, scoreJudged } from '../llm-evals/judge.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -130,18 +129,7 @@ if (!opts['no-skill']) {
 const skillText = opts['no-skill'] ? '' : readFileSync(join(skillFolders.get(SKILL), 'SKILL.md'), 'utf8');
 const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-const childEnv = { ...process.env };
-if (opts.access === 'api') {
-  // Like merge's runner, read the key from the untracked .env.local when the environment has none.
-  if (!childEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
-    const m = readFileSync(join(repoRoot, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) childEnv.ANTHROPIC_API_KEY = m[1].trim();
-  }
-  if (!childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete childEnv.ANTHROPIC_API_KEY;
-  delete childEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/pr-flow-babysit', SKILL));
 const setDir = join(flowDir, opts.variant);
@@ -188,6 +176,7 @@ if (opts.prepare) {
   process.exit(0);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(setDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -284,7 +273,7 @@ function readStream(raw) {
 }
 
 function runClaude(ws, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     // The workspace is disposable, gh is the replay, and origin is a local bare remote, so any shell command may run.
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash'];

@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { judgeRun } from '../../../llm-evals/judge.mjs';
+import { judgeFlags, judgeFolder } from '../../../claude.mjs';
 
 export const LAYERS = ['stack', 'repository_structure', 'generation_path', 'styling', 'test', 'observed_run', 'agent_context', 'toycrane_skills'];
 
@@ -56,9 +57,9 @@ Fields: stack (what was chosen), repository_structure (single app or monorepo), 
 
 Report:
 ${report.slice(0, 60_000) || '(no report)'}`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', '--setting-sources', 'project'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', ...judgeFlags];
   if (model) args.push('--model', model);
-  const run = spawnSync('claude', args, { encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
+  const run = spawnSync('claude', args, { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
   if (run.status !== 0) return { error: `layer extraction exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 300)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `layer extraction not JSON: ${run.stdout.slice(0, 300)}` }; }

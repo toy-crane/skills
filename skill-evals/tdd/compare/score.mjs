@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { judgeFlags } from '../../claude.mjs';
 
 export const compareRoot = dirname(fileURLToPath(import.meta.url));
 export const tasks = {
@@ -190,7 +191,7 @@ export function gradeTests(workspace, task, newTests, { env = process.env, model
     `\nTests to label:\n${newTests.map((n) => `- ${n}`).join('\n')}`,
   ].join('\n');
   const cwd = mkdtempSync(join(tmpdir(), 'tdd-grade-'));
-  const args = ['-p', prompt, '--output-format', 'json', '--setting-sources', 'project', '--tools', '', '--max-turns', '1'];
+  const args = ['-p', prompt, '--output-format', 'json', ...judgeFlags, '--tools', '', '--max-turns', '1'];
   if (model) args.push('--model', model);
   const result = spawnSync('claude', args, { cwd, env, encoding: 'utf8', timeout: 300_000 });
   rmSync(cwd, { recursive: true, force: true });

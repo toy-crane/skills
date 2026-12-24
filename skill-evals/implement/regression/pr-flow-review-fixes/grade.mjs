@@ -3,6 +3,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { judgeFlags, judgeFolder } from '../../../claude.mjs';
 
 // Runs a command without blocking the runner's event loop, so grading one case never
 // stalls or times out the agent runs still in flight beside it.
@@ -96,9 +97,9 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', '--setting-sources', 'project', '--strict-mcp-config'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
   if (model) args.push('--model', model);
-  const run = await runAsync('claude', args, { env, timeout: 600_000 });
+  const run = await runAsync('claude', args, { cwd: judgeFolder(), env, timeout: 600_000 });
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }

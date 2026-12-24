@@ -1,9 +1,8 @@
 // Expectation judge for llm-evals' evals.json: a separate model reads the run's
 // transcript and the files it changed, and rules on each expectation with evidence.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { judgeFlags, judgeFolder } from '../claude.mjs';
 
 // The count bounds the array: without it an answer that stops after the first verdict is valid.
 const schemaFor = (count) => ({
@@ -57,9 +56,9 @@ ${transcriptText(turns).slice(0, 150_000)}
 Return one verdict per expectation index.`;
   // Isolated: without these flags the machine's own instructions reach the judge, and so do its
   // connectors, whose tool definitions once added 770,000 tokens to a single retry.
-  const args = ['-p', prompt, '--safe-mode', '--strict-mcp-config', '--no-session-persistence', '--output-format', 'json', '--json-schema', JSON.stringify(schemaFor(expectations.length)), '--tools', ''];
+  const args = ['-p', prompt, ...judgeFlags, '--output-format', 'json', '--json-schema', JSON.stringify(schemaFor(expectations.length)), '--tools', ''];
   if (model) args.push('--model', model);
-  const run = spawnSync('claude', args, { cwd: mkdtempSync(join(tmpdir(), 'judge-')), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
+  const run = spawnSync('claude', args, { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
   let out;
   try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }

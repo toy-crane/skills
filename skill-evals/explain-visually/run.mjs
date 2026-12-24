@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { captureWidget, chrome } from './capture.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -130,20 +131,7 @@ const skillSha = createHash('sha256').update(skillText).update(`\0style:${styleT
 const repoSha = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--short', opts['repo-ref']], { encoding: 'utf8' }).stdout.trim();
 if (!repoSha) fail(`unknown --repo-ref ${opts['repo-ref']}`);
 
-const baseEnv = { ...process.env };
-for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN']) delete baseEnv[k];
-if (opts.access === 'api') {
-  const common = spawnSync('git', ['-C', repoRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
-  for (const file of [join(repoRoot, '.env.local'), common && join(dirname(common), '.env.local')].filter(Boolean)) {
-    if (baseEnv.ANTHROPIC_API_KEY || !existsSync(file)) continue;
-    const m = readFileSync(file, 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) baseEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!baseEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete baseEnv.ANTHROPIC_API_KEY;
-  delete baseEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const baseEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/explain-visually', opts.suite, opts.model));
 const variantDir = join(flowDir, opts.variant);
@@ -186,6 +174,7 @@ function report() {
   console.log(`errors ${readRows(errorsFile).length}, API-equivalent cost $${cost.toFixed(2)}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(baseEnv);
 // Every trial is captured in Chrome; stop before paying for any trial when it cannot run.
 if (!existsSync(chrome)) { console.error(`Chrome not found at ${chrome}; set EV_CHROME to a Chrome or Chromium executable.`); process.exit(3); }
 
@@ -275,9 +264,9 @@ function readStream(raw) {
 }
 
 function runClaude({ ws, work }, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
-    '--mcp-config', join(ws, 'mcp.json'), '--strict-mcp-config',
+    '--mcp-config', join(ws, 'mcp.json'),
     '--settings', JSON.stringify({ ...(styleName ? { outputStyle: styleName } : {}), sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false, filesystem: { allowWrite: [work] }, network: { allowedDomains: [], strictAllowlist: true } } }),
     // Only local tools: a headless session otherwise offers Artifact, WebSearch, and other tools that reach outside.
     '--tools', 'Read,Edit,Write,Glob,Grep,Skill,Bash,ToolSearch',

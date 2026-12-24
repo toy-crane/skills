@@ -10,6 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { collectFolders, judgeAssignment, readStream, scoreDivision } from './grade.mjs';
+import { agentFlags, modelEnv, requireKey } from '../../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
@@ -90,18 +91,7 @@ if (opts['skill-ref']) {
 }
 const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-// Model access: the key goes to the child for api, and is cleared for a subscription.
-const childEnv = { ...process.env };
-if (opts.access === 'api') {
-  if (!childEnv.ANTHROPIC_API_KEY && existsSync(join(repoRoot, '.env.local'))) {
-    const m = readFileSync(join(repoRoot, '.env.local'), 'utf8').match(/^\s*ANTHROPIC_API_KEY\s*=\s*['"]?([^'"\n]+)/m);
-    if (m) childEnv.ANTHROPIC_API_KEY = m[1];
-  }
-  if (!childEnv.ANTHROPIC_API_KEY) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-} else {
-  delete childEnv.ANTHROPIC_API_KEY;
-  delete childEnv.ANTHROPIC_AUTH_TOKEN;
-}
+const childEnv = modelEnv(opts.access);
 
 const approval = '좋아, 제안한 대로 승인할게. 남은 질문이 있었다면 네 추천안대로 정하고, 이제 spec을 써줘.';
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/shape-idea-division'));
@@ -136,6 +126,7 @@ if (priced.length) {
   console.log(`estimate from ${priced.length} finished runs: ~$${(mean * todo.length).toFixed(2)} ${opts.access === 'api' ? 'billed' : 'API equivalent, drawn from the subscription'}`);
 }
 if (opts['dry-run'] || todo.length === 0) process.exit(0);
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
@@ -177,7 +168,7 @@ function prepareWorkspace(id) {
 }
 
 function runClaude(workspace, prompt, sessionId, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(git:*)', 'Bash(find:*)', 'Bash(grep:*)'];

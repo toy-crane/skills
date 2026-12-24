@@ -4,12 +4,13 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modelEnv, requireKey } from '../../claude.mjs';
 import { judgeAssignment, scoreDivision } from './grade.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { held_out: heldOut, train } = JSON.parse(readFileSync(join(here, 'cases.json'), 'utf8'));
-const env = { ...process.env };
-if (process.argv.includes('--subscription')) { delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_AUTH_TOKEN; }
+const env = modelEnv(process.argv.includes('--subscription') ? 'subscription' : 'api');
+await requireKey(env);
 const model = 'claude-sonnet-5-5';
 
 const spec = (title, outcomes, extra = '') => `# ${title}\n\n${extra}## 사용자에게 보이는 결과\n\n${outcomes.map((o) => `- ${o}`).join('\n')}\n\n## Setup before implementation\n\nNone.\n`;

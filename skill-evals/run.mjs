@@ -16,7 +16,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './audit-evals/history.mjs';
-import { keyOnlyEnv, keyProblem, subscriptionLimit } from './api-access.mjs';
+import { subscriptionLimit } from './api-access.mjs';
+import { agentFlags, modelEnv, requireKey } from './claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
@@ -71,18 +72,7 @@ const grade = existsSync(join(suiteDir, 'grade.mjs')) ? (await import(join(suite
 const skillDir = realpathSync(join(repoRoot, '.claude/skills', opts.skill));
 const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(readFileSync(join(skillDir, 'SKILL.md'))).digest('hex').slice(0, 12);
 
-let env = { ...process.env };
-for (const name of ['GH_TOKEN', 'GITHUB_TOKEN']) delete env[name];
-if (opts.access === 'api') {
-  if (!env.ANTHROPIC_API_KEY) fail('API access needs ANTHROPIC_API_KEY in the environment');
-  const problem = await keyProblem(env);
-  if (problem) fail(problem);
-  env = keyOnlyEnv(env);
-} else {
-  // A cloud session's variables name its own settings folder and login, which answer no child run;
-  // without them the CLI uses the login of the machine it runs on.
-  env = Object.fromEntries(Object.entries(env).filter(([name]) => !/^(CLAUDE|ANTHROPIC)/.test(name)));
-}
+const env = modelEnv(opts.access);
 
 const outDir = resolve(opts.out ?? join(repoRoot, '.claude/hillclimb', opts.skill, opts.suite), opts.variant);
 const resultsFile = join(outDir, 'results.jsonl');
@@ -99,8 +89,10 @@ const priorVariants = spawnSync('find', [dirname(outDir), '-name', 'results.json
 let spent = priorVariants.flatMap(readRows).reduce((sum, row) => sum + (row.cost_usd ?? 0), 0);
 console.log(`${opts.skill}/${opts.suite} ${opts.variant}: skill ${skillSha}, ${opts.model} on ${opts.access}; ${done.size} done, ${todo.length} to run; $${spent.toFixed(2)} of $${maxUsd} drawn`);
 
+if (todo.length) await requireKey(env);
+
 function runClaude(work, scratch, c) {
-  const args = ['-p', c.prompt, '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', c.prompt, ...agentFlags,
     '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model, '--allowedTools',
     'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run'].map((name) => `Bash(${name}:*)`)];
   return new Promise((settle) => {
