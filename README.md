@@ -522,10 +522,13 @@ available for an affected product surface.
   session. Does not run for lookup, routine implementation details, or
   execution of settled decisions.
 - **[resolve-follow-ups](./skills/workflow/resolve-follow-ups/SKILL.md)**: Work
-  through the evidence-backed `docs/follow-ups/` items, all of them or the ones
-  named: reproduce each symptom under its recorded conditions before editing,
-  remove the cause rather than document the workaround, and publish each
-  verified fix as its own worktree-isolated pull request without merging.
+  through the evidence-backed `docs/follow-ups/` items, by hand or on a
+  schedule, without spending a person's attention: reproduce each symptom under
+  its recorded conditions before editing, remove the cause rather than document
+  the workaround, and publish each verified fix as its own worktree-isolated
+  pull request. It merges only where the repository's instructions let an agent
+  merge, asks only what a person alone can answer, and leaves what it learned
+  in the item so the next run does not repeat it.
 - **[explain-visually](./skills/workflow/explain-visually/SKILL.md)**: Render explanations
   with the best available tool. Use one sentence instead when one sentence fully
   answers the question.
