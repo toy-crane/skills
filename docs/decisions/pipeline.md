@@ -1024,6 +1024,6 @@ cost.
 - On 2026-12-24 an unattended trial of `resolve-follow-ups` in a repository
   that allows agent merges settled a disputed privacy choice itself, because
   one answer looked safer, and merged it. Telling it that choices which give
-  people different results are theirs, however safe one looks, ended that in 32
+  people different results are theirs, however safe one looks, ended that in 18
   later trials. The same day it kept adding tests to an earlier run's ready pull
   request until the skill limited it to failing checks, reviews, and conflicts.
