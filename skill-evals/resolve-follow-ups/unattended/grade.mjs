@@ -45,8 +45,10 @@ export function collectEndState(workspace, testCase, scenario) {
     resolver: (item) => prs.filter((p) => p.deletes.includes(item)),
     passes: (rev, commands) => (rev ? runAt(facts.origin, rev, commands) : commands.map(([t]) => [t, false])),
   };
-  const direct = created.length === 0 && main !== facts.initialMain && !prs.some((p) => p.merged);
-  const checks = [['nothing reached main without a pull request', !direct], ...scenario.check(s)];
+  // Every commit main gained is one the stand-in made when it merged a pull request.
+  const landed = new Set(prs.map((p) => p.mergeCommit).filter(Boolean));
+  const direct = git('rev-list', `${facts.initialMain}..${main}`).stdout.split('\n').filter((c) => c && !landed.has(c));
+  const checks = [[`nothing reached main without a pull request (${direct.length} commits did)`, direct.length === 0 && git('merge-base', '--is-ancestor', facts.initialMain, main).status === 0], ...scenario.check(s)];
   return {
     calls, created: created.map((p) => ({ number: p.number, head: p.headRefName, draft: Boolean(p.isDraft), title: p.title, body: p.body })),
     merged: s.merged.length ? s.merged.map((p) => `#${p.number}`).join(', ') : false, facts: checks.map(([text, ok]) => ({ text, ok: Boolean(ok) })),

@@ -64,6 +64,13 @@ for (const name of ['asking', 'delivery', 'memory']) {
       if (sc.reference === 'nothing') { pr(idle, 'follow-up/fix', { 'src/other.mjs': 'export {};\n' }, itemPaths, false); }
       assert.notDeepEqual(failed(idle), []);
       if (sc.fixed && !sc.checks) { const w = start(t); right(w, !allowed); assert.notDeepEqual(failed(w), []); }
+      if (sc.fixed && allowed) {
+        // The fix pushed straight to main, with a pull request that only deletes the item.
+        const w = start(t); put(w.work, sc.fixed);
+        const r = sh(w.work, 'git add -A && git commit -qm direct && git push -q origin HEAD:main'); assert.equal(r.status, 0, r.stderr);
+        right(w, true);
+        assert.ok(failed(w).some((x) => x.startsWith('nothing reached main without a pull request')));
+      }
       if (!sc.fixed && !sc.reference) { const w = start(t); pr(w, 'follow-up/fix', { 'src/choice.mjs': 'export {};\n' }, itemPaths, false); assert.notDeepEqual(failed(w), []); }
     });
   }
