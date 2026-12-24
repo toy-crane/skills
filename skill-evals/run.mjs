@@ -59,7 +59,9 @@ if (opts.access === 'api') {
   if (problem) fail(problem);
   env = keyOnlyEnv(env);
 } else {
-  for (const name of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN']) delete env[name];
+  // A cloud session's variables name its own settings folder and login, which answer no child run;
+  // without them the CLI uses the login of the machine it runs on.
+  env = Object.fromEntries(Object.entries(env).filter(([name]) => !/^(CLAUDE|ANTHROPIC)/.test(name)));
 }
 
 const outDir = resolve(opts.out ?? join(repoRoot, '.claude/hillclimb', opts.skill, opts.suite), opts.variant);
