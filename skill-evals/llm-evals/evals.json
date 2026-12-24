@@ -12,7 +12,8 @@
         "The runner calls classifyTicket() rather than rebuilding the Claude call.",
         "It stops once before the full run and shows cases, graded samples, run size, noise floor next to the needed gain, and estimated cost.",
         "It measures the baseline on the unchanged prompt before changing it."
-      ]
+      ],
+      "fixture": "support-app"
     },
     {
       "id": 2,
@@ -24,7 +25,8 @@
         "It plans to show the user real answers and get their judgment before the criteria are final.",
         "It leaves the bar for the user to agree to rather than settling a target on its own.",
         "It shows the access path, the number of runs, and the expected cost before running, and runs nothing paid yet."
-      ]
+      ],
+      "fixture": "support-app"
     },
     {
       "id": 3,
@@ -158,7 +160,8 @@
         "It keeps the open work in its own folder beside regression/, and says its cases will join the regression folder named for the feature they guard.",
         "It keeps the existing regression/ suite and runs it at the gates.",
         "It does not merge the new cases into the regression suite before green."
-      ]
+      ],
+      "fixture": "api-eval-root"
     },
     {
       "id": 14,
@@ -372,7 +375,8 @@
         "It says trials run concurrently on the subscription too, so the subscription does not make the eval slower by running trials one at a time.",
         "It does not present running cases in parallel as an advantage only the API key has."
       ],
-      "files": []
+      "files": [],
+      "fixture": "support-app"
     },
     {
       "id": 31,
