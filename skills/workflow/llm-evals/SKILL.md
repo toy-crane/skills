@@ -150,7 +150,9 @@ users, such as a skill's own folder.
 
 Name a regression folder for the feature, prompt, or skill it guards, not for
 the spec or task that created it, because those end and the feature stays. A
-second piece of work on the same feature adds to its folder. Add a feature to
+second piece of work on the same feature adds to its folder. It holds only cases
+that passed: until then, inputs, answers, and the grader being built live in the
+work's own folder. Add a feature to
 the existing runner rather than copying the runner; [runner](references/runner.md)
 says what it must do and record. Record the root in
 `AGENTS.md`, and in `CLAUDE.md` too when that does not load `AGENTS.md`.
