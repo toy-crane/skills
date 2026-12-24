@@ -335,14 +335,14 @@ new session or a closing-message handoff is not required for correctness.
   weakened to reach green. Includes rules for stable seams and behavioral tests.
   Adapted from
   [mattpocock/skills](https://github.com/mattpocock/skills) (MIT).
-- **[llm-evals](./skills/workflow/llm-evals/SKILL.md)**: Prove behavior whose
-  LLM output varies run to run, such as a prompt, a classifier, an agent, or a
-  skill's instructions, with an eval instead of a mocked test. Ask whether to
-  reach the model through an API key or a Claude Code or Codex subscription,
-  build an approved case set, runner, and grader, and stop once for approval
-  with the noise floor and cost. Measure the baseline as the red, then climb
-  one change per round until the held-out score reaches the spec's target.
-  Cases and grader are never weakened to pass. The eval discipline follows
+- **[llm-evals](./skills/workflow/llm-evals/SKILL.md)**: Judge an app feature
+  that calls a model, a skill, or a prompt whose output varies run to run. For a
+  first version, run about ten realistic inputs, let the user read the real
+  answers, and turn what they call bad into the criteria. To improve a behavior
+  that already runs, measure it, then change one thing per round until unseen
+  cases reach the target. Keep the cases that passed to rerun when a prompt or
+  model changes. The access path and expected cost come before any run, and
+  cases and criteria are never lowered to pass. The eval discipline follows
   claude-api's `build-eval` and `hillclimb` guides
   ([anthropics/skills](https://github.com/anthropics/skills), Apache-2.0).
 - **[audit-evals](./skills/workflow/audit-evals/SKILL.md)**: Read a regression

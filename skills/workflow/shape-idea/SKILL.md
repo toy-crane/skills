@@ -131,10 +131,13 @@ check. Record behavior and
 decisions without predicting files, functions, code structure, technical
 layers, or implementation steps. Carry only applicable app-level constraints
 from `PRODUCT.md`; keep the file as their canonical product context rather than
-duplicating its full contents. Write an acceptance criterion about the quality
-of LLM output that varies run to run, including a skill's or agent's behavior,
-as a metric, a target on held-out cases, and where the cases come from, so
-implementation proves it with an eval and cannot lower the bar.
+duplicating its full contents. When the work adds or changes a model call, a
+prompt, or a skill's or agent's instructions, give the quality of that output an
+acceptance criterion, so implementation proves it with an eval and cannot lower
+the bar. For a first version, write what a good answer does, what must never
+happen, and where realistic inputs come from; the user settles the rest on real
+answers during implementation. For behavior that already runs and must improve,
+write a metric, a target on held-out cases, and where the cases come from.
 
 When this work depends on another spec folder finishing first, add a
 `Blocked by: docs/specs/<other>/` line beside the linked sources, one per

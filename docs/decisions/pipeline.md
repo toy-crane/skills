@@ -140,13 +140,20 @@
   evidence beside the criterion's own checks ([testing](testing.md)). A climb
   runs it at its gates, so this covers the changes that reach the behavior
   without one.
+- An outcome that adds or changes a model call, a prompt, or a skill's or
+  agent's instructions goes to `llm-evals` even when no criterion names the
+  quality of its output ([testing](testing.md)).
 - Approval of an eval is split in two. The spec states what good means for an
-  LLM-output criterion: the metric, the target on held-out cases, and where
-  the cases come from, so implementation cannot lower the bar. Before building
+  LLM-output criterion, so implementation cannot lower the bar: for behavior
+  that already runs and must improve, the metric, the target on held-out cases,
+  and where the cases come from; for a first version, what a good answer does,
+  what must never happen, and where realistic inputs come from, with the rest
+  of the bar agreed with the user on real answers. Before building
   the eval, `llm-evals` asks once how to reach the model: an API key,
   recommended when one exists, or a Claude Code or Codex subscription through
-  its CLI. Without a key it offers the subscription instead of stopping, and
-  stops only when neither exists. It then builds the concrete case set and
+  its CLI, showing the size and expected cost of the first runs with the
+  question. Without a key it offers the subscription instead of stopping, and
+  stops only when neither exists. A climb then builds the concrete case set and
   grader, and pauses once before the full
   run to show the cases, graded samples, run size, noise floor beside the
   target gain, and estimated cost, or estimated usage-limit consumption on a

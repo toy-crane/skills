@@ -34,7 +34,44 @@
   `llm-evals`, not by a test against a mocked model call. A mocked call proves
   only the code around the model, so `tdd` hands such a criterion back with
   that reason and still tests the surrounding code.
-- An eval follows the same discipline as a test. Its red is the baseline
+- An eval answers one of three questions, and the question sets its weight. "Is
+  it good enough to ship" is asked of a first version, and of a behavior nothing
+  has evaluated yet: about ten realistic inputs are run, the user reads the real
+  answers and says which are bad and why, those reasons become the criteria, and
+  the final version runs twice. "Did it get better" is a climb, and needs a
+  measured reason: a failure seen in real use, a handed target the current
+  behavior misses, or a comparison that turns on a number. "Does it still work"
+  is a regression run.
+- A first version is not held to a target nobody could set before seeing an
+  answer. The agent proposes the criteria and the user sets them, so
+  implementation still does not set its own bar. A first version that already
+  passes is ready to ship; it is not sent to look for harder cases.
+- Work that adds or changes a model call, a prompt, or a skill's or agent's
+  instructions owes an eval even when no acceptance criterion names the quality
+  of its output.
+- What a later session must find and rerun, and what costs money or trust when
+  it is wrong, is fixed: where evals live and how they are named, the shape of
+  the run command and the recorded rows, the cost approval, the isolation, and
+  not lowering cases or criteria. The number of cases, the grader mix, and how
+  careful to be are the agent's judgment. The runner carries the fixed part in
+  code wherever it can.
+- A first version gets two fixes, then goes back to the user with what still
+  fails. Once the set passes, a few inputs nobody fixed against run once and are
+  reported, not fixed in another round. Left open, one tried run fixed the
+  prompt four times and wrote three new sets of cases on its own.
+- Before the first run that draws money or plan usage, the user sees the access
+  path, the size, and the expected cost, and says yes. A run that reaches a
+  limit stops; it never moves from a subscription to a billed key on its own.
+  The path that actually served the runs is recorded with their usage. Judge
+  calls count in both the estimate and the total: a tried run that left them out
+  reported about $0.02 for work that drew over $1.
+- The subscription is the recommended path for repeated rounds when it reaches
+  the same model, and the API for the last check before release and for any
+  claim about speed or cost. Scores are compared only within one path.
+- A run sees nothing of the machine it runs on. A model call through the Claude
+  CLI uses `--safe-mode`; a skill's run uses `--setting-sources project` in a
+  disposable workspace, because `--safe-mode` switches the skill off too.
+- A climb follows the same discipline as a test. Its red is the baseline
   score measured before the behavior changes. Its green is a held-out score at
   or above the spec's target and above the baseline outside the noise floor.
   Changes are proposed from train cases only, and the score comes from cases
@@ -74,7 +111,7 @@
   subscription. Limits are not the eval's concern: the eval does not wait,
   back off, or plan around them. A limit only ends trials early, and the rule
   above keeps those trials out of the score.
-- The approval asks for the repetition count as its own choice. It is never
+- A climb's approval asks for the repetition count as its own choice. It is never
   below 2, because graduation keeps only cases that passed on every
   repetition and one pass cannot tell a stable case from a lucky one. The
   recommendation is 2; 3 only when the set stays under 10 cases or the
@@ -118,11 +155,13 @@
 - The project chooses where its eval root lives; the layout under that root is
   fixed. The root holds the runner that calls the product's entry point, one
   folder per capability eval, and `regression/`, which holds `log.md`, the
-  cell history, and one folder per graduated criterion carrying that criterion's cases and grader. A
-  capability eval's folder is named for the spec folder whose criterion it
-  proves, and for the criterion too when that spec has more than one, so two
-  criteria handed over separately never share a folder; it holds its cases, its
-  grader, the climb state, and one results folder per variant. Graduation moves
+  cell history, and one folder per feature, prompt, or skill the suite guards,
+  carrying its cases and grader. That folder is named for what it guards, not
+  for the spec that created it: a finished spec's folder is deleted while the
+  feature stays, and later work on the same feature adds to the same folder.
+  Folders already named for a spec keep their name until work next touches
+  them. Open work keeps its own folder beside `regression/`, holding its cases,
+  its grader, its state, and one results folder per variant. Graduation moves
   the cases, the grader, and whatever that grader reads — frozen baseline
   outputs, fixtures, expected answers — into the matching folder under
   `regression/`, deletes the rest of that folder, and appends one scored line
@@ -216,6 +255,18 @@ because a proposer that tunes on the cases it scores seals its own fit into
 the number. The eval discipline follows claude-api's `build-eval` and
 `hillclimb` guides (anthropics/skills, Apache-2.0).
 
+The three questions replace one procedure for every eval. That procedure
+started from a metric and a target, so it fitted raising the score of a feature
+that already ran and did not fit building one: nobody can name a target before
+seeing an answer, a criterion without one was sent back to shaping, and a good
+first version was told its cases were too easy. It also asked the same of a
+chat title as of counseling answers. What is fixed and what is left to judgment
+follows what went wrong on each side. Where sessions chose the structure
+themselves, one app grew 21 eval tools, another keeps evals in two folders
+behind 15 commands, and 16 runners here carry copies of the same code, so a fix
+made in one had reached 2 of 16. Where the procedure was fixed, small features
+were asked for all of it.
+
 Scoring the held-out split every round selects on it. After twenty rounds the
 final number is the best of twenty draws against the cases that decide green,
 and at 25 cases by 2 reps a round's movement sits inside a ±14-point noise
@@ -266,6 +317,12 @@ runner for something a rerun already fixes.
   enough that the separation buys nothing.
 - Runs stopped by a limit leave so many trials unfilled that rerunning them by
   hand costs more than waiting inside the runner would.
+- Sessions pick the light first-version eval for a behavior whose failure is
+  harmful, or keep climbing features that were ready to ship; the choice of
+  question then needs a firmer rule.
+- The skill-only guidance of `llm-evals` outgrows what it shares with app
+  features and prompts, or agents evaluating a skill keep leaving the shared
+  text; evaluating skills then earns its own skill.
 
 ## Evidence worth preserving
 
@@ -333,7 +390,26 @@ runner for something a rerun already fixes.
   trial reached the judge and was graded a fail. This was read from the
   schema, not observed on a real limit.
 
+- On 2026-12-24, Claude Code 2.1.353's requests were captured by a local
+  stand-in server, with no model called and marker text planted in a personal
+  and a project `CLAUDE.md`. `claude -p --system-prompt <prompt> --tools ""`,
+  the command `llm-evals` gave until then, sent both markers, and the personal
+  one even from an empty folder. Adding `--safe-mode` sent neither, and left a
+  one-line agent introduction and an environment block with the folder and date.
+  `--setting-sources project` sent the workspace's skill and `CLAUDE.md` and
+  none of the personal skills or instructions, while `--safe-mode` dropped the
+  workspace's skill as well.
+
 ## Still-rejected alternatives
+
+- Separate skills for evaluating skills and for evaluating app features, as
+  Anthropic ships `skill-creator` beside `claude-api`'s eval guides — those
+  follow the job, writing a skill or building an app, and here `implement`
+  already owns the building. Criteria, comparison, and regression are the same
+  for both, and what differs fits one reference file each.
+- Gathering every project's evals in one repository — a prompt and its cases
+  would no longer change in one pull request, and users' conversations would
+  leave the private repository they belong to.
 
 - Keep the one-test-at-a-time cycle and only relax enforcement, as Matt
   Pocock's `tdd` does — it keeps the alternation the evidence does not support

@@ -275,7 +275,7 @@ function readStream(raw) {
 }
 
 function runClaude(workspace, prompt, rawFile) {
-  const args = ['-p', prompt, '--setting-sources', 'project', '--output-format', 'stream-json', '--verbose',
+  const args = ['-p', prompt, '--setting-sources', 'project', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(ls:*)', 'Bash(cat:*)', 'Bash(git:*)', 'Bash(find:*)', 'Bash(grep:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(rm:*)'];

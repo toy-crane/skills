@@ -96,7 +96,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', '--setting-sources', 'project'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', '--setting-sources', 'project', '--strict-mcp-config'];
   if (model) args.push('--model', model);
   const run = await runAsync('claude', args, { env, timeout: 600_000 });
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };

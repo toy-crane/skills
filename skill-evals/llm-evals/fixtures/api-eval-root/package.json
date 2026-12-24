@@ -1,0 +1,6 @@
+{
+  "name": "support",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*"]
+}
