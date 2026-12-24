@@ -5,14 +5,17 @@
 //   cases.jsonl    one case per line: id, prompt
 //   fixtures.mjs   build(root, id) makes the situation under <root> and returns the folder to work in
 //   grade.mjs      optional; grade(case, run) returns { <check>: 0 or 1 }. Without it the run only collects.
+//                  run.before maps each file the start left uncommitted to its content.
+// A suite under regression/ takes its cases and repetitions from the cell history and adds what it scores.
 // Each trial installs only the skill under test and runs in its own temporary folder.
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './audit-evals/history.mjs';
 import { keyOnlyEnv, keyProblem, subscriptionLimit } from './api-access.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -26,7 +29,7 @@ const { values: opts } = parseArgs({
     'max-usd': { type: 'string' },
     'no-skill': { type: 'boolean', default: false },
     cases: { type: 'string' },
-    reps: { type: 'string', default: '1' },
+    reps: { type: 'string' },
     workers: { type: 'string', default: '5' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
     'timeout-s': { type: 'string', default: '600' },
@@ -44,7 +47,21 @@ const suiteDir = [join(root, opts.suite), join(root, 'regression', opts.suite)].
 if (!suiteDir) fail(`no suite ${opts.suite} for ${opts.skill}`);
 const readRows = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : []);
 const wanted = opts.cases?.split(',');
-const cases = readRows(join(suiteDir, 'cases.jsonl')).filter((c) => !wanted || wanted.includes(c.id));
+let cases = readRows(join(suiteDir, 'cases.jsonl')).filter((c) => !wanted || wanted.includes(c.id));
+// Only runs of the current skill text reach the cell history, so a --no-skill baseline runs every case and records nothing.
+const historyFile = join(root, 'regression/cell-history.json');
+const history = suiteDir === join(root, 'regression', opts.suite) && !opts['no-skill'] ? loadHistory(historyFile) : null;
+const tiers = history && planTiers(history, opts.suite, opts.model);
+if (history) {
+  const own = history.suites[opts.suite].reps;
+  if (opts.reps !== undefined && Number(opts.reps) !== own) fail(`${opts.suite} runs at ${own} reps, as its cell history records; drop --reps`);
+  cases = cases.filter((c) => tiers.runsCase(c.id));
+}
+const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 1);
+// The inputs and grader a row was scored with, so a changed suite never reuses old rows.
+const suiteHash = createHash('sha256');
+for (const file of readdirSync(suiteDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(suiteDir.length)).update(readFileSync(file));
+const suiteSha = suiteHash.digest('hex').slice(0, 12);
 const { build } = await import(join(suiteDir, 'fixtures.mjs'));
 const grade = existsSync(join(suiteDir, 'grade.mjs')) ? (await import(join(suiteDir, 'grade.mjs'))).grade : null;
 
@@ -68,11 +85,11 @@ const outDir = resolve(opts.out ?? join(repoRoot, '.claude/hillclimb', opts.skil
 const resultsFile = join(outDir, 'results.jsonl');
 const errorsFile = join(outDir, 'errors.jsonl');
 mkdirSync(join(outDir, 'traces'), { recursive: true });
-const sameRun = (row) => row.skill_sha === skillSha && row.model.startsWith(opts.model) && row.access === opts.access;
-if (readRows(resultsFile).some((row) => !sameRun(row))) fail(`${opts.variant} holds rows from another skill text, model, or access; use a new --variant`);
+const sameRun = (row) => row.skill_sha === skillSha && row.suite_sha === suiteSha && row.model.startsWith(opts.model) && row.access === opts.access;
+if (readRows(resultsFile).some((row) => !sameRun(row))) fail(`${opts.variant} holds rows from another skill text, suite content, model, or access; use a new --variant`);
 const done = new Set(readRows(resultsFile).map((row) => `${row.prompt_id}#${row.rep}`));
 const todo = [];
-for (let rep = 0; rep < Number(opts.reps); rep += 1) for (const c of cases) if (!done.has(`${c.id}#${rep}`)) todo.push({ c, rep });
+for (let rep = 0; rep < reps; rep += 1) for (const c of cases) if (!done.has(`${c.id}#${rep}`)) todo.push({ c, rep });
 
 // Everything this work already drew counts toward the approved spend, whatever the variant or outcome.
 const priorVariants = spawnSync('find', [dirname(outDir), '-name', 'results.jsonl', '-o', '-name', 'errors.jsonl'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
@@ -105,6 +122,8 @@ async function trial({ c, rep }) {
   const work = build(base, c.id);
   if (!opts['no-skill']) cpSync(skillDir, join(work, '.claude/skills', opts.skill), { recursive: true, filter: (src) => !/^\/agents(\/|$)/.test(src.slice(skillDir.length)) });
   const startHead = spawnSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim() || null;
+  const dirty = spawnSync('git', ['-C', work, 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'], { encoding: 'utf8' }).stdout.split('\0').filter(Boolean).map((line) => line.slice(3));
+  const before = Object.fromEntries(dirty.filter((path) => existsSync(join(work, path))).map((path) => [path, readFileSync(join(work, path), 'utf8')]));
   const started = Date.now();
   const { raw, stderr, timedOut } = await runClaude(work, scratch, c);
   const events = raw.split('\n').flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
@@ -120,19 +139,23 @@ async function trial({ c, rep }) {
     : !init?.model?.startsWith(opts.model) ? `served-model-mismatch: ${init?.model}`
     : opts.access === 'api' && metered ? `access-mismatch: metered against ${metered}`
     : null;
-  const shared = { prompt_id: c.id, rep, skill_sha: skillSha, model: init?.model ?? opts.model, access: opts.access, metered, cost_usd: cost, workspace: work, start_head: startHead };
+  const shared = { prompt_id: c.id, rep, skill_sha: skillSha, suite_sha: suiteSha, model: init?.model ?? opts.model, access: opts.access, metered, cost_usd: cost, workspace: work, start_head: startHead };
   if (problem) {
     appendFileSync(errorsFile, `${JSON.stringify({ ...shared, problem })}\n`);
     console.log(`${id}: ${problem}`);
     return;
   }
   const calls = events.filter((e) => e.type === 'assistant').flatMap((e) => e.message.content).filter((block) => block.type === 'tool_use');
-  const run = { work, startHead, answer: result.result, calls, denied: (result.permission_denials ?? []).map((d) => d.tool_input?.command ?? d.tool_name) };
+  const run = { work, startHead, before, answer: result.result, calls, denied: (result.permission_denials ?? []).map((d) => d.tool_input?.command ?? d.tool_name) };
   const row = {
     ...shared, prompt: c.prompt, grade: grade ? await grade(c, run) : null, status: 'ok', answer: run.answer, denied: run.denied,
     skill_loaded: calls.some((call) => call.name === 'Skill'), usage: result.usage, latency_s: (Date.now() - started) / 1000,
   };
   appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
+  if (history) {
+    recordRow(history, opts.suite, row, tiers);
+    saveHistory(historyFile, history);
+  }
   console.log(`${id}: ${row.grade ? JSON.stringify(row.grade) : 'collected'} ${row.latency_s.toFixed(0)}s $${cost.toFixed(2)}`);
 }
 
@@ -141,4 +164,10 @@ await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.lengt
   while (next < todo.length && spent < maxUsd) await trial(todo[next++]);
 }));
 if (next < todo.length) console.log(`stopped at the approved spend with ${todo.length - next} not run`);
+if (history) {
+  const scored = new Set(readRows(resultsFile).map((row) => `${row.prompt_id}#${row.rep}`));
+  const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });
+  if (complete) saveHistory(historyFile, history);
+  console.log(complete ? 'cell history: run complete' : 'cell history: run incomplete; rerun the same variant to finish it');
+}
 console.log(`drawn so far: $${spent.toFixed(2)} (API equivalent); ${resultsFile}`);
