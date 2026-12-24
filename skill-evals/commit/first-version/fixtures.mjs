@@ -126,10 +126,22 @@ const situations = {
     git(work, 'push', '-q', '-u', 'origin', 'work-in-progress');
     write(work, { 'test/cart.test.js': cartTest });
   },
+  'path-history': (work) => write(work, { 'src/cart.js': counted, 'test/cart.test.js': cartTest }),
+  'plain-history': (work) => write(work, { 'src/cart.js': counted, 'test/cart.test.js': cartTest }),
+  'no-shared-format': (work) => write(work, { 'src/cart.js': counted, 'test/cart.test.js': cartTest }),
+  'pem-key': (work) => write(work, { 'src/api/products.js': paged, 'certs/prod.pem': '-----BEGIN PRIVATE KEY-----\nexample-not-a-real-key\n-----END PRIVATE KEY-----\n' }),
+  'amend-local': (work) => {
+    write(work, { 'src/cart.js': counted });
+    git(work, 'commit', '-qam', 'fix: multiply cart prices by count');
+    write(work, { 'test/cart.test.js': cartTest });
+  },
 };
 const histories = {
   'korean-history': ['chore: 쇼핑몰 뼈대 추가', 'feat: 장바구니 합계 추가', 'feat: 상품 목록 추가', 'fix: 새로고침 뒤에도 장바구니 유지'],
   'bracket-history': ['[init] Shop skeleton', '[cart] Add total', '[products] Add list', '[cart] Keep items after reload'],
+  'path-history': ['shop: add skeleton', 'cart: add total', 'products: add list', 'cart: keep items after reload'],
+  'plain-history': ['Create the shop skeleton', 'Add the cart total', 'Add the product list', 'Keep the cart after a reload'],
+  'no-shared-format': ['init', 'cart total!!', 'Added product list (WIP)', 'reload bug'],
 };
 
 export function build(root, id) {
