@@ -59,6 +59,11 @@
   that would bring it. A skill uses the mod's tool when the session offers it
   and otherwise reaches the same outcome on its own path, telling the user
   what that path gives up. `add-env-key` applies this to `secret-env`.
+- `llm-evals` states its purpose, when an eval is finished, and the few rules
+  that always hold in `SKILL.md`, and leaves the rest to judgment. The climb,
+  the regression suite, the runner contract, and what differs between an app
+  feature, a skill, and a bare prompt each sit in a reference file read only
+  when that case applies.
 - `llm-evals` carries the eval discipline it needs in its own text, distilled
   from claude-api's `build-eval` and `hillclimb` guides, plus the red/green
   contract and `implement` hand-back those guides lack. `claude-api` stays an
