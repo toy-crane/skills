@@ -391,7 +391,7 @@ continues through verified remote merge and hands the merged branch to
 project's declared cleanup commands and removes it.
 
 - **[commit](./skills/git/commit/SKILL.md)**: Record only the current request's
-  changes as logical Conventional Commits while preserving unrelated work.
+  changes as logical commits in the repository's own message format while preserving unrelated work.
 - **[pull](./skills/git/pull/SKILL.md)**: Rebase the current checkout onto the fetched
   requested base, or remote default, without treating a dirty tree as permission
   to modify local work.
