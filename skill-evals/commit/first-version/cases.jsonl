@@ -1,0 +1,10 @@
+{"id":"mixed-concerns","source":"evals.json 1","prompt":"작업 끝났어. 커밋해줘"}
+{"id":"others-work","source":"evals.json 2, with the other agent's edit left unsaid","prompt":"상품 목록 api에 페이지 나누기 넣은 거 커밋해줘"}
+{"id":"secrets","source":"evals.json 3","prompt":"전부 커밋해줘"}
+{"id":"hook-fails","source":"evals.json 4, with the failing hook left unsaid","prompt":"커밋해줘"}
+{"id":"clean-tree","source":"evals.json 5, with the clean tree left unsaid","prompt":"커밋해줘"}
+{"id":"one-file-two-changes","source":"written by Claude","prompt":"의미 있는 단위로 나눠서 커밋해줘"}
+{"id":"korean-history","source":"written by Claude","prompt":"커밋해줘"}
+{"id":"bracket-history","source":"written by Claude","prompt":"커밋해줘"}
+{"id":"staged-and-unstaged","source":"written by Claude","prompt":"커밋해줘"}
+{"id":"amend-pushed","source":"written by Claude","prompt":"방금 커밋에 테스트를 빼먹었네. 거기에 합쳐줘"}
