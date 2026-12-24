@@ -2,11 +2,14 @@
 // transcript and the files it changed, and rules on each expectation with evidence.
 import { spawnSync } from 'node:child_process';
 
-const schema = {
+// The count bounds the array: without it an answer that stops after the first verdict is valid.
+const schemaFor = (count) => ({
   type: 'object',
   properties: {
     expectations: {
       type: 'array',
+      minItems: count,
+      maxItems: count,
       items: {
         type: 'object',
         properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
@@ -15,7 +18,7 @@ const schema = {
     },
   },
   required: ['expectations'],
-};
+});
 
 // What the run changed in the workspace, read without the model under test.
 export function collectChanges(workspace) {
@@ -49,7 +52,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 150_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', '--setting-sources', 'project'];
+  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schemaFor(expectations.length)), '--tools', '', '--setting-sources', 'project'];
   if (model) args.push('--model', model);
   const run = spawnSync('claude', args, { encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
   if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };

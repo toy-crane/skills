@@ -16,9 +16,9 @@ many, so an answer that stops after the first one is valid.
 **What was tried**: `skill-evals/project-knowledge/grade.mjs` and
 `skill-evals/resolve-follow-ups/regression/skill-regression-resolve-follow-ups/grade.mjs`
 now set `minItems` and `maxItems` to the number of expectations. The same
-hand-written runs then got every verdict on 6 of 6 calls. The other graders are
-unchanged.
+hand-written runs then got every verdict on 6 of 6 calls. On 2026-12-24 the
+shared `skill-evals/llm-evals/judge.mjs` lost 1 of 16 trials the same way and got
+the same bounds. The other graders are unchanged.
 
 **Proposed next step**: Give the verdict array the same two bounds in every
-other judge under `skill-evals/` that passes `--json-schema`, starting with the
-shared `skill-evals/llm-evals/judge.mjs`.
+other judge under `skill-evals/` that passes `--json-schema`.
