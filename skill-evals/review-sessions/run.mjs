@@ -13,9 +13,9 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { keyOnlyEnv, keyProblem, subscriptionLimit } from '../api-access.mjs';
+import { keyOnlyEnv, subscriptionLimit } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
-import { agentFlags, findKey } from '../claude.mjs';
+import { agentFlags, findKey, requireKey } from '../claude.mjs';
 
 const SKILL = 'review-sessions';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -143,8 +143,7 @@ function report() {
   console.log(`errors ${errors.length}; cost of these rows $${rows.reduce((n, r) => n + costOf(r), 0).toFixed(2)}, of ungraded attempts $${errors.reduce((n, r) => n + (r.cost_usd ?? 0), 0).toFixed(2)}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
-const problem = await keyProblem(bareEnv);
-if (problem) { console.error(`${problem}; nothing was run.`); process.exit(3); }
+await requireKey(bareEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) writeFileSync(summaryFile, `${JSON.stringify({ description: `${SKILL} from ${skillSource}`, target: 'skill', skill_source: skillSource, skill_sha: skillSha, access: 'api' }, null, 2)}\n`);

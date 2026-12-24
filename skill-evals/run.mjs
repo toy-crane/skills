@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './audit-evals/history.mjs';
 import { subscriptionLimit } from './api-access.mjs';
-import { agentFlags, modelEnv } from './claude.mjs';
+import { agentFlags, modelEnv, requireKey } from './claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
@@ -72,7 +72,7 @@ const grade = existsSync(join(suiteDir, 'grade.mjs')) ? (await import(join(suite
 const skillDir = realpathSync(join(repoRoot, '.claude/skills', opts.skill));
 const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(readFileSync(join(skillDir, 'SKILL.md'))).digest('hex').slice(0, 12);
 
-const env = await modelEnv(opts.access);
+const env = modelEnv(opts.access);
 
 const outDir = resolve(opts.out ?? join(repoRoot, '.claude/hillclimb', opts.skill, opts.suite), opts.variant);
 const resultsFile = join(outDir, 'results.jsonl');
@@ -88,6 +88,8 @@ for (let rep = 0; rep < reps; rep += 1) for (const c of cases) if (!done.has(`${
 const priorVariants = spawnSync('find', [dirname(outDir), '-name', 'results.jsonl', '-o', '-name', 'errors.jsonl'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
 let spent = priorVariants.flatMap(readRows).reduce((sum, row) => sum + (row.cost_usd ?? 0), 0);
 console.log(`${opts.skill}/${opts.suite} ${opts.variant}: skill ${skillSha}, ${opts.model} on ${opts.access}; ${done.size} done, ${todo.length} to run; $${spent.toFixed(2)} of $${maxUsd} drawn`);
+
+if (todo.length) await requireKey(env);
 
 function runClaude(work, scratch, c) {
   const args = ['-p', c.prompt, ...agentFlags,

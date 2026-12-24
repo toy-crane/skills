@@ -10,7 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { collectFolders, judgeAssignment, readStream, scoreDivision } from './grade.mjs';
-import { agentFlags, modelEnv } from '../../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
@@ -91,7 +91,7 @@ if (opts['skill-ref']) {
 }
 const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const approval = '좋아, 제안한 대로 승인할게. 남은 질문이 있었다면 네 추천안대로 정하고, 이제 spec을 써줘.';
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/shape-idea-division'));
@@ -126,6 +126,7 @@ if (priced.length) {
   console.log(`estimate from ${priced.length} finished runs: ~$${(mean * todo.length).toFixed(2)} ${opts.access === 'api' ? 'billed' : 'API equivalent, drawn from the subscription'}`);
 }
 if (opts['dry-run'] || todo.length === 0) process.exit(0);
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {

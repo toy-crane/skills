@@ -28,13 +28,18 @@ const accounts = ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN', 'LINEAR_API
 // The environment for every claude process of a run. With api, only the key can serve it. With
 // subscription, the login of the machine serves it: the launching session's own variables are
 // dropped, because a cloud session's name a settings folder that holds no login.
-export async function modelEnv(access) {
+export function modelEnv(access) {
   const own = Object.fromEntries(Object.entries(process.env).filter(([name]) => !accounts.includes(name)));
   if (access === 'subscription') return Object.fromEntries(Object.entries(own).filter(([name]) => !/^(CLAUDE|ANTHROPIC)/.test(name)));
   const key = findKey();
-  const problem = key ? await keyProblem({ ...own, ANTHROPIC_API_KEY: key }) : 'API access needs ANTHROPIC_API_KEY in the environment or .env.local.';
-  if (problem) { console.error(problem); process.exit(3); }
+  if (!key) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
   return keyOnlyEnv({ ...own, ANTHROPIC_API_KEY: key });
+}
+
+// Asks the API for the key, right before the first trial: a --dry-run or a finished variant needs no network.
+export async function requireKey(env) {
+  const problem = env.ANTHROPIC_API_KEY ? await keyProblem(env) : null;
+  if (problem) { console.error(`${problem}; nothing was run.`); process.exit(3); }
 }
 
 // The agent under test loads its workspace's skills and nothing of the machine's: no personal

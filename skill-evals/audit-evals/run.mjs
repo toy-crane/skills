@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 import { collectEndState, scoreRun } from './regression/eval-suite-audit-3/grade.mjs';
 import { collectChanges, judgeRun, scoreJudged } from './judge.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './history.mjs';
-import { agentFlags, modelEnv } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -134,7 +134,7 @@ const skillText = skillFolder ? (opts['skill-file'] ? readFileSync(resolve(opts[
 const scriptText = skillFolder ? readFileSync(join(skillFolder, 'scripts/audit_evals.py'), 'utf8') : '';
 const skillSha = createHash('sha256').update(skillText + scriptText).digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', SKILL, opts.suite));
 const setDir = join(flowDir, opts.variant);
@@ -194,6 +194,7 @@ function finishHistory() {
 }
 if (opts['dry-run']) { report(); process.exit(0); }
 if (todo.length === 0) { finishHistory(); report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(setDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {

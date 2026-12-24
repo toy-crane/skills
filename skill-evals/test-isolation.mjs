@@ -82,15 +82,39 @@ for (const f of `${git(repo, 'diff', '--name-only', '-z', 'HEAD')}${git(repo, 'l
 fs.mkdirSync(path.join(dir, 'bin'));
 fs.writeFileSync(path.join(dir, 'bin/claude'), FAKE, { mode: 0o755 });
 
-for (const { runner, args, flow = '--flow' } of RUNNERS) {
+function start(name, { runner, args, flow = '--flow' }, access, log, extra = [], env = {}) {
+  return spawnSync(process.execPath, [path.join(clone, 'skill-evals', runner), '--variant', 'v1', '--access', access, flow, path.join(dir, `flow-${name}`), ...args, ...extra], {
+    encoding: 'utf8', timeout: 280_000,
+    env: {
+      ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}`, ISOLATION_LOG: log,
+      // The stub draws nothing, so any file that exists stands in for the browser explain-visually checks for.
+      EV_CHROME: process.execPath,
+      CLAUDE_CONFIG_DIR: '/launching-session', CLAUDE_CODE_OAUTH_TOKEN: 'login', ANTHROPIC_API_KEY: 'key', GH_TOKEN: 'token', ...env,
+    },
+  });
+}
+
+for (const { runner, args, flow } of RUNNERS) {
+  test(`${runner}: with --access api, only a run that has trials to start needs the API`, { timeout: 300_000 }, () => {
+    const name = `${runner.replaceAll('/', '-')}-api`;
+    const log = path.join(dir, `${name}.log`);
+    fs.writeFileSync(log, '');
+    const unreachable = { ANTHROPIC_BASE_URL: 'http://127.0.0.1:9' };
+    if (runner !== 'run.mjs') { // the shared runner has no --dry-run
+      const dry = start(name, { runner, args, flow }, 'api', log, ['--dry-run'], unreachable);
+      assert.equal(dry.status, 0, dry.stderr);
+    }
+    const real = start(name, { runner, args, flow }, 'api', log, [], unreachable);
+    assert.equal(real.status, 3, real.stderr);
+    assert.match(real.stderr, /could not be reached/);
+    assert.equal(fs.readFileSync(log, 'utf8'), '', 'no trial started');
+  });
+
   test(`${runner}: agent and judge runs get nothing of the machine`, { timeout: 300_000 }, () => {
     const name = runner.replaceAll('/', '-');
     const log = path.join(dir, `${name}.log`);
     fs.writeFileSync(log, '');
-    const r = spawnSync(process.execPath, [path.join(clone, 'skill-evals', runner), '--variant', 'v1', '--access', 'subscription', flow, path.join(dir, `flow-${name}`), ...args], {
-      encoding: 'utf8', timeout: 280_000,
-      env: { ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}`, ISOLATION_LOG: log, CLAUDE_CONFIG_DIR: '/launching-session', CLAUDE_CODE_OAUTH_TOKEN: 'login', ANTHROPIC_API_KEY: 'key', GH_TOKEN: 'token' },
-    });
+    const r = start(name, { runner, args, flow }, 'subscription', log);
     const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
     assert.ok(calls.some((c) => !c.judge), `the agent never ran:\n${r.stdout}\n${r.stderr}`);
     for (const c of calls) {

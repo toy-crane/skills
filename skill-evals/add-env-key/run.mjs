@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { judgeRun } from '../llm-evals/judge.mjs';
-import { agentFlags, modelEnv } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -91,7 +91,7 @@ const timeoutMs = Number(opts['timeout-s']) * 1000;
 const skillText = opts['no-skill'] ? '' : readFileSync(join(skillDir, 'SKILL.md'), 'utf8') + readFileSync(join(skillDir, 'scripts/env-key.mjs'), 'utf8');
 const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/add-env-key'));
 const variantDir = join(flowDir, opts.variant);
@@ -136,6 +136,7 @@ function report() {
   if (errors) console.log(`errors: ${errors} (see errors.jsonl)`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) writeFileSync(summaryFile, `${JSON.stringify({ description: opts['no-skill'] ? 'no skill' : 'add-env-key from the working tree', skill_sha: skillSha, access: opts.access }, null, 2)}\n`);

@@ -19,7 +19,7 @@ import { subscriptionLimit } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { collectEndState, judgeRun, scoreRun } from './grade.mjs';
 import { build } from './workspace.mjs';
-import { agentFlags, modelEnv } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const SKILL = 'project-knowledge';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -150,7 +150,7 @@ for (const dir of hashed) {
 }
 const skillSha = hash.digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', SKILL, opts.suite));
 const variantDir = join(flowDir, opts.variant);
@@ -203,6 +203,7 @@ function report() {
   console.log(`errors ${readRows(errorsFile).length}, cost of these rows $${rows.reduce((n, r) => n + costOf(r), 0).toFixed(2)}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {

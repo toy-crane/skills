@@ -18,7 +18,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
-import { agentFlags, modelEnv } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -58,7 +58,7 @@ if (!/^[\w.-]+$/.test(opts.variant ?? '')) fail('--variant needs a label such as
 if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api or subscription');
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 // The Rust toolchain is installed without shims on PATH on this runner.
 const rustBin = join(homedir(), '.rustup/toolchains/stable-aarch64-apple-darwin/bin');
 if (existsSync(rustBin)) childEnv.PATH = `${rustBin}:${childEnv.PATH}`;
@@ -115,6 +115,7 @@ function report() {
 console.log(`variant ${opts.variant}: skills ${installed.join(', ')} (sha ${skillSha}); ${opts.access}, ${opts.model}, judge ${opts['judge-model']}`);
 console.log(`${items.length} cases × ${reps} reps; ${done.size} done, ${todo.length} to run`);
 if (opts['dry-run'] || !todo.length) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) writeFileSync(summaryFile, `${JSON.stringify({ skills: installed, skill_sha: skillSha, access: opts.access }, null, 2)}\n`);

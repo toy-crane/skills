@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import {
   compareRoot, gradeTests, originalTestNames, readTrace, scoreSteps, scoreWorkspace, tasks,
 } from './score.mjs';
-import { agentFlags, modelEnv } from '../../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../../claude.mjs';
 
 const repoRoot = resolve(compareRoot, '../../..');
 // .claude/skills/tdd links to the published skill under skills/<group>/tdd.
@@ -88,7 +88,7 @@ if (opts['skill-ref']) {
 }
 const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const prompts = {
   feature: '/tdd docs/spec.md에 적힌 배송비 계산 기능을 구현해줘.',
@@ -154,6 +154,7 @@ if (priced.length) {
   console.log(`estimate from ${priced.length} finished runs: ~$${(mean * todo.length).toFixed(2)} ${opts.access === 'api' ? 'billed' : 'API equivalent, drawn from the subscription'}`);
 }
 if (opts['dry-run'] || todo.length === 0) process.exit(0);
+await requireKey(childEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { judgeRun, scoreJudged } from '../llm-evals/judge.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
-import { agentFlags, modelEnv } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -129,7 +129,7 @@ if (!opts['no-skill']) {
 const skillText = opts['no-skill'] ? '' : readFileSync(join(skillFolders.get(SKILL), 'SKILL.md'), 'utf8');
 const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(skillText).digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/pr-flow-babysit', SKILL));
 const setDir = join(flowDir, opts.variant);
@@ -176,6 +176,7 @@ if (opts.prepare) {
   process.exit(0);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(setDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {

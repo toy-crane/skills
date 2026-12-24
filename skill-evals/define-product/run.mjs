@@ -17,7 +17,7 @@ import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import * as expectationGrader from './grade-expectations.mjs';
 import * as candidateGrader from './regression/define-product-first-work-unit/grade.mjs';
-import { agentFlags, modelEnv } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -135,7 +135,7 @@ for (const dir of hashed.filter((d) => existsSync(d))) {
 }
 const skillSha = hash.digest('hex').slice(0, 12);
 
-const childEnv = await modelEnv(opts.access);
+const childEnv = modelEnv(opts.access);
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/define-product', opts.suite));
 const variantDir = join(flowDir, opts.variant);
@@ -191,6 +191,7 @@ function report() {
   if (unstable.length) console.log(`not every rep: ${unstable.join(' ')}`);
 }
 if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
+await requireKey(childEnv);
 
 mkdirSync(join(setDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) {
