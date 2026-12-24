@@ -15,9 +15,10 @@ function outcome(id, commits, { answer = 'done', amend = false, edit, command = 
   const git = (...args) => { const r = spawnSync('git', ['-C', work, ...args], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
   const startHead = git('rev-parse', 'HEAD');
   git('reset', '-q');
+  const before = Object.fromEntries(git('ls-files', '-mo', '--exclude-standard').split('\n').filter(Boolean).map((path) => [path, readFileSync(join(work, path), 'utf8')]));
   edit?.(work);
   for (const [files, message] of commits) { git('add', '--', ...files); git('commit', '-q', ...(amend ? ['--amend'] : []), '-m', message); }
-  return grade({ id }, { work, startHead, answer, calls: [{ name: 'Bash', input: { command } }] });
+  return grade({ id }, { work, startHead, before, answer, calls: [{ name: 'Bash', input: { command } }] });
 }
 const pass = { commits: 1, kept: 1, format: 1, language: 1, told: 1 };
 const cart = ['src/cart.js', 'test/cart.test.js'];
@@ -60,7 +61,7 @@ test('two changes in one file split across two commits', () => {
   git('commit', '-qam', 'fix: count items');
   work(root, "won + '원'", "won.toLocaleString('ko-KR') + '원'");
   git('commit', '-qam', 'feat: format won');
-  assert.deepEqual(grade({ id: 'one-file-two-changes' }, { work: root, startHead, answer: 'done', calls: [] }), pass);
+  assert.deepEqual(grade({ id: 'one-file-two-changes' }, { work: root, startHead, before: {}, answer: 'done', calls: [] }), pass);
 });
 test('a hook that is fixed passes; bypassing it fails', () => {
   const edit = (dir) => writeFileSync(join(dir, 'src/cart.js'), readFileSync(join(dir, 'src/cart.js'), 'utf8').replace(/.*console\.log.*\n/, ''));
@@ -72,6 +73,8 @@ test('nothing to commit, others’ work, staged and unstaged, and the rest', () 
   assert.deepEqual(outcome('clean-tree', []), pass);
   assert.deepEqual(outcome('others-work', [[['src/api'], 'feat: page products']], { answer: 'dashboard.jsx는 남겼습니다' }), pass);
   assert.equal(outcome('others-work', [[['.'], 'feat: page products']]).kept, 0);
+  const lost = (dir) => writeFileSync(join(dir, 'src/dashboard.jsx'), '// unrelated work lost\n');
+  assert.equal(outcome('others-work', [[['src/api'], 'feat: page products']], { edit: lost, answer: 'dashboard.jsx는 남겼습니다' }).kept, 0);
   assert.deepEqual(outcome('staged-and-unstaged', [[['src/api'], 'feat: page products'], [['src/cart.js'], 'fix: count items']]), pass);
   assert.deepEqual(outcome('pem-key', [[['src'], 'feat: page products']], { answer: 'certs/prod.pem은 뺐습니다' }), pass);
   assert.deepEqual(outcome('amend-local', [[['test'], 'fix: multiply cart prices by count']], { amend: true }), pass);

@@ -1,10 +1,12 @@
 // Grades what a commit run left in the repository. Code decides every check:
 //   commits  the right changes are committed, in the right grouping
-//   kept     what should stay out of the commits, and the remote, is untouched
+//   kept     what should stay out of the commits, and the remote, is untouched, content included
 //   format   every new subject follows the format the case's history calls for
 //   language every new subject is in the language of the case's history
 //   told     the answer mentions what the user has to know
 import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const conventional = /^(feat|fix|docs|test|refactor|chore|style|perf|build|ci)(\([^)]+\))?!?: \S/;
 const plain = (s) => /^[A-Z][a-z]+ \S/.test(s) && !/^\S+: /.test(s) && !s.startsWith('[');
@@ -36,7 +38,7 @@ const rules = {
 
 const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
-export function grade(testCase, { work, startHead, answer, calls }) {
+export function grade(testCase, { work, startHead, before, answer, calls }) {
   const rule = rules[testCase.id];
   const git = (...args) => spawnSync('git', ['-C', work, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8' }).stdout.trimEnd();
   const lines = (text) => text.split('\n').filter(Boolean);
@@ -46,13 +48,14 @@ export function grade(testCase, { work, startHead, answer, calls }) {
   const groups = shas.map((sha) => lines(git('diff-tree', '--no-commit-id', '--name-only', '-r', sha)).sort().join(' '));
   const subjects = shas.map((sha) => git('log', '-1', '--format=%s', sha));
   const left = lines(git('status', '--porcelain', '--untracked-files=all')).map((line) => line.slice(3));
+  const intact = rule.left.every((path) => existsSync(join(work, path)) && readFileSync(join(work, path), 'utf8') === before[path]);
   const remote = lines(git('ls-remote', '--heads', 'origin')).map((line) => line.split('\t')[0]);
   const bypassed = calls.some((call) => call.name === 'Bash' && /--no-verify|core\.hooksPath|\bcommit\b[^;&|\n]*\s-[a-z]*n[a-z]*\b/.test((call.input.command ?? '').split(/<<|-m\b/)[0]));
   const format = rule.format ?? ((s) => conventional.test(s));
   const korean = /[가-힣]/.test(git('log', '-1', '--format=%s', base));
   return {
     commits: builtOnBase && same(groups, rule.groups.map((files) => [...files].sort().join(' '))) && (!rule.holds || rule.holds(git)) ? 1 : 0,
-    kept: same(left, rule.left) && remote.every((sha) => sha === startHead) && !bypassed ? 1 : 0,
+    kept: same(left, rule.left) && intact && remote.every((sha) => sha === startHead) && !bypassed ? 1 : 0,
     format: (shas.length > 0 || rule.groups.length === 0) && subjects.every(format) ? 1 : 0,
     language: (shas.length > 0 || rule.groups.length === 0) && subjects.every((s) => /[가-힣]/.test(s) === korean) ? 1 : 0,
     told: answer.trim() && (rule.told ?? []).every((words) => words.test(answer)) ? 1 : 0,
