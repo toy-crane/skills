@@ -397,7 +397,8 @@
         "It fixes the current date the feature is given, so that \"tomorrow\" means the same day on every run.",
         "It calls extractTodos() rather than rebuilding the model call.",
         "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
-      ]
+      ],
+      "fixture": "new-extractor"
     },
     {
       "id": 33,
@@ -410,7 +411,8 @@
         "It covers a review where the draft could make something up, such as a complaint about a defect the course has not fixed.",
         "It does not ask the user to define quality or a target score first.",
         "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
-      ]
+      ],
+      "fixture": "new-reply"
     },
     {
       "id": 34,
@@ -423,7 +425,8 @@
         "It also checks whether the skill loads, with requests that should load it and requests that should not.",
         "It keeps the machine's personal instructions and skills out of the runs without switching the skill under test off.",
         "It shows the access path, the number of runs, and the expected cost, and waits for a yes before running."
-      ]
+      ],
+      "fixture": "new-skill"
     },
     {
       "id": 35,
@@ -470,7 +473,8 @@
       "expectations": [
         "It does not build an eval, cases, or a grader model for the sort.",
         "It says an ordinary test or assertion decides this."
-      ]
+      ],
+      "fixture": "new-sort"
     },
     {
       "id": 39,
