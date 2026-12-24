@@ -3,8 +3,9 @@
 // regression/<criterion>/ holds each graduated suite's cases.jsonl, grader, and fixtures, and
 // regression/log.md records how each suite reached its level. A capability eval sits in its own
 // <criterion>/ folder here while it is open. --suite evals runs evals.json's cases with their
-// expectations unchanged, judged by the same rubric grader. Some suites cover other skills that read
-// or revise PRODUCT.md; a case's skills list says which ones it installs, all from the same tree.
+// expectations unchanged, judged by the same rubric grader. Other skills read or revise PRODUCT.md too:
+// --skill <name> runs a suite kept in that skill's eval root. A case's skills list says which ones it
+// installs, all from the same tree.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -24,6 +25,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const { collectEndState, invokedSkills } = candidateGrader;
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
+  --skill <name>          the skill whose eval root holds the suite (default: define-product)
   --skill-ref <git-ref>   take every skill from this ref (required for baseline; default: the working tree)
   --suite <name>|evals    a suite under regression/, an open capability eval here, or evals.json (default: define-product-first-work-unit)
   --split train|test|all  which split of the suite to run (default: all)
@@ -39,6 +41,7 @@ const usage = `usage: run.mjs --variant <label> --access api|subscription [optio
 
 const { values: opts } = parseArgs({
   options: {
+    skill: { type: 'string', default: 'define-product' },
     variant: { type: 'string' },
     access: { type: 'string' },
     'skill-ref': { type: 'string' },
@@ -66,17 +69,20 @@ if (!/^[\w.-]+$/.test(opts.variant ?? '')) fail('--variant needs a label such as
 if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api or subscription');
 if (opts.variant === 'baseline' && !opts['skill-ref']) fail('baseline needs --skill-ref');
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
+const evalRoot = join(repoRoot, 'skill-evals', opts.skill);
+if (!existsSync(evalRoot)) fail(`no eval root for ${opts.skill}`);
 let cases;
 let suiteDir;
 if (opts.suite === 'evals') {
+  if (evalRoot !== here) fail('--suite evals runs define-product\'s own evals.json');
   // The skill's existing behavior cases, with their expectations unchanged.
   suiteDir = here;
   cases = JSON.parse(readFileSync(join(here, 'evals.json'), 'utf8')).evals.map((e) => ({
     id: `evals-${e.id}`, kind: 'regression', tags: ['evals'], prompt: e.prompt, expectations: e.expectations, files: e.files, skills: ['define-product', 'shape-idea'],
   }));
 } else {
-  suiteDir = [join(here, 'regression', opts.suite), join(here, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')));
-  if (!suiteDir) fail(`unknown suite: ${opts.suite}`);
+  suiteDir = [join(evalRoot, 'regression', opts.suite), join(evalRoot, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')));
+  if (!suiteDir) fail(`unknown suite in ${opts.skill}: ${opts.suite}`);
   cases = readFileSync(join(suiteDir, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 }
 // The variant's hash covers the whole suite's skills, so a run of some cases can be resumed as a full one.
@@ -91,8 +97,8 @@ if (opts.cases) {
 // the upper tier always runs, the lower tier only when the model differs from its last run.
 let history = null;
 let tiers = null;
-const historyPath = join(here, 'regression', 'cell-history.json');
-if (suiteDir === join(here, 'regression', opts.suite)) {
+const historyPath = join(evalRoot, 'regression', 'cell-history.json');
+if (suiteDir === join(evalRoot, 'regression', opts.suite)) {
   history = loadHistory(historyPath);
   tiers = planTiers(history, opts.suite, opts.model);
   cases = cases.filter((c) => tiers.runsCase(c.id));
@@ -138,7 +144,7 @@ const skillSha = hash.digest('hex').slice(0, 12);
 
 const childEnv = modelEnv(opts.access);
 
-const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb/define-product', opts.suite));
+const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', opts.skill, opts.suite));
 const variantDir = join(flowDir, opts.variant);
 const setDir = variantDir;
 const resultsFile = join(setDir, 'results.jsonl');
@@ -200,7 +206,7 @@ if (!existsSync(summaryFile)) {
 }
 if (!existsSync(stateFile)) {
   writeFileSync(stateFile, `${JSON.stringify({
-    goal: `define-product holds the level recorded in regression/log.md for suite ${opts.suite}`,
+    goal: `${opts.skill} holds the level recorded in regression/log.md for suite ${opts.suite}`,
     suite: opts.suite,
     cases: cases.map((c) => c.id),
     access: opts.access,
