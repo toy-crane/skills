@@ -14,7 +14,11 @@ The runner carries these, so no session has to remember them:
 - Writes each (case, rep) as it finishes, and skips any that already has a
   scored row for the same variant, cases, and grader. Read an existing row
   instead of running it again.
-- Runs trials concurrently, with a wall-clock ceiling on each.
+- Runs trials concurrently, with a wall-clock ceiling on each. A blocking call,
+  such as Node's `execFileSync`, still runs them one at a time inside
+  `Promise.all`.
+- Records the usage of every call, the judge's as well as the answer's, and
+  prints their total.
 - Fails an attempt whose served model differs from the requested one. Read the
   model from the response.
 - Keeps expected answers where the model under test cannot read them.

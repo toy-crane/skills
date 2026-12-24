@@ -16,7 +16,7 @@ An eval is finished when all three hold:
 - the cases that passed are kept where the next change will find and rerun them.
 
 Choose the lightest eval that settles the question. How many cases, which
-grader, and when to stop are yours to judge from what a failure would cost.
+grader, and how careful to be are yours to judge from what a failure would cost.
 These five hold whatever you choose:
 
 1. **Cost before runs.** Show the access path, the number of runs, and the
@@ -74,7 +74,8 @@ sign-in the project already wires into its evals. Then ask once, in one message:
   the user must claim. Subscription: drawn from the plan's limits, shared with
   the user's own work. Say what this path leaves out, from the file you read
   above.
-- **Size.** Inputs × repetitions × versions compared, and the model.
+- **Size.** Inputs × repetitions × versions compared, and the model. Count the
+  judge's calls too: a judge often costs more than the model it grades.
 - **Expected cost.** Dollars on a key, or the likely share of the limit on a
   subscription with the API-equivalent dollars beside it. Before anything has
   run, estimate from prompt length and list price and call it an estimate; after
@@ -102,27 +103,34 @@ The user does not know the bar yet, so find it from answers.
    yours. Cover the ordinary request, the opposite situation where the feature
    should hold back or do nothing, and the one whose failure would hurt most.
    A case follows what a user would really send, not a failure you imagined.
-2. **Run each once and show the answers.** Put each input beside its answer
-   where the user can read them in one pass, on the surface they already use.
-   Show the answers before your own reading of them.
+2. **Run each once and show the answers.** Read [runner](references/runner.md)
+   before writing the code that runs them. Put each input beside its answer in
+   your reply, or in a file you hand over: a command's output is not something
+   the user sees. Show the answers before your own reading of them.
 3. **Ask which are bad and why.** Then write each reason as one criterion that a
    reader could pass or fail without asking what it means: the principle, not
    the wording of that case. Name separately what must never happen, and any
-   ceiling on speed or cost that matters to the product. When the approved spec
-   already states these, use them and ask only about what the answers revealed.
+   ceiling on speed or cost that matters to the product. What the user or the
+   spec already ruled, such as "answer only from this guide", is a criterion
+   from the start: name it with the plan, before any answer exists, and ask only
+   about what the answers revealed.
 4. **Build the grader.** Use code for whatever code can decide, and a judge
    model, other than the one under test, for meaning. Check it against the
    user's own good and bad marks and against an empty answer. Where it
    disagrees with the user, fix the criterion's wording and show the change.
 5. **Fix and rerun.** Change the behavior for the failures, then run the whole
-   set twice. Ship when nothing that must never happen happened and the user has
-   accepted any other failure by name.
-6. **Keep what passed.** Cases that passed both times go to the regression
-   suite, as [regression](references/regression.md) describes.
+   set twice. After two such fixes, stop and show what still fails. Once the set
+   passes, run about five inputs you did not fix against, once, to see whether
+   the fix holds beyond the set. Report a failure there; do not start another
+   round on it yourself. Ship when nothing that must never happen happened and
+   the user has accepted any other failure by name.
+6. **Keep what passed.** Read [regression](references/regression.md), then move
+   only the cases that passed both times, with their grader, and start the log
+   and the cell history it describes. Failing cases and answers do not go in.
 
 A first version that already passes is ready to ship. Say so and keep its cases;
 harder cases are worth finding only when real use produces them. When failures
-survive two or three fixes, or the harm of a miss is high, move to
+survive the two fixes, or the harm of a miss is high, offer the user a
 [climb](references/climb.md) with these cases as its start.
 
 After release, answers from real use that fail become new cases, added to the
@@ -166,7 +174,7 @@ from real users, and keep them only in a private repository.
 - the answer to the question: ship, better, or still working, and what was seen;
 - the criteria, who agreed to them, and the failures left open;
 - the behavior change, with before and after scores when there was a baseline;
-- the path that served the runs and what they drew;
+- the path that served the runs and what they drew, judge calls included;
 - where the cases live and the command that reruns them.
 
 Reached without a user to ask, such as in an unattended run, use the approved

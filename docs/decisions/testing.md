@@ -52,13 +52,19 @@
 - What a later session must find and rerun, and what costs money or trust when
   it is wrong, is fixed: where evals live and how they are named, the shape of
   the run command and the recorded rows, the cost approval, the isolation, and
-  not lowering cases or criteria. The number of cases, the grader mix, how
-  careful to be, and when to stop are the agent's judgment. The runner carries
-  the fixed part in code wherever it can.
+  not lowering cases or criteria. The number of cases, the grader mix, and how
+  careful to be are the agent's judgment. The runner carries the fixed part in
+  code wherever it can.
+- A first version gets two fixes, then goes back to the user with what still
+  fails. Once the set passes, a few inputs nobody fixed against run once and are
+  reported, not fixed in another round. Left open, one tried run fixed the
+  prompt four times and wrote three new sets of cases on its own.
 - Before the first run that draws money or plan usage, the user sees the access
   path, the size, and the expected cost, and says yes. A run that reaches a
   limit stops; it never moves from a subscription to a billed key on its own.
-  The path that actually served the runs is recorded with their usage.
+  The path that actually served the runs is recorded with their usage. Judge
+  calls count in both the estimate and the total: a tried run that left them out
+  reported about $0.02 for work that drew over $1.
 - The subscription is the recommended path for repeated rounds when it reaches
   the same model, and the API for the last check before release and for any
   claim about speed or cost. Scores are compared only within one path.
