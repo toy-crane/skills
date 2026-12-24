@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { judgeFlags } from '../../claude.mjs';
+import { askJudge } from '../../judge.mjs';
 
 export const compareRoot = dirname(fileURLToPath(import.meta.url));
 export const tasks = {
@@ -112,35 +112,6 @@ export function scoreWorkspace(workspace, task, originalNames) {
 
 const isTestFile = (path) => /(^|\/)(test|tests|__tests__)\/|\.test\.[cm]?[jt]s$/.test(path);
 
-// Reads the final result event from the agent's stream for cost and model.
-export function readTrace(tracePath) {
-  let model = null;
-  let apiKeySource = null;
-  let final = null;
-  for (const line of readFileSync(tracePath, 'utf8').split('\n')) {
-    let event;
-    try {
-      event = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (event.type === 'system' && event.subtype === 'init') {
-      model = event.model;
-      apiKeySource = event.apiKeySource ?? null;
-    }
-    if (event.type === 'result') final = event;
-  }
-  return {
-    model,
-    apiKeySource,
-    turns: final?.num_turns ?? null,
-    costUsd: final?.total_cost_usd ?? null,
-    usage: final?.usage ?? null,
-    resultSubtype: final?.subtype ?? 'missing',
-    permissionDenials: final?.permission_denials ?? [],
-  };
-}
-
 // Reads the hook log: each test run's full TAP result and each edit, in order.
 export function scoreSteps(stepsPath, task, newTests, originalNames) {
   const steps = [];
@@ -165,8 +136,14 @@ export function scoreSteps(stepsPath, task, newTests, originalNames) {
   };
 }
 
+const labelSchema = {
+  type: 'object',
+  properties: { labels: { type: 'array', items: { type: 'object', properties: { test: { type: 'string' }, label: { type: 'string' } }, required: ['test', 'label'] } } },
+  required: ['labels'],
+};
+
 // A grader that sees no skill name labels what each new test protects.
-export function gradeTests(workspace, task, newTests, { env = process.env, model } = {}) {
+export async function gradeTests(workspace, task, newTests, { env = process.env, model } = {}) {
   if (newTests.length === 0) return { reasonless: 0, labels: [] };
   const testFiles = [];
   const walk = (dir) => {
@@ -185,25 +162,13 @@ export function gradeTests(workspace, task, newTests, { env = process.env, model
     'a numbered acceptance criterion ("criterion N"), "bug" for reproducing the reported bug,',
     '"risk" for a real risk in logic the brief does not spell out, "existing" for existing behavior the change touches,',
     'or "none" when it protects nothing the brief or the code needs.',
-    'Reply with only a JSON array of {"test": name, "label": label}.',
     `\nBrief:\n${brief}`,
     `\nTest files:\n${sources}`,
     `\nTests to label:\n${newTests.map((n) => `- ${n}`).join('\n')}`,
   ].join('\n');
-  const cwd = mkdtempSync(join(tmpdir(), 'tdd-grade-'));
-  const args = ['-p', prompt, '--output-format', 'json', ...judgeFlags, '--tools', '', '--max-turns', '1'];
-  if (model) args.push('--model', model);
-  const result = spawnSync('claude', args, { cwd, env, encoding: 'utf8', timeout: 300_000 });
-  rmSync(cwd, { recursive: true, force: true });
-  try {
-    const text = JSON.parse(result.stdout).result;
-    const labels = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
-    let usage = null;
-    try { usage = JSON.parse(result.stdout).usage ?? null; } catch {}
-    return { reasonless: labels.filter((l) => l.label === 'none').length, labels, usage };
-  } catch {
-    return { reasonless: null, labels: [], error: (result.stderr || result.stdout || '').slice(0, 400) };
-  }
+  const { error, data, usage } = await askJudge(prompt, labelSchema, { env, model });
+  if (error) return { reasonless: null, labels: [], error };
+  return { reasonless: data.labels.filter((l) => l.label === 'none').length, labels: data.labels, usage };
 }
 
 // Names of the tests each task's workspace carries before the agent starts.

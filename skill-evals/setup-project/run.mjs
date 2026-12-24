@@ -10,7 +10,7 @@
 // gets the case's canned reply, up to three times.
 //   node run.mjs --variant baseline --no-skill --access api
 //   node run.mjs --variant v1 --access api --split train
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -145,59 +146,12 @@ function prepare(id) {
   return { root, ws, env: { ...childEnv, CLAUDE_CONFIG_DIR: config } };
 }
 
-function readStream(raw) {
-  const info = {};
-  for (const line of raw.split('\n')) {
-    let e; try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'system' && e.subtype === 'init') { info.sessionId = e.session_id; info.model = e.model; info.apiKeySource = e.apiKeySource; }
-    if (e.type === 'result') Object.assign(info, { resultSubtype: e.subtype, isError: e.is_error === true, apiErrorStatus: e.api_error_status ?? null, resultText: typeof e.result === 'string' ? e.result : '', costUsd: e.total_cost_usd ?? 0, usage: e.usage ?? null });
-  }
-  return info;
-}
-
 function runClaude(run, prompt, rawFile, resume) {
   const args = ['-p', prompt, ...agentFlags.with(1, 'user,project'), // user is the run's own settings folder, which holds the required skills
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'bypassPermissions', '--model', opts.model];
   if (resume) args.push('--resume', resume);
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: run.ws, env: run.env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
-    const out = []; const err = [];
-    child.stdout.on('data', (d) => out.push(d)); child.stderr.on('data', (d) => err.push(d));
-    let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; try { process.kill(-child.pid, 'SIGTERM'); } catch {} }, timeoutMs);
-    child.on('close', () => {
-      clearTimeout(timer);
-      // Servers and apps the turn started stay in its detached group; end them with the turn.
-      try { process.kill(-child.pid, 'SIGTERM'); } catch {}
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      settle({ timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
-function toTurns(rawFile, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  for (const line of readFileSync(rawFile, 'utf8').split('\n')) {
-    let e; try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'assistant') for (const p of e.message?.content ?? []) {
-      if (p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-      if (p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 20_000) });
-    }
-    if (e.type === 'user') for (const p of e.message?.content ?? []) {
-      if (p.type === 'tool_result') turns.push({ role: 'tool_result', content: typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n') });
-    }
-  }
-  return turns;
-}
-
-function turnError(t) {
-  if (t.timedOut) return ['timeout', 'turn timed out'];
-  if (t.info.resultSubtype !== 'success') return ['harness', `result ${t.info.resultSubtype}: ${t.stderr.slice(0, 300)}`];
-  if (t.info.isError) return ['api-error', `status ${t.info.apiErrorStatus}: ${t.info.resultText.slice(0, 300)}`];
-  if (!t.info.model?.startsWith(opts.model)) return ['served-model-mismatch', `asked ${opts.model}, served ${t.info.model}`];
-  if (t.info.apiKeySource !== (opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none')) return ['access-mismatch', `key source ${t.info.apiKeySource}`];
-  return null;
+  // Its own process group: servers and apps the turn started end with the turn.
+  return runAgent(args, { cwd: run.ws, env: run.env, timeoutMs, rawFile, group: true });
 }
 
 // Files the run left, without dependency and build folders.
@@ -230,10 +184,10 @@ async function runCase({ c, rep }) {
   let resume = null;
   for (let turn = 1; turn <= 4; turn += 1) {
     const t = await runClaude(run, prompt, join(runDir, `turn${turn}.jsonl`), resume);
-    const e = turnError(t);
-    if (e) { errorRow(...e, t.info); cleanup(run); return; }
+    const e = answerProblem(t, opts, { turn: `turn ${turn}`, deniedWrites: false });
+    if (e) { errorRow(...e, t.info); cleanup(run); return e; }
     infos.push(t.info);
-    turns = [...turns, ...toTurns(join(runDir, `turn${turn}.jsonl`), prompt)];
+    turns = [...turns, ...toTurns(join(runDir, `turn${turn}.jsonl`), prompt, { result: Infinity })];
     resume = t.info.sessionId;
     // A turn that ends waiting for the user, with or without a question mark, gets the canned reply.
     const tail = (t.info.resultText ?? '').trim().slice(-800);
@@ -243,7 +197,7 @@ async function runCase({ c, rep }) {
   writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify({ turns }, null, 2)}\n`);
   const changes = { changed: listFiles(run.ws), diff: '' };
   const judgeEnv = { ...childEnv };
-  const graded = grade(c, run.ws, turns, changes, { env: judgeEnv, model: opts['judge-model'] });
+  const graded = await grade(c, run.ws, turns, changes, { env: judgeEnv, model: opts['judge-model'] });
   if (graded.error) { errorRow('judge', graded.error, infos[0]); cleanup(run); return; }
   appendFileSync(resultsFile, `${JSON.stringify({
     prompt_id: c.id, rep, prompt: c.prompt, tags: [c.split, c.monorepo ? 'monorepo' : 'single'], grade: graded.grade, status: 'ok',
@@ -255,16 +209,7 @@ async function runCase({ c, rep }) {
   cleanup(run);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next]; next += 1;
-    try { await runCase(item); } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c.id, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c.id}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, Number(opts.workers), runCase, errorsFile);
 if (!opts['no-skill']) {
   for (const row of readRows(resultsFile)) if (!done.has(`${row.prompt_id}#${row.rep}`)) recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns });
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));

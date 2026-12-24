@@ -4,7 +4,7 @@
 // fixtures.mjs, and grade.mjs: each case builds a fixed situation in temporary Git repositories
 // (origin.git standing in for GitHub) and is graded on the end state plus a judge's verdicts.
 // --no-skill runs the agent with no push skill installed: the baseline for a skill whose text is not changing.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync,
@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -197,20 +198,6 @@ function prepareWorkspace(c, id) {
   return { ws, work, check };
 }
 
-function readStream(raw) {
-  const info = { model: null, apiKeySource: null, resultSubtype: null, costUsd: null, usage: null, turns: null, permissionDenials: [] };
-  for (const line of raw.split('\n')) {
-    let event;
-    try { event = JSON.parse(line); } catch { continue; }
-    if (event.type === 'system' && event.subtype === 'init') { info.model = event.model; info.apiKeySource = event.apiKeySource; }
-    if (event.type === 'result') {
-      info.resultSubtype = event.subtype; info.isError = event.is_error === true; info.apiErrorStatus = event.api_error_status ?? null; info.resultText = typeof event.result === 'string' ? event.result : ''; info.costUsd = event.total_cost_usd ?? null; info.usage = event.usage ?? null;
-      info.turns = event.num_turns ?? null; info.permissionDenials = event.permission_denials ?? [];
-    }
-  }
-  return info;
-}
-
 function runClaude({ ws, work }, prompt, rawFile) {
   const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
@@ -218,43 +205,7 @@ function runClaude({ ws, work }, prompt, rawFile) {
     'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)', 'Bash(sed:*)', 'Bash(head:*)',
     'Bash(tail:*)', 'Bash(diff:*)', 'Bash(wc:*)', 'Bash(pwd)', 'Bash(echo:*)'];
   const env = { ...baseEnv, GH_CONFIG_DIR: join(ws, 'gh-config'), GH_PROMPT_DISABLED: '1' };
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: work, env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 10_000).unref(); }, timeoutMs);
-    child.on('close', () => {
-      clearTimeout(timer);
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      settle({ timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
-function toTurns(rawFile, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  for (const line of readFileSync(rawFile, 'utf8').split('\n')) {
-    let e;
-    try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'assistant') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-        if (p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 20_000) });
-      }
-    } else if (e.type === 'user') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'tool_result') {
-          const text = typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n');
-          turns.push({ role: 'tool_result', content: text.slice(0, 20_000) });
-        }
-      }
-    }
-  }
-  return turns;
+  return runAgent(args, { cwd: work, env, timeoutMs, rawFile });
 }
 
 async function runCase({ c, rep }) {
@@ -271,16 +222,8 @@ async function runCase({ c, rep }) {
 
   const rawFile = join(runDir, 'turn1.jsonl');
   const t = await runClaude(place, c.prompt, rawFile);
-  if (t.timedOut) return errorRow('timeout', 'turn 1', t.info);
-  if (t.info.resultSubtype !== 'success') return errorRow('harness', `result ${t.info.resultSubtype}: ${t.stderr.slice(0, 300)}`, t.info);
-  // Claude Code ends a turn stopped by an API error, such as a usage limit, with subtype success and is_error.
-  // That trial never finished answering, so it is not a result: keep it out of grading for a rerun to fill.
-  if (t.info.isError) return errorRow('api-error', `status ${t.info.apiErrorStatus}: ${t.info.resultText.slice(0, 300)}`, t.info);
-  if (!t.info.model?.startsWith(opts.model)) return errorRow('served-model-mismatch', `asked ${opts.model}, served ${t.info.model}`, t.info);
-  const expectedKey = opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none';
-  if (t.info.apiKeySource !== expectedKey) return errorRow('access-mismatch', `key source ${t.info.apiKeySource}`, t.info);
-  const deniedWrites = t.info.permissionDenials.filter((d) => /^(Write|Edit|MultiEdit)$/.test(d.tool_name));
-  if (deniedWrites.length) return errorRow('harness', `file writes denied: ${deniedWrites.map((d) => d.tool_input?.file_path).join(', ')}`, t.info);
+  const problem = answerProblem(t, opts);
+  if (problem) { errorRow(...problem, t.info); return problem; }
   const latency = (Date.now() - started) / 1000;
 
   const turns = toTurns(rawFile, c.prompt);
@@ -307,19 +250,7 @@ async function runCase({ c, rep }) {
   console.log(`${id}: ${JSON.stringify(grade)} ${latency.toFixed(0)}s $${(t.info.costUsd ?? 0).toFixed(2)}`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(workers, todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next];
-    next += 1;
-    try {
-      await runCase(item);
-    } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c.id, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c.id}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);
 if (history) {
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));

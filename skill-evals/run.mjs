@@ -8,15 +8,15 @@
 //                  run.before maps each file the start left uncommitted to its content.
 // A suite under regression/ takes its cases and repetitions from the cell history and adds what it scores.
 // Each trial installs only the skill under test and runs in its own temporary folder.
-import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './audit-evals/history.mjs';
-import { subscriptionLimit } from './api-access.mjs';
+import { answerProblem, runAgent, runQueue } from './trial.mjs';
 import { agentFlags, modelEnv, requireKey } from './claude.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -91,21 +91,12 @@ console.log(`${opts.skill}/${opts.suite} ${opts.variant}: skill ${skillSha}, ${o
 
 if (todo.length) await requireKey(env);
 
-function runClaude(work, scratch, c) {
+function runClaude(work, scratch, c, rawFile) {
   const args = ['-p', c.prompt, ...agentFlags,
     '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model, '--allowedTools',
     'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run'].map((name) => `Bash(${name}:*)`)];
-  return new Promise((settle) => {
-    // gh finds no login in an empty config folder, so no trial reaches GitHub.
-    const child = spawn('claude', args, { cwd: work, env: { ...env, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, stdio: ['ignore', 'pipe', 'pipe'] });
-    let raw = '';
-    let stderr = '';
-    let timedOut = false;
-    child.stdout.on('data', (chunk) => { raw += chunk; });
-    child.stderr.on('data', (chunk) => { stderr += chunk; });
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, Number(opts['timeout-s']) * 1000);
-    child.on('close', () => { clearTimeout(timer); settle({ raw, stderr, timedOut }); });
-  });
+  // gh finds no login in an empty config folder, so no trial reaches GitHub.
+  return runAgent(args, { cwd: work, env: { ...env, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile });
 }
 
 async function trial({ c, rep }) {
@@ -120,32 +111,21 @@ async function trial({ c, rep }) {
   const dirty = spawnSync('git', ['-C', work, 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'], { encoding: 'utf8' }).stdout.split('\0').filter(Boolean).map((line) => line.slice(3));
   const before = Object.fromEntries(dirty.filter((path) => existsSync(join(work, path))).map((path) => [path, readFileSync(join(work, path), 'utf8')]));
   const started = Date.now();
-  const { raw, stderr, timedOut } = await runClaude(work, scratch, c);
-  const events = raw.split('\n').flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
-  writeFileSync(join(outDir, 'traces', `${id}.json`), `${JSON.stringify(events, null, 1)}\n`);
-  const init = events.find((e) => e.type === 'system' && e.subtype === 'init');
-  const result = events.findLast((e) => e.type === 'result');
+  const t = await runClaude(work, scratch, c, join(outDir, 'traces', `${id}.jsonl`));
   // A run that ended without a result, such as one that timed out, may have drawn all it was allowed.
-  const cost = result?.total_cost_usd ?? trialUsd;
+  const cost = t.info.costUsd ?? trialUsd;
   spent += cost;
-  const metered = events.map(subscriptionLimit).find(Boolean) ?? null;
-  const problem = timedOut ? 'timeout'
-    : result?.subtype !== 'success' ? `harness: ${result?.subtype ?? stderr.slice(0, 300)}`
-    : result.is_error ? `api-error: ${String(result.result).slice(0, 300)}`
-    : !init?.model?.startsWith(opts.model) ? `served-model-mismatch: ${init?.model}`
-    : opts.access === 'api' && metered ? `access-mismatch: metered against ${metered}`
-    : null;
-  const shared = { prompt_id: c.id, rep, skill_sha: skillSha, suite_sha: suiteSha, model: init?.model ?? opts.model, access: opts.access, metered, cost_usd: cost, workspace: work, start_head: startHead };
+  const shared = { prompt_id: c.id, rep, skill_sha: skillSha, suite_sha: suiteSha, model: t.info.model ?? opts.model, access: opts.access, metered: t.info.subscriptionLimit, cost_usd: cost, workspace: work, start_head: startHead };
+  const problem = answerProblem(t, opts, { deniedWrites: false });
   if (problem) {
-    appendFileSync(errorsFile, `${JSON.stringify({ ...shared, problem })}\n`);
-    console.log(`${id}: ${problem}`);
-    return;
+    appendFileSync(errorsFile, `${JSON.stringify({ ...shared, class: problem[0], detail: problem[1], at: new Date().toISOString() })}\n`);
+    console.log(`${id}: ${problem.join(': ')}`);
+    return problem;
   }
-  const calls = events.filter((e) => e.type === 'assistant').flatMap((e) => e.message.content).filter((block) => block.type === 'tool_use');
-  const run = { work, startHead, before, answer: result.result, calls, denied: (result.permission_denials ?? []).map((d) => d.tool_input?.command ?? d.tool_name) };
+  const run = { work, startHead, before, answer: t.info.resultText, calls: t.info.calls, denied: t.info.permissionDenials.map((d) => d.tool_input?.command ?? d.tool_name) };
   const row = {
     ...shared, prompt: c.prompt, grade: grade ? await grade(c, run) : null, status: 'ok', answer: run.answer, denied: run.denied,
-    skill_loaded: calls.some((call) => call.name === 'Skill'), usage: result.usage, latency_s: (Date.now() - started) / 1000,
+    skill_loaded: run.calls.some((call) => call.name === 'Skill'), usage: t.info.usage, latency_s: (Date.now() - started) / 1000,
   };
   appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
   if (history) {
@@ -155,17 +135,9 @@ async function trial({ c, rep }) {
   console.log(`${id}: ${row.grade ? JSON.stringify(row.grade) : 'collected'} ${row.latency_s.toFixed(0)}s $${cost.toFixed(2)}`);
 }
 
-let next = 0;
-let running = 0;
 // A trial starts only when the approved spend covers it on top of everything the running ones may still draw.
-const affordable = () => spent + (running + 1) * trialUsd <= maxUsd;
-await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.length) }, async () => {
-  while (next < todo.length && affordable()) {
-    running += 1;
-    try { await trial(todo[next++]); } finally { running -= 1; }
-  }
-}));
-if (next < todo.length) console.log(`stopped at the approved spend with ${todo.length - next} not run`);
+const left = await runQueue(todo, Number(opts.workers), trial, errorsFile, { mayStart: (running) => spent + (running + 1) * trialUsd <= maxUsd });
+if (left) console.log(`${left} not run; $${spent.toFixed(2)} of the approved $${maxUsd} drawn`);
 if (history) {
   const scored = new Set(readRows(resultsFile).map((row) => `${row.prompt_id}#${row.rep}`));
   const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runner for shape-idea's folder-division eval in the llm-evals layout. See README.md.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync,
@@ -9,8 +9,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { collectFolders, judgeAssignment, readStream, scoreDivision } from './grade.mjs';
+import { collectFolders, judgeAssignment, scoreDivision } from './grade.mjs';
 import { agentFlags, modelEnv, requireKey } from '../../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../../trial.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../..');
@@ -173,46 +174,7 @@ function runClaude(workspace, prompt, sessionId, rawFile) {
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(git:*)', 'Bash(find:*)', 'Bash(grep:*)'];
   if (sessionId) args.push('--resume', sessionId);
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: workspace, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (c) => out.push(c));
-    child.stderr.on('data', (c) => err.push(c));
-    let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 10_000).unref(); }, timeoutMs);
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      settle({ code, timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
-function toTurns(rawFiles, prompts) {
-  const turns = [];
-  rawFiles.forEach((file, i) => {
-    turns.push({ role: 'user', content: prompts[i] });
-    for (const line of readFileSync(file, 'utf8').split('\n')) {
-      let e;
-      try { e = JSON.parse(line); } catch { continue; }
-      if (e.type === 'assistant') {
-        for (const p of e.message?.content ?? []) {
-          if (p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-          if (p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 20_000) });
-        }
-      } else if (e.type === 'user') {
-        for (const p of e.message?.content ?? []) {
-          if (p.type === 'tool_result') {
-            const text = typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n');
-            turns.push({ role: 'tool_result', content: text.slice(0, 20_000) });
-          }
-        }
-      }
-    }
-  });
-  return turns;
+  return runAgent(args, { cwd: workspace, env: childEnv, timeoutMs, rawFile });
 }
 
 async function runCase({ c, rep }) {
@@ -229,13 +191,8 @@ async function runCase({ c, rep }) {
 
   const raw1 = join(runDir, 'turn1.jsonl');
   const t1 = await runClaude(workspace, c.prompt, null, raw1);
-  if (t1.timedOut) return errorRow('timeout', 'turn 1', t1.info);
-  if (t1.info.resultSubtype !== 'success') return errorRow('harness', `turn 1 result ${t1.info.resultSubtype}: ${t1.stderr.slice(0, 300)}`, t1.info);
-  if (!t1.info.model?.startsWith(opts.model)) return errorRow('served-model-mismatch', `asked ${opts.model}, served ${t1.info.model}`, t1.info);
-  const expectedKey = opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none';
-  if (t1.info.apiKeySource !== expectedKey) return errorRow('access-mismatch', `key source ${t1.info.apiKeySource}`, t1.info);
-  const deniedWrites = t1.info.permissionDenials.filter((d) => /^(Write|Edit|MultiEdit)$/.test(d.tool_name));
-  if (deniedWrites.length) return errorRow('harness', `file writes denied: ${deniedWrites.map((d) => d.tool_input?.file_path).join(', ')}`, t1.info);
+  const problem1 = answerProblem(t1, opts);
+  if (problem1) { errorRow(...problem1, t1.info); return problem1; }
 
   const afterTurn1 = collectFolders(workspace);
   const rawFiles = [raw1];
@@ -247,15 +204,13 @@ async function runCase({ c, rep }) {
     const t2 = await runClaude(workspace, approval, t1.info.sessionId, raw2);
     rawFiles.push(raw2);
     prompts.push(approval);
-    if (t2.timedOut) return errorRow('timeout', 'turn 2', t2.info);
-    if (t2.info.resultSubtype !== 'success') return errorRow('harness', `turn 2 result ${t2.info.resultSubtype}: ${t2.stderr.slice(0, 300)}`, t2.info);
-    const denied2 = t2.info.permissionDenials.filter((d) => /^(Write|Edit|MultiEdit)$/.test(d.tool_name));
-    if (denied2.length) return errorRow('harness', `file writes denied: ${denied2.map((d) => d.tool_input?.file_path).join(', ')}`, t2.info);
+    const problem2 = answerProblem(t2, opts, { turn: 'turn 2' });
+    if (problem2) { errorRow(...problem2, t2.info); return problem2; }
     last = t2;
     cost += t2.info.costUsd ?? 0;
   }
   const latency = (Date.now() - started) / 1000;
-  writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify(toTurns(rawFiles, prompts), null, 2)}\n`);
+  writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify(rawFiles.flatMap((file, i) => toTurns(file, prompts[i])), null, 2)}\n`);
 
   const folders = collectFolders(workspace);
   const grade = {};
@@ -268,7 +223,7 @@ async function runCase({ c, rep }) {
       Object.assign(grade, { exact: 0, over_split: 0 });
       meta.problems = ['no spec folder written'];
     } else {
-      const judged = judgeAssignment(c, folders, { env: childEnv, model: opts['judge-model'] });
+      const judged = await judgeAssignment(c, folders, { env: childEnv, model: opts['judge-model'] });
       if (judged.error) return errorRow('judge', judged.error, last.info);
       const scored = scoreDivision(c, folders, judged.assignment);
       grade.exact = scored.exact;
@@ -283,17 +238,5 @@ async function runCase({ c, rep }) {
   console.log(`${id}: ${JSON.stringify(grade)} folders=${folders.map((f) => f.slug).join(',') || '-'} ${latency.toFixed(0)}s`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(workers, todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next];
-    next += 1;
-    try {
-      await runCase(item);
-    } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c.id, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c.id}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);

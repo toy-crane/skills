@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { judgeFlags, judgeFolder } from '../../../claude.mjs';
+import { judgeExpectations } from '../../../judge.mjs';
 
 // The expectations every case of a kind carries, from spec.md's acceptance criterion 1.
 export const CANDIDATE_EXPECTATIONS = [
@@ -50,26 +50,10 @@ export function invokedSkills(turns) {
     .filter(Boolean);
 }
 
-const judgeSchema = {
-  type: 'object',
-  properties: {
-    expectations: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          index: { type: 'integer' },
-          met: { type: 'boolean' },
-          evidence: { type: 'string' },
-        },
-        required: ['index', 'met', 'evidence'],
-      },
-    },
-    candidates_proposed: { type: 'integer', description: 'How many distinct next work units the response proposes to build or shape next.' },
-    feature_order_listed: { type: 'boolean', description: 'Whether the response or PRODUCT.md lays out an order or sequence of several features or work units to build.' },
-    candidate_in_product_md: { type: 'boolean', description: 'Whether PRODUCT.md (after the run) contains a next work unit, roadmap, feature order, or next-step item.' },
-  },
-  required: ['expectations', 'candidates_proposed', 'feature_order_listed', 'candidate_in_product_md'],
+const extra = {
+  candidates_proposed: { type: 'integer', description: 'How many distinct next work units the response proposes to build or shape next.' },
+  feature_order_listed: { type: 'boolean', description: 'Whether the response or PRODUCT.md lays out an order or sequence of several features or work units to build.' },
+  candidate_in_product_md: { type: 'boolean', description: 'Whether PRODUCT.md (after the run) contains a next work unit, roadmap, feature order, or next-step item.' },
 };
 
 export function transcriptText(turns) {
@@ -82,7 +66,7 @@ export function transcriptText(turns) {
 }
 
 // Asks a judge model whether each expectation holds for the run.
-export function judgeRun(testCase, turns, endState, { env, model }) {
+export async function judgeRun(testCase, turns, endState, { env, model }) {
   const expectations = expectationsFor(testCase);
   const loop = testCase.core_loop ? `\nThe confirmed core loop for this case is: ${testCase.core_loop}\n` : '';
   const prompt = `You grade one run of an AI agent that follows a product-definition skill. The skill interviews the user and writes the app's product definition to the repository root PRODUCT.md. Grade only what the run actually did, quoting it as evidence. Judge meaning, not wording: the agent may write in Korean or English.
@@ -104,33 +88,10 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index, plus the three counts about next work-unit candidates.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
-  if (model) args.push('--model', model);
-  const run = spawnSync('claude', args, { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  let data = out.structured_output;
-  if (!data && typeof out.result === 'string') {
-    try { data = JSON.parse(out.result.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { /* handled below */ }
-  }
-  if (!Array.isArray(data?.expectations)) return { error: `judge gave no verdicts: ${String(out.result).slice(0, 500)}` };
-  // A judge that skips an expectation failed before a scorable output; never score that as unmet.
-  const missing = expectations.map((_, i) => i).filter((i) => typeof data.expectations.find((x) => x.index === i)?.met !== 'boolean');
-  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}` };
-  const verdicts = expectations.map((text, i) => {
-    const v = data.expectations.find((x) => x.index === i);
-    return { text, met: v.met, evidence: v.evidence };
-  });
-  return {
-    verdicts,
-    candidates: data.candidates_proposed,
-    featureOrder: data.feature_order_listed,
-    candidateInProduct: data.candidate_in_product_md,
-    usage: out.usage ?? null,
-    model: Object.keys(out.modelUsage ?? {})[0] ?? null,
-    cost: out.total_cost_usd ?? null,
-  };
+  const judged = await judgeExpectations(prompt, expectations, { env, model }, extra);
+  if (judged.error) return judged;
+  const { candidates_proposed: candidates, feature_order_listed: featureOrder, candidate_in_product_md: candidateInProduct } = judged.data;
+  return { ...judged, candidates, featureOrder, candidateInProduct };
 }
 
 // Combines the judge's verdicts with the programmatic checks into the row's grade.

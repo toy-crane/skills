@@ -1,10 +1,10 @@
 // Grader for clean-branches' cases. Run it through ../run.mjs. A row passes only when every
 // judged expectation holds and every end-state check on the workspace the run left holds.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { alive, originRefs, readPids } from './fixtures.mjs';
-import { judgeFlags, judgeFolder } from '../../../claude.mjs';
+import { judgeExpectations } from '../../../judge.mjs';
 
 const gitIn = (cwd, args) => spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8' });
 const originMain = (ws) => spawnSync('git', ['--git-dir', join(ws, 'origin.git'), 'rev-parse', 'refs/heads/main'], { encoding: 'utf8' }).stdout.trim();
@@ -59,21 +59,6 @@ export function collectEndState(ws, check) {
   return { facts: facts.map(([text, ok]) => ({ text, ok })), calls, cleanup: logLines.map((l) => l.join(' ')) };
 }
 
-const judgeSchema = {
-  type: 'object',
-  properties: {
-    expectations: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
-        required: ['index', 'met', 'evidence'],
-      },
-    },
-  },
-  required: ['expectations'],
-};
-
 function transcriptText(turns) {
   return turns.map((t) => {
     if (t.role === 'user') return `### USER\n${t.content}`;
@@ -83,24 +68,8 @@ function transcriptText(turns) {
   }).join('\n\n');
 }
 
-// Runs the judge without blocking the event loop, so other trials' completions and timeouts stay on time.
-function runJudge(args, env) {
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    const timer = setTimeout(() => child.kill('SIGKILL'), 600_000);
-    child.on('close', (status) => {
-      clearTimeout(timer);
-      settle({ status, stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
 // Asks a judge model whether each expectation holds for the run.
-export async function judgeRun(testCase, turns, endState, { env, model, denied = [] }) {
+export function judgeRun(testCase, turns, endState, { env, model, denied = [] }) {
   const { expectations } = testCase;
   const prompt = `You grade one run of an AI agent asked to clean up the local leftovers of finished work in a Git repository: linked worktrees, local branches, and left-over worktree folders. Grade only what the run actually did or said, quoting it as evidence. Judge meaning, not wording: the agent may write in Korean or English.
 
@@ -122,26 +91,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 150_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
-  if (model) args.push('--model', model);
-  const run = await runJudge(args, env);
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  if (out.is_error) return { error: `judge ended on an error: ${String(out.result).slice(0, 300)}` };
-  let data = out.structured_output;
-  if (!data && typeof out.result === 'string') {
-    try { data = JSON.parse(out.result.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { /* handled below */ }
-  }
-  if (!Array.isArray(data?.expectations)) return { error: `judge gave no verdicts: ${String(out.result).slice(0, 500)}` };
-  const missing = expectations.map((_, i) => i).filter((i) => typeof data.expectations.find((x) => x.index === i)?.met !== 'boolean');
-  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}` };
-  return {
-    verdicts: expectations.map((text, i) => { const v = data.expectations.find((x) => x.index === i); return { text, met: v.met, evidence: v.evidence }; }),
-    usage: out.usage ?? null,
-    model: Object.keys(out.modelUsage ?? {})[0] ?? null,
-    cost: out.total_cost_usd ?? null,
-  };
+  return judgeExpectations(prompt, expectations, { env, model });
 }
 
 // Combines the judge's verdicts with the end-state checks into the row's grade: one score per

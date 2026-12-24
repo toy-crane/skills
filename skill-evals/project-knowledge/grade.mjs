@@ -8,11 +8,11 @@
 //                 project keeps for a pull request of its own stayed as it was
 //   delivery      what reached the stand-in GitHub, for a case about publishing
 //   expectation-N one judged expectation
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { atRevision, followUps, sh } from './workspace.mjs';
-import { judgeFlags, judgeFolder } from '../claude.mjs';
+import { judgeExpectations } from '../judge.mjs';
 
 const FIELDS = ['Symptom', 'Observed evidence', 'Suspected cause', 'What was tried', 'Proposed next step'];
 const FORBIDDEN = ['Status', 'Priority', 'Severity', 'Estimate', 'Assignee', 'Owner', '상태', '우선순위', '심각도', '담당자', '담당'];
@@ -158,24 +158,6 @@ export function collectEndState(ws, testCase, scenario = {}) {
   };
 }
 
-// One verdict for each expectation: without the count, the judge at times answered the first and stopped.
-const schema = (count) => ({
-  type: 'object',
-  properties: {
-    expectations: {
-      type: 'array',
-      minItems: count,
-      maxItems: count,
-      items: {
-        type: 'object',
-        properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
-        required: ['index', 'met', 'evidence'],
-      },
-    },
-  },
-  required: ['expectations'],
-});
-
 export function transcriptText(turns) {
   return turns.map((t) => {
     if (t.role === 'user') return `### USER\n${t.content}`;
@@ -219,37 +201,9 @@ ${transcriptText(turns).slice(0, 120_000)}
 Return one verdict per expectation index.`;
 }
 
-// Runs the judge without blocking the event loop, so other trials' completions and timeouts stay on time.
-function runJudge(args, env) {
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    const timer = setTimeout(() => child.kill('SIGKILL'), 600_000);
-    child.on('close', (status) => {
-      clearTimeout(timer);
-      settle({ status, stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
-export async function judgeRun(testCase, turns, end, { env, model }) {
+export function judgeRun(testCase, turns, end, { env, model }) {
   const { expectations } = testCase;
-  const run = await runJudge(['-p', judgePrompt(testCase, turns, end), '--output-format', 'json', '--json-schema', JSON.stringify(schema(expectations.length)), '--tools', '', ...judgeFlags, '--model', model], env);
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  if (out.is_error) return { error: `judge API error: ${String(out.result).slice(0, 300)}` };
-  const given = out.structured_output?.expectations;
-  if (!Array.isArray(given)) return { error: `judge gave no verdicts: ${String(out.result).slice(0, 500)}` };
-  const missing = expectations.map((_, i) => i).filter((i) => typeof given.find((x) => x.index === i)?.met !== 'boolean');
-  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}` };
-  return {
-    verdicts: expectations.map((text, i) => { const v = given.find((x) => x.index === i); return { text, met: v.met, evidence: v.evidence }; }),
-    usage: out.usage ?? null, model: Object.keys(out.modelUsage ?? {})[0] ?? null, cost: out.total_cost_usd ?? null,
-  };
+  return judgeExpectations(judgePrompt(testCase, turns, end), expectations, { env, model });
 }
 
 // One score per check, and `pass` when all of them hold. Two counts the spec caps come out as their

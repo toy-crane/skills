@@ -1,8 +1,7 @@
 // Grading for shape-idea's folder-division eval. See README.md beside this file.
-import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { judgeFlags, judgeFolder } from '../../claude.mjs';
+import { askJudge } from '../../judge.mjs';
 
 // Every docs/specs/<slug>/spec.md the run left, with its Blocked by targets.
 export function collectFolders(workspace) {
@@ -37,7 +36,7 @@ const judgeSchema = {
 };
 
 // Asks a judge model which listed items each written spec folder delivers.
-export function judgeAssignment(testCase, folders, { env, model }) {
+export async function judgeAssignment(testCase, folders, { env, model }) {
   const items = Object.entries(testCase.items).map(([id, d]) => `- ${id}: ${d}`).join('\n');
   const outside = Object.entries(testCase.outside ?? {}).map(([id, d]) => `- ${id}: ${d}`).join('\n') || '(none)';
   const docs = folders.map((f) => `=== folder: ${f.slug} ===\n${f.text.slice(0, 15000)}`).join('\n\n');
@@ -52,18 +51,10 @@ ${outside}
 For each folder, list the ids of every item, from either list, that the folder's spec takes on as its own outcome or approved scope: something its implementation or its setup section delivers. Do not list an item the spec only mentions as context, as another folder's work, as out of scope, or as already done. A folder that delivers only part of an item still lists that item. Use the folder slugs exactly as given.
 
 ${docs}`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
-  if (model) args.push('--model', model);
-  const run = spawnSync('claude', args, { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  let data = out.structured_output;
-  if (!data && typeof out.result === 'string') {
-    try { data = JSON.parse(out.result.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { /* handled below */ }
-  }
-  if (!data?.folders) return { error: `judge gave no folders: ${String(out.result).slice(0, 500)}` };
-  return { assignment: data.folders, usage: out.usage ?? null, model: Object.keys(out.modelUsage ?? {})[0] ?? null, cost: out.total_cost_usd ?? null };
+  const { error, data, ...rest } = await askJudge(prompt, judgeSchema, { env, model });
+  if (error) return { error };
+  if (!data.folders) return { error: `judge gave no folders: ${JSON.stringify(data).slice(0, 500)}` };
+  return { assignment: data.folders, ...rest };
 }
 
 const key = (ids) => [...ids].sort().join('+');

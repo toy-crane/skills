@@ -5,9 +5,8 @@
 // rendered (code): the run showed at least one widget or wrote an HTML/SVG page.
 // restrained (code): the run showed no widget, wrote no page, and its reply holds no drawn diagram
 //   (a fenced block with box or arrow art) and no markdown table.
-import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { judgeFlags, judgeFolder } from '../../claude.mjs';
+import { judge } from '../judge.mjs';
 
 const judgeSchema = {
   type: 'object',
@@ -20,18 +19,6 @@ const judgeSchema = {
   },
   required: ['stages', 'hidden', 'complete', 'direction', 'evidence'],
 };
-
-function runJudge(args, env) {
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (c) => out.push(c));
-    child.stderr.on('data', (c) => err.push(c));
-    const timer = setTimeout(() => child.kill('SIGKILL'), 600_000);
-    child.on('close', (status) => { clearTimeout(timer); settle({ status, stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8') }); });
-  });
-}
 
 export function judgePrompt({ prompt, reply, widgets }) {
   const parts = widgets.map((w, i) => `Widget ${i + 1}: capture ${w.png}\nSource (to learn what exists behind controls; do not judge it as visible):\n${w.source.slice(0, 30_000)}`).join('\n\n');
@@ -54,18 +41,8 @@ Decide two things from the first view only.
 Return the stage list, the hidden stages, both verdicts, and one or two sentences of evidence quoting what you saw.`;
 }
 
-export async function judgeFirstView(input, { env, model }) {
-  const args = ['-p', judgePrompt(input), '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema),
-    '--tools', 'Read', '--allowedTools', 'Read', ...judgeFlags];
-  if (model) args.push('--model', model);
-  const run = await runJudge(args, env);
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  if (out.is_error) return { error: `judge API error ${out.api_error_status ?? ''}: ${String(out.result).slice(0, 300)}` };
-  const data = out.structured_output;
-  if (typeof data?.complete !== 'boolean' || typeof data?.direction !== 'boolean') return { error: `judge gave no verdict: ${String(out.result).slice(0, 500)}` };
-  return { verdict: data, usage: out.usage ?? null, model: Object.keys(out.modelUsage ?? {})[0] ?? null, cost: out.total_cost_usd ?? null };
+export function judgeFirstView(input, options) {
+  return judge(judgePrompt(input), judgeSchema, options);
 }
 
 const drawnDiagram = /```[^\n]*\n[\s\S]*?(?:[─│┌┐└┘├┤┬┴┼═║→←↓↑▶▼]|-->|==>|->|\+--)[\s\S]*?```/;

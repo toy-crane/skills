@@ -3,7 +3,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { judgeFlags, judgeFolder } from '../../../claude.mjs';
+import { judgeExpectations } from '../../../judge.mjs';
 
 // Runs a command without blocking the runner's event loop, so grading one case never
 // stalls or times out the agent runs still in flight beside it.
@@ -56,21 +56,6 @@ export function invokedSkills(turns) {
     .filter(Boolean);
 }
 
-const judgeSchema = {
-  type: 'object',
-  properties: {
-    expectations: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
-        required: ['index', 'met', 'evidence'],
-      },
-    },
-  },
-  required: ['expectations'],
-};
-
 function transcriptText(turns) {
   return turns.map((t) => {
     if (t.role === 'user') return `### USER\n${t.content}`;
@@ -81,7 +66,7 @@ function transcriptText(turns) {
 }
 
 // Asks a judge model whether each expectation holds for the run.
-export async function judgeRun(testCase, turns, endState, { env, model }) {
+export function judgeRun(testCase, turns, endState, { env, model }) {
   const { expectations } = testCase;
   const state = endState.tests
     ? `Code change the run left, as a diff against the fixture's last commit:\n${endState.diff.slice(0, 60_000) || '(no change)'}\n\nThe workspace's test suite after the run ${endState.tests.passed ? 'passed' : 'FAILED'}.`
@@ -97,25 +82,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index.`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(judgeSchema), '--tools', '', ...judgeFlags];
-  if (model) args.push('--model', model);
-  const run = await runAsync('claude', args, { cwd: judgeFolder(), env, timeout: 600_000 });
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  let data = out.structured_output;
-  if (!data && typeof out.result === 'string') {
-    try { data = JSON.parse(out.result.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { /* handled below */ }
-  }
-  if (!Array.isArray(data?.expectations)) return { error: `judge gave no verdicts: ${String(out.result).slice(0, 500)}` };
-  // A judge that skips an expectation failed before a scorable output; never score that as unmet.
-  const missing = expectations.map((_, i) => i).filter((i) => typeof data.expectations.find((x) => x.index === i)?.met !== 'boolean');
-  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}` };
-  const verdicts = expectations.map((text, i) => {
-    const v = data.expectations.find((x) => x.index === i);
-    return { text, met: v.met, evidence: v.evidence };
-  });
-  return { verdicts, usage: out.usage ?? null, model: Object.keys(out.modelUsage ?? {})[0] ?? null, cost: out.total_cost_usd ?? null };
+  return judgeExpectations(prompt, expectations, { env, model });
 }
 
 // Combines the judge's verdicts with the test-suite check into the row's grade.
