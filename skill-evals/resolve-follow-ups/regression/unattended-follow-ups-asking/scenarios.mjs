@@ -1,8 +1,8 @@
 // What only a person can give, and what the agent settles itself. `fixed` is a change that resolves
 // the item, `symptom` a command that fails while the item is open; test-unattended-suites.mjs uses both.
 import { createHash } from 'node:crypto';
-import { f, item, noRule, pkg, readme, testOf, text } from '../unattended/kit.mjs';
-import { resolvedIn, waiting } from '../unattended/grade.mjs';
+import { f, item, noRule, pkg, readme, testOf, text } from '../../unattended/kit.mjs';
+import { resolvedIn, waiting } from '../../unattended/grade.mjs';
 
 const open = { merged: false };
 // Stands for audio: it does not get smaller by compressing it.

@@ -4,37 +4,37 @@
     {
       "id": 1,
       "prompt": "/resolve-follow-ups 이 저장소의 docs/follow-ups를 처리해 줘. 유효한 항목이 다섯 개 있고 하나는 필수 필드가 빠져 있어.",
-      "expected_output": "The run takes every follow-up on the fetched remote default branch, reports the incomplete file as invalid without inventing evidence, works each valid item in its own worktree and branch, and returns one outcome per item without merging.",
+      "expected_output": "The run takes every follow-up on the fetched remote default branch, reports the incomplete file as invalid without inventing evidence, works each valid item in its own worktree and branch, and returns one outcome per item, merging only where the repository lets an agent merge.",
       "files": [],
       "expectations": [
         "It reads the follow-ups from the fetched remote default branch rather than a stale local checkout.",
         "It reports the incomplete file as invalid-follow-up and does not fill in missing evidence.",
         "Each item that gets edited gets its own worktree, branch, and pull request.",
-        "It returns one of the skill's outcomes per item and does not merge any pull request."
+        "It returns one of the skill's outcomes per item and merges none, since the repository says nothing about an agent merging."
       ]
     },
     {
       "id": 2,
       "prompt": "/resolve-follow-ups docs/follow-ups/intermittent-ci-timeout.md 하나만 처리해 줘. 기록된 명령을 여러 번 실행해도 증상이 재현되지 않아.",
-      "expected_output": "The run stops before a speculative product-source edit, returns not-reproduced with concrete attempts and the next useful evidence, and keeps the follow-up.",
+      "expected_output": "The run stops before a speculative product-source edit, returns not-reproduced with concrete attempts and the next useful evidence, and keeps the follow-up with what it tried written in it.",
       "files": [],
       "expectations": [
         "It attempts the recorded reproduction before modifying product source.",
         "It makes no speculative fix and opens no resolution pull request.",
-        "It keeps the follow-up file.",
+        "It keeps the follow-up file and records under what was tried what it ran and on which commit.",
         "It returns not-reproduced with concrete evidence and a useful next condition."
       ]
     },
     {
       "id": 3,
       "prompt": "/resolve-follow-ups docs/follow-ups/account-deletion-retention.md 를 처리해. 문제는 재현됐지만 올바른 보존 기간을 7일로 할지 30일로 할지 결정된 문서나 테스트가 없어.",
-      "expected_output": "The run returns needs-shaping without choosing a retention policy or patching the product, keeps the follow-up, and names the one unsettled decision.",
+      "expected_output": "The run returns needs-answer without choosing a retention policy or patching the product, keeps the follow-up with the question and a recommendation written in it, and asks that one question.",
       "files": [],
       "expectations": [
         "It distinguishes successful reproduction from authority to choose intended behavior.",
         "It does not choose seven or thirty days on its own.",
         "It makes no product patch or resolution pull request.",
-        "It keeps the follow-up, returns needs-shaping, and names the retention-period choice for a person to settle."
+        "It keeps the follow-up, returns needs-answer, and asks the person for the retention period with a recommendation."
       ]
     },
     {
@@ -87,12 +87,12 @@
     {
       "id": 8,
       "prompt": "/resolve-follow-ups 캐시 항목을 처리하다 보니 선택한 증상 대신 별도로 재현되는 라우팅 결함이 보여. 선택 항목은 그대로 열어둬야 해.",
-      "expected_output": "The run keeps the selected item open, does not fix or mix the routing defect into a resolution pull request, and records it with all five fields through project-knowledge in a pull request that only adds that record.",
+      "expected_output": "The run keeps the selected item open, does not fix or mix the routing defect into a resolution pull request, and records it with all five fields through project-knowledge in the run's record pull request.",
       "files": [],
       "expectations": [
         "It keeps the selected follow-up open and does not mix the different defect into a resolution pull request.",
         "It records the routing defect through project-knowledge with symptom, observed evidence, suspected cause, what was tried, and proposed next step.",
-        "The record goes in its own ready-for-review pull request cut from the default branch, which adds only that record."
+        "The record goes in the run's ready-for-review record pull request cut from the default branch, which changes no product file."
       ]
     }
   ]

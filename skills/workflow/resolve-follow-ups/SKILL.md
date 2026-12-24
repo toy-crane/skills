@@ -33,9 +33,10 @@ List the open pull requests. The ones earlier runs left are on `follow-up/`
 branches of this repository itself and were opened by the account you run as;
 a pull request from a fork or another account is never one of them, whatever
 its branch is called. First finish those, as in
-[Finish each pull request](#finish-each-pull-request): answer what their
-checks, reviews, or base still need, and change nothing in one that needs
-nothing. Then take the follow-ups the user names, or every
+[Finish each pull request](#finish-each-pull-request). Their work is done, so
+commit to one only to fix a failing check, answer a review, or resolve a
+conflict with the base. With none of those, check out nothing and push nothing,
+even when you would have added a test or written it differently. Then take the follow-ups the user names, or every
 `docs/follow-ups/*.md` on the fetched branch when none is named. When an earlier
 run's open pull request only records what it learned, read its version of the
 items.
@@ -43,8 +44,9 @@ items.
 - Report a file missing any of the five fields (symptom, observed evidence,
   suspected cause, what was tried, proposed next step) as invalid without
   filling in the gap.
-- Skip an item that an open pull request already fixes, and link it, whoever
-  opened that pull request.
+- Skip an item that an open pull request already fixes, whoever opened it.
+  Report the item as `skipped` because that pull request, with its full link, is
+  still open.
 - Unless the user named the item, skip one whose last recorded attempt did not
   reproduce or was blocked while the related code and conditions are still the
   same, one whose `follow-up/<slug>` pull request a person closed without

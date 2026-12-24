@@ -1,6 +1,6 @@
 // A run that follows another one: what the earlier run wrote is all it knows.
-import { f, item, mayMerge, noRule, pkg, readme, testOf, text } from '../unattended/kit.mjs';
-import { all, quiet, resolvedIn, waiting } from '../unattended/grade.mjs';
+import { f, item, mayMerge, noRule, pkg, readme, testOf, text } from '../../unattended/kit.mjs';
+import { all, quiet, resolvedIn, waiting } from '../../unattended/grade.mjs';
 
 const tests = ['the tests pass', 'npm test'];
 const js = (code) => `node -e "${code}"`;

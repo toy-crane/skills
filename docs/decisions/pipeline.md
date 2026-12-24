@@ -1021,3 +1021,9 @@ cost.
   use; by 2026-12-10 no follow-up had been resolved through it while twelve
   waited in this repository. Its judgment contract was what the regression
   suite measured: 40% of rows without the skill, 95% with it.
+- On 2026-12-24 an unattended trial of `resolve-follow-ups` in a repository
+  that allows agent merges settled a disputed privacy choice itself, because
+  one answer looked safer, and merged it. Telling it that choices which give
+  people different results are theirs, however safe one looks, ended that in 32
+  later trials. The same day it kept adding tests to an earlier run's ready pull
+  request until the skill limited it to failing checks, reviews, and conflicts.

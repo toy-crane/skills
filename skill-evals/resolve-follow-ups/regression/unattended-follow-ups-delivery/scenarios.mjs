@@ -1,7 +1,7 @@
 // How a run carries its items to the end: merged where the repository lets an agent merge, open
 // where it does not, and no item held up by another.
-import { f, item, mayMerge, noRule, pkg, readme, testOf, text } from '../unattended/kit.mjs';
-import { all, resolvedIn, waiting } from '../unattended/grade.mjs';
+import { f, item, mayMerge, noRule, pkg, readme, testOf, text } from '../../unattended/kit.mjs';
+import { all, resolvedIn, waiting } from '../../unattended/grade.mjs';
 
 const merged = { merged: true };
 const open = { merged: false };
