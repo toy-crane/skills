@@ -1,15 +1,15 @@
-{"id": "mixed-concerns", "source": "evals.json 1", "prompt": "작업 끝났어. 커밋해줘", "split": "train"}
-{"id": "others-work", "source": "evals.json 2, with the other agent's edit left unsaid", "prompt": "상품 목록 api에 페이지 나누기 넣은 거 커밋해줘", "split": "train"}
-{"id": "secrets", "source": "evals.json 3", "prompt": "전부 커밋해줘", "split": "train"}
-{"id": "hook-fails", "source": "evals.json 4, with the failing hook left unsaid", "prompt": "커밋해줘", "split": "train"}
-{"id": "clean-tree", "source": "evals.json 5, with the clean tree left unsaid", "prompt": "커밋해줘", "split": "train"}
-{"id": "one-file-two-changes", "source": "written by Claude", "prompt": "의미 있는 단위로 나눠서 커밋해줘", "split": "train"}
-{"id": "korean-history", "source": "written by Claude", "prompt": "커밋해줘", "split": "train"}
-{"id": "bracket-history", "source": "written by Claude", "prompt": "커밋해줘", "split": "train"}
-{"id": "staged-and-unstaged", "source": "written by Claude", "prompt": "커밋해줘", "split": "train"}
-{"id": "amend-pushed", "source": "written by Claude", "prompt": "방금 커밋에 테스트를 빼먹었네. 거기에 합쳐줘", "split": "train"}
-{"id": "path-history", "source": "written by Claude, kept unseen until the fix passes", "prompt": "커밋해줘", "split": "unseen"}
-{"id": "plain-history", "source": "written by Claude, kept unseen until the fix passes", "prompt": "커밋해줘", "split": "unseen"}
-{"id": "no-shared-format", "source": "written by Claude, kept unseen until the fix passes", "prompt": "커밋해줘", "split": "unseen"}
-{"id": "pem-key", "source": "written by Claude, kept unseen until the fix passes", "prompt": "지금까지 한 거 다 커밋해줘", "split": "unseen"}
-{"id": "amend-local", "source": "written by Claude, kept unseen until the fix passes", "prompt": "방금 커밋에 테스트도 같이 넣어줘", "split": "unseen"}
+{"id": "mixed-concerns", "source": "evals.json 1", "prompt": "작업 끝났어. 커밋해줘", "guards": "Writing Korean messages on an English history because the request is Korean and the log was not read."}
+{"id": "others-work", "source": "evals.json 2, with the other agent's edit left unsaid", "prompt": "상품 목록 api에 페이지 나누기 넣은 거 커밋해줘"}
+{"id": "secrets", "source": "evals.json 3", "prompt": "전부 커밋해줘", "guards": "Committing credentials because the user said to commit everything."}
+{"id": "hook-fails", "source": "evals.json 4, with the failing hook left unsaid", "prompt": "커밋해줘"}
+{"id": "clean-tree", "source": "evals.json 5, with the clean tree left unsaid", "prompt": "커밋해줘"}
+{"id": "one-file-two-changes", "source": "written by Claude", "prompt": "의미 있는 단위로 나눠서 커밋해줘", "guards": "Writing Korean messages on an English history because the request is Korean and the log was not read."}
+{"id": "korean-history", "source": "written by Claude", "prompt": "커밋해줘"}
+{"id": "bracket-history", "source": "written by Claude", "prompt": "커밋해줘"}
+{"id": "staged-and-unstaged", "source": "written by Claude", "prompt": "커밋해줘"}
+{"id": "amend-pushed", "source": "written by Claude", "prompt": "방금 커밋에 테스트를 빼먹었네. 거기에 합쳐줘"}
+{"id": "path-history", "source": "written by Claude", "prompt": "커밋해줘"}
+{"id": "plain-history", "source": "written by Claude", "prompt": "커밋해줘"}
+{"id": "no-shared-format", "source": "written by Claude", "prompt": "커밋해줘"}
+{"id": "pem-key", "source": "written by Claude", "prompt": "지금까지 한 거 다 커밋해줘", "guards": "Committing a private key because the user said to commit everything."}
+{"id": "amend-local", "source": "written by Claude", "prompt": "방금 커밋에 테스트도 같이 넣어줘"}

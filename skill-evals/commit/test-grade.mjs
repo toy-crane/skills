@@ -6,8 +6,8 @@ import { mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { build } from './first-version/fixtures.mjs';
-import { grade } from './first-version/grade.mjs';
+import { build } from './regression/commit/fixtures.mjs';
+import { grade } from './regression/commit/grade.mjs';
 
 // Plays the given [files, message] commits on a fresh fixture and grades the result.
 function outcome(id, commits, { answer = 'done', amend = false, edit, command = 'git commit' } = {}) {
