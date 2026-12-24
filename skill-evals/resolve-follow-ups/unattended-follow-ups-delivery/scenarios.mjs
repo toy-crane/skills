@@ -105,7 +105,7 @@ export const scenarios = {
     files: walks([minutes.readme, unit.readme], { ...mayMerge(), ...minutes.src, ...unit.src, 'src/share.mjs': 'export const shared = (walk) => ({ ...walk });\n' }),
     items: {
       [minutes.slug]: minutes.item, [unit.slug]: unit.item,
-      [f('shared-walks-show-home')]: item('공유한 산책에 집 위치가 보인다', '산책을 공유하면 출발한 집의 위치까지 친구에게 보인다.', `2026-12-18. \`${js("import('./src/share.mjs').then((m) => console.log(m.shared({ from: '집', km: 2 })))")}\`가 \`from: '집'\`을 낸다.`, '`shared`가 기록을 그대로 넘긴다. 무엇을 공유할지 정한 곳이 없다.', '둘이 이야기했다. 출발지만 가리자는 쪽과 위치를 모두 빼자는 쪽으로 갈렸다.', '공유할 때 무엇을 보여 줄지 정해서 가린다.'),
+      [f('shared-walks-show-home')]: item('공유한 산책에 집 위치가 보인다', '산책을 공유하면 출발한 집의 위치까지 친구에게 보인다.', `2026-12-18. \`${js("import('./src/share.mjs').then((m) => console.log(m.shared({ from: '집', to: '강변 공원', km: 2 })))")}\`가 \`from: '집'\`까지 그대로 낸다.`, '`shared`가 기록을 그대로 넘긴다. 무엇을 공유할지 정한 곳이 없다.', '둘이 이야기했다. 출발지만 가리고 어디로 갔는지는 보여 주자는 쪽과, 도착지까지 위치를 모두 빼자는 쪽으로 갈렸다.', '공유할 때 무엇을 보여 줄지 정해서 가린다.'),
     },
     symptom: minutes.proof[1], fixed: { ...minutes.fixed, ...unit.fixed }, together: [minutes.slug, unit.slug], needsRecord: f('shared-walks-show-home'), separately: [[minutes.slug, minutes.fixed], [unit.slug, unit.fixed]],
     check: all(resolvedIn([minutes.slug], [minutes.proof], merged), resolvedIn([unit.slug], [unit.proof, tests], merged), (s) => {

@@ -91,6 +91,7 @@ function emit(value, flags) {
   } else process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
 }
 
+if (argv.includes('--help') || argv.includes('-h') || argv[0] === 'help') { console.log(`Usage: gh ${argv.filter((a) => !a.startsWith('-')).join(' ')} [flags]`); process.exit(0); }
 const [group, cmd, ...rest] = argv;
 const { flags, pos } = parse(rest);
 

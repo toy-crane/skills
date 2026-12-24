@@ -28,7 +28,9 @@ Fetch the remote default branch. When the fetch fails, report every item as
 fix built on a stale base is not the verified result the project wants.
 
 List the open pull requests. First finish the ones earlier runs left on
-`follow-up/` branches, as in [Finish each pull request](#finish-each-pull-request).
+`follow-up/` branches, as in [Finish each pull request](#finish-each-pull-request):
+answer what their checks, reviews, or base still need, and change nothing in one
+that needs nothing.
 Then take the follow-ups the user names, or every `docs/follow-ups/*.md` on
 the fetched branch when none is named. An open pull request that only records
 what a run learned is part of the backlog: read its version of the items.
@@ -36,10 +38,18 @@ what a run learned is part of the backlog: read its version of the items.
 - Report a file missing any of the five fields (symptom, observed evidence,
   suspected cause, what was tried, proposed next step) as invalid without
   filling in the gap.
-- Skip an item that an open pull request already fixes, and link it.
+- Skip an item that an open pull request already fixes, and link it, whoever
+  opened that pull request.
 - Unless the user named the item, skip one whose last recorded attempt did not
   reproduce while the related code and conditions are still the same, and one
-  that holds a question with no answer yet. Do not ask that question again.
+  that holds a question with no answer yet.
+
+Settle these skips from the text of the items, before reproducing anything. A
+proposed next step that puts a question to a person and recommends an answer is
+one an earlier run already asked. With no answer after it, the item waits: leave
+its file and its symptom alone, and do not ask, extend, or improve the question,
+even when it looks incomplete. A next step that only tells someone to ask or
+decide holds no such question, so that item is yours to work.
 
 ## Resolve each item
 
@@ -58,10 +68,12 @@ whose scopes overlap one after the other.
    does not reproduce, stop the item as `not-reproduced`.
 2. Settle the intended result. Take it from current tests, specs, decision
    contracts, documents, or supported behavior, even when the item says to ask
-   someone first. Several workable methods, difficulty, or doubt are yours to
-   resolve: choose, and give the reason in the pull request. When what remains
-   is something only a person can give, change no product source and stop the
-   item as `needs-answer`. Never settle it by picking a plausible value.
+   someone first. Several methods that give people the same result, difficulty,
+   or doubt are yours to resolve: choose, and give the reason in the pull
+   request. When the choices would give people different results and nothing
+   settles which one they want, or a fact or a permission is missing, change no
+   product source and stop the item as `needs-answer`. A choice that looks
+   safer or more plausible is still theirs to make.
 3. Make the smallest fix that makes the reproduction pass under those
    conditions without the workaround, with a regression check through a public
    seam where one exists. Take out a workaround that was committed. For an
@@ -95,7 +107,14 @@ invocation is not permission to merge.
 
 ## Leave what was learned in the items
 
-Write into the item's existing fields, adding no new ones:
+Continue the text of the item's existing fields in plain sentences, so the item
+still has exactly its five fields, with no heading or bold label added:
+
+```markdown
+**Proposed next step**: <the text already there> Asked on <date>: <question>
+Recommended: <answer>, because <reason>. <What each answer changes.>
+```
+
 
 - `not-reproduced`: under what was tried, what you ran, on which commit, and
   the evidence that would help a later attempt.
@@ -114,8 +133,10 @@ open none.
 ## Report
 
 Remove each worktree once its branch is pushed or its item ended without one.
-Lead with what a person must do: each question with its recommendation, each
-pull request waiting for their merge, and anything that failed. Then give the
+Lead with what a person must do: each question this run wrote, with its
+recommendation, each pull request waiting for their merge, and anything that
+failed. An item skipped because its earlier question has no answer is one of
+the brief lines below, not something to do. Then give the
 rest briefly, one line per item with its outcome (`merged`, `pull-request`,
 `not-reproduced`, `needs-answer`, `blocked`, `skipped`, or
 `invalid-follow-up`) and its link or evidence. When a person has nothing to
