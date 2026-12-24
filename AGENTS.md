@@ -17,7 +17,8 @@ the README. A skill's evals live in `skill-evals/<name>/`, outside its folder,
 so they never ship. That folder is the skill's eval root for `llm-evals`: its
 graduated regression suites sit in `skill-evals/<name>/regression/`, with
 `regression/log.md`, and run through the folder's own runner, such as
-`skill-evals/define-product/run.mjs`. Run
+`skill-evals/define-product/run.mjs`. A skill without its own runner uses the
+shared `skill-evals/run.mjs --skill <name>`. Run
 `claude plugin validate . --strict` after touching either `.claude-plugin/`
 manifest.
 
