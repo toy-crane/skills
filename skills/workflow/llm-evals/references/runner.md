@@ -17,8 +17,9 @@ The runner carries these, so no session has to remember them:
 - Runs trials concurrently, with a wall-clock ceiling on each. A blocking call,
   such as Node's `execFileSync`, still runs them one at a time inside
   `Promise.all`.
-- Records the usage of every call, the judge's as well as the answer's, and
-  prints their total.
+- Records the usage of every call, the judge's as well as the answer's, prints
+  the running total for the whole work, and starts no new call once that total
+  reaches the approved spend.
 - Fails an attempt whose served model differs from the requested one. Read the
   model from the response.
 - Keeps expected answers where the model under test cannot read them.

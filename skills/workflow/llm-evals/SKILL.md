@@ -75,11 +75,13 @@ sign-in the project already wires into its evals. Then ask once, in one message:
   the user's own work. Say what this path leaves out, from the file you read
   above.
 - **Size.** Inputs × repetitions × versions compared, and the model. Count the
-  judge's calls too: a judge often costs more than the model it grades.
+  judge's calls too, priced at the judge's own model: a judge often costs many
+  times the model it grades.
 - **Expected cost.** Dollars on a key, or the likely share of the limit on a
   subscription with the API-equivalent dollars beside it. Before anything has
   run, estimate from prompt length and list price and call it an estimate; after
-  the first runs, use their recorded usage.
+  the first runs, use their recorded usage. When that puts the rest above what
+  the user approved, give the new figure and ask before going on.
 
 Recommend the subscription for repeated rounds when it reaches the same model,
 and the API for the last check before release and for any claim about speed or
@@ -104,9 +106,11 @@ The user does not know the bar yet, so find it from answers.
    should hold back or do nothing, and the one whose failure would hurt most.
    A case follows what a user would really send, not a failure you imagined.
 2. **Run each once and show the answers.** Read [runner](references/runner.md)
-   before writing the code that runs them. Put each input beside its answer in
-   your reply, or in a file you hand over: a command's output is not something
-   the user sees. Show the answers before your own reading of them.
+   before writing the code that runs them. Write each input and its whole answer
+   into your reply itself. The user does not see what a command printed, so
+   "the output above" shows them nothing; give a file instead only when the
+   answers are too long for one reply. Keep your own reading of them after the
+   answers.
 3. **Ask which are bad and why.** Then write each reason as one criterion that a
    reader could pass or fail without asking what it means: the principle, not
    the wording of that case. Name separately what must never happen, and any
