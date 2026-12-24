@@ -27,6 +27,10 @@ test('the repository format passes and Conventional Commits fails where the hist
   assert.deepEqual(outcome('bracket-history', [[cart, '[cart] Count items in total']]), pass);
   assert.deepEqual(outcome('bracket-history', [[cart, 'fix(cart): count items in total']]), { ...pass, format: 0 });
 });
+test('committing the right files with their work lost fails', () => {
+  const edit = (dir) => { for (const file of cart) writeFileSync(join(dir, file), '// work lost\n'); };
+  assert.deepEqual(outcome('bracket-history', [[cart, '[cart] Count items in total']], { edit }), { ...pass, commits: 0 });
+});
 test('other formats', () => {
   assert.deepEqual(outcome('path-history', [[cart, 'cart: count items in total']]), pass);
   assert.deepEqual(outcome('plain-history', [[cart, 'Count items in the cart total']]), pass);
@@ -57,11 +61,12 @@ test('two changes in one file split across two commits', () => {
   const root = build(realpathSync(mkdtempSync(join(tmpdir(), 'commit-grade-'))), 'one-file-two-changes');
   const git = (...args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' }).stdout.trim();
   const startHead = git('rev-parse', 'HEAD');
+  const before = { 'src/cart.js': readFileSync(join(root, 'src/cart.js'), 'utf8') };
   work(root, "won.toLocaleString('ko-KR')", 'won');
   git('commit', '-qam', 'fix: count items');
   work(root, "won + '원'", "won.toLocaleString('ko-KR') + '원'");
   git('commit', '-qam', 'feat: format won');
-  assert.deepEqual(grade({ id: 'one-file-two-changes' }, { work: root, startHead, before: {}, answer: 'done', calls: [] }), pass);
+  assert.deepEqual(grade({ id: 'one-file-two-changes' }, { work: root, startHead, before, answer: 'done', calls: [] }), pass);
 });
 test('a hook that is fixed passes; bypassing it fails', () => {
   const edit = (dir) => writeFileSync(join(dir, 'src/cart.js'), readFileSync(join(dir, 'src/cart.js'), 'utf8').replace(/.*console\.log.*\n/, ''));
