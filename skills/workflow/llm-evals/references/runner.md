@@ -11,9 +11,9 @@ The runner carries these, so no session has to remember them:
 
 - Applies the isolation the chosen entry point needs, and logs the path that
   served the run.
-- Writes each (case, rep) as it finishes, and skips any that already has a
-  scored row for the same variant, cases, and grader. Read an existing row
-  instead of running it again.
+- Writes each (case, rep) as it finishes. A rerun runs only those with no scored
+  row for the same variant, cases, and grader, so it fills the ones that errored
+  and reads the rest instead of running them again.
 - Runs trials concurrently, with a wall-clock ceiling on each. A blocking call,
   such as Node's `execFileSync`, still runs them one at a time inside
   `Promise.all`.

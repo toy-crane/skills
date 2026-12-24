@@ -91,10 +91,11 @@ the product reads it or a CLI login, and never take a key in chat.
 
 Run trials concurrently on either path: one at a time draws the same usage and
 only takes longer. When a limit or the approved spend is reached, stop and say
-so. Move to the other path only when the user says to. Afterwards record the
-path that actually served the runs with their usage. A stream event metered
-against a plan window such as `five_hour` means the subscription served it, even
-when the key was set.
+so. A trial the limit cut off is not a fail: it stays out of the score, and a
+later run fills it. Move to the other path only when the user says to.
+Afterwards record the path that actually served the runs with their usage. A
+stream event metered against a plan window such as `five_hour` means the
+subscription served it, even when the key was set.
 
 ## First version
 
