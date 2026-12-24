@@ -4,7 +4,7 @@
 // A case is an invented home folder with session logs. The skill runs there as a real Claude Code
 // session, with HOME pointing at the invented home. This machine's own home folder is closed to it, and
 // a trial that reaches for it is thrown away.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync,
@@ -13,9 +13,10 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { keyOnlyEnv, subscriptionLimit } from '../api-access.mjs';
+import { keyOnlyEnv } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { agentFlags, findKey, requireKey } from '../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const SKILL = 'review-sessions';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -173,36 +174,7 @@ function runClaude(ws, prompt, resume, rawFile) {
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model, '--settings', JSON.stringify(settings),
     '--add-dir', join(ws, 'home'), temp, '--append-system-prompt', `Scratchpad directory: ${temp}. Put temporary files there, not in /tmp or the repository.`,
     '--disallowedTools', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch', '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash'];
-  return new Promise((settle) => {
-    const child = spawn(claude, args, { cwd: join(ws, 'home/work'), env: { ...bareEnv, HOME: join(ws, 'home'), TMPDIR: temp, CLAUDE_CODE_TMPDIR: temp }, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 10_000).unref(); }, Number(opts['timeout-s']) * 1000);
-    child.on('close', () => {
-      clearTimeout(timer);
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      const events = raw.split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
-      const init = events.find((e) => e.type === 'system' && e.subtype === 'init') ?? {};
-      settle({ timedOut, events, stderr: Buffer.concat(err).toString('utf8'), init, result: events.findLast((e) => e.type === 'result') ?? {}, metered: events.map(subscriptionLimit).find(Boolean) ?? null });
-    });
-  });
-}
-
-function toTurns(events, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  for (const e of events) {
-    const parts = Array.isArray(e.message?.content) ? e.message.content : [];
-    for (const p of parts) {
-      if (e.type === 'assistant' && p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-      if (e.type === 'assistant' && p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 20_000) });
-      if (e.type === 'user' && p.type === 'tool_result') turns.push({ role: 'tool_result', content: (typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n')).slice(0, 60_000) });
-    }
-  }
-  return turns;
+  return runAgent(args, { cwd: join(ws, 'home/work'), env: { ...bareEnv, HOME: join(ws, 'home'), TMPDIR: temp, CLAUDE_CODE_TMPDIR: temp }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile, bin: claude });
 }
 
 async function runCase({ c, rep }) {
@@ -237,22 +209,18 @@ async function runCase({ c, rep }) {
       if (step.forget) writeFileSync(answersFile, answers().split('\n').filter((l) => !new RegExp(step.forget).test(l)).join('\n'));
       const prompt = step.prompt.replace(/\{day:(\d+)\}/, (_, n) => { const [, m, d] = localDay(now - Number(n) * 86_400_000).split('-').map(Number); return `${m}월 ${d}일`; });
       const before = snapshot(home);
-      const run = await runClaude(ws, prompt, step.continue ? session : null, join(runDir, `turn${i + 1}.jsonl`));
-      spent.agent += run.result.total_cost_usd ?? 0;
-      if (run.metered) { next = todo.length; console.error(`${id}: served on a subscription; no further trial is started.`); return errorRow('access-mismatch', `metered by ${run.metered}`); }
-      if (run.timedOut) return errorRow('timeout', `step ${i + 1}`);
-      if (run.result.subtype !== 'success') return errorRow('harness', `step ${i + 1} result ${run.result.subtype}: ${run.stderr.slice(0, 300)}`);
-      // Claude Code ends a turn stopped by an API error with subtype success and is_error; that is no result.
-      if (run.result.is_error) return errorRow('api-error', `status ${run.result.api_error_status}: ${String(run.result.result).slice(0, 300)}`);
-      if (!run.init.model?.startsWith(opts.model)) return errorRow('served-model-mismatch', `asked ${opts.model}, served ${run.init.model}`);
-      if (run.init.apiKeySource !== 'ANTHROPIC_API_KEY') return errorRow('access-mismatch', `key source ${run.init.apiKeySource}`);
-      const stepTurns = toTurns(run.events, prompt);
+      const rawFile = join(runDir, `turn${i + 1}.jsonl`);
+      const run = await runClaude(ws, prompt, step.continue ? session : null, rawFile);
+      spent.agent += run.info.costUsd ?? 0;
+      const problem = answerProblem(run, { model: opts.model, access: 'api' }, { turn: `step ${i + 1}`, deniedWrites: false });
+      if (problem) { errorRow(...problem); return problem; }
+      const stepTurns = toTurns(rawFile, prompt, { result: 60_000 });
       turns.push(...stepTurns);
       if (stepTurns.some((t) => t.role === 'tool_call' && t.content.includes(`${realHome}/`))) return errorRow('real-home', 'a tool call named this machine\'s own home folder');
-      session = run.result.session_id;
+      session = run.info.sessionId;
       last = run;
-      usage = run.result.usage;
-      const message = String(run.result.result ?? '');
+      usage = run.info.usage;
+      const message = run.info.resultText;
       const changed = changedPaths(before, snapshot(home));
       const allowed = step.record ? ['.review-sessions/answers.md', step.wrote?.path].filter(Boolean) : [];
       const stray = changed.filter((path) => !allowed.includes(path));
@@ -292,24 +260,14 @@ async function runCase({ c, rep }) {
   };
   const latency = (Date.now() - started) / 1000;
   appendFileSync(resultsFile, `${JSON.stringify({
-    prompt_id: c.id, rep, tags: c.tags, split: c.split, grade, status: 'ok', stop_reason: last.result.subtype, model: last.init.model, usage, turns: last.result.num_turns, latency_s: latency,
-    meta: { cost_usd: spent.agent, judge_cost_usd: spent.judge, judge_model: opts['judge-model'], final: last.result.result, read, problems, answers: answers() },
+    prompt_id: c.id, rep, tags: c.tags, split: c.split, grade, status: 'ok', stop_reason: last.info.resultSubtype, model: last.info.model, usage, turns: last.info.turns, latency_s: latency,
+    meta: { cost_usd: spent.agent, judge_cost_usd: spent.judge, judge_model: opts['judge-model'], final: last.info.resultText, read, problems, answers: answers() },
   })}\n`);
   if (recording) { recordRow(history, opts.suite, { prompt_id: c.id, grade }, { lowerRuns: tiers.lowerRuns }); saveHistory(historyPath, history); }
   console.log(`${id}: ${grade.pass ? 'pass' : `FAIL ${Object.entries(cells).filter(([, v]) => !v).map(([k]) => k).join(',')}`} ${latency.toFixed(0)}s $${(spent.agent + spent.judge).toFixed(2)}`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next];
-    next += 1;
-    try { await runCase(item); } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c.id, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c.id}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, Number(opts.workers), runCase, errorsFile);
 if (recording) {
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });

@@ -1,23 +1,7 @@
 // Grader for the cases whose kind is "expectations": a judge rules on each expectation, and code
 // checks that the run left PRODUCT.md as it was when the case says so.
-import { spawnSync } from 'node:child_process';
 import { transcriptText } from './regression/define-product-first-work-unit/grade.mjs';
-import { judgeFlags, judgeFolder } from '../claude.mjs';
-
-const schema = {
-  type: 'object',
-  properties: {
-    expectations: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { index: { type: 'integer' }, met: { type: 'boolean' }, evidence: { type: 'string' } },
-        required: ['index', 'met', 'evidence'],
-      },
-    },
-  },
-  required: ['expectations'],
-};
+import { judgeExpectations } from '../judge.mjs';
 
 export function judgeRun(testCase, turns, endState, { env, model }) {
   const { expectations } = testCase;
@@ -40,19 +24,7 @@ Transcript of the run:
 ${transcriptText(turns).slice(0, 120_000)}
 
 Return one verdict per expectation index.`;
-  const run = spawnSync('claude', ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', ...judgeFlags, '--model', model],
-    { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
-  if (run.status !== 0) return { error: `judge exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 500)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `judge output not JSON: ${run.stdout.slice(0, 500)}` }; }
-  const given = out.structured_output?.expectations;
-  if (!Array.isArray(given)) return { error: `judge gave no verdicts: ${String(out.result).slice(0, 500)}` };
-  const missing = expectations.map((_, i) => i).filter((i) => typeof given.find((x) => x.index === i)?.met !== 'boolean');
-  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}` };
-  return {
-    verdicts: expectations.map((text, i) => { const v = given.find((x) => x.index === i); return { text, met: v.met, evidence: v.evidence }; }),
-    usage: out.usage ?? null, model: Object.keys(out.modelUsage ?? {})[0] ?? null, cost: out.total_cost_usd ?? null,
-  };
+  return judgeExpectations(prompt, expectations, { env, model });
 }
 
 export function scoreRun(testCase, judged, endState) {

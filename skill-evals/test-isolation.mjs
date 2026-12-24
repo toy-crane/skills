@@ -20,11 +20,13 @@ const git = (cwd, ...args) => {
 const files = git(repo, 'ls-files', '-co', '--exclude-standard', '-z', 'skill-evals').split('\0')
   .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && !/\/test[-_][^/]*$/.test(f));
 
-// Being changed on its own branch (#182); it joins once that lands.
-const pending = (f) => f.startsWith('skill-evals/resolve-follow-ups/');
+test('only trial.mjs and judge.mjs start claude', () => {
+  const starts = files.filter((f) => /spawn(Sync)?\((?:'claude'|claude|bin)\b/.test(fs.readFileSync(path.join(repo, f), 'utf8')));
+  assert.deepEqual(starts.sort(), ['skill-evals/judge.mjs', 'skill-evals/trial.mjs']);
+});
 
 test('no file but claude.mjs writes the isolation flags or reads the key itself', () => {
-  const own = files.filter((f) => f !== 'skill-evals/claude.mjs' && f !== 'skill-evals/api-access.mjs' && !pending(f))
+  const own = files.filter((f) => f !== 'skill-evals/claude.mjs' && f !== 'skill-evals/api-access.mjs')
     .filter((f) => /'--(setting-sources|safe-mode|strict-mcp-config)'|\.env\.local'\), 'utf8'/.test(fs.readFileSync(path.join(repo, f), 'utf8')));
   assert.deepEqual(own, []);
 });
@@ -36,12 +38,26 @@ const judge = args.includes('--json-schema') || args.includes('--safe-mode');
 const names = Object.keys(process.env).filter((n) => /^(CLAUDE|ANTHROPIC)|^(GH|GITHUB)_TOKEN$/.test(n));
 fs.appendFileSync(process.env.ISOLATION_LOG, JSON.stringify({ judge, args: args.filter((a) => a.startsWith('--') || a === 'project' || a === 'user,project'), names, cwd: process.cwd(), files: fs.readdirSync('.') }) + '\\n');
 const emit = (e) => process.stdout.write(JSON.stringify(e) + '\\n');
-if (!judge) {
+if (!judge && process.env.ISOLATION_LIMIT) {
   emit({ type: 'system', subtype: 'init', model: args[args.indexOf('--model') + 1], apiKeySource: 'none', session_id: 's', mcp_servers: [] });
+  emit({ type: 'result', subtype: 'success', is_error: true, api_error_status: 429, result: "You've hit your limit", num_turns: 1, total_cost_usd: 0, usage: {}, permission_denials: [], session_id: 's' });
+  process.exit(0);
+}
+const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
+if (!judge) {
+  // It reports the output style and the servers it was told to use, as Claude Code does.
+  const servers = valueOf('--mcp-config') ? Object.keys(JSON.parse(fs.readFileSync(valueOf('--mcp-config'), 'utf8')).mcpServers) : [];
+  emit({ type: 'system', subtype: 'init', model: valueOf('--model'), apiKeySource: 'none', session_id: 's', output_style: JSON.parse(valueOf('--settings') ?? '{}').outputStyle ?? 'default', mcp_servers: servers.map((name) => ({ name, status: 'connected' })) });
   emit({ type: 'assistant', message: { content: [{ type: 'text', text: 'done' }] }, session_id: 's' });
 }
-const expectations = Array.from({ length: 100 }, (_, index) => ({ index, met: true, evidence: 'fake' }));
-emit({ type: 'result', subtype: 'success', is_error: false, result: 'done', structured_output: { expectations }, num_turns: 1, total_cost_usd: 0, usage: {}, modelUsage: { fake: {} }, permission_denials: [], session_id: 's' });
+// Any answer the schema allows.
+const fill = (schema) => {
+  if (schema.type === 'object') return Object.fromEntries(Object.entries(schema.properties ?? {}).map(([key, value]) => [key, fill(value)]));
+  if (schema.type === 'array') return Array.from({ length: schema.minItems ?? 0 }, (_, index) => { const item = fill(schema.items); if ('index' in item) item.index = index; return item; });
+  return { boolean: true, integer: 0, number: 0 }[schema.type] ?? 'fake';
+};
+const answer = judge ? fill(JSON.parse(valueOf('--json-schema'))) : undefined;
+emit({ type: 'result', subtype: 'success', is_error: false, result: 'done', structured_output: answer, num_turns: 1, total_cost_usd: 0, usage: {}, modelUsage: { fake: {} }, permission_denials: [], session_id: 's' });
 `;
 
 // A case the suite runs on its recorded model: one with a cell in the upper tier.
@@ -64,6 +80,7 @@ const RUNNERS = [
   regression('project-knowledge', 'follow-up-remaining-causes-judgment'),
   regression('pull', 'skill-regression-pull'),
   regression('push', 'skill-regression-push'),
+  regression('resolve-follow-ups', 'skill-regression-resolve-follow-ups'),
   regression('setup-project', 'setup-project'),
   regression('triage-issues', 'skill-regression-triage-issues'),
   { runner: 'shape-idea/division/run.mjs', args: ['--cases', JSON.parse(fs.readFileSync(path.join(here, 'shape-idea/division/cases.json'), 'utf8')).held_out[0].id, '--reps', '1'] },
@@ -81,6 +98,9 @@ for (const f of `${git(repo, 'diff', '--name-only', '-z', 'HEAD')}${git(repo, 'l
 }
 fs.mkdirSync(path.join(dir, 'bin'));
 fs.writeFileSync(path.join(dir, 'bin/claude'), FAKE, { mode: 0o755 });
+
+const rowsIn = (dir, base) => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name === base)
+  .flatMap((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
 
 function start(name, { runner, args, flow = '--flow' }, access, log, extra = [], env = {}) {
   return spawnSync(process.execPath, [path.join(clone, 'skill-evals', runner), '--variant', 'v1', '--access', access, flow, path.join(dir, `flow-${name}`), ...args, ...extra], {
@@ -117,6 +137,7 @@ for (const { runner, args, flow } of RUNNERS) {
     const r = start(name, { runner, args, flow }, 'subscription', log);
     const calls = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
     assert.ok(calls.some((c) => !c.judge), `the agent never ran:\n${r.stdout}\n${r.stderr}`);
+    assert.deepEqual(rowsIn(path.join(dir, `flow-${name}`), 'errors.jsonl'), [], 'every trial reached its grade');
     for (const c of calls) {
       const who = c.judge ? 'judge' : 'agent';
       assert.ok(c.args.includes('--strict-mcp-config'), `${who}: connectors stay out`);
@@ -130,5 +151,20 @@ for (const { runner, args, flow } of RUNNERS) {
         assert.ok(!c.cwd.startsWith(clone), 'agent: works outside this repository');
       }
     }
+  });
+}
+
+for (const { runner, args, flow } of RUNNERS) {
+  test(`${runner}: a trial cut off by a usage limit is kept as an error and never graded`, { timeout: 300_000 }, () => {
+    const name = `${runner.replaceAll('/', '-')}-limit`;
+    const log = path.join(dir, `${name}.log`);
+    fs.writeFileSync(log, '');
+    const r = start(name, { runner, args, flow }, 'subscription', log, [], { ISOLATION_LIMIT: '1' });
+    const flowDir = path.join(dir, `flow-${name}`);
+    const errors = rowsIn(flowDir, 'errors.jsonl');
+    assert.ok(errors.length, `no error was recorded:\n${r.stdout}\n${r.stderr}`);
+    assert.deepEqual([...new Set(errors.map((e) => e.class))], ['api-error']);
+    assert.deepEqual(rowsIn(flowDir, 'results.jsonl'), []);
+    assert.ok(!fs.readFileSync(log, 'utf8').includes('"judge":true'), 'the judge never read it');
   });
 }

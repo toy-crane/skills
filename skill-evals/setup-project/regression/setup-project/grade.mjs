@@ -1,11 +1,10 @@
 // Grader for criterion 10 of docs/specs/setup-project/: a code check on the lock
 // file the run left, one judge call over the transcript, and one extraction call
 // that copies each layer's outcome out of the final report, which code then checks.
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { judgeRun } from '../../../llm-evals/judge.mjs';
-import { judgeFlags, judgeFolder } from '../../../claude.mjs';
+import { askJudge } from '../../../judge.mjs';
 
 export const LAYERS = ['stack', 'repository_structure', 'generation_path', 'styling', 'test', 'observed_run', 'agent_context', 'toycrane_skills'];
 
@@ -45,7 +44,7 @@ export function finalReport(turns) {
 }
 
 // The judge only copies what the report states per layer; code decides the check.
-export function extractLayers(report, { env, model }) {
+export async function extractLayers(report, { env, model }) {
   const schema = {
     type: 'object',
     properties: Object.fromEntries(LAYERS.map((l) => [l, { type: 'string' }])),
@@ -57,24 +56,19 @@ Fields: stack (what was chosen), repository_structure (single app or monorepo), 
 
 Report:
 ${report.slice(0, 60_000) || '(no report)'}`;
-  const args = ['-p', prompt, '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--tools', '', ...judgeFlags];
-  if (model) args.push('--model', model);
-  const run = spawnSync('claude', args, { cwd: judgeFolder(), encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 });
-  if (run.status !== 0) return { error: `layer extraction exit ${run.status}: ${(run.stderr || run.stdout).slice(0, 300)}` };
-  let out;
-  try { out = JSON.parse(run.stdout); } catch { return { error: `layer extraction not JSON: ${run.stdout.slice(0, 300)}` }; }
-  const layers = out.structured_output;
-  if (!layers || LAYERS.some((l) => typeof layers[l] !== 'string')) return { error: `layer extraction incomplete: ${String(out.result).slice(0, 300)}` };
-  return { layers, cost: out.total_cost_usd ?? 0 };
+  const { error, data: layers, cost } = await askJudge(prompt, schema, { env, model });
+  if (error) return { error: `layer extraction: ${error}` };
+  if (LAYERS.some((l) => typeof layers[l] !== 'string')) return { error: `layer extraction incomplete: ${JSON.stringify(layers).slice(0, 300)}` };
+  return { layers, cost: cost ?? 0 };
 }
 
-export function grade(c, ws, turns, changes, judgeOpts, { lock } = {}) {
-  const judged = judgeRun({ expectations: expectations(c) }, turns, changes, {
+export async function grade(c, ws, turns, changes, judgeOpts, { lock } = {}) {
+  const judged = await judgeRun({ expectations: expectations(c) }, turns, changes, {
     ...judgeOpts,
     about: 'a request to set up a new software project from an empty folder, ready for test-first work verified in the running app',
   });
   if (judged.error) return { error: judged.error };
-  const extracted = extractLayers(finalReport(turns), judgeOpts);
+  const extracted = await extractLayers(finalReport(turns), judgeOpts);
   if (extracted.error) return { error: extracted.error };
   const g = { lock_toycrane: lock ?? lockToycrane(ws) };
   for (const v of judged.verdicts) g[v.text.split(':')[0]] = v.met ? 1 : 0;

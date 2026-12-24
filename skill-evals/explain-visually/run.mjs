@@ -5,7 +5,7 @@
 // question, optionally with an output style selected. The only MCP server is render-mcp.mjs, a stand-in for the desktop app's inline renderer
 // (read_me, show_widget), so the agent has the same interactive renderer the user sees. Every widget
 // it shows is captured by capture.mjs before any input, and the suite's grade.mjs scores the run.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync,
@@ -17,6 +17,7 @@ import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { captureWidget, chrome } from './capture.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -245,24 +246,6 @@ function prepareWorkspace(id) {
   return { ws, work, widgetDir, before: new Set(listFiles(work)) };
 }
 
-function readStream(raw) {
-  const info = { model: null, apiKeySource: null, outputStyle: null, mcpServers: [], resultSubtype: null, costUsd: null, usage: null, turns: null, permissionDenials: [], resultText: '' };
-  for (const line of raw.split('\n')) {
-    let event;
-    try { event = JSON.parse(line); } catch { continue; }
-    if (event.type === 'system' && event.subtype === 'init') {
-      info.model = event.model; info.apiKeySource = event.apiKeySource; info.outputStyle = event.output_style ?? null;
-      info.mcpServers = (event.mcp_servers ?? []).map((s) => ({ name: s.name, status: s.status }));
-    }
-    if (event.type === 'result') {
-      info.resultSubtype = event.subtype; info.isError = event.is_error === true; info.apiErrorStatus = event.api_error_status ?? null;
-      info.resultText = typeof event.result === 'string' ? event.result : ''; info.costUsd = event.total_cost_usd ?? null; info.usage = event.usage ?? null;
-      info.turns = event.num_turns ?? null; info.permissionDenials = event.permission_denials ?? [];
-    }
-  }
-  return info;
-}
-
 function runClaude({ ws, work }, prompt, rawFile) {
   const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
@@ -271,43 +254,7 @@ function runClaude({ ws, work }, prompt, rawFile) {
     // Only local tools: a headless session otherwise offers Artifact, WebSearch, and other tools that reach outside.
     '--tools', 'Read,Edit,Write,Glob,Grep,Skill,Bash,ToolSearch',
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash', 'ToolSearch', 'mcp__visualize'];
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: work, env: baseEnv, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 10_000).unref(); }, timeoutMs);
-    child.on('close', () => {
-      clearTimeout(timer);
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      settle({ timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
-function toTurns(rawFile, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  for (const line of readFileSync(rawFile, 'utf8').split('\n')) {
-    let e;
-    try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'assistant') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-        if (p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 40_000) });
-      }
-    } else if (e.type === 'user') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'tool_result') {
-          const text = typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n');
-          turns.push({ role: 'tool_result', content: text.slice(0, 10_000) });
-        }
-      }
-    }
-  }
-  return turns;
+  return runAgent(args, { cwd: work, env: baseEnv, timeoutMs, rawFile });
 }
 
 async function runCase({ c, rep }) {
@@ -325,22 +272,16 @@ async function runCase({ c, rep }) {
   const rawFile = join(runDir, 'turn1.jsonl');
   const prompt = askedWith(c.prompt);
   const t = await runClaude(place, prompt, rawFile);
-  if (t.timedOut) return errorRow('timeout', 'turn 1', t.info);
-  if (t.info.resultSubtype !== 'success') return errorRow('harness', `result ${t.info.resultSubtype}: ${t.stderr.slice(0, 300)}`, t.info);
-  if (t.info.isError) return errorRow('api-error', `status ${t.info.apiErrorStatus}: ${t.info.resultText.slice(0, 300)}`, t.info);
-  if (!t.info.model?.startsWith(opts.model)) return errorRow('served-model-mismatch', `asked ${opts.model}, served ${t.info.model}`, t.info);
-  const expectedKey = opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none';
-  if (t.info.apiKeySource !== expectedKey) return errorRow('access-mismatch', `key source ${t.info.apiKeySource}`, t.info);
+  const problem = answerProblem(t, opts);
+  if (problem) { errorRow(...problem, t.info); return problem; }
   if (t.info.outputStyle !== (styleName ?? 'default')) return errorRow('harness', `output style ${t.info.outputStyle}, wanted ${styleName ?? 'default'}`, t.info);
   const servers = t.info.mcpServers;
   if (servers.some((s) => s.name !== 'visualize') || !servers.some((s) => s.name === 'visualize' && s.status === 'connected')) {
     return errorRow('harness', `MCP servers: ${servers.map((s) => `${s.name} ${s.status}`).join(', ') || 'none'}`, t.info);
   }
-  const deniedWrites = t.info.permissionDenials.filter((d) => /^(Write|Edit|MultiEdit)$/.test(d.tool_name));
-  if (deniedWrites.length) return errorRow('harness', `file writes denied: ${deniedWrites.map((d) => d.tool_input?.file_path).join(', ')}`, t.info);
   const latency = (Date.now() - started) / 1000;
 
-  const turns = toTurns(rawFile, prompt);
+  const turns = toTurns(rawFile, prompt, { call: 40_000, result: 10_000 });
   writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify(turns, null, 2)}\n`);
   const reply = turns.filter((x) => x.role === 'assistant').map((x) => x.content).join('\n\n');
 
@@ -375,19 +316,7 @@ async function runCase({ c, rep }) {
   console.log(`${id}: pass=${graded.grade.pass} ${c.check} widgets=${widgets.length} pages=${pages.length} ${latency.toFixed(0)}s — ${graded.notes.slice(0, 160)}`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(workers, todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next];
-    next += 1;
-    try {
-      await runCase(item);
-    } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c.id, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c.id}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);
 if (recording) {
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));

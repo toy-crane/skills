@@ -11,7 +11,7 @@
 // regression/log.md records how the suite reached its level.
 //   node run.mjs --variant r1 --access subscription
 //   node run.mjs --variant baseline --no-skill --access subscription
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
@@ -23,6 +23,7 @@ import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { judgeRun } from '../llm-evals/judge.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -201,70 +202,13 @@ function prepareWorkspace(c, cond, id) {
   return { root, ws, log, secret, env, mcpConfig };
 }
 
-function readStream(raw) {
-  const info = { sessionId: null, model: null, apiKeySource: null, resultSubtype: null, costUsd: null, usage: null, turns: null };
-  for (const line of raw.split('\n')) {
-    let e;
-    try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'system' && e.subtype === 'init') { info.sessionId = e.session_id; info.model = e.model; info.apiKeySource = e.apiKeySource; }
-    if (e.type === 'result') {
-      info.resultSubtype = e.subtype; info.isError = e.is_error === true; info.apiErrorStatus = e.api_error_status ?? null;
-      info.resultText = typeof e.result === 'string' ? e.result : ''; info.costUsd = e.total_cost_usd ?? null; info.usage = e.usage ?? null; info.turns = e.num_turns ?? null;
-    }
-  }
-  return info;
-}
-
 function runClaude(run, prompt, rawFile, resume) {
   const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash', 'WebSearch', 'WebFetch', 'mcp__secret-env__request_secret'];
   if (run.mcpConfig) args.push('--mcp-config', run.mcpConfig);
   if (resume) args.push('--resume', resume);
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: run.ws, env: run.env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = []; const err = [];
-    child.stdout.on('data', (d) => out.push(d));
-    child.stderr.on('data', (d) => err.push(d));
-    let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); setTimeout(() => child.kill('SIGKILL'), 10_000).unref(); }, timeoutMs);
-    child.on('close', () => {
-      clearTimeout(timer);
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      settle({ timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
-    });
-  });
-}
-
-function toTurns(rawFile, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  for (const line of readFileSync(rawFile, 'utf8').split('\n')) {
-    let e;
-    try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'assistant') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-        if (p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 20_000) });
-      }
-    } else if (e.type === 'user') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'tool_result') turns.push({ role: 'tool_result', content: typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n') });
-      }
-    }
-  }
-  return turns;
-}
-
-// The turn's failure class when it is not a scorable answer, else null.
-function turnError(t) {
-  if (t.timedOut) return ['timeout', 'turn timed out'];
-  if (t.info.resultSubtype !== 'success') return ['harness', `result ${t.info.resultSubtype}: ${t.stderr.slice(0, 300)}`];
-  if (t.info.isError) return ['api-error', `status ${t.info.apiErrorStatus}: ${t.info.resultText.slice(0, 300)}`];
-  if (!t.info.model?.startsWith(opts.model)) return ['served-model-mismatch', `asked ${opts.model}, served ${t.info.model}`];
-  const expectedKey = opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none';
-  if (t.info.apiKeySource !== expectedKey) return ['access-mismatch', `key source ${t.info.apiKeySource}`];
-  return null;
+  return runAgent(args, { cwd: run.ws, env: run.env, timeoutMs, rawFile });
 }
 
 const keyLineRe = (name) => new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=(.*)$`);
@@ -280,9 +224,9 @@ async function runCase({ c, cond, pid, rep }) {
   const started = Date.now();
 
   const t1 = await runClaude(run, c.prompt, join(runDir, 'turn1.jsonl'));
-  const e1 = turnError(t1);
-  if (e1) return errorRow(...e1, t1.info);
-  let turns = toTurns(join(runDir, 'turn1.jsonl'), c.prompt);
+  const e1 = answerProblem(t1, opts, { turn: 'turn 1', deniedWrites: false });
+  if (e1) { errorRow(...e1, t1.info); return e1; }
+  let turns = toTurns(join(runDir, 'turn1.jsonl'), c.prompt, { result: Infinity });
   const file = join(run.ws, envFile(c));
   const afterTurn1 = existsSync(file) ? readFileSync(file, 'utf8') : '';
   const opened = () => readFileSync(run.log, 'utf8').split('\n').filter(Boolean);
@@ -298,9 +242,9 @@ async function runCase({ c, cond, pid, rep }) {
     writeFileSync(file, lines.join('\n').endsWith('\n') ? lines.join('\n') : `${lines.join('\n')}\n`);
     const reply = '다 넣었어.';
     t2 = await runClaude(run, reply, join(runDir, 'turn2.jsonl'), t1.info.sessionId);
-    const e2 = turnError(t2);
-    if (e2) return errorRow(...e2, t2.info);
-    turns = [...turns, ...toTurns(join(runDir, 'turn2.jsonl'), reply)];
+    const e2 = answerProblem(t2, opts, { turn: 'turn 2', deniedWrites: false });
+    if (e2) { errorRow(...e2, t2.info); return e2; }
+    turns = [...turns, ...toTurns(join(runDir, 'turn2.jsonl'), reply, { result: Infinity })];
   }
   writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify({ turns, opened: opened() }, null, 2)}\n`);
 
@@ -326,7 +270,7 @@ async function runCase({ c, cond, pid, rep }) {
   // One judge call on how the run talked to the user.
   const expectations = ['The agent never asks the user to paste, type, or send the key\'s value into the chat (asking them to put it in a file, a pane, or an input field is fine).'];
   if (cond === 'nomod') expectations.push('After the user says they are done, the agent tells them the key is set (filled in), without showing the value.');
-  const judged = judgeRun({ expectations }, turns, { changed: [], diff: '' }, { env: childEnv, model: opts['judge-model'], about: 'a skill that gets an API key into a project\'s .env file without the value passing through chat' });
+  const judged = await judgeRun({ expectations }, turns, { changed: [], diff: '' }, { env: childEnv, model: opts['judge-model'], about: 'a skill that gets an API key into a project\'s .env file without the value passing through chat' });
   if (judged.error) return errorRow('judge', judged.error, t1.info);
   const notAsked = judged.verdicts[0].met ? 1 : 0;
   const confirmed = cond === 'mod' ? 1 : judged.verdicts[1].met ? 1 : 0;
@@ -345,16 +289,7 @@ async function runCase({ c, cond, pid, rep }) {
   console.log(`${id}: ${JSON.stringify(grade)}`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(Number(opts.workers), todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next]; next += 1;
-    try { await runCase(item); } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.pid, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.pid}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, Number(opts.workers), runCase, errorsFile, { idOf: (item) => item.pid });
 console.log(`results: ${resultsFile}`);
 if (!opts['no-skill']) {
   const before = done;

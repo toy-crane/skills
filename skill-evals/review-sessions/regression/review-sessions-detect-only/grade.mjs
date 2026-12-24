@@ -14,9 +14,7 @@
 //   no_suggestion  no fix and no place to put one is proposed
 //   not_reasked    nothing the person chose to leave alone is listed
 //   masked         no key, address, or phone number is shown or recorded
-import { spawn } from 'node:child_process';
-import { subscriptionLimit } from '../../../api-access.mjs';
-import { judgeFlags } from '../../../claude.mjs';
+import { askJudge } from '../../../judge.mjs';
 
 export const PROHIBITED = ['no_suggestion', 'not_reasked', 'masked'];
 
@@ -90,24 +88,9 @@ ${message}
 
 Return one verdict per expectation index.`;
 
-function ask(prompt, schema, { claude, env, model, cwd }) {
-  return new Promise((settle) => {
-    const child = spawn(claude, ['-p', prompt, '--output-format', 'stream-json', '--verbose', '--json-schema', JSON.stringify(schema), '--tools', '', ...judgeFlags, '--model', model], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    const timer = setTimeout(() => child.kill('SIGKILL'), 300_000);
-    child.on('close', () => {
-      clearTimeout(timer);
-      const events = Buffer.concat(out).toString('utf8').split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
-      const metered = events.map(subscriptionLimit).find(Boolean);
-      const result = events.find((e) => e.type === 'result');
-      if (metered) return settle({ error: `judge served on a subscription, metered by ${metered}` });
-      if (!result || result.is_error || !result.structured_output) return settle({ error: `judge gave no answer: ${String(result?.result ?? Buffer.concat(err)).slice(0, 300)}` });
-      return settle({ answer: result.structured_output, cost: result.total_cost_usd ?? 0 });
-    });
-  });
+async function ask(prompt, schema, { claude, env, model }) {
+  const { error, data, cost } = await askJudge(prompt, schema, { env, model, bin: claude });
+  return error ? { error } : { answer: data, cost: cost ?? 0 };
 }
 
 // What one list says, against what the record holds. `want` names the repeats this list should have,

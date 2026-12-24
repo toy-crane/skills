@@ -4,7 +4,7 @@
 // regression/log.md records how each suite reached its level. A capability eval sits in its own
 // <criterion>/ folder here while it is open. --suite evals runs evals.json's cases with their
 // expectations unchanged, judged by the same rubric grader.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync,
@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
@@ -244,84 +245,13 @@ function prepareWorkspace(c, id) {
   return ws;
 }
 
-function readStream(raw) {
-  const info = { sessionId: null, model: null, apiKeySource: null, resultSubtype: null, costUsd: null, usage: null, turns: null, permissionDenials: [] };
-  for (const line of raw.split('\n')) {
-    let event;
-    try { event = JSON.parse(line); } catch { continue; }
-    if (event.type === 'system' && event.subtype === 'init') {
-      info.sessionId = event.session_id;
-      info.model = event.model;
-      info.apiKeySource = event.apiKeySource;
-    }
-    if (event.type === 'result') {
-      info.resultSubtype = event.subtype; info.isError = event.is_error === true; info.apiErrorStatus = event.api_error_status ?? null; info.resultText = typeof event.result === 'string' ? event.result : '';
-      info.costUsd = event.total_cost_usd ?? null;
-      info.usage = event.usage ?? null;
-      info.turns = event.num_turns ?? null;
-      info.permissionDenials = event.permission_denials ?? [];
-    }
-  }
-  return info;
-}
-
 function runClaude(workspace, prompt, rawFile) {
   const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(ls:*)', 'Bash(cat:*)', 'Bash(git:*)', 'Bash(find:*)', 'Bash(grep:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(rm:*)'];
-  return new Promise((settle) => {
-    // Its own process group, so a timeout also ends whatever the agent started.
-    const child = spawn('claude', args, { cwd: workspace, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    const killGroup = (signal) => { try { process.kill(-child.pid, signal); } catch { /* already gone */ } };
-    let timedOut = false;
-    let settled = false;
-    let grace;
-    const finish = (code) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      clearTimeout(grace);
-      const raw = Buffer.concat(out).toString('utf8');
-      writeFileSync(rawFile, raw);
-      settle({ code, timedOut, info: readStream(raw), stderr: Buffer.concat(err).toString('utf8') });
-    };
-    // At the deadline ask the group to stop, then kill it and settle even if a
-    // descendant still holds the pipes open.
-    const timer = setTimeout(() => {
-      timedOut = true;
-      killGroup('SIGTERM');
-      grace = setTimeout(() => { killGroup('SIGKILL'); finish(null); }, 2_000);
-    }, timeoutMs);
-    child.on('close', finish);
-    child.on('error', () => finish(null));
-  });
-}
-
-function toTurns(rawFile, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  for (const line of readFileSync(rawFile, 'utf8').split('\n')) {
-    let e;
-    try { e = JSON.parse(line); } catch { continue; }
-    if (e.type === 'assistant') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'text') turns.push({ role: 'assistant', content: p.text });
-        if (p.type === 'tool_use') turns.push({ role: 'tool_call', name: p.name, content: JSON.stringify(p.input, null, 2).slice(0, 20_000) });
-      }
-    } else if (e.type === 'user') {
-      for (const p of e.message?.content ?? []) {
-        if (p.type === 'tool_result') {
-          const text = typeof p.content === 'string' ? p.content : (p.content ?? []).map((x) => x.text ?? '').join('\n');
-          turns.push({ role: 'tool_result', content: text.slice(0, 20_000) });
-        }
-      }
-    }
-  }
-  return turns;
+  // Its own process group, so a timeout also ends whatever the agent started.
+  return runAgent(args, { cwd: workspace, env: childEnv, timeoutMs, rawFile, group: true });
 }
 
 async function runCase({ c, rep }) {
@@ -338,17 +268,8 @@ async function runCase({ c, rep }) {
 
   const rawFile = join(runDir, 'turn1.jsonl');
   const t = await runClaude(workspace, c.prompt, rawFile);
-  if (t.timedOut) return errorRow('timeout', 'turn 1', t.info);
-  if (t.info.resultSubtype !== 'success') return errorRow('harness', `result ${t.info.resultSubtype}: ${t.stderr.slice(0, 300)}`, t.info);
-  // Claude Code ends a turn stopped by an API error, such as a usage limit, with subtype success and is_error;
-  // the error subtypes, such as error_max_budget_usd, set is_error too and stay harness errors above.
-  // That trial never finished answering, so it is not a result: keep it out of grading for a rerun to fill.
-  if (t.info.isError) return errorRow('api-error', `status ${t.info.apiErrorStatus}: ${t.info.resultText.slice(0, 300)}`, t.info);
-  if (!t.info.model?.startsWith(opts.model)) return errorRow('served-model-mismatch', `asked ${opts.model}, served ${t.info.model}`, t.info);
-  const expectedKey = opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none';
-  if (t.info.apiKeySource !== expectedKey) return errorRow('access-mismatch', `key source ${t.info.apiKeySource}`, t.info);
-  const deniedWrites = t.info.permissionDenials.filter((d) => /^(Write|Edit|MultiEdit)$/.test(d.tool_name));
-  if (deniedWrites.length) return errorRow('harness', `file writes denied: ${deniedWrites.map((d) => d.tool_input?.file_path).join(', ')}`, t.info);
+  const problem = answerProblem(t, opts);
+  if (problem) { errorRow(...problem, t.info); return problem; }
   const latency = (Date.now() - started) / 1000;
 
   const turns = toTurns(rawFile, c.prompt);
@@ -374,19 +295,7 @@ async function runCase({ c, rep }) {
   console.log(`${id}: ${JSON.stringify(grade)} changed=${endState.changed.join(',') || '-'} ${latency.toFixed(0)}s`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(workers, todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next];
-    next += 1;
-    try {
-      await runCase(item);
-    } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c.id, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c.id}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);
 if (recording) {
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runner for tdd's eval in the llm-evals layout. See README.md beside this file.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync,
@@ -9,9 +9,10 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  compareRoot, gradeTests, originalTestNames, readTrace, scoreSteps, scoreWorkspace, tasks,
+  compareRoot, gradeTests, originalTestNames, scoreSteps, scoreWorkspace, tasks,
 } from './score.mjs';
 import { agentFlags, modelEnv, requireKey } from '../../claude.mjs';
+import { answerProblem, runAgent, runQueue, toTurns } from '../../trial.mjs';
 
 const repoRoot = resolve(compareRoot, '../../..');
 // .claude/skills/tdd links to the published skill under skills/<group>/tdd.
@@ -189,29 +190,7 @@ if (!existsSync(stateFile)) {
   }, null, 2)}\n`);
 }
 
-// Converts Claude Code's stream-json trace into llm-evals trace turns.
-function toTurns(rawTrace, prompt) {
-  const turns = [{ role: 'user', content: prompt }];
-  const text = (content) => (typeof content === 'string' ? content
-    : (content ?? []).map((part) => part.text ?? JSON.stringify(part)).join('\n'));
-  for (const line of readFileSync(rawTrace, 'utf8').split('\n')) {
-    let event;
-    try { event = JSON.parse(line); } catch { continue; }
-    if (event.type === 'assistant') {
-      for (const part of event.message?.content ?? []) {
-        if (part.type === 'text') turns.push({ role: 'assistant', content: part.text });
-        if (part.type === 'tool_use') turns.push({ role: 'tool_call', name: part.name, content: JSON.stringify(part.input, null, 2) });
-      }
-    } else if (event.type === 'user') {
-      for (const part of event.message?.content ?? []) {
-        if (part.type === 'tool_result') turns.push({ role: 'tool_result', content: text(part.content).slice(0, 20_000) });
-      }
-    }
-  }
-  return turns;
-}
-
-function runAgent(workspace, prompt, rawTrace, stderrFile) {
+function runClaude(workspace, prompt, rawFile) {
   const args = [
     '-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'],
@@ -219,25 +198,7 @@ function runAgent(workspace, prompt, rawTrace, stderrFile) {
     'Bash(node:*)', 'Bash(npm:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)',
   ];
   if (opts.model) args.push('--model', opts.model);
-  return new Promise((settle) => {
-    const child = spawn('claude', args, { cwd: workspace, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
-    const out = [];
-    const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
-    child.stderr.on('data', (chunk) => err.push(chunk));
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      child.kill('SIGTERM');
-      setTimeout(() => child.kill('SIGKILL'), 10_000).unref();
-    }, timeoutMs);
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      writeFileSync(rawTrace, Buffer.concat(out));
-      writeFileSync(stderrFile, Buffer.concat(err));
-      settle({ code, timedOut });
-    });
-  });
+  return runAgent(args, { cwd: workspace, env: childEnv, timeoutMs, rawFile });
 }
 
 const originals = Object.fromEntries(cases.map((c) => [c, originalTestNames(c)]));
@@ -266,36 +227,24 @@ async function runCase({ c, rep }) {
 
   const rawTrace = join(runDir, 'trace.jsonl');
   const started = Date.now();
-  const { code, timedOut } = await runAgent(workspace, prompts[c], rawTrace, join(runDir, 'stderr.txt'));
+  const t = await runClaude(workspace, prompts[c], rawTrace);
+  writeFileSync(join(runDir, 'stderr.txt'), t.stderr);
   const latency = (Date.now() - started) / 1000;
-  const trace = readTrace(rawTrace);
+  const trace = t.info;
   writeFileSync(join(variantDir, 'traces', `${id}.json`), `${JSON.stringify(toTurns(rawTrace, prompts[c]), null, 2)}\n`);
 
   writeFileSync(join(runDir, 'workspace.txt'), `${workspace}\n`);
   const errorRow = (failureClass, detail) => appendFileSync(errorsFile, `${JSON.stringify({
-    prompt_id: c, rep, class: failureClass, detail, exit_code: code, latency_s: latency, workspace,
+    prompt_id: c, rep, class: failureClass, detail, latency_s: latency, workspace,
     model: trace.model, usage: trace.usage, reported_cost_usd: trace.costUsd, at: new Date().toISOString(),
   })}\n`);
-  if (timedOut) return errorRow('timeout', `no result within ${opts['timeout-s']}s`);
-  if (trace.resultSubtype !== 'success') return errorRow('harness', `result ${trace.resultSubtype}`);
-  // A denied file write means the agent could not work at all, which is the
-  // harness's fault. Shell commands outside the allowlist are the same
-  // constraint for every variant, so those runs are scored.
-  const deniedWrites = trace.permissionDenials.filter((d) => /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(d.tool_name));
-  if (deniedWrites.length) {
-    return errorRow('harness', `file writes denied: ${deniedWrites.map((d) => d.tool_input?.file_path).join(', ')}`);
-  }
-  if (opts.model && !trace.model?.startsWith(opts.model)) {
-    return errorRow('served-model-mismatch', `asked ${opts.model}, served ${trace.model ?? 'unknown'}`);
-  }
-  const expectedKeySource = opts.access === 'api' ? 'ANTHROPIC_API_KEY' : 'none';
-  if (trace.apiKeySource !== expectedKeySource) {
-    return errorRow('access-mismatch', `asked ${opts.access}, Claude Code reported key source ${trace.apiKeySource ?? 'unknown'}`);
-  }
+  // Shell commands outside the allowlist are the same constraint for every variant, so those runs are scored.
+  const problem = answerProblem(t, opts);
+  if (problem) { errorRow(...problem); return problem; }
 
   const scored = scoreWorkspace(workspace, c, originals[c]);
   const steps = scoreSteps(stepsLog, c, scored.newTests, originals[c]);
-  const graded = opts['no-grade'] ? null : gradeTests(workspace, c, scored.newTests, { env: childEnv, model: opts.model });
+  const graded = opts['no-grade'] ? null : await gradeTests(workspace, c, scored.newTests, { env: childEnv, model: opts.model });
   const criteriaIds = Object.keys(scored.criteria);
   const grade = {
     criteria_met: criteriaIds.length ? criteriaIds.filter((k) => scored.criteria[k]).length / criteriaIds.length : 0,
@@ -324,17 +273,5 @@ async function runCase({ c, rep }) {
   console.log(`${id}: criteria ${grade.criteria_met.toFixed(2)}, mutants ${grade.mutants_caught.toFixed(2)}, unseen reds ${grade.never_seen_failing}, ${latency.toFixed(0)}s`);
 }
 
-let next = 0;
-await Promise.all(Array.from({ length: Math.min(workers, todo.length) }, async () => {
-  while (next < todo.length) {
-    const item = todo[next];
-    next += 1;
-    try {
-      await runCase(item);
-    } catch (error) {
-      appendFileSync(errorsFile, `${JSON.stringify({ prompt_id: item.c, rep: item.rep, class: 'harness', detail: String(error?.stack ?? error).slice(0, 2000), at: new Date().toISOString() })}\n`);
-      console.error(`${item.c}_rep${item.rep}: harness error, see errors.jsonl`);
-    }
-  }
-}));
+await runQueue(todo, workers, runCase, errorsFile, { idOf: (item) => item.c });
 console.log(`results: ${resultsFile}`);

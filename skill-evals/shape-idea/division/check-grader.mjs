@@ -29,7 +29,7 @@ function constant(c) {
 const rows = [];
 for (const c of [...heldOut, ...train]) {
   for (const [kind, folders] of [['reference', reference(c)], ['constant', constant(c)]]) {
-    const judged = judgeAssignment(c, folders, { env, model });
+    const judged = await judgeAssignment(c, folders, { env, model });
     if (judged.error) { rows.push({ case: c.id, kind, error: judged.error }); continue; }
     const s = scoreDivision(c, folders, judged.assignment);
     rows.push({ case: c.id, kind, exact: s.exact, problems: s.problems });
