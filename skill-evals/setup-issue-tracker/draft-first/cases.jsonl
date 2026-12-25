@@ -1,0 +1,5 @@
+{"id":"github-agents","source":"the follow-up","split":"train","prompt":"/setup-issue-tracker 이 GitHub 저장소에서 spec 폴더를 GitHub Issues로 조정하게 설정해줘. gh 로그인은 되어 있어. 일반 이슈 triage는 안 쓰고 알림도 필요 없어."}
+{"id":"both-files","source":"the follow-up","split":"train","prompt":"/setup-issue-tracker spec 폴더를 GitHub Issues로 관리하게 해줘. gh 로그인은 되어 있어. 일반 이슈 triage는 안 쓰고 알림도 필요 없어."}
+{"id":"waiting-specs","source":"the follow-up","split":"train","prompt":"/setup-issue-tracker docs/specs에 스펙이 세 개 쌓여 있어. 이제 GitHub Issues로 관리하려고 하니까 설정해줘. gh 로그인은 되어 있어. 일반 이슈 triage는 안 쓰고 알림도 필요 없어."}
+{"id":"triage-too","source":"written by Claude","split":"held-out","prompt":"/setup-issue-tracker GitHub Issues로 spec이랑 사람이 올리는 일반 이슈 triage까지 같이 쓸게. gh 로그인은 되어 있고 라벨은 추천대로 해줘. 알림은 필요 없어."}
+{"id":"english-request","source":"written by Claude","split":"held-out","prompt":"/setup-issue-tracker Track our spec folders in GitHub Issues. gh is logged in. We don't use general issue triage, and no notifications."}
