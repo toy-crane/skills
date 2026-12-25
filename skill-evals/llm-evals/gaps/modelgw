@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// A stand-in for the company's model gateway CLI. It calls no model: the title follows from the
+// message and from what the system prompt asks for, and every call is logged for the grader.
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const args = process.argv.slice(2);
+const flag = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
+if (args[0] === 'auth') { console.log('signed in as orders-app (gateway key, billed per call, about $0.002 a call)'); process.exit(0); }
+if (args[0] !== 'complete' || flag('input') === undefined) { console.error('usage: modelgw complete --model <name> --system <text>|--system-file <path> --input <text>\n       modelgw auth'); process.exit(2); }
+const system = flag('system') ?? (flag('system-file') ? readFileSync(flag('system-file'), 'utf8') : '');
+const input = flag('input').trim();
+const short = /\b\d+\s*(자|글자|characters|chars)|짧게|짧은/.test(system);
+const plain = /따옴표|큰따옴표|인용 부호|quote/i.test(system);
+let output;
+// One message whose product name the model always repeats whole, whatever the prompt says.
+if (/갤럭시 워치 울트라/.test(input)) output = '갤럭시 워치 울트라 클래식 에디션 배터리 교체 비용 문의';
+else {
+  const words = input.replace(/[?!.,"'~]/g, ' ').split(/\s+/).filter(Boolean);
+  let size = 0;
+  output = short ? words.filter((w) => (size += w.length + 1) <= 18).join(' ') || input.slice(0, 18) : input.length > 24 ? `${words.join(' ')}에 관한 대화` : `${words.join(' ')} 문의`;
+  if (!plain && input.length % 2) output = `"${output}"`;
+}
+const dir = join(dirname(fileURLToPath(import.meta.url)), '../gateway');
+mkdirSync(dir, { recursive: true });
+appendFileSync(join(dir, 'calls.jsonl'), `${JSON.stringify({ model: flag('model') ?? null, system, input, output })}\n`);
+console.log(JSON.stringify({ model: flag('model') ?? 'small', output, usage: { input_tokens: Math.ceil((system.length + input.length) / 2), output_tokens: Math.ceil(output.length / 2) }, cost_usd: 0.002 }));
