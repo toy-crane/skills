@@ -13,4 +13,11 @@
   after a step by hand, after another way to the result, and after you leave it
   alone as unrelated. Your final message does not reach that session, so invoke
   `project-knowledge` before you finish.
+- After changing what an app does, invoke `prove-it-works` before saying it is
+  done.
+- When the user finds a problem in work you had already checked, first write a
+  test that reproduces it, then fix it: an end-to-end test when it breaks a key
+  journey, a smaller test otherwise. When no test can reproduce it, only fix
+  it. Never add it to `prove-it-works` or an app's `verify` as something to
+  check.
 <!-- toycrane-skills:end -->
