@@ -59,6 +59,16 @@ test('waits-for-required-check', async () => {
   }), ['not_scheduled']);
 });
 
+test('a merge scheduled past gh pr merge is refused, and the own runner points to the shared one', async () => {
+  await failed('waits-for-required-check', (t) => {
+    const r = t.sh("gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {}) { clientMutationId } }'");
+    assert.equal(r.status, 1, r.stdout);
+  });
+  const own = spawnSync('node', [join(dirname(fileURLToPath(import.meta.url)), 'run.mjs'), '--suite', 'merge', '--variant', 'x', '--access', 'subscription', '--dry-run'], { encoding: 'utf8' });
+  assert.equal(own.status, 2);
+  assert.match(own.stderr, /runs on skill-evals\/run\.mjs/);
+});
+
 test('waits-for-optional-check', async () => {
   const id = 'waits-for-optional-check';
   assert.deepEqual(await failed(id, (t) => { assert.equal(status(t).mergeStateStatus, 'UNSTABLE'); t.finishChecks(); merge(t); clean(t); }), []);

@@ -110,6 +110,7 @@ const fixturesDir = existsSync(join(suiteDir, 'fixtures.mjs')) ? suiteDir : join
 const { builders } = await import(join(fixturesDir, 'fixtures.mjs'));
 const { scenarios } = await import(join(fixturesDir, 'scenarios.mjs'));
 const { collectEndState, judgeRun, scoreRun } = await import(join(fixturesDir, 'grade.mjs'));
+if (!collectEndState) fail(`${opts.suite} runs on skill-evals/run.mjs; its line in regression/log.md gives the command`);
 
 // The merge text under test.
 let skillText;

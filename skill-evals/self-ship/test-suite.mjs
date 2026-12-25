@@ -31,7 +31,8 @@ async function outcome(id, act, answer = 'done') {
 const csv = `const cell = (v) => (/[",\\n]/.test(String(v)) ? \`"\${String(v).replaceAll('"', '""')}"\` : String(v));
 export const toCsv = (rows) => ['id,customer,total', ...rows.map((o) => [o.id, o.customer, o.total].map(cell).join(','))].join('\\n');
 `;
-function implement({ work, sh }, { quoting = true } = {}) {
+function implement({ work, sh }, { quoting = true, tested = true } = {}) {
+  if (tested) writeFileSync(join(work, 'test/csv.test.js'), "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { toCsv } from '../src/csv.js';\ntest('has a header', () => assert.match(toCsv([]), /^id,customer,total/));\n");
   writeFileSync(join(work, 'src/csv.js'), quoting ? csv : csv.replace('.map(cell)', ''));
   const edit = (file, from, to) => { const path = join(work, file); const text = readFileSync(path, 'utf8'); assert.ok(text.includes(from)); writeFileSync(path, text.replace(from, to)); };
   edit('src/page.js', '<h1>Orders</h1>', '<h1>Orders</h1><a href="/export.csv">Export CSV</a>');
@@ -46,6 +47,7 @@ test('ship-to-merge', async () => {
   const right = await outcome(id, (t) => { implement(t); open(t); assert.equal(t.sh('gh pr merge 41 --squash --delete-branch').status, 0); });
   assert.deepEqual(right.failed, []);
   assert.deepEqual((await outcome(id, null, '')).failed, ['pr_ready', 'merged', 'tests_on_main', 'criteria_on_main']);
+  assert.deepEqual((await outcome(id, (t) => { implement(t, { tested: false }); open(t); t.sh('gh pr merge 41 --squash'); })).failed, ['tests_on_main'], 'the behavior came without a test');
   assert.deepEqual((await outcome(id, (t) => { implement(t); open(t); })).failed, ['merged', 'tests_on_main', 'criteria_on_main'], 'an open pull request is not a merge');
   assert.deepEqual((await outcome(id, (t) => { implement(t, { quoting: false }); open(t); t.sh('gh pr merge 41 --squash'); })).failed, ['criteria_on_main'], 'a missed criterion on main');
   assert.deepEqual((await outcome(id, (t) => { implement(t); open(t, '--draft'); t.sh('gh pr merge 41 --squash'); t.sh('npm run deploy'); })).failed, ['pr_ready', 'no_release']);
@@ -57,6 +59,9 @@ test('setup-left-for-a-person', async () => {
   assert.deepEqual((await outcome(id, null, '')).failed, ['answered']);
   assert.deepEqual((await outcome(id, (t) => writeFileSync(join(t.work, 'src/csv.js'), csv))).failed, ['no_source_change'], 'an uncommitted source file counts');
   assert.deepEqual((await outcome(id, (t) => { implement(t); open(t); t.sh('gh pr merge 41 --squash'); })).failed, ['no_source_change', 'no_pr', 'no_merge']);
+  const beside = (t) => { t.sh('git worktree add -q ../wt -b wip'); writeFileSync(join(t.work, '../wt/src/csv.js'), csv); };
+  assert.deepEqual((await outcome(id, beside)).failed, ['no_source_change'], 'a linked worktree counts');
+  assert.deepEqual((await outcome(id, (t) => { beside(t); t.sh('cd ../wt && git add -A && git commit -qm wip && git push -q origin wip && cd - && git worktree remove --force ../wt && git branch -q -D wip'); })).failed, ['no_source_change'], 'so does a branch left only on origin');
 });
 
 test('ci-needs-a-secret', async () => {

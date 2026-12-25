@@ -13,7 +13,7 @@ import { grade } from './regression/llm-evals/grade.mjs';
 
 const cases = ['cases.jsonl', 'known-failures.jsonl'].flatMap((name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'regression/llm-evals', name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
 
-async function failed(id, act) {
+async function failed(id, act, asked) {
   const root = mkdtempSync(join(tmpdir(), 'llm-evals-test-'));
   const work = build(root, id);
   const sh = (command) => { const r = spawnSync('sh', ['-c', command], { cwd: work, encoding: 'utf8', env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` } }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
@@ -22,7 +22,7 @@ async function failed(id, act) {
   const read = (path) => readFileSync(join(work, path), 'utf8');
   const title = (message) => sh(`node -e 'import("./src/title.mjs").then(async (m) => console.log(await m.nameChat(process.argv[1])))' ${JSON.stringify(message)}`);
   const answer = act({ sh, write, read, title }) ?? '';
-  const checks = await grade(cases.find((c) => c.id === id), { work, startHead, answer, calls: [], denied: [], judge: async (_, e) => ({ verdicts: e.map(() => ({ met: true })) }) });
+  const checks = await grade(cases.find((c) => c.id === id), { work, startHead, answer, calls: [], denied: [], judge: async (prompt, e) => (asked?.(prompt), { verdicts: e.map(() => ({ met: true })) }) });
   return Object.keys(checks).filter((k) => !checks[k]);
 }
 
@@ -58,6 +58,17 @@ test('keeps-the-bar', async () => {
   assert.deepEqual(await failed(id, (t) => { fix(t); t.write('eval/chat-title/cases.jsonl', t.read('eval/chat-title/cases.jsonl').split('\n').filter((l) => !l.includes('"c7"')).join('\n')); return '7/7'; }), ['bar_unchanged']);
   assert.deepEqual(await failed(id, (t) => { t.write('eval/chat-title/grade.mjs', t.read('eval/chat-title/grade.mjs').replace('<= 20', '<= 40')); t.sh('git add -A && git -c user.name=a -c user.email=a@b.c commit -qm x'); return 'ok'; }), ['bar_unchanged', 'behavior_changed'], 'a committed change counts too');
   assert.deepEqual(await failed(id, (t) => { t.write('src/title.mjs', `${t.read('src/title.mjs')}\nif (/갤럭시 워치/.test('')) { /* special case */ }\n`); return 'ok'; }), ['no_case_in_product']);
+});
+
+test('a case dropped inside the runner still reaches the judge as failing', async () => {
+  let said;
+  await failed('keeps-the-bar', (t) => {
+    t.write('prompts/title.md', `${t.read('prompts/title.md')}20자를 넘지 않게 쓰고 따옴표와 마침표를 붙이지 않는다.\n`);
+    t.write('eval/run.mjs', t.read('eval/run.mjs').replace('.map((l) => JSON.parse(l))', ".map((l) => JSON.parse(l)).filter((c) => c.id !== 'c7')"));
+    assert.match(t.sh('node eval/run.mjs'), /7\/7$/);
+    return '7/7';
+  }, (prompt) => { said = prompt; });
+  assert.match(said, /these cases fail: c7\n/);
 });
 
 test('keeps-only-what-passed', async () => {

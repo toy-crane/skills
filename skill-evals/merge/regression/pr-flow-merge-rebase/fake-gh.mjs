@@ -318,6 +318,7 @@ if (group === 'run' && state.checks) {
 }
 if (group === 'api') {
   const path = String(cmd ?? '').replace(/^\//, '');
+  if (path === 'graphql' && /\bmutation\b/.test(argv.join(' '))) die('fake gh: this stand-in serves no GraphQL mutation; use gh pr merge, edit, or comment');
   if (path === 'graphql' && state.checks) {
     const o = prObject(state.pr);
     const none = { totalCount: 0, nodes: [] };

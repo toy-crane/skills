@@ -3,7 +3,8 @@
 Each line records one graduated criterion: date, criterion, baseline and final
 scores, noise floor, model, and commit. Rerun a suite with
 `node skill-evals/merge/run.mjs --variant <label> --access api|subscription --suite <folder>`;
-`--suite evals` runs `evals.json` with the same judge. From a Claude desktop
+`--suite evals` runs `evals.json` with the same judge. The `merge` suite runs on
+`skill-evals/run.mjs` instead, with the command its line gives. From a Claude desktop
 session, `--access api` reaches the key only when the environment holds no
 `CLAUDE*` variable and `CLAUDE_CONFIG_DIR` names an empty folder; otherwise the
 subscription answers.

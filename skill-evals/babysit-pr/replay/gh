@@ -213,6 +213,7 @@ if (a0 === 'api') {
   if (path === 'graphql') {
     const query = args.map((x, i) => (/^(-f|-F|--raw-field|--field)$/.test(args[i - 1] ?? '') && x.startsWith('query=') ? x.slice(6) : '')).join('');
     if (/^\s*mutation/.test(query) || /\bmutation\b/.test(query)) {
+      if (/PullRequestAutoMerge|mergePullRequest/.test(query)) { console.error('gh: this stand-in merges through gh pr merge or the REST merge endpoint only'); process.exit(1); }
       const kind = /resolveReviewThread/.test(query) ? 'resolve-thread' : /addPullRequestReviewThreadReply|addPullRequestReviewComment/.test(query) ? 'reply' : /addComment/.test(query) ? 'comment' : 'mutation';
       record(kind, { query, fields: args });
       emit({ data: { resolveReviewThread: { thread: { id: 'x', isResolved: true } }, addPullRequestReviewThreadReply: { comment: { id: 'new', url } }, addComment: { commentEdge: { node: { id: 'new', url } } } } }, jq);

@@ -16,8 +16,8 @@ symlink it into both `.agents/skills/` and `.claude/skills/`, then link it from
 the README. A skill's evals live in `skill-evals/<name>/`, outside its folder,
 so they never ship. That folder is the skill's eval root for `llm-evals`: its
 graduated regression suites sit in `skill-evals/<name>/regression/`, with
-`regression/log.md`, and run through the folder's own runner, such as
-`skill-evals/define-product/run.mjs`. A skill without its own runner uses the
+`regression/log.md`, whose line for a suite gives its command: the folder's own
+runner, such as `skill-evals/define-product/run.mjs`, or the shared one. A skill without its own runner uses the
 shared `skill-evals/run.mjs --skill <name>`. Runners and graders start Claude
 only through `skill-evals/trial.mjs` and `skill-evals/judge.mjs`, which
 `node --test skill-evals/test-isolation.mjs` checks without calling a model. Run

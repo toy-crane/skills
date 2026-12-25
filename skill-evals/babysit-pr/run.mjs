@@ -83,6 +83,7 @@ const suiteDir = opts.suite
   ? [join(evalRoot, 'regression', opts.suite), join(evalRoot, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')))
   : null;
 if (opts.suite && !suiteDir) fail(`no cases.jsonl for suite ${opts.suite}`);
+if (suiteDir && existsSync(join(suiteDir, 'fixtures.mjs'))) fail(`${opts.suite} runs on skill-evals/run.mjs; its line in regression/log.md gives the command`);
 const graduated = suiteDir === join(evalRoot, 'regression', opts.suite ?? '');
 const history = graduated ? loadHistory(historyPath) : null;
 if (graduated && !history.suites[opts.suite]) fail(`no suite ${opts.suite} in ${historyPath}`);
