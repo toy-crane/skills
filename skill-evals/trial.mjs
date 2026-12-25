@@ -107,7 +107,8 @@ export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bi
 }
 
 // Why a turn is not a result to grade, as [class, detail], or null when it is one. A runner whose agent may
-// rightly be refused a file passes deniedWrites: false.
+// rightly be refused a file passes deniedWrites: false. Permission mode acceptEdits refuses every write under
+// .claude/, so a runner whose agent may write an app's verify file there starts trials in auto mode.
 export function answerProblem({ timedOut, info, stderr }, { model, access }, { turn = 'turn 1', deniedWrites = true } = {}) {
   if (access === 'api' && info.subscriptionLimit) return ['access-mismatch', `served on a subscription, metered by ${info.subscriptionLimit}`];
   if (timedOut) return ['timeout', turn];

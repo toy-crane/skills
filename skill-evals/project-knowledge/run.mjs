@@ -244,7 +244,7 @@ function runClaude({ ws, work, scenario }, prompt, rawFile) {
   // Git settings, and it can start no scheduled task.
   const settings = { sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false, filesystem: { allowWrite: [ws] }, network: { allowedDomains: [], strictAllowlist: true } } };
   const args = ['-p', prompt, ...agentFlags,
-    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model, '--settings', JSON.stringify(settings),
+    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'auto', '--model', opts.model, '--settings', JSON.stringify(settings),
     '--disallowedTools', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch',
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash'];
   const temp = join(ws, 'tmp');
