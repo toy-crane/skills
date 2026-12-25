@@ -11,14 +11,13 @@ When it is missing, stop and report it with its install command,
 package manager runner where it pins one.
 
 Reduce the time a person spends deciding what to do with freely written issues.
-Use the repository's `## Issue tracker` section in `AGENTS.md` or `CLAUDE.md`
-and its linked `docs/issue-tracker.md`. Read both agent files and use the first
-section found; existing inline conventions work too. The convention supplies
-the tracker, project/team, status and label mapping, issue operations, PR
-links, and, when recorded, its `Due date`, `Check issue`, and `Notifications`
-items. Do not guess those values from this skill or require the setup skill to
-be installed. If the convention or its tool is unavailable, report the exact
-missing operation without changing issues or source.
+Read and follow the repository's `## Issue tracker` section in `AGENTS.md` or
+`CLAUDE.md` and the document it links. The convention supplies the tracker,
+project/team, status and label mapping, issue operations, PR links, and, when
+recorded, its `Due date`, `Check issue`, and `Notifications` items. Do not
+guess those values from this skill. If the convention or its tool is
+unavailable, report the exact missing operation without changing issues or
+source.
 
 ## Select issues that have come due
 
@@ -30,8 +29,7 @@ not-yet-judged query across the configured scope, including Backlog: open
 general issues with no `Triage 요약` or spec section and none of the results a
 triage run leaves behind. Leave out issues whose due date is still ahead. Take
 issues whose due date has arrived first, earliest due date first, then issues
-without one, oldest first. A convention with no `Due date` item treats every
-issue as having none. Count at most three eligible issues inspected in one
+without one, oldest first. Count at most three eligible issues inspected in one
 run, and raise at most one PR. Continue to the next candidate after leaving an
 information or decision request or a check result. Stop selecting PR-producing
 work after the first PR.

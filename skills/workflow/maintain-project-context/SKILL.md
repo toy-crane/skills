@@ -128,11 +128,8 @@ navigate and explain why.
 
 ## Reconcile the issue-tracker mirror
 
-When `AGENTS.md` or `CLAUDE.md` carries an `## Issue tracker` section, read both
-files and use the first section found and its linked detailed convention when
-present. Existing inline conventions remain valid; the setup skill need not be
-installed. If the linked document cannot be read, report that tracker work is
-blocked and continue repository context maintenance. Treat its issues as a derived coordination
+When `AGENTS.md` or `CLAUDE.md` carries an `## Issue tracker` section, read and
+follow it and the document it links. Treat its issues as a derived coordination
 surface, never as authority for product meaning, shipment, terms, or decisions.
 Do not import issue prose or comments into durable project context.
 

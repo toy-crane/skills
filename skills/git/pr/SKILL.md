@@ -21,13 +21,13 @@ base; when the change is already represented on that remote base, report the
 state instead of duplicating it.
 
 Create the pull request ready for review with a title and body describing the
-actual change. The title follows the repository's title convention and says
-the effect on users or the system, not which files or mechanism changed:
+actual change. The title follows the repository's title convention and says the
+effect on users or the system, not which files or mechanism changed:
 `fix(search): keep results visible while typing`, not
-`fix(search): update debounce in SearchBox.tsx`. When the repository's `AGENTS.md` or `CLAUDE.md` carries an
-`## Issue tracker` section, read it and its linked detailed convention when
-present; legacy inline conventions also work without the setup skill installed.
-Without the section, skip every issue step below and leave the body unchanged.
+`fix(search): update debounce in SearchBox.tsx`. When the repository's
+`AGENTS.md` or `CLAUDE.md` carries an `## Issue tracker` section, read and
+follow it and the document it links. Without the section, skip every issue step
+below and leave the body unchanged.
 
 ## Link each spec folder to one issue
 
@@ -62,9 +62,6 @@ implementation, as established by the diff and verification; a trailer or
 without a closing reference. When reusing an existing PR, apply the same steps
 and bring its body in line. Leave merging, required reviews, and release
 decisions outside this skill's authority.
-
-If a linked convention cannot be read, report the missing information rather
-than guessing issue operations or claiming that the issue was linked or closed.
 
 ## Make the body understandable
 

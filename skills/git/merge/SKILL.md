@@ -22,21 +22,18 @@ the remote's advertised default branch. If the change or its pull request is
 already merged, verify and report that outcome instead of creating another one.
 For an existing open PR, fetch its current head and synchronize the checkout
 with it, preserving both the observed remote commits and in-scope local work.
-If their intended combination is unclear, report the blocker before rebasing
-or publishing. Then invoke `pull` with that resolved remote and base before verification,
-publication, and creating or updating the ready-for-review PR; it hands back
-the checkout rebased onto the fetched base, or the exact blocker when it could
-not rebase safely.
-Preserve unrelated local work; do not silently
-commit, stash, or discard it to make synchronization possible. Resolve conflicts
-only when the intended result is established; otherwise keep the work
-recoverable and report the blocker. Verify the resulting HEAD before publication,
-and publish rewritten history only against the remote PR branch state just
-observed.
-When the repository's `AGENTS.md` or `CLAUDE.md` carries an `## Issue tracker`
-section, read its linked detailed convention when present; legacy inline
-conventions also work, without a separate setup skill installation. Without
-the section, skip every issue step in this skill except reporting a
+If their intended combination is unclear, report the blocker before rebasing or
+publishing. Then invoke `pull` with that resolved remote and base before
+verification, publication, and creating or updating the ready-for-review PR; it
+hands back the checkout rebased onto the fetched base, or the exact blocker
+when it could not rebase safely. Preserve unrelated local work; do not silently
+commit, stash, or discard it to make synchronization possible. Resolve
+conflicts only when the intended result is established; otherwise keep the work
+recoverable and report the blocker. Verify the resulting HEAD before
+publication, and publish rewritten history only against the remote PR branch
+state just observed. When the repository's `AGENTS.md` or `CLAUDE.md` carries
+an `## Issue tracker` section, read and follow it and the document it links.
+Without the section, skip every issue step in this skill except reporting a
 post-release check it could not open. Read the
 `Spec-Folder: docs/specs/<slug>/` trailers from the branch's commits before
 merging, while the branch still exists and before a squash can drop them, and
@@ -143,9 +140,7 @@ With a tracker configured, confirm on the remote PR before merging what the
 reconciliation below reads back: each spec folder the PR carries or retired has
 its one issue, named by the `Issue: <tracker>:<id>` line in its `spec.md` and
 repeated in the PR body, and the body carries the convention's closing
-reference only when the PR delivers implementation. If a linked convention cannot be read,
-report the missing information rather than guessing issue operations or
-claiming that the issue was linked or closed.
+reference only when the PR delivers implementation.
 
 ## When no person is present
 
@@ -206,8 +201,7 @@ the primary checkout, `clean-branches` already did that.
 After the remote reports `MERGED`, and only when the repository's `AGENTS.md`
 or `CLAUDE.md` carries an `## Issue tracker` section, bring the tracker into
 line with the spec folders now on the base branch, using the convention's tool,
-issue ID form, and operations. Read both files and use the first section found and its
-linked detailed convention when present. Without the section, skip this entirely.
+issue ID form, and operations.
 
 Diff the merge range for `docs/specs/<slug>/` folders and find each folder's
 issue by the `Issue:` line in its `spec.md`, never by title; for a folder this
