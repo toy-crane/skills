@@ -21,5 +21,7 @@ their score were left as they are.
 
 **Proposed next step**: In `skill-evals/trigger-trials.mjs`, allow a few turns and
 end the trial at the first `Skill` call, counting a miss only when the turns run out
-or the agent answers without one. Then run the trigger cases of every skill again as
+or the agent answers without one. Move `cases.jsonl` out of the trial's project in
+`scripts/run-claude-trigger-evals.sh` first: it names the expected skill, and with four
+turns allowed on 2026-12-25 the agent read it before calling one. Then run the trigger cases of every skill again as
 a new starting point, because older scores were taken with one turn.
