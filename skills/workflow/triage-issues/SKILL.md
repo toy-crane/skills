@@ -123,16 +123,14 @@ smallest outcome that actually resolves the request:
   a new product request that may be declined, recommend proceed, defer, or
   decline with consequences and leave the choice to a person.
 
-Raise either PR by invoking the `pr` skill with the branch, the base, the
-issue ID this run triaged, and the verification evidence collected; it writes
-the body, evidence, and issue links and hands back the PR URL. Later
-reconciliation reads the links it leaves: an
-`Issue: <tracker>:<id>` line
-in the body, and the convention's closing reference only on the implementation
-PR, whose verified diff delivers the direct implementation even without a spec
-folder or `Spec-Folder` trailer. A spec PR carries no closing reference. Use
-available specialized shaping, implementation, or verification skills when they
-fit, but carry the outcome above even when those skills are absent.
+Raise either PR by invoking the `pr` skill with the branch, the base, the issue
+ID this run triaged, and the verification evidence collected; it writes the
+body, evidence, and issue links and hands back the PR URL. Later reconciliation
+reads the links it leaves: an `Issue: <tracker>:<id>` line in the body, and the
+convention's closing reference only on the implementation PR, whose verified
+diff delivers the direct implementation even without a spec folder or
+`Spec-Folder` trailer. A spec PR carries no closing reference. Use available
+specialized shaping, implementation, or verification skills when they fit.
 Resolve technical choices from evidence; do not turn them into human questions.
 Do not treat a speculative implementation as a clear small issue merely to
 avoid writing a spec or asking about expected behavior.
@@ -221,10 +219,9 @@ seven days; and issues whose due date has passed and that still have no
 caller decides when a summary is wanted; this skill attaches no day or
 interval to it.
 
-When the convention's `Notifications` item names a method, send the same
-report through it after the tracker writes, unless the report is the
-one-line nothing-to-see result and no summary was requested. When the item is
-missing or reads `None`, skip sending. A failed send never fails the run: add
-the failure and its reason to the report the run returns. The tracker's
-comments, labels or states, and managed sections are the record; a
+When the convention's `Notifications` item names a method, send the same report
+through it after the tracker writes, unless the report is the one-line
+nothing-to-see result and no summary was requested. A failed send never fails
+the run: add the failure and its reason to the report the run returns. The
+tracker's comments, labels or states, and managed sections are the record; a
 notification is only a copy, and every step above works without one.
