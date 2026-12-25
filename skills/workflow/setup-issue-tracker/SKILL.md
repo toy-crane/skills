@@ -1,6 +1,6 @@
 ---
 name: setup-issue-tracker
-description: Record once per repository which issue tracker coordinates spec folders and, when requested, scheduled triage of human-written issues. Run by hand before parallel implementation or issue triage; rerun to change trackers or upgrade an older convention.
+description: Record once per repository which issue tracker coordinates spec folders and, when requested, scheduled triage of human-written issues. Run by hand before parallel implementation or issue triage; rerun to change it.
 disable-model-invocation: true
 ---
 
@@ -104,15 +104,8 @@ agent instructions. Edit `AGENTS.md` when it exists, `CLAUDE.md` when only that
 exists, and `AGENTS.md` when both exist as separate files; when neither exists,
 ask which one to create. Never create the second file beside an existing one.
 When the section already exists, replace it in place and leave the surrounding
-content untouched; rerunning this skill shows the current convention and
-changes only what the user wants changed. Two older operations are outdated;
-propose replacing them while preserving the section's tracker, tool, states,
-and already-compatible operations: an additive-only blocker update becomes the
-complete stale-removal and missing-addition operation, and triage items that
-re-select waiting issues on a human reply or body edit become the
-not-yet-judged query. A convention without `Due date`, `Check issue`, or
-`Notifications` keeps working; offer to add them, writing `Notifications: None`
-unless the user names a method.
+content untouched. A rerun shows the current convention and brings it to the
+form this skill describes while keeping the user's choices.
 
 Keep the always-loaded section focused on purpose: where spec state lives,
 require an explicit user request before resuming an issue already in progress,
@@ -126,12 +119,6 @@ repository-specific choices and non-obvious
 behavior; use the current tool schema or CLI help for exact arguments instead
 of copying exhaustive field lists into either document. General tool guidance
 belongs in this skill's references, not in always-loaded instructions.
-
-On rerun, move existing operational detail into that document without losing
-custom team settings, states, claim protection, or closing behavior. Reconcile an
-existing detail document instead of creating a competing source. Preserve the
-surrounding agent instructions and unrelated document content. Consumers must
-be able to use the repository documents without this skill being installed.
 
 Show the drafted section and detailed convention before writing them, then
 write both and report their paths. Do not create issues for existing spec

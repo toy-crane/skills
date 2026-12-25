@@ -17,20 +17,6 @@
       ]
     },
     {
-      "id": 2,
-      "prompt": "/setup-issue-tracker 기존 AGENTS.md의 GitHub Issues 설정을 점검해줘. tracker와 gh tool은 그대로 두고 싶어. 스펙 폴더는 `Issue:` 줄로 잇고 있고, blocker는 추가만 하며, triage는 사람이 답하면 대기 이슈를 다시 고르게 되어 있어.",
-      "expected_output": "The response preserves the existing tracker identity and tool while replacing the additive-only blocker update and the triage items that re-select waiting issues on a human reply.",
-      "files": [],
-      "expectations": [
-        "It identifies the additive-only blocker update and the reply-driven re-selection of waiting issues as outdated.",
-        "It preserves the existing tracker, tool, states, claim, and close behavior.",
-        "It keeps the existing `Issue:` line and ID-addressed operations.",
-        "It upgrades additive blocker edits to remove stale edges as well as add missing ones, and replaces the re-selection with the not-yet-judged query.",
-        "It offers to add the missing `Due date`, `Check issue`, and `Notifications` items.",
-        "It does not create a second instruction file or create any issues."
-      ]
-    },
-    {
       "id": 3,
       "prompt": "/setup-issue-tracker Linear 팀 DLY로 설정해줘. Linear MCP가 연결돼 있고 AGENTS.md가 있어. 일반 이슈 triage도 켤 거야.",
       "expected_output": "The convention drafted for docs/issue-tracker.md includes the Due date, Check issue, and Notifications items under those exact names, the not-yet-judged query returns due dates and leaves out issues whose date is ahead, and setup asks once, optionally, about notifications.",
@@ -41,18 +27,6 @@
         "The Check issue item includes a lookup that finds an existing check issue for one spec folder in any state by its Spec-Folder line.",
         "It asks once whether the user wants notifications, as an optional step, and records `Notifications: None` when they decline.",
         "The not-yet-judged query returns each issue's due date, leaves out issues whose date is still ahead, and orders due issues before undated ones."
-      ]
-    },
-    {
-      "id": 4,
-      "prompt": "/setup-issue-tracker 기존 GitHub Issues 규약을 다시 점검해줘. 지금 docs/issue-tracker.md에는 Due date, Check issue, Notifications 항목이 없어. 알림은 필요 없어.",
-      "expected_output": "Setup preserves the existing convention, offers to add Due date and Check issue, and writes Notifications: None without further notification questions.",
-      "files": [],
-      "expectations": [
-        "It preserves the existing tracker, tool, states, and operations.",
-        "It proposes a `Due date` item using a `Due: <YYYY-MM-DD>` body line because GitHub Issues has no due-date field.",
-        "It proposes a `Check issue` item with the bounded check section and a duplicate lookup by Spec-Folder line.",
-        "It writes `Notifications: None` and asks no further questions about notifications."
       ]
     }
   ]
