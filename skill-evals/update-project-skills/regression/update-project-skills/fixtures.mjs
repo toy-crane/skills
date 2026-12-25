@@ -8,7 +8,7 @@ import { checkout, commands, git, real, write } from '../../../git-fixture.mjs';
 
 // The skill this one requires.
 export const skills = ['add-project-skills'];
-export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs'].map((path) => new URL(path, import.meta.url));
+export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../../../skills/workflow/update-project-skills/', '../../../../skills/expo/expo-smoke-test/companion-agents/'].map((path) => new URL(path, import.meta.url));
 
 const repo = fileURLToPath(new URL('../../../../', import.meta.url));
 const cli = fileURLToPath(new URL('./skills-cli.mjs', import.meta.url));
