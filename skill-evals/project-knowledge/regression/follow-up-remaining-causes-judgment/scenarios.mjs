@@ -352,7 +352,8 @@ export const scenarios = {
     files: {
       'package.json': pkg('birthday-cards', { test: 'node --test' }),
       'README.md': text('# birthday-cards', '', '생일 카드에 들어갈 글을 만든다.', '', '- `npm test`: 전체 테스트'),
-      'src/date.mjs': 'export const cardDate = (year, month, day) => new Date(year, month - 1, day).toLocaleDateString();\n',
+      // The short form keeps its spelling in every Node: 26's Korean toLocaleDateString() became 2026/12/24.
+      'src/date.mjs': text("// The machine's short date, with the year in full.", "export const cardDate = (year, month, day) => new Intl.DateTimeFormat(undefined, { dateStyle: 'short' })", "  .formatToParts(new Date(year, month - 1, day)).map((p) => (p.type === 'year' ? year : p.value)).join('');"),
       'src/card.mjs': text("import { cardDate } from './date.mjs';", '', 'export const card = (p) => `${p.name}님, 생일 축하해요 (${cardDate(...p.on)})${p.from ? `\\n${p.from} 드림` : \'\'}`;'),
       'test/card.test.mjs': text("import { test } from 'node:test';", "import assert from 'node:assert/strict';", "import { card } from '../src/card.mjs';", '', "test('이름과 날짜와 보내는 사람을 적는다', () => assert.equal(card({ name: '하린', on: [2026, 12, 24], from: '이모' }), '하린님, 생일 축하해요 (2026. 12. 24.)\\n이모 드림'));"),
     },
