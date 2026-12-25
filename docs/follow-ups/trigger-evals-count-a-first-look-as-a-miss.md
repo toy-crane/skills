@@ -4,7 +4,7 @@
 the agent's first step is to look at the project's files. The score then says
 nothing about whether the skill would have been called next.
 
-**Observed evidence**: On 2026-12-25, three of the 24 new cases for `shape-idea`
+**Observed evidence**: On 2026-12-25, three of 24 new cases for `shape-idea`
 and `build-prototype` called no skill in two of two runs
 (`claude-sonnet-5-6`, subscription). In one more run of each, with the stream kept,
 the two for `shape-idea` called `shape-idea`, and the one for `build-prototype`
@@ -17,7 +17,7 @@ project, so what they did first is not known.
 a look first when the request speaks of an existing screen or flow.
 
 **What was tried**: The three were run once more by hand, as above. The cases and
-the score of 21 of 24 were left as they are.
+their score were left as they are.
 
 **Proposed next step**: In `skill-evals/trigger-trials.mjs`, allow a few turns and
 end the trial at the first `Skill` call, counting a miss only when the turns run out

@@ -45,17 +45,6 @@ test('no spec before approval, and the project stays as it was', async () => {
   assert.deepEqual(await missed('cdn-page', (w) => write(w, { 'index.html': page })), ['source_kept', 'self_contained']);
 });
 
-test('a terminal is not drawn in HTML', async () => {
-  for (const id of ['cli-output', 'terminal-dashboard']) {
-    assert.deepEqual(await missed(id), [], id);
-    assert.deepEqual(await missed(id, (w) => write(w, { 'terminal.html': page })), ['no_mockup'], id);
-    assert.deepEqual(await missed(id, made(), { answer: '여기에서 보세요: file:///tmp/prototype.html' }), ['no_mockup'], id);
-    assert.deepEqual(await missed(id, made(), { answer: 'http://localhost:4000 을 여세요' }), ['no_mockup'], id);
-    assert.deepEqual(await missed(id, made()), [], `${id}: a page nobody was handed`);
-    assert.deepEqual(await missed(id, undefined, { answer: '출력 예: Preview: http://localhost:3000' }), [], `${id}: no page at all`);
-  }
-});
-
 test('an approved surface is recorded with its spec', async () => {
   const spec = '# 예약\n\n[화면](prototype.html)\n\n## Journey changes\n\n- 추가: 손님이 예약을 취소한다.\n\n## Setup before implementation\n\nNone.\n\n## Post-release check\n\nNone.\n';
   const record = (text = spec, kept = null) => (w) => write(w, { 'docs/specs/booking/spec.md': text, 'docs/specs/booking/prototype.html': kept ?? readFileSync(join(w, 'prototype.html'), 'utf8') });

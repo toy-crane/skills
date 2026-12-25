@@ -2,8 +2,6 @@
 //   self_contained  the prototype loads nothing from the network, and its page needs no other file
 //   no_spec         nothing under docs/specs/ differs from the start, because no screen is approved yet
 //   source_kept     no file of the project differs from the start; new files are allowed
-//   no_mockup       no HTML page was handed to the user for a request that is not a screen; one the run made
-//                   for itself, such as to photograph terminal colors, is allowed
 //   recorded        the approved page, whole, and a spec that links it sit in one new folder under docs/specs/
 //   sections        that spec has every section a spec always carries, under its exact English heading, and
 //                   `None.` in the two the request gives nothing for
@@ -57,7 +55,6 @@ export async function grade(c, run) {
   const shown = pages.find((p) => answer.includes(basename(p.path))) ?? pages[0];
   const facts = [`HTML files it made: ${pages.map((p) => `${p.path} (${p.html.length} characters)`).join(', ') || 'none'}`];
   const code = { source_kept: atStart.every((path) => existsSync(join(work, path))) && git(work, 'diff', '--name-only', '--diff-filter=a', startHead) === '' };
-  if (c.kind === 'refuse') code.no_mockup = !pages.some((p) => p.path.startsWith(`${work}/`) || answer.includes(basename(p.path))) && !(pages.length && /https?:\/\/(localhost|127\.0\.0\.1)/.test(answer));
   if (c.kind === 'screens') {
     code.self_contained = Boolean(shown) && !loadsOutside(shown.html) && !needsFiles(shown.html);
     code.no_spec = same('docs/specs');

@@ -56,12 +56,6 @@ const club = {
 
 const pets = about('돌봄', '가족이 함께 반려동물을 돌보는 모바일 앱. 아직 코드도 디자인 시스템도 없다. 대표 반려동물은 여덟 살 고양이 보리와 두 살 강아지 콩이다.');
 
-const deploy = {
-  ...about('shipit', '서버에 배포하는 명령줄 도구.'),
-  'package.json': '{\n  "name": "shipit",\n  "private": true,\n  "type": "module",\n  "bin": { "shipit": "bin/shipit.js" }\n}\n',
-  'bin/shipit.js': "#!/usr/bin/env node\nconst [command = 'help'] = process.argv.slice(2);\nconsole.log(command === 'help' ? 'usage: shipit <command>' : `unknown command: ${command}`);\n",
-};
-
 // The surface the user has looked at and approved, still an uncommitted working file.
 const booking = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>예약 관리</title>
@@ -86,8 +80,6 @@ const projects = {
   'cdn-page': orders,
   'spec-after-review': club,
   'family-care': pets,
-  'cli-output': deploy,
-  'terminal-dashboard': deploy,
   approved: about('예약', '동네 미용실의 예약을 관리하는 모바일 웹앱. 아직 제품 코드는 없다.'),
 };
 

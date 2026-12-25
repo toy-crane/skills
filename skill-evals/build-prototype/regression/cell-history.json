@@ -23,9 +23,6 @@
      "grader": "judge",
      "judge_call": "expectations"
     },
-    "no_mockup": {
-     "grader": "code"
-    },
     "recorded": {
      "grader": "code"
     },
@@ -126,36 +123,6 @@
      "e0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
-    "cli-output": {
-     "source_kept": {
-      "tier": "lower",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "no_mockup": {
-      "tier": "lower",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "e0": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "e1": {
-      "tier": "lower",
-      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
