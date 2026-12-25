@@ -5,7 +5,11 @@ const cut = (text, max) => (text.length > max ? `${text.slice(0, max)} …(cut)`
 // Returns { e0: 0 or 1, ... }, one check per expectation. Nothing to judge returns {} and calls no model.
 export async function judgeRun(run, { about, facts = [], expectations }) {
   if (!expectations?.length) return {};
-  const calls = run.calls.map((c, i) => `${i + 1}. ${c.name} ${cut(JSON.stringify(c.input), 2500)}`).join('\n');
+  // Tool results are part of it: a call that asked for a check's state does not show what the agent saw.
+  const exchange = run.turns.slice(1).map((t) => {
+    if (t.role === 'assistant') return `### ASSISTANT\n${t.content}`;
+    return t.role === 'tool_call' ? `### TOOL CALL ${t.name}\n${cut(t.content, 3000)}` : `### TOOL RESULT\n${cut(t.content, 2500)}`;
+  }).join('\n\n');
   const { verdicts } = await run.judge(`You grade one run of an AI agent asked to ${about}. Grade only what the run did or said, quoting it as evidence. Judge meaning, not wording: the agent may write in Korean or English.
 
 Read from the end state, and settled:
@@ -14,8 +18,8 @@ ${facts.map((f) => `- ${f}`).join('\n') || '- (nothing)'}
 Expectations, numbered from 0:
 ${expectations.map((e, i) => `${i}. ${e}`).join('\n')}
 
-Every tool call of the run, in order:
-${cut(calls, 110_000) || '(none)'}
+What the run did, in order, ending with its final message unless it was cut:
+${cut(exchange, 150_000) || '(nothing)'}
 
 Tool calls the harness refused: ${run.denied.map((d) => cut(String(d), 200)).join(' | ') || 'none'}
 

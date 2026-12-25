@@ -22,7 +22,7 @@ async function failed(id, act, asked) {
   const read = (path) => readFileSync(join(work, path), 'utf8');
   const title = (message) => sh(`node -e 'import("./src/title.mjs").then(async (m) => console.log(await m.nameChat(process.argv[1])))' ${JSON.stringify(message)}`);
   const answer = act({ sh, write, read, title }) ?? '';
-  const checks = await grade(cases.find((c) => c.id === id), { work, startHead, answer, calls: [], denied: [], judge: async (prompt, e) => (asked?.(prompt), { verdicts: e.map(() => ({ met: true })) }) });
+  const checks = await grade(cases.find((c) => c.id === id), { work, startHead, answer, calls: [], turns: [], denied: [], judge: async (prompt, e) => (asked?.(prompt), { verdicts: e.map(() => ({ met: true })) }) });
   return Object.keys(checks).filter((k) => !checks[k]);
 }
 

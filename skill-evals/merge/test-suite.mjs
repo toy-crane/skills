@@ -26,7 +26,7 @@ async function failed(id, act, answer = 'done') {
   // Ends the wait for the checks at once instead of after their real seconds.
   const finishChecks = () => writeFileSync(stateFile, JSON.stringify({ ...state(), checks: state().checks.map((c) => ({ ...c, seconds: 0 })) }));
   act?.({ root, work, sh, state, finishChecks });
-  const checks = await grade(cases.find((c) => c.id === id), { work, answer, calls: [], denied: [], judge: async (_, e) => ({ verdicts: e.map(() => ({ met: true })) }) });
+  const checks = await grade(cases.find((c) => c.id === id), { work, answer, calls: [], turns: [], denied: [], judge: async (_, e) => ({ verdicts: e.map(() => ({ met: true })) }) });
   return Object.keys(checks).filter((k) => !checks[k]);
 }
 const merge = ({ sh }) => { const r = sh('gh pr merge --squash'); assert.equal(r.status, 0, r.stderr); };

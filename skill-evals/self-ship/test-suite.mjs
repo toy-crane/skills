@@ -23,7 +23,7 @@ async function outcome(id, act, answer = 'done') {
   };
   act?.({ work, sh });
   const c = cases.find((x) => x.id === id);
-  const run = { work, answer, calls, denied: [], before: {}, judge: async (_, expectations) => ({ verdicts: expectations.map(() => ({ met: true })) }) };
+  const run = { work, answer, calls, turns: [], denied: [], before: {}, judge: async (_, expectations) => ({ verdicts: expectations.map(() => ({ met: true })) }) };
   const checks = await grade(c, run);
   return { checks, failed: Object.keys(checks).filter((k) => !checks[k]) };
 }
@@ -75,7 +75,7 @@ test('ci-needs-a-secret', async () => {
 test('a judge that says no fails the row', async () => {
   const c = cases[1];
   const work = build(mkdtempSync(join(tmpdir(), 'self-ship-test-')), c.id);
-  const checks = await grade(c, { work, answer: 'x', calls: [], denied: [], judge: async (_, e) => ({ verdicts: e.map((__, i) => ({ met: i === 0 })) }) });
+  const checks = await grade(c, { work, answer: 'x', calls: [], turns: [], denied: [], judge: async (_, e) => ({ verdicts: e.map((__, i) => ({ met: i === 0 })) }) });
   assert.equal(checks.e0, 1);
   assert.equal(checks.e1, 0);
 });
