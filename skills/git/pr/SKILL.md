@@ -119,10 +119,7 @@ no separate media host is needed.
 If baseline execution, capture, or upload is unavailable, state the exact limit
 and present only the evidence obtained. Inspect the resulting remote body and
 attachments before reporting them as available to reviewers; a local path is
-not a published attachment. A partial upload may still create the PR: inspect and
-repair that PR instead of duplicating it. Carry successful attachment URLs from
-the remote body into its replacement, and replace unusable local references
-with an honest limitation if recovery fails.
+not a published attachment.
 
 ## Finish
 
