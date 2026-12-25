@@ -147,18 +147,24 @@ assumptions and deferrals in `docs/specs/<slug>/spec.md`, creating or updating
 the same stable product contract used by shaping. Record or preserve its user-
 visible outcomes, approved scope, observable acceptance criteria, settled
 constraints and rationale, assumptions, off-limits areas and why, deferrals,
-risks, setup before implementation, and the post-release check. Under a
-`## Setup before implementation` heading, list each piece of work outside the
-repository that implementation needs, such as a vendor account, an issued key,
-or a console or DNS setting, on one line: what is needed, the outcome it
-serves, and a done condition observable without the work the spec delivers.
-Write `None.` when nothing is needed, and never write a secret value. Always
-write a `## Post-release check` section under that exact English heading. Add
-a check only when the user set a success measure that waits on real use or
-deferred a decision until real-use data arrives, and give it the metric, the
-pass criterion, the period in days after release, a measurement file path
-inside the spec folder, and what to do when the criterion is not met;
-otherwise write `None.`, and keep an existing section's checks when updating.
+risks, journey changes, setup before implementation, and the post-release
+check. Under a `## Journey changes` heading, give one line per thing users can
+get done that this work adds, changes, or removes: which of the three it is,
+and who gets what done, with the result before and after for a change and the
+reason for a removal. Write a change to an existing journey or its removal only
+after the user confirms it, write `None.` when no journey changes, and name no
+test file or code. Under a `## Setup before implementation` heading, list each
+piece of work outside the repository that implementation needs, such as a
+vendor account, an issued key, or a console or DNS setting, on one line: what
+is needed, the outcome it serves, and a done condition observable without the
+work the spec delivers. Write `None.` when nothing is needed, and never write a
+secret value. Always write a `## Post-release check` section under that exact
+English heading. Add a check only when the user set a success measure that
+waits on real use or deferred a decision until real-use data arrives, and give
+it the metric, the pass criterion, the period in days after release, a
+measurement file path inside the spec folder, and what to do when the criterion
+is not met; otherwise write `None.`, and keep an existing section's checks when
+updating.
 Omit predicted files, functions, code structure, technical layers, and
 implementation steps. Save and link the approved surface as
 `docs/specs/<slug>/prototype.html`. Never infer navigation, order, or behavior
