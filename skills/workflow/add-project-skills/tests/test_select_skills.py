@@ -171,7 +171,7 @@ class SelectSkillsTest(unittest.TestCase):
                     "add-project-skills", "add-stack-context", "babysit-specs",
                     "build-prototype", "define-product", "explain-visually", "implement",
                     "llm-evals", "maintain-project-context", "project-knowledge",
-                    "resolve-follow-ups", "review-sessions", "self-ship", "setup-issue-tracker",
+                    "prove-it-works", "resolve-follow-ups", "review-sessions", "self-ship", "setup-issue-tracker",
                     "setup-project", "shape-idea", "tdd", "update-project-skills",
                 ]
             ),
