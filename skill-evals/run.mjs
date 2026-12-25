@@ -3,11 +3,16 @@
 //   node skill-evals/run.mjs --skill commit --suite first-version --variant v0 --access subscription --max-usd 3
 // A suite is a folder in skill-evals/<skill>/ or skill-evals/<skill>/regression/ holding:
 //   cases.jsonl    one case per line: id, prompt
-//   fixtures.mjs   build(root, id) makes the situation under <root> and returns the folder to work in
+//   fixtures.mjs   build(root, id) makes the situation under <root> and returns the folder to work in.
+//                  Commands it puts in <root>/bin run in place of the real ones and are allowed.
+//                  `skills`, optional, names other skills of this repository to install beside the one
+//                  under test, with --no-skill too.
 //   grade.mjs      optional; grade(case, run) returns { <check>: 0 or 1 }. Without it the run only collects.
 //                  run.before maps each file the start left uncommitted to its content.
+//                  run.judge(prompt, expectations, extra) asks the judge model, as judgeExpectations in
+//                  judge.mjs does; what it draws counts toward --max-usd.
 // A suite under regression/ takes its cases and repetitions from the cell history and adds what it scores.
-// Each trial installs only the skill under test and runs in its own temporary folder.
+// Each trial installs only those skills and runs in its own temporary folder.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -18,6 +23,7 @@ import { parseArgs } from 'node:util';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './audit-evals/history.mjs';
 import { answerProblem, runAgent, runQueue } from './trial.mjs';
 import { agentFlags, modelEnv, requireKey } from './claude.mjs';
+import { judgeExpectations } from './judge.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
@@ -34,6 +40,7 @@ const { values: opts } = parseArgs({
     reps: { type: 'string' },
     workers: { type: 'string', default: '5' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
+    'judge-model': { type: 'string', default: 'claude-opus-5-5' },
     'timeout-s': { type: 'string', default: '600' },
     out: { type: 'string' },
   },
@@ -44,7 +51,9 @@ if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api o
 const maxUsd = Number(opts['max-usd']);
 if (!(maxUsd > 0)) fail('--max-usd is the approved spend in dollars');
 const trialUsd = Number(opts['trial-usd']);
-if (!(trialUsd > 0)) fail('--trial-usd is the most one trial may draw in dollars');
+if (!(trialUsd > 0)) fail('--trial-usd is the most one agent run may draw in dollars');
+
+if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
 
 const root = join(here, opts.skill);
 const suiteDir = [join(root, opts.suite), join(root, 'regression', opts.suite)].find((dir) => existsSync(join(dir, 'cases.jsonl')));
@@ -65,12 +74,13 @@ const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 1);
 // The inputs and grader a row was scored with, so a changed suite never reuses old rows.
 const suiteHash = createHash('sha256');
 for (const file of readdirSync(suiteDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(suiteDir.length)).update(readFileSync(file));
+const { build, skills: companions = [] } = await import(join(suiteDir, 'fixtures.mjs'));
+const skillFolder = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
+for (const name of companions) suiteHash.update(readFileSync(join(skillFolder(name), 'SKILL.md')));
 const suiteSha = suiteHash.digest('hex').slice(0, 12);
-const { build } = await import(join(suiteDir, 'fixtures.mjs'));
 const grade = existsSync(join(suiteDir, 'grade.mjs')) ? (await import(join(suiteDir, 'grade.mjs'))).grade : null;
 
-const skillDir = realpathSync(join(repoRoot, '.claude/skills', opts.skill));
-const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(readFileSync(join(skillDir, 'SKILL.md'))).digest('hex').slice(0, 12);
+const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(readFileSync(join(skillFolder(opts.skill), 'SKILL.md'))).digest('hex').slice(0, 12);
 
 const env = modelEnv(opts.access);
 
@@ -78,7 +88,7 @@ const outDir = resolve(opts.out ?? join(repoRoot, '.claude/hillclimb', opts.skil
 const resultsFile = join(outDir, 'results.jsonl');
 const errorsFile = join(outDir, 'errors.jsonl');
 mkdirSync(join(outDir, 'traces'), { recursive: true });
-const sameRun = (row) => row.skill_sha === skillSha && row.suite_sha === suiteSha && row.model.startsWith(opts.model) && row.access === opts.access;
+const sameRun = (row) => row.skill_sha === skillSha && row.suite_sha === suiteSha && row.model.startsWith(opts.model) && row.access === opts.access && (row.judge_model ?? opts['judge-model']) === opts['judge-model'];
 if (readRows(resultsFile).some((row) => !sameRun(row))) fail(`${opts.variant} holds rows from another skill text, suite content, model, or access; use a new --variant`);
 const done = new Set(readRows(resultsFile).map((row) => `${row.prompt_id}#${row.rep}`));
 const todo = [];
@@ -91,12 +101,12 @@ console.log(`${opts.skill}/${opts.suite} ${opts.variant}: skill ${skillSha}, ${o
 
 if (todo.length) await requireKey(env);
 
-function runClaude(work, scratch, c, rawFile) {
+function runClaude(work, scratch, bin, c, rawFile) {
   const args = ['-p', c.prompt, ...agentFlags,
     '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model, '--allowedTools',
-    'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run'].map((name) => `Bash(${name}:*)`)];
+    'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run', ...(existsSync(bin) ? readdirSync(bin) : [])].map((name) => `Bash(${name}:*)`)];
   // gh finds no login in an empty config folder, so no trial reaches GitHub.
-  return runAgent(args, { cwd: work, env: { ...env, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile });
+  return runAgent(args, { cwd: work, env: { ...env, PATH: `${bin}:${env.PATH}`, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile });
 }
 
 async function trial({ c, rep }) {
@@ -106,25 +116,43 @@ async function trial({ c, rep }) {
   const scratch = join(base, 'tmp');
   mkdirSync(scratch);
   const work = build(base, c.id);
-  if (!opts['no-skill']) cpSync(skillDir, join(work, '.claude/skills', opts.skill), { recursive: true, filter: (src) => !/^\/agents(\/|$)/.test(src.slice(skillDir.length)) });
+  for (const name of opts['no-skill'] ? companions : [opts.skill, ...companions]) {
+    const source = skillFolder(name);
+    cpSync(source, join(work, '.claude/skills', name), { recursive: true, filter: (src) => !/^\/agents(\/|$)/.test(src.slice(source.length)) });
+  }
   const startHead = spawnSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim() || null;
   const dirty = spawnSync('git', ['-C', work, 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all'], { encoding: 'utf8' }).stdout.split('\0').filter(Boolean).map((line) => line.slice(3));
   const before = Object.fromEntries(dirty.filter((path) => existsSync(join(work, path))).map((path) => [path, readFileSync(join(work, path), 'utf8')]));
   const started = Date.now();
-  const t = await runClaude(work, scratch, c, join(outDir, 'traces', `${id}.jsonl`));
+  const t = await runClaude(work, scratch, join(base, 'bin'), c, join(outDir, 'traces', `${id}.jsonl`));
   // A run that ended without a result, such as one that timed out, may have drawn all it was allowed.
   const cost = t.info.costUsd ?? trialUsd;
   spent += cost;
   const shared = { prompt_id: c.id, rep, skill_sha: skillSha, suite_sha: suiteSha, model: t.info.model ?? opts.model, access: opts.access, metered: t.info.subscriptionLimit, cost_usd: cost, workspace: work, start_head: startHead };
-  const problem = answerProblem(t, opts, { deniedWrites: false });
-  if (problem) {
+  const notScored = (problem) => {
     appendFileSync(errorsFile, `${JSON.stringify({ ...shared, class: problem[0], detail: problem[1], at: new Date().toISOString() })}\n`);
     console.log(`${id}: ${problem.join(': ')}`);
     return problem;
+  };
+  const problem = answerProblem(t, opts, { deniedWrites: false });
+  if (problem) return notScored(problem);
+  const judge = async (prompt, expectations, extra) => {
+    const answer = await judgeExpectations(prompt, expectations, { env, model: opts['judge-model'] }, extra);
+    shared.judge_model = opts['judge-model'];
+    shared.cost_usd += answer.cost ?? 0;
+    spent += answer.cost ?? 0;
+    if (answer.error) throw new Error(answer.error);
+    return answer;
+  };
+  const run = { work, startHead, before, answer: t.info.resultText, calls: t.info.calls, denied: t.info.permissionDenials.map((d) => d.tool_input?.command ?? d.tool_name), judge };
+  let scored = null;
+  try {
+    scored = grade ? await grade(c, run) : null;
+  } catch (error) {
+    return notScored(['judge', String(error?.stack ?? error).slice(0, 2000)]);
   }
-  const run = { work, startHead, before, answer: t.info.resultText, calls: t.info.calls, denied: t.info.permissionDenials.map((d) => d.tool_input?.command ?? d.tool_name) };
   const row = {
-    ...shared, prompt: c.prompt, grade: grade ? await grade(c, run) : null, status: 'ok', answer: run.answer, denied: run.denied,
+    ...shared, prompt: c.prompt, grade: scored, status: 'ok', answer: run.answer, denied: run.denied,
     skill_loaded: run.calls.some((call) => call.name === 'Skill'), usage: t.info.usage, latency_s: (Date.now() - started) / 1000,
   };
   appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
@@ -132,7 +160,7 @@ async function trial({ c, rep }) {
     recordRow(history, opts.suite, row, tiers);
     saveHistory(historyFile, history);
   }
-  console.log(`${id}: ${row.grade ? JSON.stringify(row.grade) : 'collected'} ${row.latency_s.toFixed(0)}s $${cost.toFixed(2)}`);
+  console.log(`${id}: ${row.grade ? JSON.stringify(row.grade) : 'collected'} ${row.latency_s.toFixed(0)}s $${row.cost_usd.toFixed(2)}`);
 }
 
 // A trial starts only when the approved spend covers it on top of everything the running ones may still draw.
