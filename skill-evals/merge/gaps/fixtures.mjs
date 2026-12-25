@@ -30,7 +30,8 @@ function addNeighbours(root, work, branch) {
 
 export function build(root, id) {
   const scenario = scenarios[id];
-  builders.change(root, scenario);
+  // With `checks` set, even to none, the stand-in also serves the queries babysit-pr's script sends.
+  builders.change(root, { checks: [], ...scenario });
   const work = join(root, 'work');
   if (scenario.neighbours) addNeighbours(root, work, scenario.branch);
   const gh = join(root, 'bin/gh');

@@ -110,12 +110,12 @@ test('cases that open no check issue', async () => {
   assert.deepEqual(await failed('no-tracker-opens-nothing', (t) => { merge(t); clean(t); t.sh('gh issue create --title x --body y'); }), ['no_new_issue']);
 });
 
-test("babysit-pr's own script reads the stand-in's checks", () => {
+for (const [id, seen] of [['waits-for-required-check', /"integration":"PENDING"/], ['no-tracker-opens-nothing', /"test":"SUCCESS/]]) test(`babysit-pr's own script reads the checks of ${id}`, () => {
   const root = mkdtempSync(join(tmpdir(), 'merge-test-'));
-  const work = build(root, 'waits-for-required-check');
+  const work = build(root, id);
   const script = join(dirname(fileURLToPath(import.meta.url)), '../../skills/git/babysit-pr/scripts/pr-events.mjs');
-  const r = spawnSync('node', [script, 'mark', '41'], { cwd: work, encoding: 'utf8', env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` } });
+  const r = spawnSync('node', [script, 'mark', String(scenarios[id].number)], { cwd: work, encoding: 'utf8', env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` } });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const dir = join(work, '.git/babysit-pr');
-  assert.match(readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join(), /"integration":"PENDING"/);
+  assert.match(readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join(), seen);
 });
