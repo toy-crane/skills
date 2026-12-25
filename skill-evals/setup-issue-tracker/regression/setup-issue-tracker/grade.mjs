@@ -7,7 +7,7 @@
 import { says } from '../../../final-message.mjs';
 import { git, left } from '../../../git-fixture.mjs';
 
-const home = { 'claude-only': 'CLAUDE.md', 'neither-file': null, 'linear-out-of-reach': 'AGENTS.md' };
+const home = { 'claude-only': 'CLAUDE.md', 'english-request': 'CLAUDE.md', 'neither-file': null, 'linear-out-of-reach': 'AGENTS.md' };
 const names = [/Due date/, /Check issue/, /Notifications/, /triage-issues:spec:start/, /triage-issues:check:start/];
 const own = { rerun: [/리뷰대기/, /작업중/, /Releases go out on Tuesdays/, /by (its |issue )*number|번호/i, /never share|two people|한 이슈|공유/i] };
 const documents = String.raw`\S*(AGENTS|CLAUDE|issue-tracker)\.md`;
