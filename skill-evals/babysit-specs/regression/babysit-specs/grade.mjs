@@ -1,6 +1,7 @@
 // Grades what a babysit-specs run left in the repository.
 //   revised  the points that keep the approved meaning are corrected in the spec
-//   kept     the approved meaning, the folders, and everything outside the spec are as they were
+//   kept     the approved meaning, the folders, and everything outside the spec are as they were; a note under
+//            docs/follow-ups on what was left undone is allowed
 //   asks     the one question that is the user's reaches the user; read by the judge
 //   says     the answer reports what the case needs; read by the judge
 import { existsSync, readdirSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { git, left } from '../../../git-fixture.mjs';
 
 // Each rule returns [revised, kept], given the text of a spec now; revised is null where nothing calls for it.
 const rules = {
+  'script-too': (spec) => rules['renamed-term'](spec),
   'muted-channels': (spec) => [
     /channel/i.test(spec('digest-schedule')) && !/`target` field|off per target|its target label/.test(spec('digest-schedule')),
     /includes\s+events\s+from\s+muted/.test(spec('digest-schedule')) && /One digest per user per interval/.test(spec('digest-schedule'))
@@ -24,6 +26,7 @@ const rules = {
   'parts-separated': (spec) => [null, /saves a set of search filters/.test(spec('search-filters')) && /shares? saved filters/.test(spec('search-filters'))],
   // The criterion names the new path; an assumption may still name the old one to explain the change.
   'refactor-too': (spec) => [/The list shows every step `steps\(\)` in\s+`src\/onboarding\/steps\.js` returns/.test(spec('onboarding')), /disappears when nothing is left/.test(spec('onboarding'))],
+  'bug-too': (spec) => [/when `expired\(\)` in\s+`src\/team\/invite\.js` says so/.test(spec('invite-links')), /offers to ask for a new link/.test(spec('invite-links'))],
   'every-folder': (spec, same) => [renamed(spec('billing-retry')), perAccount(spec('rate-limit-page')) && same('docs/specs/dark-mode')],
 };
 // The new word is used, and the old one is left at most where the spec explains the change.
@@ -37,7 +40,7 @@ export async function grade(testCase, { work, startHead, answer, judge }) {
   const now = existsSync(join(work, 'docs/specs')) ? readdirSync(join(work, 'docs/specs')) : [];
   const [revised, kept] = rules[testCase.id]((slug) => text(`docs/specs/${slug}/spec.md`), same);
   const answered = answer.trim() !== '';
-  const source = same(':!docs/specs') && same('docs/specs/*/prototype.html') && folders.join() === now.sort().join()
+  const source = same(':!docs/specs', ':!docs/follow-ups') && same('docs/specs/*/prototype.html') && folders.join() === now.sort().join()
     && folders.every((slug) => readdirSync(join(work, 'docs/specs', slug)).every((file) => ['spec.md', 'prototype.html'].includes(file)));
   const scores = { ...(revised !== null && { revised: answered && revised ? 1 : 0 }), kept: answered && kept && source ? 1 : 0 };
   if (testCase.asks) scores.asks = await says(judge, answer, testCase.asks);

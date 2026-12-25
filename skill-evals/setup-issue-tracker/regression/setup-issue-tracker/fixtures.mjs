@@ -46,6 +46,8 @@ Tool: the \`gh\` CLI. Issue ID form: \`github:#<number>\`.
   },
   'waiting-specs': { 'AGENTS.md': guide, ...Object.fromEntries(['Saved replies', 'Quiet hours', 'Export tickets'].map((title) => [`docs/specs/${title.toLowerCase().replace(' ', '-')}/spec.md`, spec(title)])) },
   'linear-out-of-reach': { 'AGENTS.md': guide },
+  'triage-too': { 'AGENTS.md': guide, 'src/inbox.js': 'export const inbox = [];\n' },
+  'english-request': { 'CLAUDE.md': claude, 'docs/specs/quiet-hours/spec.md': spec('Quiet hours') },
 };
 
 export function build(root, id) {

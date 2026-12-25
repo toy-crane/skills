@@ -34,6 +34,7 @@ const situations = {
   'community-only': { ...using(['paperkit']), ...agents() },
   'popular-community': { ...using(['acmedb']), ...agents() },
   'save-llms-txt': (work) => { write(work, { ...using(['novajs']), ...agents() }); symlinkSync('AGENTS.md', join(work, 'CLAUDE.md')); },
+  'save-to-file': { ...using(['novajs']), ...agents() },
   'vendor-block': { ...using(['orbit']), ...agents(oldBlock) },
   'installer-fails': { ...using(['orbit']), ...agents() },
 };

@@ -97,7 +97,11 @@ Start from the matching template and adjust it to what exploration found:
 [templates/linear.md](templates/linear.md), or
 [templates/other.md](templates/other.md) for a tracker the user describes.
 
-## Write the section
+## Show the draft, then write it
+
+Put the drafted section and the whole draft of `docs/issue-tracker.md` in your
+reply and end the turn there. Write both once the user accepts them, then
+report their paths.
 
 Record the convention as an `## Issue tracker` section in the repository's
 agent instructions. Edit `AGENTS.md` when it exists, `CLAUDE.md` when only that
@@ -120,7 +124,5 @@ behavior; use the current tool schema or CLI help for exact arguments instead
 of copying exhaustive field lists into either document. General tool guidance
 belongs in this skill's references, not in always-loaded instructions.
 
-Show the drafted section and detailed convention before writing them, then
-write both and report their paths. Do not create issues for existing spec
-folders here: the next PR that carries a folder without an `Issue:` line
-creates its issue and records the line.
+Do not create issues for existing spec folders here: the next PR that carries a
+folder without an `Issue:` line creates its issue and records the line.

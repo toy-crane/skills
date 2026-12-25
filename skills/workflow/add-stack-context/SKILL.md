@@ -39,11 +39,12 @@ candidate substitute for it.
 ## Keep changing guidance live
 
 Treat a vendor `llms.txt` or equivalent changing document as a current remote
-source, not a file to copy into the repository. Add or update a bounded managed
-instruction in the repository's established `AGENTS.md` or `CLAUDE.md` surface.
-Name the technology and official source, tell later agents to retrieve it when
-relevant work begins, and require them to reconcile it with the installed
-version.
+source, not a file to copy into the repository. A user who asks for a saved copy
+gets the instruction below instead, and the reason. Add or update a bounded
+managed instruction in the repository's established `AGENTS.md` or `CLAUDE.md`
+surface. Name the technology and official source, tell later agents to retrieve
+it when relevant work begins, and require them to reconcile it with the
+installed version.
 
 Preserve user-authored context and existing links, imports, or other sharing
 between agent instruction files. When both files are independent and active,

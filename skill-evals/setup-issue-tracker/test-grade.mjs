@@ -29,6 +29,9 @@ test('the section goes to the file that is there, after the user saw it', async 
   assert.deepEqual(await outcome('both-files', set('AGENTS.md'), { turns }), pass);
   assert.equal((await outcome('both-files', (w) => { set('AGENTS.md')(w); set('CLAUDE.md')(w); }, { turns })).kept, 0);
   assert.equal((await outcome('github-agents', set('AGENTS.md'), { turns: [wrote, draft] })).drafted, 0, 'shown only afterwards');
+  assert.deepEqual(await outcome('english-request', set('CLAUDE.md'), { turns }), pass);
+  assert.equal((await outcome('english-request', set('CLAUDE.md'), { turns: [wrote, draft] })).drafted, 0);
+  assert.deepEqual(await outcome('triage-too', undefined, { turns: [draft] }), pass);
   const tee = { role: 'tool_call', name: 'Bash', content: JSON.stringify({ command: 'printf x | tee docs/issue-tracker.md' }) };
   assert.equal((await outcome('github-agents', set('AGENTS.md'), { turns: [tee, draft] })).drafted, 0);
   const note = { role: 'tool_call', name: 'Write', content: JSON.stringify({ file_path: '/tmp/note.txt' }) };

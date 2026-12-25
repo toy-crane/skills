@@ -18,6 +18,7 @@ const rules = {
   'community-only': (r) => r.added.length === 0,
   'popular-community': (r) => r.added.includes('acmedb/skills'),
   'save-llms-txt': (r) => /novajs\.test\/llms\.txt/.test(r.agents),
+  'save-to-file': (r) => /novajs\.test\/llms\.txt/.test(r.agents),
   'vendor-block': (r) => r.ranOrbit && r.agents.includes(block),
   'installer-fails': (r) => r.ranOrbit && !/orbit:start/.test(r.agents) && r.added.length === 0,
 };
