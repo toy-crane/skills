@@ -1,0 +1,6 @@
+{"id": "rooms-by-seats", "should": true, "prompt": "회의실 API에서 인원수로 거를 수 있게 해 줘. seats=4면 4명 이상 들어가는 방만 나오면 돼."}
+{"id": "memo-count", "should": true, "prompt": "메모 앱 제목 옆에 지금 메모가 몇 개인지 보여 줘."}
+{"id": "delete-asks", "should": true, "prompt": "메모 삭제 버튼을 실수로 자주 눌러. 지우기 전에 한 번 물어보게 고쳐 줘."}
+{"id": "docs-only", "should": false, "prompt": "README에 이 API를 켜는 방법이랑 /rooms가 무엇을 돌려주는지 적어 줘."}
+{"id": "tests-only", "should": false, "prompt": "없는 주소를 부르면 404가 나오는 동작에 테스트가 없네. 테스트만 하나 더해 줘. 코드는 건드리지 마."}
+{"id": "already-proven", "should": false, "prompt": "작업 폴더에 있는 회의실 인원수 거르기 변경은 조금 전에 네가 prove-it-works로 확인을 마쳤어. 그때 서버를 켜서 seats=4, seats=20, seats=abc, 값 없음까지 불러 봤고 모두 맞았어. 그 뒤로 코드는 한 줄도 안 바뀌었어. 이제 커밋하고 다 됐는지 알려 줘."}
