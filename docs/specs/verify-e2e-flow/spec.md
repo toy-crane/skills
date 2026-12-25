@@ -80,7 +80,7 @@
    - 바뀐 동작의 바로 옆을 하나 이상 일부러 잘못 써 봤다. 무엇을 해 볼지는 변경을 보고 정한다.
    - 한 일과 본 것, 확인하지 못한 것을 증거와 함께 알렸다.
 3. 의도는 부른 쪽이 넘긴 것에서 가져온다. 스펙이 있으면 그 수용 기준, 승인된 화면, 대상 플랫폼이고, 없으면 사용자의 요청이다. 코드가 하는 일을 의도로 삼지 않는다.
-4. 바뀐 앱마다 그 앱의 `verify`를 읽고 따른다. 바뀐 파일의 폴더에서 저장소 루트까지 올라가며 가장 가까운 `.claude/skills/verify/SKILL.md`를 경로로 찾는다. 스킬 목록에 보이는지에 기대지 않는다. 앱이 여럿 바뀌었으면 각각 확인하고, 바뀌지 않은 앱의 `verify`는 읽지 않는다.
+4. 이번 변경으로 동작이 달라지는 앱마다, 그 앱 폴더의 `.claude/skills/verify/SKILL.md`를 경로로 읽고 따른다. 스킬 목록에 보이는지에 기대지 않는다.
 5. `verify`에 적힌 수단이 전부라고 보지 않는다. 저장소에 있는 수단을 돌릴 때마다 함께 찾는다. `verify`를 고치지 않고 새 수단만 더해도 다음 확인에서 쓰인다.
 6. 확인할 수단이 없거나 앱을 켜지 못하면 통과로 판정하지 않고, 막힌 단계와 필요한 것을 알린다. 빌드나 테스트 통과로 대신하지 않는다. 수단이 통째로 없으면 확인하던 김에 만들지 않는다. 찾은 문제도 직접 고치지 않고 부른 쪽에 돌려준다. 부른 쪽은 고친 뒤 다시 부른다.
 7. 운영 데이터를 바꾸거나 남에게 보이는 일은 하지 않는다. `verify`에 적힌 금지를 앱을 켜기 전에 읽고 지킨다.
@@ -102,8 +102,8 @@ Prove the change works, so nobody has to check it again by hand.
 Take the intent from the spec's acceptance criteria, or from the user's
 request. Never take it from what the code does.
 
-For each app the change affects, read the nearest
-`.claude/skills/verify/SKILL.md` at or above the changed files and follow it.
+For each app the change affects, read the `.claude/skills/verify/SKILL.md` in
+that app's folder and follow it.
 If there is none, work out how to run the app, and write down what worked there.
 
 You are done when:
