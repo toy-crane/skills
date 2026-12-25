@@ -36,6 +36,7 @@ test('on a subscription no key and no connector of the machine reaches a trial',
   for (const c of r.calls) {
     assert.deepEqual(c.names, []);
     assert.ok(c.args.includes('--strict-mcp-config'));
+    assert.deepEqual(c.files.sort(), ['.claude', '.git'], 'an agent that looks around finds no case');
   }
   const { overall, failures } = JSON.parse(r.stdout);
   assert.deepEqual([overall.scored, overall.passed], [cases.length, cases.filter((c) => c.should_trigger).length], 'every trial called commit');

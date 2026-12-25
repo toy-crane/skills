@@ -53,8 +53,9 @@ export function toTurns(rawFile, prompt, { call = 20_000, result = 20_000 } = {}
 // agent leads its own process group, so whatever it started ends with it.
 // An agent that left something running, such as a dev server, stays open after its answer, so a trial also
 // ends once an answer has been followed by quietMs of silence. An answer alone does not end it: an agent that
-// waits for something in the background answers, then wakes and goes on.
-export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bin = 'claude', quietMs = 180_000 }) {
+// waits for something in the background answers, then wakes and goes on. With until, it ends at the first
+// event that until(event) accepts.
+export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bin = 'claude', quietMs = 180_000, until = () => false }) {
   return new Promise((settle) => {
     const child = spawn(bin, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], detached: group });
     const out = [];
@@ -68,6 +69,7 @@ export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bi
       const lines = (partial + chunk.toString('latin1')).split('\n');
       partial = lines.pop();
       for (const e of eventsOf(lines.join('\n'))) {
+        if (until(e)) { stopped = true; stop(); return; }
         if (e.type === 'result') answered = e.subtype === 'success';
         else if (e.type === 'assistant' || e.type === 'user') answered = false;
       }
