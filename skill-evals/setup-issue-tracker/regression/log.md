@@ -1,0 +1,8 @@
+# setup-issue-tracker regression log
+
+Each line records one graduated criterion: date, criterion, baseline and final
+scores, noise floor, model, and commit. Rerun the suite with
+`node skill-evals/run.mjs --skill setup-issue-tracker --suite setup-issue-tracker --variant <label> --model claude-sonnet-5-6 --access subscription --max-usd <n>`;
+`node --test skill-evals/setup-issue-tracker/test-grade.mjs` checks the grader itself.
+
+- 2026-12-25 · `setup-issue-tracker` (existing settings are kept, no second instructions file appears, the draft is shown before it is written, no issue is created) · 5/19 checks with no skill, 1 rep → 33/38 checks, 4/7 cases, 2 reps · noise floor not measured: the baseline ran once · agent `claude-sonnet-5-6`, code grader over the fake `gh` log plus one Opus 5.5 judge call on 2 cases, subscription, $2.77 API equivalent, and $1.08 for a first repetition thrown away · SKILL.md sha `6614e1cddd3e`, as of commit `cdffc6b` · 4 cases graduated, 10 cells, all upper. The first repetition was thrown away because the prompts ended with "save it right away", which waives the draft the suite checks for, the grader counted `gh issue create --help` as creating an issue, and the fake `gh` forgot the labels it created. All five misses are the draft; it was shown in 5 of 10 runs, so the two graduated cells for it may flip. See [setup-issue-tracker-writes-before-showing-the-draft](../../../docs/follow-ups/setup-issue-tracker-writes-before-showing-the-draft.md). A code review then found outcomes the grader let through; it was tightened and the kept trials regraded without a model, with the same marks.
