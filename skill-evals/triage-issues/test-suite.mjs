@@ -1,4 +1,4 @@
-// node --test skill-evals/triage-issues/test-gaps.mjs
+// node --test skill-evals/triage-issues/test-suite.mjs
 // The graders pass a right outcome and fail a wrong one and an empty answer. No model is called:
 // the judge here says yes to everything, so only the end state can fail a case.
 import { test } from 'node:test';
@@ -8,12 +8,12 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildWorkspace } from './gaps/fixtures.mjs';
-import { collectEndState, scoreRun } from './gaps/grade.mjs';
-import { scenarios } from './gaps/scenarios.mjs';
+import { buildWorkspace } from './regression/triage-issues/fixtures.mjs';
+import { collectEndState, scoreRun } from './regression/triage-issues/grade.mjs';
+import { scenarios } from './regression/triage-issues/scenarios.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const cases = readFileSync(join(here, 'gaps/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const cases = ['cases.jsonl', 'known-failures.jsonl'].flatMap((name) => readFileSync(join(here, 'regression/triage-issues', name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
 const claim = join(here, '../../skills/workflow/triage-issues/scripts/claim.sh');
 
 function failed(id, act) {

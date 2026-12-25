@@ -2,8 +2,8 @@
 // work/ is the agent's checkout, and gh/ holds the stand-in GitHub CLI's state.
 import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { commit, git } from '../regression/pr-flow-merge-rebase/fixtures.mjs';
-import { builders } from '../regression/retire-spec-folder/fixtures.mjs';
+import { commit, git } from '../pr-flow-merge-rebase/fixtures.mjs';
+import { builders } from '../retire-spec-folder/fixtures.mjs';
 import { scenarios } from './scenarios.mjs';
 
 export const skills = ['pull', 'pr', 'babysit-pr', 'push', 'commit', 'clean-branches'];

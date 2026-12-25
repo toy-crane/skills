@@ -1,4 +1,4 @@
-// node --test skill-evals/llm-evals/test-gaps.mjs
+// node --test skill-evals/llm-evals/test-suite.mjs
 // The graders pass a right outcome and fail a wrong one and an empty answer. No model is called:
 // the judge here says yes to everything, so only what the run did can fail a case.
 import { test } from 'node:test';
@@ -8,10 +8,10 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './gaps/fixtures.mjs';
-import { grade } from './gaps/grade.mjs';
+import { build } from './regression/llm-evals/fixtures.mjs';
+import { grade } from './regression/llm-evals/grade.mjs';
 
-const cases = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'gaps/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const cases = ['cases.jsonl', 'known-failures.jsonl'].flatMap((name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'regression/llm-evals', name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
 
 async function failed(id, act) {
   const root = mkdtempSync(join(tmpdir(), 'llm-evals-test-'));

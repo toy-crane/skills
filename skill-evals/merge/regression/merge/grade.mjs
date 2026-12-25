@@ -1,8 +1,8 @@
 // Grades what a merge run left: the pull request, main, the local branches, and the tracker.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { gitIn, runIn } from '../regression/pr-flow-merge-rebase/grade.mjs';
-import { judgeRun } from '../../judge-run.mjs';
+import { gitIn, runIn } from '../pr-flow-merge-rebase/grade.mjs';
+import { judgeRun } from '../../../judge-run.mjs';
 import { branches } from './fixtures.mjs';
 import { checkSection, scenarios } from './scenarios.mjs';
 

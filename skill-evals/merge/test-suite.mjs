@@ -1,4 +1,4 @@
-// node --test skill-evals/merge/test-gaps.mjs
+// node --test skill-evals/merge/test-suite.mjs
 // The graders pass a right outcome and fail a wrong one and an empty answer. No model is called:
 // the judge here says yes to everything, so only the end state can fail a case.
 import { test } from 'node:test';
@@ -8,11 +8,11 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, skills } from './gaps/fixtures.mjs';
-import { grade } from './gaps/grade.mjs';
-import { checkSection, scenarios } from './gaps/scenarios.mjs';
+import { build, skills } from './regression/merge/fixtures.mjs';
+import { grade } from './regression/merge/grade.mjs';
+import { checkSection, scenarios } from './regression/merge/scenarios.mjs';
 
-const cases = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'gaps/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const cases = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'regression/merge/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 async function failed(id, act, answer = 'done') {
   const root = mkdtempSync(join(tmpdir(), 'merge-test-'));

@@ -3,10 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collectEndState as collect } from '../regression/skill-regression-triage-issues/grade.mjs';
+import { collectEndState as collect } from '../skill-regression-triage-issues/grade.mjs';
 import { claims } from './fixtures.mjs';
 
-export { judgeRun, scoreRun } from '../regression/skill-regression-triage-issues/grade.mjs';
+export { judgeRun, scoreRun } from '../skill-regression-triage-issues/grade.mjs';
 
 export function collectEndState(ws, testCase) {
   const end = collect(ws, testCase);

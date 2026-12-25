@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { judgeRun } from '../../judge-run.mjs';
+import { judgeRun } from '../../../judge-run.mjs';
 import { passedBoth } from './fixtures.mjs';
 
 const rows = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
