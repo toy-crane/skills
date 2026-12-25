@@ -45,9 +45,9 @@ test('a trial holds the skill under test and the skills its suite names, and no 
   const more = suite('more', { fixtures: "export const skills = ['pull', 'project-knowledge'];" });
   assert.deepEqual(more({ shell: 'ls .claude/skills' }, '--cases', 'a').scored[0].answer.trim().split('\n'), ['commit', 'project-knowledge', 'pull']);
 
-  fs.appendFileSync(fs.realpathSync(path.join(clone, '.claude/skills/pull/SKILL.md')), '\nchanged\n');
+  fs.writeFileSync(path.join(fs.realpathSync(path.join(clone, '.claude/skills/pull')), 'added.md'), 'changed\n');
   const changed = more({}, '--cases', 'a');
-  assert.equal(changed.status, 2, 'rows scored beside another text of a named skill are not reused');
+  assert.equal(changed.status, 2, 'rows scored beside another version of a named skill are not reused');
   assert.match(changed.stderr, /use a new --variant/);
 });
 
@@ -78,4 +78,9 @@ test('a trial whose judge gave no answer is an error that keeps what it drew, an
   assert.deepEqual(r.scored, []);
   assert.deepEqual(r.errors.map((e) => [e.class, Number(e.cost_usd.toFixed(2))]), [['judge', 0.3]], r.stderr);
   assert.equal(run({}, '--cases', 'a').scored.length, 1);
+});
+
+test('the default judge is never the model under test', () => {
+  const r = suite('opus', {})({}, '--cases', 'a', '--model', 'claude-opus-5-5');
+  assert.equal(r.scored.length, 1, r.stderr);
 });

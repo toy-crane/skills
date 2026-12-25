@@ -10,7 +10,7 @@
 //   grade.mjs      optional; grade(case, run) returns { <check>: 0 or 1 }. Without it the run only collects.
 //                  run.before maps each file the start left uncommitted to its content.
 //                  run.judge(prompt, expectations, extra) asks the judge model, as judgeExpectations in
-//                  judge.mjs does; what it draws counts toward --max-usd.
+//                  judge.mjs does; what it draws counts toward --max-usd, so --trial-usd must cover it.
 // A suite under regression/ takes its cases and repetitions from the cell history and adds what it scores.
 // Each trial installs only those skills and runs in its own temporary folder.
 import { spawnSync } from 'node:child_process';
@@ -40,7 +40,7 @@ const { values: opts } = parseArgs({
     reps: { type: 'string' },
     workers: { type: 'string', default: '5' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
-    'judge-model': { type: 'string', default: 'claude-opus-5-5' },
+    'judge-model': { type: 'string' },
     'timeout-s': { type: 'string', default: '600' },
     out: { type: 'string' },
   },
@@ -51,8 +51,9 @@ if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api o
 const maxUsd = Number(opts['max-usd']);
 if (!(maxUsd > 0)) fail('--max-usd is the approved spend in dollars');
 const trialUsd = Number(opts['trial-usd']);
-if (!(trialUsd > 0)) fail('--trial-usd is the most one agent run may draw in dollars');
+if (!(trialUsd > 0)) fail('--trial-usd is the most one trial may draw in dollars, its judge included');
 
+opts['judge-model'] ??= opts.model === 'claude-opus-5-5' ? 'claude-sonnet-5-5' : 'claude-opus-5-5';
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
 
 const root = join(here, opts.skill);
@@ -73,10 +74,11 @@ if (history) {
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 1);
 // The inputs and grader a row was scored with, so a changed suite never reuses old rows.
 const suiteHash = createHash('sha256');
-for (const file of readdirSync(suiteDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(suiteDir.length)).update(readFileSync(file));
+const hashFolder = (dir) => { for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(dir.length)).update(readFileSync(file)); };
+hashFolder(suiteDir);
 const { build, skills: companions = [] } = await import(join(suiteDir, 'fixtures.mjs'));
 const skillFolder = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
-for (const name of companions) suiteHash.update(readFileSync(join(skillFolder(name), 'SKILL.md')));
+for (const name of companions) hashFolder(skillFolder(name));
 const suiteSha = suiteHash.digest('hex').slice(0, 12);
 const grade = existsSync(join(suiteDir, 'grade.mjs')) ? (await import(join(suiteDir, 'grade.mjs'))).grade : null;
 
@@ -138,9 +140,10 @@ async function trial({ c, rep }) {
   if (problem) return notScored(problem);
   const judge = async (prompt, expectations, extra) => {
     const answer = await judgeExpectations(prompt, expectations, { env, model: opts['judge-model'] }, extra);
+    const drawn = answer.cost ?? trialUsd; // as for the agent, a call that ended without a result
     shared.judge_model = opts['judge-model'];
-    shared.cost_usd += answer.cost ?? 0;
-    spent += answer.cost ?? 0;
+    shared.cost_usd += drawn;
+    spent += drawn;
     if (answer.error) throw new Error(answer.error);
     return answer;
   };
