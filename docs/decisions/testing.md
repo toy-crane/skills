@@ -71,6 +71,9 @@
 - A run sees nothing of the machine it runs on. A model call through the Claude
   CLI uses `--safe-mode`; a skill's run uses `--setting-sources project` in a
   disposable workspace, because `--safe-mode` switches the skill off too.
+- A skill that reads the home folder runs with an invented one. On a
+  subscription that home links to the machine's keychain and nothing else of the
+  real home, because macOS looks for the login there.
 - A climb follows the same discipline as a test. Its red is the baseline
   score measured before the behavior changes. Its green is a held-out score at
   or above the spec's target and above the baseline outside the noise floor.
@@ -134,6 +137,10 @@
   one committed file beside `log.md`. Its size does not grow with the number
   of runs, and it grows only from runs that happen anyway, so keeping it costs
   no model call.
+- The cell history holds only trials of the working tree's skill text. A run of
+  another text, or of no skill, is a comparison and never enters it. A row enters
+  the history in the step that writes its score, so a run a limit stopped loses
+  none and a resumed run counts none twice.
 - The regression suite has two tiers. The upper tier runs whenever the suite
   runs. The lower tier runs only when the model the product or skill runs on
   changes. A cell whose most recent trials all passed, over enough trials, is
