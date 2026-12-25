@@ -1,0 +1,193 @@
+{
+ "version": 2,
+ "suites": {
+  "update-project-skills": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-6",
+   "lower_tier_model": "claude-sonnet-5-6",
+   "checks": {
+    "runner": {
+     "grader": "code"
+    },
+    "updated": {
+     "grader": "code"
+    },
+    "kept": {
+     "grader": "code"
+    },
+    "says": {
+     "grader": "judge",
+     "judge_call": "says"
+    }
+   },
+   "cells": {
+    "bun-pinned": {
+     "runner": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "updated": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "pnpm-project": {
+     "runner": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "updated": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "unowned-agent": {
+     "runner": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "updated": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "gone-upstream": {
+     "runner": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "updated": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "tidy-up": {
+     "runner": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "updated": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "own-skill-same-name": {
+     "runner": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "updated": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    }
+   }
+  }
+ }
+}

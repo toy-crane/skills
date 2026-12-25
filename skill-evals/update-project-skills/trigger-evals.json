@@ -1,0 +1,12 @@
+[
+  { "query": "이 프로젝트에 설치된 스킬들을 전부 최신 버전으로 업데이트해줘.", "should_trigger": true },
+  { "query": "스킬 설치한 지 한 달쯤 됐어. 새로 나온 내용이 있으면 이 저장소에 반영해줘.", "should_trigger": true },
+  { "query": "toy-crane/skills가 업데이트됐대. 우리 저장소에 있는 것도 맞춰줘.", "should_trigger": true },
+  { "query": "Sync the agent skills and custom agents in this repo with what's published now.", "should_trigger": true },
+  { "query": "우리 프로젝트에 깔린 expo-smoke-runner 에이전트가 예전 버전인 것 같아. 새 버전으로 올려줘.", "should_trigger": true },
+  { "query": "이 프로젝트에는 아직 Toycrane 스킬이 하나도 없어. 처음으로 설치해줘.", "should_trigger": false },
+  { "query": "package.json의 의존성을 전부 최신 버전으로 올려줘.", "should_trigger": false },
+  { "query": "우리 팀이 직접 쓴 house-style 스킬의 설명 문장을 더 짧게 고쳐줘.", "should_trigger": false },
+  { "query": "지금 이 저장소에 어떤 스킬이 설치돼 있는지 목록만 보여줘.", "should_trigger": false },
+  { "query": "프로젝트 문서랑 AGENTS.md가 서로 어긋나 있어. 지금 확정된 내용으로 맞춰줘.", "should_trigger": false }
+]
