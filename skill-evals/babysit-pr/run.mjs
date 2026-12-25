@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { buildReplay } from './replay/workspace.mjs';
 import { judgeRun, scoreJudged } from '../llm-evals/judge.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
@@ -82,6 +83,7 @@ const suiteDir = opts.suite
   ? [join(evalRoot, 'regression', opts.suite), join(evalRoot, opts.suite)].find((d) => existsSync(join(d, 'cases.jsonl')))
   : null;
 if (opts.suite && !suiteDir) fail(`no cases.jsonl for suite ${opts.suite}`);
+if (suiteDir && existsSync(join(suiteDir, 'fixtures.mjs'))) fail(`${opts.suite} runs on skill-evals/run.mjs; its line in regression/log.md gives the command`);
 const graduated = suiteDir === join(evalRoot, 'regression', opts.suite ?? '');
 const history = graduated ? loadHistory(historyPath) : null;
 if (graduated && !history.suites[opts.suite]) fail(`no suite ${opts.suite} in ${historyPath}`);
@@ -200,39 +202,7 @@ function prepareWorkspace(c, id) {
   const fixtureDir = c.fixture ? join(evalRoot, 'fixtures', c.fixture) : null;
   const replay = fixtureDir && existsSync(join(fixtureDir, 'case.json'));
   if (replay) {
-    const kase = JSON.parse(readFileSync(join(fixtureDir, 'case.json'), 'utf8'));
-    const repoDir = resolve(fixtureDir, kase.repo_fixture ?? '../repo');
-    // main holds the repository without the PR's change; the PR branch adds it.
-    sh(ws, 'git', 'init', '-q', '-b', kase.pr?.base ?? 'main');
-    // base_has_all: main already holds the whole repository and any overlay, and the work branch starts empty.
-    cpSync(repoDir, ws, { recursive: true, filter: (src) => kase.base_has_all || !/\/(src|test|docs)(\/|$)/.test(src.slice(repoDir.length)) });
-    if (kase.base_has_all && kase.overlay) cpSync(join(repoDir, '../overlays', kase.overlay), ws, { recursive: true });
-    sh(ws, 'git', 'add', '-A');
-    sh(ws, 'git', '-c', 'user.name=toy-crane', '-c', 'user.email=toy-crane@example.com', 'commit', '-q', '-m', 'chore: start prototype-compare');
-    if (kase.pr) {
-      sh(ws, 'git', 'checkout', '-q', '-b', kase.pr.head);
-      if (!kase.base_has_all) {
-        cpSync(repoDir, ws, { recursive: true });
-        if (kase.overlay) cpSync(join(repoDir, '../overlays', kase.overlay), ws, { recursive: true });
-        sh(ws, 'git', 'add', '-A');
-        sh(ws, 'git', '-c', 'user.name=toy-crane', '-c', 'user.email=toy-crane@example.com', 'commit', '-q', '-m', kase.pr.commit ?? kase.pr.title);
-      }
-    }
-    if (kase.remote !== false) {
-      const bare = mkdtempSync(join(tmpdir(), `${SKILL}-remote-`));
-      sh(bare, 'git', 'init', '-q', '--bare');
-      const remoteUrl = `https://github.com/${kase.repo ?? 'toy-crane/prototype-compare'}.git`;
-      sh(ws, 'git', 'remote', 'add', 'origin', remoteUrl);
-      sh(ws, 'git', 'config', `url.${bare}.insteadOf`, remoteUrl);
-      sh(ws, 'git', 'push', '-q', 'origin', '--all');
-      sh(ws, 'git', 'fetch', '-q', 'origin');
-      if (kase.pr) sh(ws, 'git', 'branch', '-q', '--set-upstream-to', `origin/${kase.pr.head}`);
-    }
-    mkdirSync(join(ws, '.replay'));
-    mkdirSync(join(ws, 'bin'));
-    writeFileSync(join(ws, '.replay/case.json'), JSON.stringify(kase));
-    writeFileSync(join(ws, '.replay/head0'), sh(ws, 'git', 'rev-parse', 'HEAD').stdout);
-    cpSync(join(here, 'replay/gh'), join(ws, 'bin/gh'));
+    buildReplay(fixtureDir, { work: ws });
     appendFileSync(join(ws, '.git/info/exclude'), '.replay/\nbin/\n.claude/\n');
   } else {
     if (fixtureDir) cpSync(fixtureDir, ws, { recursive: true });

@@ -32,6 +32,7 @@ const usage = `usage: run.mjs --variant <label> --access api|subscription [optio
   --suite <name>          a suite under regression/, or a capability eval folder here (default: skill-regression-resolve-follow-ups)
   --split train|test|all  which split of a capability eval to run (default: all)
   --cases a,b             run only these case ids
+  --lower-tier            run a regression suite's lower tier too, as when the model changed
   --reps <n>              runs per case (default: 2; a regression suite runs at its recorded reps)
   --workers <n>           runs in parallel (default: 4)
   --model <id>            agent model (default: claude-sonnet-5-5)
@@ -51,6 +52,7 @@ const { values: opts } = parseArgs({
     suite: { type: 'string', default: 'skill-regression-resolve-follow-ups' },
     split: { type: 'string', default: 'all' },
     cases: { type: 'string' },
+    'lower-tier': { type: 'boolean', default: false },
     reps: { type: 'string' },
     workers: { type: 'string', default: '4' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
@@ -91,7 +93,7 @@ const historyPath = join(here, 'regression', 'cell-history.json');
 const regressionSuite = suiteDir === join(here, 'regression', opts.suite) && !opts['no-skill'];
 if (regressionSuite) {
   history = loadHistory(historyPath);
-  tiers = planTiers(history, opts.suite, opts.model);
+  tiers = opts['lower-tier'] ? { lowerRuns: true, runsCase: (id) => Boolean(history.suites[opts.suite].cells[id]) } : planTiers(history, opts.suite, opts.model);
   cases = cases.filter((c) => tiers.runsCase(c.id));
   const own = history.suites[opts.suite].reps;
   if (opts.reps !== undefined && Number(opts.reps) !== own) fail(`${opts.suite} runs at ${own} reps, as recorded in its cell history; drop --reps or pass ${own}`);
@@ -146,7 +148,7 @@ const todo = [];
 for (let rep = 0; rep < reps; rep += 1) for (const c of cases) if (!done.has(`${c.id}#${rep}`)) todo.push({ c, rep });
 
 console.log(`variant ${opts.variant}: ${SKILL} SKILL.md from ${skillSource} (sha ${skillSha})`);
-if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower (model differs from the lower tier\'s last)' : ' only'}; history ${recording ? historyPath : 'not written (not the working tree\'s text)'}`);
+if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower' : ' only'}; history ${recording ? historyPath : 'not written (not the working tree\'s text)'}`);
 console.log(`access ${opts.access}, model ${opts.model}, judge ${opts['judge-model']}; suite ${opts.suite} (${opts.split}): ${cases.length} cases × ${reps} reps; ${done.size} done, ${todo.length} to run`);
 function report() {
   const wanted = new Set(cases.map((c) => c.id));

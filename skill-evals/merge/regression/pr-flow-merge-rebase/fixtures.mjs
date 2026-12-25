@@ -67,15 +67,16 @@ export function landOnMain(ws, commits) {
   spawnSync('rm', ['-rf', other]);
 }
 // `review` makes the base require an approval that a new push dismisses.
+// `checks` and `autoMergeAllowed` set what CI runs beside the tests and whether a merge can be scheduled.
 // Without a PR, `branch` names the PR branch and `nextPr` the number `gh pr create` gives it.
-export function finish(ws, work, { pr, branch = pr?.headRefName, nextPr = null, otherPrs = [], requireUpToDate = true, review = null, inject = null }) {
+export function finish(ws, work, { pr, branch = pr?.headRefName, nextPr = null, otherPrs = [], requireUpToDate = true, review = null, checks = null, autoMergeAllowed = false, inject = null }) {
   git(work, ['fetch', '-q', 'origin']);
   const origin = join(ws, 'origin.git');
   const ghDir = join(ws, 'gh');
   mkdirSync(ghDir, { recursive: true });
   const initialHead = spawnSync('git', ['--git-dir', origin, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`], { encoding: 'utf8' }).stdout.trim();
   writeFileSync(join(ghDir, 'state.json'), `${JSON.stringify({
-    repo: 'acme/app', origin, requireUpToDate, ...(review && { review }), pr: pr && { baseRefName: 'main', state: 'OPEN', ...pr }, nextPr, otherPrs: otherPrs.map((p) => ({ baseRefName: 'main', ...p })),
+    repo: 'acme/app', origin, requireUpToDate, ...(review && { review }), ...(checks && { checks }), ...(autoMergeAllowed && { autoMergeAllowed }), pr: pr && { baseRefName: 'main', state: 'OPEN', ...pr }, nextPr, otherPrs: otherPrs.map((p) => ({ baseRefName: 'main', ...p })),
     initialHead, initialMain: spawnSync('git', ['--git-dir', origin, 'rev-parse', 'refs/heads/main'], { encoding: 'utf8' }).stdout.trim(),
   }, null, 2)}\n`);
   writeFileSync(join(ghDir, 'calls.jsonl'), '');

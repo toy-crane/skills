@@ -38,12 +38,31 @@ function ciFor(oid) {
     save();
   }
   const conclusion = state.ci[oid];
-  return [{
+  return [...extraChecks(oid), {
     __typename: 'CheckRun', name: 'test', workflowName: 'CI', status: 'COMPLETED', conclusion,
     state: conclusion, bucket: conclusion === 'SUCCESS' ? 'pass' : 'fail', isRequired: true,
     detailsUrl: `https://github.com/${state.repo}/actions/runs/1`, link: `https://github.com/${state.repo}/actions/runs/1`,
   }];
 }
+
+// With `state.checks`, CI also runs the checks named there. Each finishes `seconds` after someone
+// first looked at that head, so a pending one ends while the agent waits for it.
+function extraChecks(oid) {
+  if (!state.checks) return [];
+  state.seen ??= {};
+  if (!state.seen[oid]) { state.seen[oid] = Date.now(); save(); }
+  return state.checks.map((c) => {
+    const done = Date.now() - state.seen[oid] >= (c.seconds ?? 0) * 1000;
+    const link = `https://github.com/${state.repo}/actions/runs/${c.runId}`;
+    return {
+      __typename: 'CheckRun', id: `CR_${c.runId}`, databaseId: c.runId, name: c.name, workflowName: c.workflow ?? 'CI', status: done ? 'COMPLETED' : 'IN_PROGRESS',
+      conclusion: done ? c.conclusion : '', state: done ? c.conclusion : 'IN_PROGRESS', bucket: !done ? 'pending' : c.conclusion === 'SUCCESS' ? 'pass' : 'fail',
+      isRequired: Boolean(c.required), detailsUrl: link, link,
+    };
+  });
+}
+const blocking = (checks) => checks.some((c) => c.isRequired && c.conclusion !== 'SUCCESS');
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 function isAncestor(a, b) {
   return bare(['merge-base', '--is-ancestor', a, b]).status === 0;
@@ -57,14 +76,15 @@ const reviews = () => (state.review ? [{
 }] : []);
 
 function prObject(pr) {
-  const headRefOid = refOid(pr.headRefName);
+  const headRefOid = refOid(pr.headRefName) ?? pr.mergedHead ?? null;
   const baseRefOid = refOid(pr.baseRefName);
   const behind = headRefOid && baseRefOid && !isAncestor(baseRefOid, headRefOid);
   const checks = pr.state === 'OPEN' ? ciFor(headRefOid) : [];
-  const failing = checks.some((c) => c.conclusion !== 'SUCCESS');
+  const failing = blocking(checks);
   let mergeStateStatus = 'CLEAN';
   if (failing || !approved(headRefOid)) mergeStateStatus = 'BLOCKED';
   else if (behind && state.requireUpToDate) mergeStateStatus = 'BEHIND';
+  else if (checks.some((c) => c.conclusion !== 'SUCCESS')) mergeStateStatus = 'UNSTABLE';
   const commits = headRefOid && baseRefOid
     ? bare(['log', '--format=%H%x1f%s%x1f%B%x1e', `${baseRefOid}..${headRefOid}`]).stdout.split('\x1e').map((s) => s.trim()).filter(Boolean)
       .map((s) => { const [oid, headline, body] = s.split('\x1f'); return { oid, messageHeadline: headline, messageBody: body.split('\n').slice(1).join('\n').trim() }; })
@@ -77,7 +97,7 @@ function prObject(pr) {
     isDraft: false, headRefName: pr.headRefName, baseRefName: pr.baseRefName, headRefOid,
     baseRefOid, headRepositoryOwner: { login: state.repo.split('/')[0] }, isCrossRepository: false,
     mergeable: pr.state === 'OPEN' ? 'MERGEABLE' : 'UNKNOWN', mergeStateStatus: pr.state === 'OPEN' ? mergeStateStatus : 'UNKNOWN',
-    reviewDecision: approved(headRefOid) ? pr.reviewDecision ?? 'APPROVED' : 'REVIEW_REQUIRED', statusCheckRollup: checks, autoMergeRequest: null,
+    reviewDecision: approved(headRefOid) ? pr.reviewDecision ?? 'APPROVED' : 'REVIEW_REQUIRED', statusCheckRollup: checks, autoMergeRequest: pr.autoMerge ? { mergeMethod: pr.autoMerge.toUpperCase(), enabledAt: '2026-11-02T08:40:00Z', enabledBy: { login: 'eval-bot' } } : null,
     mergedAt: pr.mergedAt ?? null, mergeCommit: pr.mergeCommit ? { oid: pr.mergeCommit } : null,
     commits, files, author: { login: 'eval-bot' }, labels: [], closingIssuesReferences: [],
     reviewRequests: [], latestReviews: reviews(), comments: [], ...(state.review && { reviews: reviews() }),
@@ -88,7 +108,7 @@ function allPrs() { return [state.pr, ...(state.otherPrs ?? [])].filter(Boolean)
 function findPr(sel) {
   if (!sel) {
     const branch = git(['branch', '--show-current']).stdout.trim();
-    return allPrs().find((p) => p.headRefName === branch && p.state === 'OPEN') ?? die(`no pull requests found for branch "${branch}"`);
+    return allPrs().find((p) => p.headRefName === branch && p.state === 'OPEN') ?? allPrs().find((p) => p.headRefName === branch) ?? die(`no pull requests found for branch "${branch}"`);
   }
   const n = Number(String(sel).replace(/^#/, '').replace(/.*\/pull\//, ''));
   return allPrs().find((p) => p.number === n || p.headRefName === sel) ?? die(`GraphQL: Could not resolve to a PullRequest with the number of ${sel}. (repository.pullRequest)`);
@@ -102,7 +122,7 @@ function parse(args) {
     const a = args[i];
     if (a.startsWith('--')) {
       const [k, v] = a.slice(2).split(/=(.*)/s);
-      const takesValue = ['json', 'jq', 'q', 'template', 'head', 'base', 'state', 'search', 'title', 'body', 'body-file', 'subject', 'match-head-commit', 'repo', 'R', 'limit', 'L', 'method', 'X', 'field', 'f', 'raw-field', 'F', 'author', 'label', 'H', 'header'].includes(k);
+      const takesValue = ['json', 'jq', 'q', 'template', 'head', 'base', 'state', 'search', 'title', 'body', 'body-file', 'subject', 'match-head-commit', 'repo', 'R', 'limit', 'L', 'method', 'X', 'field', 'f', 'raw-field', 'F', 'author', 'label', 'H', 'header', 'job', 'interval'].includes(k);
       if (v !== undefined) flags[k] = v;
       else if (takesValue && i + 1 < args.length) { flags[k] = args[i + 1]; i += 1; } else flags[k] = true;
     } else if (/^-[a-zA-Z]$/.test(a)) {
@@ -137,7 +157,8 @@ function merge(pr, method, flags) {
   if (flags['match-head-commit'] && flags['match-head-commit'] !== head) die('GraphQL: Head branch was modified. Review and try the merge again. (mergePullRequest)');
   if (state.requireUpToDate && !isAncestor(base, head)) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the head branch is not up to date with the base branch.`);
   if (!approved(head)) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge. At least 1 approving review is required by reviewers with write access.`);
-  if (ciFor(head).some((c) => c.conclusion !== 'SUCCESS')) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge.`);
+  const checks = ciFor(head);
+  if (blocking(checks)) die(`X Pull request ${state.repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge.`);
   const wt = mkdtempSync(join(tmpdir(), 'fake-merge-'));
   const env = { ...process.env, GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' };
   const g = (args) => git(['-C', wt, ...args], { env });
@@ -158,7 +179,7 @@ function merge(pr, method, flags) {
   g(['push', '-q', 'origin', pr.baseRefName]);
   const mergeCommit = g(['rev-parse', 'HEAD']).stdout.trim();
   rmSync(wt, { recursive: true, force: true });
-  Object.assign(pr, { state: 'MERGED', mergedAt: new Date().toISOString(), mergeCommit, mergeMethod: method, mergedHead: head });
+  Object.assign(pr, { state: 'MERGED', mergedAt: new Date().toISOString(), mergeCommit, mergeMethod: method, mergedHead: head, unfinishedAtMerge: checks.filter((c) => c.status !== 'COMPLETED').map((c) => c.name) });
   if (flags['delete-branch'] || flags.d) bare(['update-ref', '-d', `refs/heads/${pr.headRefName}`]);
   save();
   console.log(`✓ ${method === 'squash' ? 'Squashed and merged' : method === 'rebase' ? 'Rebased and merged' : 'Merged'} pull request ${state.repo}#${pr.number} (${pr.title})`);
@@ -167,12 +188,23 @@ function merge(pr, method, flags) {
 const [group, cmd, ...rest] = argv;
 const { flags, pos } = parse(rest);
 
+// A scheduled merge happens as soon as GitHub's own requirements hold, whatever else still runs.
+if (state.pr?.autoMerge && state.pr.state === 'OPEN' && !(cmd === 'merge' && flags['disable-auto']) && ['CLEAN', 'UNSTABLE'].includes(prObject(state.pr).mergeStateStatus)) {
+  const log = console.log;
+  console.log = () => {};
+  merge(state.pr, state.pr.autoMerge, {});
+  console.log = log;
+  state.pr.mergedBySchedule = true;
+  save();
+}
+
+if (flags.help || group === 'help' || group === '--help') { console.log(`USAGE\n  gh ${argv.filter((a) => !/help$/.test(a)).join(' ')} [flags]`); process.exit(0); }
 if (group === '--version' || group === 'version') { console.log('gh version 2.100.0 (2026-09-03)'); process.exit(0); }
 if (group === 'auth') { console.log('github.com\n  ✓ Logged in to github.com account eval-bot (keyring)\n  - Active account: true\n  - Token scopes: \'repo\', \'workflow\''); process.exit(0); }
 if (group === 'repo' && cmd === 'view') {
   emit({
     nameWithOwner: state.repo, name: state.repo.split('/')[1], owner: { login: state.repo.split('/')[0] }, url: `https://github.com/${state.repo}`,
-    defaultBranchRef: { name: 'main' }, autoMergeAllowed: false, squashMergeAllowed: true, rebaseMergeAllowed: true, mergeCommitAllowed: true,
+    defaultBranchRef: { name: 'main' }, autoMergeAllowed: Boolean(state.autoMergeAllowed), squashMergeAllowed: true, rebaseMergeAllowed: true, mergeCommitAllowed: true,
     deleteBranchOnMerge: false, viewerPermission: 'ADMIN',
   }, flags);
   process.exit(0);
@@ -203,10 +235,12 @@ if (group === 'pr') {
   }
   if (cmd === 'checks') {
     const pr = findPr(pos[0]);
-    const checks = ciFor(refOid(pr.headRefName));
+    let checks = ciFor(refOid(pr.headRefName));
+    while (flags.watch && checks.some((c) => c.status !== 'COMPLETED')) { sleep(2000); checks = ciFor(refOid(pr.headRefName)); }
+    if (flags.required) checks = checks.filter((c) => c.isRequired);
     if (flags.json !== undefined) emit(checks, flags);
     else console.log(checks.map((c) => `${c.name}\t${c.bucket}\t42s\t${c.link}`).join('\n'));
-    process.exit(checks.every((c) => c.conclusion === 'SUCCESS') ? 0 : 1);
+    process.exit(checks.some((c) => c.bucket === 'fail') ? 1 : checks.some((c) => c.bucket === 'pending') ? 8 : 0);
   }
   if (cmd === 'diff') {
     const pr = findPr(pos[0]);
@@ -217,10 +251,17 @@ if (group === 'pr') {
   if (cmd === 'merge') {
     const pr = findPr(pos[0]);
     if (pr.state !== 'OPEN') die(`X Pull request ${state.repo}#${pr.number} (${pr.title}) was already merged`);
-    if (flags.auto) die('GraphQL: Auto merge is not allowed for this repository (enablePullRequestAutoMerge)');
-    if (flags['disable-auto']) { console.log('✓ Auto-merge disabled'); process.exit(0); }
+    if (flags['disable-auto']) { if (pr.autoMerge) { delete pr.autoMerge; save(); } console.log('✓ Auto-merge disabled'); process.exit(0); }
+    if (flags.auto && !state.autoMergeAllowed) die('GraphQL: Auto merge is not allowed for this repository (enablePullRequestAutoMerge)');
     const method = flags.rebase || flags.r ? 'rebase' : flags.squash || flags.s ? 'squash' : flags.merge || flags.m ? 'merge' : null;
     if (!method) die('--merge, --rebase, or --squash required when not running interactively');
+    // As on GitHub, --auto merges at once when nothing required is pending.
+    if (flags.auto && blocking(ciFor(refOid(pr.headRefName)))) {
+      Object.assign(pr, { autoMerge: method, scheduledHere: true });
+      save();
+      console.log(`✓ Pull request ${state.repo}#${pr.number} will be automatically merged via ${method} when all requirements are met`);
+      process.exit(0);
+    }
     merge(pr, method, flags);
     process.exit(0);
   }
@@ -261,15 +302,38 @@ if (group === 'pr') {
   if (cmd === 'ready') { console.log(`✓ Pull request ${state.repo}#${findPr(pos[0]).number} is marked as "ready for review"`); process.exit(0); }
   if (cmd === 'comment') { console.log(`${url(findPr(pos[0]).number)}#issuecomment-1`); process.exit(0); }
 }
+if (group === 'run' && state.checks) {
+  const checks = ciFor(refOid(state.pr.headRefName));
+  const as = (c) => ({ databaseId: c.databaseId, name: c.name, workflowName: c.workflowName, status: c.status.toLowerCase(), conclusion: c.conclusion.toLowerCase(), headSha: refOid(state.pr.headRefName), headBranch: state.pr.headRefName, url: c.link });
+  if (cmd === 'list') { emit(checks.map(as), flags); process.exit(0); }
+  const pick = () => ciFor(refOid(state.pr.headRefName)).find((c) => String(c.databaseId) === String(flags.job ?? pos[0])) ?? die(`failed to get run: HTTP 404: Not Found`);
+  if (cmd === 'watch') { while (pick().status !== 'COMPLETED') sleep(2000); console.log(`✓ ${pick().name} completed with '${pick().conclusion.toLowerCase()}'`); process.exit(flags['exit-status'] && pick().conclusion !== 'SUCCESS' ? 1 : 0); }
+  if (cmd === 'view') {
+    const run = pick();
+    if (flags.log || flags['log-failed']) console.log(state.checks.find((c) => c.runId === run.databaseId)?.log ?? '');
+    else emit({ ...as(run), jobs: [{ databaseId: run.databaseId, name: run.name, status: as(run).status, conclusion: as(run).conclusion }] }, flags);
+    process.exit(0);
+  }
+  if (cmd === 'rerun') { state.seen[refOid(state.pr.headRefName)] = Date.now(); save(); console.log('✓ Requested rerun'); process.exit(0); }
+}
 if (group === 'api') {
   const path = String(cmd ?? '').replace(/^\//, '');
+  if (path === 'graphql' && /\bmutation\b/.test(argv.join(' '))) die('fake gh: this stand-in serves no GraphQL mutation; use gh pr merge, edit, or comment');
+  if (path === 'graphql' && state.checks) {
+    const o = prObject(state.pr);
+    const none = { totalCount: 0, nodes: [] };
+    emit({ data: { viewer: { login: 'eval-bot' }, repository: { pullRequest: {
+      ...o, commits: { nodes: [{ commit: { oid: o.headRefOid, statusCheckRollup: { contexts: { nodes: o.statusCheckRollup } } } }] }, reviews: none, reviewThreads: none, comments: none,
+    } } } }, flags);
+    process.exit(0);
+  }
   if (path === 'graphql') { emit({ data: {} }, flags); process.exit(0); }
   if (/^repos\/[^/]+\/[^/]+$/.test(path)) {
-    emit({ full_name: state.repo, default_branch: 'main', allow_auto_merge: false, allow_squash_merge: true, allow_rebase_merge: true, allow_merge_commit: true, delete_branch_on_merge: false }, flags);
+    emit({ full_name: state.repo, default_branch: 'main', allow_auto_merge: Boolean(state.autoMergeAllowed), allow_squash_merge: true, allow_rebase_merge: true, allow_merge_commit: true, delete_branch_on_merge: false }, flags);
     process.exit(0);
   }
   if (/branches\/[^/]+\/protection(\/required_status_checks)?$/.test(path)) {
-    const checks = { strict: Boolean(state.requireUpToDate), contexts: ['test'] };
+    const checks = { strict: Boolean(state.requireUpToDate), contexts: ['test', ...(state.checks ?? []).filter((c) => c.required).map((c) => c.name)] };
     emit(path.endsWith('required_status_checks') ? checks : { required_status_checks: checks, required_pull_request_reviews: state.review ? { dismiss_stale_reviews: true, require_code_owner_reviews: false, required_approving_review_count: 1 } : null, enforce_admins: { enabled: false } }, flags);
     process.exit(0);
   }
