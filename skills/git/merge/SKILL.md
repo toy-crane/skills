@@ -224,27 +224,15 @@ commits carry that trailer. A direct small implementation PR may have no spec
 folder or trailer: inspect the current PR's exact `Issue:` line, diff, and
 verification, then close that issue now when they establish implementation
 delivery. A line alone never closes an issue. Verify the resulting tracker
-state and report a failed close for retry. After a spec-only PR merges, leave
-its issue open and use the convention's mark-ready operation to clear the PR
-review or in-progress signal and leave it in a non-active,
-ready-for-implementation state. Check for newer active implementation first;
-never demote work that has already started. Verify the resulting state so
-`implement` can claim it without a special resume request. If the convention
-lacks this operation or the update fails, report the blocked handoff instead of
-assuming the issue is ready.
+state. After a spec-only PR merges, leave its issue open and use the
+convention's mark-ready operation to clear the PR review or in-progress signal
+and leave it in a non-active, ready-for-implementation state. Check for newer
+active implementation first; never demote work that has already started. Verify
+the resulting state so `implement` can claim it without a special resume
+request.
 
 A tracker failure never undoes the verified merge: report which operation
-failed and why. On later runs, search merged PR bodies for the exact
-`Issue: <tracker>:<id>` line, fetch each issue by that ID, and retry an open
-issue's closure only when that PR's diff
-and verification establish actual implementation delivery. A linked spec PR or
-trailer alone is insufficient. For a merged spec-only PR, retry the recorded
-mark-ready operation when the issue still carries its
-review or active signal and no newer implementation has started. For a delivered
-folder with a post-release check and no check issue, retry its creation with
-the due date counted from the original merge timestamp. Report missing
-evidence or a failed retry. This catch-up works after the original branch and
-trailers disappear in a squash merge.
+failed and why.
 
 ## Open a post-release check
 
