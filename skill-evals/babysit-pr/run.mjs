@@ -233,7 +233,7 @@ function collect(ws, replay) {
 
 function runClaude(ws, prompt, rawFile) {
   const args = ['-p', prompt, ...agentFlags,
-    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
+    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'auto', '--model', opts.model,
     // The workspace is disposable, gh is the replay, and origin is a local bare remote, so any shell command may run.
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Bash'];
   const env = { ...childEnv, PATH: `${join(ws, 'bin')}:${childEnv.PATH}` };

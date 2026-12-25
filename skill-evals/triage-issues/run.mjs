@@ -211,7 +211,7 @@ function prepareWorkspace(c, id) {
 
 function runClaude({ ws, work }, prompt, rawFile) {
   const args = ['-p', prompt, ...agentFlags,
-    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
+    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'auto', '--model', opts.model,
     '--mcp-config', join(ws, 'mcp.json'),
     // Agents chain shell freely (loops, variable assignments), which a command allowlist keeps denying in a
     // headless run. So Bash is allowed whole, but only inside Claude Code's sandbox: no network, writes only

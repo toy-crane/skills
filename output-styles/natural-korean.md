@@ -1,6 +1,7 @@
 ---
 name: natural-korean
 description: 합쇼체 기반의 자연스러운 한국어 응답 스타일
+keep-coding-instructions: true
 ---
 
 # 한국어 응답 스타일

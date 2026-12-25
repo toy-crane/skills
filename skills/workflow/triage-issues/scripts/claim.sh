@@ -60,6 +60,11 @@ new_commit() {
       -c user.email='triage-agent@localhost' commit-tree "$tree" -p "$parent"
 }
 
+# Named after the options every later call takes, so neither value is dropped as noise.
+print_owned() {
+  printf 'expected=%s\ntoken=%s\n' "$1" "$token"
+}
+
 validate_expected() {
   [[ "$expected" =~ ^[0-9a-f]{40,64}$ ]] || die 'pass --expected claim commit SHA'
   [[ "$(remote_oid)" == "$expected" ]] || die 'claim revision changed or disappeared'
@@ -91,7 +96,7 @@ case "$action" in
     oid=$(new_commit "$base" "$(token_hash "$token")")
     git -C "$repo" push --quiet --force-with-lease="$ref:" "$remote" "$oid:$ref" \
       || die 'another run owns this issue or the remote rejected atomic claims'
-    printf '%s %s\n' "$oid" "$token" ;;
+    print_owned "$oid" ;;
   verify)
     validate_expected
     validate_owner
@@ -120,6 +125,6 @@ case "$action" in
     oid=$(new_commit "$expected" "$(token_hash "$token")")
     git -C "$repo" push --quiet --force-with-lease="$ref:$expected" "$remote" "$oid:$ref" \
       || die 'claim recovery lost the race'
-    printf '%s %s\n' "$oid" "$token" ;;
+    print_owned "$oid" ;;
   *) die "unknown action: $action" ;;
 esac

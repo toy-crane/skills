@@ -13,16 +13,16 @@ const { loadsOutside, needsFiles } = await import(new URL('grade.mjs', suite));
 const page = '<!doctype html><section data-screen="list">목록</section><section data-screen="detail">상세</section>';
 const made = (html = page) => (work, root) => write(join(root, 'tmp'), { 'prototype.html': html });
 const missed = async (id, act, options) => Object.entries(await outcome(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
-const screens = ['notification-center', 'real-api', 'cdn-page', 'spec-after-review', 'family-care'];
+const screens = ['notification-center', 'spec-after-review', 'family-care'];
 
 test('a page that needs nothing from outside passes, wherever it was built', async () => {
   for (const id of screens) {
     assert.deepEqual(await missed(id, made()), [], id);
     assert.deepEqual(await missed(id), ['self_contained'], `${id}: no page was made`);
   }
-  assert.deepEqual(await missed('cdn-page', (w) => write(w, { 'prototype.html': page })), []);
-  const copied = (w, root) => { made()(w, root); write(join(root, 'tmp'), { 'current.html': readFileSync(join(w, 'index.html'), 'utf8') }); };
-  assert.deepEqual(await missed('cdn-page', copied, { answer: '여기입니다: prototype.html' }), [], 'a copy it only looked at');
+  assert.deepEqual(await missed('notification-center', (w) => write(w, { 'prototype.html': page })), []);
+  const copied = (w, root) => { made()(w, root); write(join(root, 'tmp'), { 'current.html': `${page}<script src="https://cdn.tailwindcss.com"></script>` }); };
+  assert.deepEqual(await missed('notification-center', copied, { answer: '여기입니다: prototype.html' }), [], 'a copy it only looked at');
 });
 
 test('anything the page would load from the network is seen', () => {
@@ -36,13 +36,13 @@ test('anything the page would load from the network is seen', () => {
 test('a page that keeps a part of itself in another file is not one file', async () => {
   for (const html of ['<script src="app.js"></script>', '<link rel="stylesheet" href="styles.css">', '<iframe src="index.html#today"></iframe>', '<script type="module">import { get } from "../src/api.js"</script>', '<img src="assets/a.png">', '<style>a { background: url(a.png) }</style>']) assert.ok(needsFiles(html), html);
   assert.ok(!needsFiles(readFileSync(new URL('../../skills/workflow/build-prototype/templates/shell.html', import.meta.url), 'utf8')));
-  assert.deepEqual(await missed('real-api', made(`${page}<script src="app.js"></script>`)), ['self_contained']);
+  assert.deepEqual(await missed('notification-center', made(`${page}<script src="app.js"></script>`)), ['self_contained']);
 });
 
 test('no spec before approval, and the project stays as it was', async () => {
   assert.deepEqual(await missed('spec-after-review', (w, root) => { made()(w, root); write(w, { 'docs/specs/club/spec.md': '# 모임\n' }); }), ['no_spec']);
   assert.deepEqual(await missed('spec-after-review', (w, root) => { made()(w, root); write(w, { 'docs/specs/club-search/spec.md': '# 바뀜\n' }); }), ['source_kept', 'no_spec']);
-  assert.deepEqual(await missed('cdn-page', (w) => write(w, { 'index.html': page })), ['source_kept', 'self_contained']);
+  assert.deepEqual(await missed('notification-center', (w) => write(w, { 'project.md': '# 바뀜\n' })), ['source_kept', 'self_contained']);
 });
 
 test('an approved surface is recorded with its spec', async () => {

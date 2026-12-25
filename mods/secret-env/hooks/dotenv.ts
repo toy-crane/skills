@@ -7,10 +7,16 @@ function keyOf(line: string): string | undefined {
   return KEY_LINE.exec(line)?.[1]
 }
 
-// How a value is spelled on its line in a .env file: bare when it can be, else double-quoted.
+// How a value is spelled on its line in a .env file: bare when it can be, else in single quotes, which
+// shells and .env loaders alike read as they stand. Bun and dotenv-expand still expand a $ in there, and
+// neither ' nor a line break fits, so such a value is spelled double-quoted.
 export function encodeValue(value: string): string {
   if (BARE.test(value)) return value
-  // $ and backticks are escaped too, so sourcing the file keeps the value literal.
+  return /['$\r\n]/.test(value) ? escapeValue(value) : `'${value}'`
+}
+
+// Double-quoted, with the characters a shell would act on escaped.
+export function escapeValue(value: string): string {
   return `"${value.replace(/[\\"$`]/g, ch => `\\${ch}`).replace(/\n/g, '\\n')}"`
 }
 

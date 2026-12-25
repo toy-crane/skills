@@ -4,23 +4,25 @@
 # `codex-review-gate` check run on the pull request's current head commit, so a
 # ruleset can require it.
 #
-# The trigger is `pull_request_target`, not `pull_request`, so the gate always
-# runs the copy of this file on the base branch. Under `pull_request` a pull
-# request could edit this workflow and publish its own green check, which is the
-# one thing the gate exists to prevent. `issue_comment` already runs from the
-# base branch. The trade-off is that neither trigger fires until the file is on
-# the default branch.
+# The gate always runs the copy of this file on the default branch. Under
+# `pull_request` a pull request could edit this workflow and publish its own green
+# check, which is the one thing the gate exists to prevent. `pull_request_target`
+# would keep it safe, but GitHub blocks that event on public repositories since
+# 2026-12-02. So a push reaches the gate through `workflow_run`: the Plugin manifest
+# workflow starts on every push to a pull request, and its start runs this one from
+# the default branch. `issue_comment` runs from there too. The trade-off is that
+# neither trigger fires until the file is on the default branch.
 #
 # The job never checks out or runs pull request code, and takes no secret beyond
-# the workflow token, so the write-capable token `pull_request_target` grants is
-# never exposed to anything the pull request controls. Comment text reaches the
-# shell only inside the script's own API responses, never through a workflow
-# expression.
+# the workflow token, so that write-capable token is never exposed to anything the
+# pull request controls. Comment text reaches the shell only inside the script's own
+# API responses, never through a workflow expression.
 name: Codex review gate
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [Plugin manifest]
+    types: [requested]
   issue_comment:
     types: [created, edited]
 
@@ -31,9 +33,9 @@ permissions:
 
 jobs:
   evaluate:
-    # Drafts are not gated, and only Codex's own comments are worth a re-read.
+    # Only Codex's own comments are worth a re-read.
     if: >-
-      (github.event_name == 'pull_request_target' && !github.event.pull_request.draft)
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')
       || (github.event_name == 'issue_comment'
           && github.event.issue.pull_request
           && github.event.comment.user.login == 'chatgpt-codex-connector[bot]')
@@ -43,14 +45,15 @@ jobs:
     # otherwise join the group and cancel a live evaluation, leaving the head
     # commit with no check at all instead of the actionable red below.
     concurrency:
-      group: codex-review-gate-${{ github.event.pull_request.number || github.event.issue.number }}
+      group: codex-review-gate-${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number || github.event.workflow_run.head_sha }}
       cancel-in-progress: true
     steps:
       - name: Publish the Codex review gate check run
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           python3 - <<'PY'
           import json
@@ -216,9 +219,16 @@ jobs:
                   )
 
 
-          def main():
-              repo = os.environ["GH_REPO"]
-              number = os.environ["PR_NUMBER"]
+          def pull_numbers(repo):
+              """The pull request a comment sits on, or the open ones at the pushed commit."""
+              if os.environ.get("PR_NUMBER"):
+                  return [os.environ["PR_NUMBER"]]
+              head_sha = os.environ["HEAD_SHA"]
+              pulls = gh_paged("repos/" + repo + "/pulls?state=open")
+              return [str(pull["number"]) for pull in pulls if pull["head"]["sha"] == head_sha]
+
+
+          def evaluate(repo, number):
               pull = gh(["repos/" + repo + "/pulls/" + number])
               if pull.get("draft"):
                   print("Pull request #" + number + " is a draft; the gate does not apply.")
@@ -228,6 +238,12 @@ jobs:
               conclusion, title, summary = decide(head_sha, comments)
               publish(repo, head_sha, conclusion, title, summary)
               print(CHECK_NAME + ": " + conclusion + " - " + title)
+
+
+          def main():
+              repo = os.environ["GH_REPO"]
+              for number in pull_numbers(repo):
+                  evaluate(repo, number)
 
 
           if __name__ == "__main__":

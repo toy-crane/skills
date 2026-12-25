@@ -215,7 +215,7 @@ function runClaude({ ws, cwd }, prompt, rawFile) {
   const scratch = join(ws, 'scratch');
   mkdirSync(scratch);
   const args = ['-p', prompt, ...agentFlags,
-    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
+    '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'auto', '--model', opts.model,
     '--add-dir', ws, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`,
     '--disallowedTools', 'Agent', 'Task', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch',
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',

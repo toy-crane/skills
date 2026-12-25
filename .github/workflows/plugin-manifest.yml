@@ -7,7 +7,11 @@
 # access to a model.
 name: Plugin manifest
 
-on: pull_request
+# The Codex review gate starts from this workflow's runs, so it also runs when a
+# draft becomes ready for review.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   contents: read

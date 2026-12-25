@@ -29,8 +29,10 @@ cleanup_trigger_eval() {
 }
 trap cleanup_trigger_eval EXIT
 
-mkdir -p "$task_eval_root/.claude/skills"
-git init -q "$task_eval_root"
+# The project the agent sees holds nothing but the skills; the cases stay beside it.
+task_project="$task_eval_root/project"
+mkdir -p "$task_project/.claude/skills"
+git init -q "$task_project"
 
 task_cases="$task_eval_root/cases.jsonl"
 task_results="$task_eval_root/results.jsonl"
@@ -42,7 +44,7 @@ for task_skill in "${task_skills[@]}"; do
   task_skill_path=$(cd "$task_skill_link" && pwd -P)
   task_eval_path="$task_repo_root/skill-evals/$task_skill/$task_eval_filename"
   test -f "$task_skill_path/SKILL.md"
-  ln -s "$task_skill_path" "$task_eval_root/.claude/skills/$task_skill"
+  ln -s "$task_skill_path" "$task_project/.claude/skills/$task_skill"
   if [ ! -f "$task_eval_path" ]; then
     printf '%s has no %s; loaded as a routing distractor only\n' \
       "$task_skill" "$task_eval_filename" >&2
@@ -53,7 +55,7 @@ for task_skill in "${task_skills[@]}"; do
 done
 
 node "$task_repo_root/skill-evals/trigger-trials.mjs" --access "$task_access" \
-  --project "$task_eval_root" --cases "$task_cases" --repeats "$task_repeats" \
+  --project "$task_project" --cases "$task_cases" --repeats "$task_repeats" \
   --workers "$task_workers" ${TASK_CLAUDE_MODEL:+--model "$TASK_CLAUDE_MODEL"} > "$task_results"
 
 task_summary=$(jq -s '

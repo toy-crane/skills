@@ -20,8 +20,14 @@ printf 'unpublished content\n' > "$scratch/one/local-only.txt"
 git -C "$scratch/one" add local-only.txt
 git -C "$scratch/one" -c user.name=Test -c user.email=test@example.com commit -q -m local-only
 
-read -r first token <<< "$("$script" claim --repo "$scratch/one" --issue 'linear:TEAM-12')"
-[[ "$first" =~ ^[0-9a-f]{40,64}$ && -n "$token" ]]
+# Reads what claim and recover print: expected=<commit>, then token=<secret>.
+owned() {
+  [[ "$1" =~ ^expected=([0-9a-f]{40,64})$'\n'token=([0-9a-f]{48})$ ]] || { echo "unexpected claim output: $1" >&2; exit 1; }
+  sha=${BASH_REMATCH[1]} secret=${BASH_REMATCH[2]}
+}
+
+owned "$("$script" claim --repo "$scratch/one" --issue 'linear:TEAM-12')"
+first=$sha token=$secret
 [[ "$(git -C "$scratch/one" rev-parse "$first^{tree}")" == \
   "$(git -C "$scratch/one" rev-parse 'origin/main^{tree}')" ]]
 [[ "$(git -C "$scratch/one" rev-parse "$first^")" == \
@@ -53,13 +59,16 @@ if "$script" release --repo "$scratch/one" --issue 'linear:TEAM-12' --expected "
 fi
 
 "$script" release --repo "$scratch/one" --issue 'linear:TEAM-12' --expected "$renewed" --token "$token"
-read -r second second_token <<< "$("$script" claim --repo "$scratch/two" --issue 'linear:TEAM-12')"
+owned "$("$script" claim --repo "$scratch/two" --issue 'linear:TEAM-12')"
+second=$sha
 [[ "$second" != "$renewed" ]]
 
-read -r stale stale_token <<< "$(GIT_COMMITTER_DATE='2000-01-01T00:00:00Z' \
+owned "$(GIT_COMMITTER_DATE='2000-01-01T00:00:00Z' \
   "$script" claim --repo "$scratch/one" --issue 'linear:TEAM-14')"
-read -r recovered recovered_token <<< "$("$script" recover --repo "$scratch/two" \
+stale=$sha stale_token=$secret
+owned "$("$script" recover --repo "$scratch/two" \
   --issue 'linear:TEAM-14' --expected "$stale")"
+recovered=$sha recovered_token=$secret
 [[ "$recovered" != "$stale" && "$recovered_token" != "$stale_token" ]]
 [[ "$(git -C "$scratch/two" rev-parse "$recovered^{tree}")" == \
   "$(git -C "$scratch/two" rev-parse 'HEAD^{tree}')" ]]

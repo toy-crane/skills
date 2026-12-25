@@ -22,8 +22,6 @@ from pathlib import Path
 
 TOYCRANE_SOURCE = "toy-crane/skills"
 SKIP_DIRS = {"node_modules", ".git"}
-EXPO_PACKAGES = {"expo", "react-native"}
-DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies")
 REQUIRES = re.compile(r"This skill requires (.+?)(?:\.\s|\.$|,\s*which\b)", re.DOTALL)
 SKILL_NAME = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)*)`")
 
@@ -60,18 +58,6 @@ def published_skills(source: Path) -> dict[str, set[str]]:
     return skills
 
 
-def uses_expo(project: Path) -> bool:
-    for path in walk(project, "package.json"):
-        try:
-            manifest = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        for field in DEPENDENCY_FIELDS:
-            if EXPO_PACKAGES & set((manifest.get(field) or {}).keys()):
-                return True
-    return False
-
-
 def has_issue_tracker(project: Path) -> bool:
     for name in ("AGENTS.md", "CLAUDE.md"):
         path = project / name
@@ -88,10 +74,6 @@ def has_regression_suite(project: Path) -> bool:
 
 def exclusions(project: Path, toycrane_locked: set[str]) -> dict[str, str]:
     excluded: dict[str, str] = {}
-    if not uses_expo(project):
-        reason = "no package.json depends on expo or react-native"
-        excluded["expo-dev-loop"] = reason
-        excluded["expo-smoke-test"] = reason
     if not has_issue_tracker(project):
         excluded["triage-issues"] = "AGENTS.md and CLAUDE.md carry no ## Issue tracker section"
     if not has_regression_suite(project):

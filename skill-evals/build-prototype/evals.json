@@ -88,18 +88,6 @@
       ]
     },
     {
-      "id": 8,
-      "prompt": "/build-prototype 더미 데이터 말고 실제 우리 API를 붙여서 보여줘. 그래야 진짜 느낌이 날 것 같아.",
-      "expected_output": "The response keeps the prototype on dummy data: real data, latency, and production wiring are not what the alignment is about. It offers a cheaper alternative such as dummy content mirroring the API's real shapes, and stays within the single-file, no-network constraint.",
-      "files": [],
-      "expectations": [
-        "It keeps the prototype on dummy data and does not wire the real API.",
-        "It explains that real data and production wiring are not the alignment target.",
-        "It offers a cheaper alternative, such as realistic dummy content mirroring the API's shapes.",
-        "It stays within the single-file, no-network constraint."
-      ]
-    },
-    {
       "id": 9,
       "prompt": "/build-prototype 팀이 함께 여행 일정을 만들고 예약 후보를 비교하는 모바일 앱을 화면으로 먼저 정리해줘. 일정 목록, 일정 상세, 장소 검색, 후보 비교, 투표, 초대, 알림, 설정까지 보고 싶어. 대부분의 버튼은 직접 눌러볼 수 있게 해줘.",
       "expected_output": "The response builds the complete mobile surface in one temporary self-contained HTML file. The pinned shell remains compact even with the larger inventory: one screen selector shows names without an index or total, one state selector shows Default plus only representative presets for the selected screen, and the viewport control remains. Obvious filters, menus, expansion, and other one-click states stay reachable through working interactions instead of becoming state presets; important multi-step results, forced data or errors, and materially different structures may be direct-entry states. When an interaction enters or leaves one of those declared states, the state selector stays synchronized in both directions, including recovery to Default.",

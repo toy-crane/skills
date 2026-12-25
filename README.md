@@ -23,7 +23,7 @@ npx skills@latest add toy-crane/skills
 Choose the skills and coding agents to install.
 
 If an existing copy was installed before the source catalog moved into the
-`git`, `workflow`, and `expo` groups, run the add command once more instead of
+`git` and `workflow` groups, run the add command once more instead of
 relying on `skills update`. The CLI tracks the exact upstream skill path, while
 the reinstallation keeps the same skill names and refreshes that path.
 `update-project-skills` reports such entries instead of reinstalling them.
@@ -489,16 +489,15 @@ bun run db:remove
 
 ## Supporting workflows
 
-Fourteen additional skills can run independently. They handle setting up a
+Twelve additional skills can run independently. They handle setting up a
 project from an empty folder, stack setup, first installation of the Toycrane skills that fit a project, issue
-tracker coordination for parallel spec work, Expo runtime verification,
-pre-delivery both-platform checks, cross-client skill and agent
+tracker coordination for parallel spec work, cross-client skill and agent
 synchronization, incremental project knowledge, verified follow-up resolution,
 visual explanation, final human judgment, periodic context maintenance, and
 periodic review of session logs for work to make deterministic, and getting
 an issued key into `.env` without the value reaching the model.
 `prove-it-works` also uses an installed skill that specializes in the changed
-surface, such as the Expo ones.
+surface.
 
 - **[setup-project](./skills/workflow/setup-project/SKILL.md)**: Start a project
   from an empty folder. Settles the stack with the user (or recommends one from
@@ -517,8 +516,7 @@ surface, such as the Expo ones.
   unaudited project.
 - **[add-project-skills](./skills/workflow/add-project-skills/SKILL.md)**: Install
   the published Toycrane skills a project lacks and has the context for, with
-  their companion agents. Leaves out the Expo skills without Expo or React
-  Native, `triage-issues` without a recorded issue tracker, `audit-evals`
+  their companion agents. Leaves out `triage-issues` without a recorded issue tracker, `audit-evals`
   without an eval regression suite, and `add-env-key`, which you install by
   name when you need it, but always installs a skill another installed skill
   requires. Keeps the [shared section](#shared-section) in the project's agent
@@ -547,15 +545,6 @@ surface, such as the Expo ones.
   ask for only the missing information or product decision with evidence.
   Preserve the original issue throughout and prevent competing runs from
   handling it together through an atomic remote claim.
-- **[expo-dev-loop](./skills/expo/expo-dev-loop/SKILL.md)**: Verify Expo and React
-  Native changes in a running app with `agent-device`, first proving target
-  readiness and the scenario's required state, then selecting Metro reload or
-  native rebuild and completing only with device evidence.
-- **[expo-smoke-test](./skills/expo/expo-smoke-test/SKILL.md)**: Before delivery,
-  prepare a known-app, fresh-device, or preserved-prior state as the scenario
-  requires, then drive the current change and the `PRODUCT.md` key journeys it
-  touches, or the core loop, on iOS and Android development builds through one
-  isolated `expo-smoke-runner` per platform.
 - **[update-project-skills](./skills/workflow/update-project-skills/SKILL.md)**:
   Update every skill installed in the project to its latest published version
   with `skills.sh`, reconcile the Toycrane set, and install, refresh, or retire

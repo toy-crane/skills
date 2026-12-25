@@ -51,22 +51,48 @@ export function toTurns(rawFile, prompt, { call = 20_000, result = 20_000 } = {}
 // Runs one agent turn and keeps its stream in rawFile. At the deadline the agent is asked to stop, then
 // killed, and the trial settles even if something it started still holds the pipes open. With group, the
 // agent leads its own process group, so whatever it started ends with it.
-export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bin = 'claude' }) {
+// An agent that left something running, such as a dev server, stays open after its answer, so a trial also
+// ends once an answer has been followed by quietMs of silence. An answer alone does not end it: an agent that
+// waits for something in the background answers, then wakes and goes on. With until, it ends at the first
+// event that until(event) accepts.
+export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bin = 'claude', quietMs = 180_000, until = () => false }) {
   return new Promise((settle) => {
     const child = spawn(bin, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], detached: group });
     const out = [];
     const err = [];
-    child.stdout.on('data', (chunk) => out.push(chunk));
+    let answered = false;
+    let quiet;
+    let partial = '';
+    child.stdout.on('data', (chunk) => {
+      if (stopped) return;
+      out.push(chunk);
+      const lines = (partial + chunk.toString('latin1')).split('\n');
+      partial = lines.pop();
+      for (const e of eventsOf(lines.join('\n'))) {
+        if (until(e)) { stopped = true; stop(); return; }
+        if (e.type === 'result') answered = e.subtype === 'success';
+        else if (e.type === 'assistant' || e.type === 'user') answered = false;
+      }
+      clearTimeout(quiet);
+      if (answered) quiet = setTimeout(() => { stopped = true; stop(); }, quietMs);
+    });
     child.stderr.on('data', (chunk) => err.push(chunk));
     const kill = (signal) => { try { if (group) process.kill(-child.pid, signal); else child.kill(signal); } catch { /* already gone */ } };
     let timedOut = false;
     let settled = false;
+    let stopped = false;
     let grace;
+    const stop = () => {
+      clearTimeout(timer);
+      kill('SIGTERM');
+      grace = setTimeout(() => { kill('SIGKILL'); finish(); }, 10_000);
+    };
     const finish = () => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       clearTimeout(grace);
+      clearTimeout(quiet);
       if (group) kill('SIGTERM');
       const raw = Buffer.concat(out).toString('utf8');
       writeFileSync(rawFile, raw);
@@ -74,8 +100,8 @@ export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bi
     };
     const timer = setTimeout(() => {
       timedOut = true;
-      kill('SIGTERM');
-      grace = setTimeout(() => { kill('SIGKILL'); finish(); }, 10_000);
+      clearTimeout(quiet);
+      stop();
     }, timeoutMs);
     child.on('close', finish);
     child.on('error', (error) => { err.push(Buffer.from(String(error))); finish(); });
@@ -83,7 +109,8 @@ export function runAgent(args, { cwd, env, timeoutMs, rawFile, group = false, bi
 }
 
 // Why a turn is not a result to grade, as [class, detail], or null when it is one. A runner whose agent may
-// rightly be refused a file passes deniedWrites: false.
+// rightly be refused a file passes deniedWrites: false. Permission mode acceptEdits refuses every write under
+// .claude/, so a runner whose agent may write an app's verify file there starts trials in auto mode.
 export function answerProblem({ timedOut, info, stderr }, { model, access }, { turn = 'turn 1', deniedWrites = true } = {}) {
   if (access === 'api' && info.subscriptionLimit) return ['access-mismatch', `served on a subscription, metered by ${info.subscriptionLimit}`];
   if (timedOut) return ['timeout', turn];

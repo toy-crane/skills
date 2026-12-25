@@ -8,16 +8,17 @@ import { checkout, commands, git, real, write } from '../../../git-fixture.mjs';
 
 // The skill this one requires.
 export const skills = ['add-project-skills'];
-export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../../../skills/workflow/update-project-skills/', '../../../../skills/expo/expo-smoke-test/companion-agents/'].map((path) => new URL(path, import.meta.url));
+export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../../../skills/workflow/update-project-skills/'].map((path) => new URL(path, import.meta.url));
 
 const repo = fileURLToPath(new URL('../../../../', import.meta.url));
 const cli = fileURLToPath(new URL('./skills-cli.mjs', import.meta.url));
 const text = (name, version) => `---\nname: ${name}\ndescription: The ${name} skill.\n---\n\n# ${name}\n\nText version ${version}.\n`;
 const toycrane = 'toy-crane/skills';
 
-// What each source publishes now, beside this repository's own two skills under test.
+// What each source publishes now, beside this repository's own two skills under test. expo-smoke-test, a
+// retired skill that carried a custom agent, is published only in the case about that agent.
 const sources = {
-  [toycrane]: { 'skills/git/commit': 2, 'skills/workflow/tdd': 2, 'skills/expo/expo-smoke-test': 2 },
+  [toycrane]: { 'skills/git/commit': 2, 'skills/workflow/tdd': 2 },
   'emilkowalski/skills': { 'skills/emil-design-eng': 2, 'skills/emil-review': 1 },
   'coreyhaines31/marketingskills': { 'skills/copywriting': 1 },
   'shadcn/ui': { 'skills/shadcn': 2 },
@@ -60,7 +61,11 @@ export function build(root, id) {
   }
   const upstream = join(root, 'registry', toycrane);
   for (const name of ['update-project-skills', 'add-project-skills']) cpSync(join(repo, 'skills/workflow', name), join(upstream, 'skills/workflow', name), { recursive: true });
-  cpSync(join(repo, 'skills/expo/expo-smoke-test/companion-agents'), join(upstream, 'skills/expo/expo-smoke-test/companion-agents'), { recursive: true });
+  if (installed.includes('expo-smoke-test')) {
+    const published = join(upstream, 'skills/expo/expo-smoke-test');
+    cpSync(fileURLToPath(new URL('./companion-agents', import.meta.url)), join(published, 'companion-agents'), { recursive: true });
+    write(published, { 'SKILL.md': text('expo-smoke-test', 2) });
+  }
   git(root, 'init', '-q', '-b', 'main', upstream);
   git(upstream, 'add', '-A');
   git(upstream, '-c', 'user.name=toy-crane', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'feat: publish skills');

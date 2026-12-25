@@ -41,6 +41,11 @@ claude plugin disable secret-env@toycrane --scope local
 - The file is a `.env` file such as `.env.local`, or `.dev.vars` or
   `.dev.vars.<environment>`, in the project or one of its folders. Any other
   name and any path outside the project is refused.
+- In a `.env` file a value with spaces, quotes, or backslashes goes into single
+  quotes, which shells and `.env` loaders read as it stands. A value with `$` is
+  written `\$` in double quotes: shells, Bun, and `dotenv-expand` read it right,
+  while Node's `--env-file` and plain `dotenv` keep the backslash. A value that
+  has `'` beside `"`, `\`, or a backtick keeps backslashes in most loaders too.
 - Wrangler does not undo escapes in `.dev.vars`, so a value goes there as it
   is, inside a quote it does not contain. When it mixes quotes or line breaks
   so that no quote fits, the pane refuses it and changes no file.

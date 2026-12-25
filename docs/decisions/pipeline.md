@@ -200,14 +200,13 @@
   what the repository has. A missing means joins the setup list or the scope,
   and a criterion only a person can judge is marked so; `implement` shows its
   result near the top of the pull request instead of passing it.
-- Each specialized runtime-verification skill owns its runtime preflight and
-  separates readiness, known initial state, and observed behavior. It uses the
-  least destructive state profile that proves the scenario: app-scoped known
-  state by default, a dedicated fresh target only for device-level claims or
-  evidenced contamination, and deliberately preserved prior state for upgrade,
-  migration, or returning-user behavior. Client reset never implies host or
-  backend reset, and destructive preparation has one owner before concurrent
-  observation begins.
+- This set ships no runtime-verification skill for a single stack.
+  `prove-it-works` covers every app, Expo ones included, and an installed skill
+  from elsewhere that specializes in the changed surface may still help it.
+  `expo-dev-loop` and `expo-smoke-test` were retired on 2026-12-26. Of their
+  rules only one moved: never reset or erase a device that was not set up for
+  the check, because that is hard to undo. How to rebuild, which port to use,
+  and how to prepare state are left to the agent and the app's `verify` file.
 - After the whole-diff review and any must-fix repairs, or an explicit review
   waiver, `implement` has `prove-it-works` check the changed flow and a
   journey from `PRODUCT.md` on every platform its result claims: each listed key journey the
@@ -653,21 +652,16 @@ review evidence, so verified implementation and pending review stay distinct.
 The runnable handoff lets the user inspect the verified implementation without
 turning server mechanics into a separate pipeline phase.
 
-Specialized runtime-verification skills own framework-specific observation
-loops, and `prove-it-works` selects one that fits the changed surface. A shared
-verification skill was rejected earlier because it would repeat the
+A shared verification skill was rejected earlier because it would repeat the
 orchestration `implement` already did. That no longer holds: the orchestration
 stayed in `implement` and only the use of the running product moved, and fixes
 that never go through `implement` turned out to need the same proof. The
 procedure is one because the purpose and the finish line are the same for every
 app; the facts are per app because how to run it, where to look, and what to
-avoid are not. Specialist ownership includes preflight because only the
-specialist knows which runtime, state boundary, and observation channel make its
-evidence meaningful. App-scoped known state keeps the common loop fast, while a
-conditional dedicated-device reset pays the higher cost only when the claim
-depends on first-device state. Keeping prior-state verification as a separate
-profile prevents clean-install confidence from hiding upgrade and migration
-defects.
+avoid are not. That also removed the reason for the two Expo skills: seeing
+each criterion on every platform the result claims is `prove-it-works`' finish
+line, and the owner chose to retire them before an Expo feature had gone through
+it, on the ground that a rule returns when its absence is seen to fail.
 
 An agent that may change any test can pass by changing the test. Blocking test
 edits with a hook stops the needed ones too, because an unattended run has no
@@ -758,10 +752,9 @@ cost.
 
 - The first Expo app has carried one real feature through this flow. Then
   settle whether `implement`'s remaining rules can shrink, taking out one group
-  at a time against its evals, and whether `prove-it-works` takes over
-  `expo-dev-loop` and `expo-smoke-test`. A merge keeps the rule for when to
-  rebuild, the rule against resetting a device carelessly, and separate checks
-  on iOS and Android.
+  at a time against its evals. If that run took a stale build for the current
+  one, skipped a platform it claimed, or reset a device carelessly, put the
+  retired rule that prevented it into `prove-it-works`.
 - An app holds three or more end-to-end tests. CI could then run the default
   branch's earlier tests against the new code, which would show by machine
   whether a test was changed to pass.

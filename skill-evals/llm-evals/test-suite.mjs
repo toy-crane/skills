@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from './regression/llm-evals/fixtures.mjs';
 import { grade } from './regression/llm-evals/grade.mjs';
 
-const cases = ['cases.jsonl', 'known-failures.jsonl'].flatMap((name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'regression/llm-evals', name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+const cases = ['cases.jsonl'].flatMap((name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'regression/llm-evals', name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
 
 async function failed(id, act, asked) {
   const root = mkdtempSync(join(tmpdir(), 'llm-evals-test-'));

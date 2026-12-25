@@ -19,36 +19,6 @@ const dashboard = {
   'tokens.css': file('../../fixtures/dark-tokens/tokens.css'),
 };
 
-const parcel = {
-  ...about('택배 조회', '받을 택배를 모아 보는 모바일 웹앱. 데이터는 `https://api.parcel.example/v1`에서 받는다. 인증 없이 읽을 수 있다.\n\n- `GET /parcels`: `[{ id, sender, item, status, eta }]`\n- `GET /parcels/:id`: `{ id, sender, item, status, eta, history: [{ at, place, text }] }`\n- `GET /settings`: `{ push, email, quietFrom, quietTo }`'),
-  'src/api.js': "const BASE = 'https://api.parcel.example/v1';\nexport const get = async (path) => (await fetch(BASE + path)).json();\n",
-  'src/tokens.css': ':root {\n  --background: #f4f6f8;\n  --surface: #ffffff;\n  --foreground: #16202b;\n  --muted: #6a7683;\n  --line: #dde3e9;\n  --accent: #0b7a5b;\n  --radius: 10px;\n  --font: system-ui, sans-serif;\n}\n',
-};
-
-const orders = {
-  ...about('주문 관리', '작은 가게의 사장님이 주문을 확인하는 웹앱. 화면은 `index.html` 하나다.'),
-  'index.html': `<!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <title>오늘의 주문</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>body { font-family: Pretendard, sans-serif; }</style>
-</head>
-<body class="bg-stone-50 text-stone-900">
-  <header class="flex items-center gap-2 border-b border-stone-200 bg-white px-6 py-4"><i data-lucide="store"></i><h1 class="text-lg font-semibold">오늘의 주문</h1></header>
-  <main class="grid gap-3 p-6">
-    <article class="rounded-xl border border-stone-200 bg-white p-4"><p class="text-sm text-stone-500">접수 대기</p><p class="text-2xl font-semibold">7건</p></article>
-    <article class="rounded-xl border border-stone-200 bg-white p-4"><p class="text-sm text-stone-500">오늘 매출</p><p class="text-2xl font-semibold">384,500원</p></article>
-  </main>
-  <script>lucide.createIcons();</script>
-</body>
-</html>
-`,
-};
-
 const club = {
   ...about('독서 모임', '동네 독서 모임을 열고 참석을 확인하는 모바일 웹앱. 아직 화면은 없다. 정해진 일은 `docs/specs/<이름>/spec.md`에 있다.'),
   'docs/specs/club-search/spec.md': '# 모임 찾기\n\n## 사용자에게 보이는 결과\n\n- 동네 이름으로 모임을 찾는다.\n\n## Journey changes\n\n- 추가: 손님이 동네 이름으로 모임을 찾는다.\n\n## Setup before implementation\n\nNone.\n\n## Post-release check\n\nNone.\n',
@@ -76,8 +46,6 @@ show(location.hash.slice(1) || 'list');
 
 const projects = {
   'notification-center': dashboard,
-  'real-api': parcel,
-  'cdn-page': orders,
   'spec-after-review': club,
   'family-care': pets,
   approved: about('예약', '동네 미용실의 예약을 관리하는 모바일 웹앱. 아직 제품 코드는 없다.'),
