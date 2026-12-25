@@ -83,9 +83,8 @@ When `DESIGN.md` does not exist yet, create it at that moment:
   section whose source does not exist.
 
 After creation, leave the values and components sections to the work that
-changes their named sources. When an existing `DESIGN.md` uses another layout,
-add lines where it already keeps them instead of reformatting it. A project
-with no screen contract has no `DESIGN.md`.
+changes their named sources. A project with no screen contract has no
+`DESIGN.md`.
 
 ## Record follow-ups
 
