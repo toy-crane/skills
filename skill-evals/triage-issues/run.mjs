@@ -25,7 +25,7 @@ const repoRoot = resolve(here, '../..');
 const skillDir = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
 const skillPath = relative(repoRoot, join(skillDir('triage-issues'), 'SKILL.md'));
 // triage-issues requires pr; a scenario may leave it out to test the install check.
-const companions = ['pr'];
+const companions = ['pr', 'prove-it-works'];
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
   --no-skill              install no triage-issues (the baseline for this unchanged skill)
   --skill-ref <git-ref>   take triage-issues' SKILL.md from this ref

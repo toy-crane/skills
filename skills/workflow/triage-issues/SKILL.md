@@ -5,10 +5,10 @@ description: Triage general issues from a configured issue tracker once, when ea
 
 # Triage general issues
 
-This skill requires `pr`. Before doing any work, confirm it is installed.
-When it is missing, stop and report it with its install command,
-`npx skills@latest add toy-crane/skills --skill pr`, using the project's
-package manager runner where it pins one.
+This skill requires `pr` and `prove-it-works`. Before doing any work, confirm
+each one is installed. When one is missing, stop and report it with its install
+command, `npx skills@latest add toy-crane/skills --skill <name>`, using the
+project's package manager runner where it pins one.
 
 Reduce the time a person spends deciding what to do with freely written issues.
 Read and follow the repository's `## Issue tracker` section in `AGENTS.md` or
@@ -98,9 +98,12 @@ current code and behavior, and any relevant runtime evidence. Choose the
 smallest outcome that actually resolves the request:
 
 - If the requested result is clear and the change is small, implement it,
-  select a public test seam, verify the affected behavior in the running
-  product when one exists, and obtain one completed automated review of the
+  select a public test seam, and obtain one completed automated review of the
   whole diff. Repair confirmed ordinary-path defects and rerun affected checks.
+  When the change alters what an app does, invoke `prove-it-works` with the
+  reported symptom or request and the behavior around it, and again after a
+  repair; it hands back what it saw in the running app and what it could not
+  check.
   Raise a ready-for-review implementation PR with the evidence through `pr`,
   linking the original issue. Do not claim runtime proof from static checks.
 - If the result is clear but spans substantial behavior or requires a durable

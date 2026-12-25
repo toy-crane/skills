@@ -24,7 +24,7 @@ today=$(date -u +%F)
 yesterday=$(date -u -v-1d +%F 2>/dev/null || date -u -d yesterday +%F)
 soon=$(date -u -v+3d +%F 2>/dev/null || date -u -d '+3 days' +%F)
 
-skills=(triage-issues merge pr pull clean-branches)
+skills=(triage-issues prove-it-works merge pr pull clean-branches)
 
 setup() { # fresh workspace with PR #12 merged on main and its implementation issue open
   local ws=$1

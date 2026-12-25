@@ -14,6 +14,11 @@ Take one open pull request and carry it to one of two end states, then stop.
   check failure it cannot fix, a person's review requesting changes, a
   conflict whose intended result is unclear, or 30 minutes with no event.
 
+This skill requires `prove-it-works`. Before doing any work, confirm it is
+installed. When it is missing, stop and report it with its install command,
+`npx skills@latest add toy-crane/skills --skill prove-it-works`, using the
+project's package manager runner where it pins one.
+
 Merging is outside this skill. The request to babysit authorizes commits that
 answer the pull request's checks and findings, pushes of them to its branch,
 replies and thread resolutions on it, and reruns of its checks. Rewrite
@@ -76,6 +81,13 @@ does not notify them on every comment:
 ```
 
 Before posting, check the text for secrets, credentials, and personal data.
+
+## Prove a fix before pushing it
+
+When a fix or a conflict resolution may have changed what an app does, invoke
+`prove-it-works` with the affected behavior and the pull request's stated
+intent; it hands back what it saw in the running app and what it could not
+check. Push once the behavior holds.
 
 ## Wait for the next event
 

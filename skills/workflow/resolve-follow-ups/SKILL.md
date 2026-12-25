@@ -11,9 +11,9 @@ know, or permission that carries responsibility. Look up and try out whatever
 else you do not know. When you ask, choose the question whose one answer
 settles the most items, and give your recommendation with it.
 
-This skill requires `project-knowledge`, `babysit-pr`, and `merge`. Before
-doing any work, confirm each one is installed. When one is missing, stop and
-report it with its install command,
+This skill requires `project-knowledge`, `prove-it-works`, `babysit-pr`, and
+`merge`. Before doing any work, confirm each one is installed. When one is
+missing, stop and report it with its install command,
 `npx skills@latest add toy-crane/skills --skill <name>`, using the project's
 package manager runner where it pins one.
 
@@ -89,11 +89,13 @@ whose scopes overlap one after the other.
    whichever one the item proposes: remove the cause, block the mistake, say so
    in the output where the mistake happens. A change that only adds a caution in
    prose resolves the item only when the pull request gives a reason for each of
-   the three why it cannot work. Run the affected tests and, for a runtime
-   symptom, the runtime path; static checks alone do not close it. When the
-   project has a verification skill for the changed part, run it. When attempts
-   stop producing new evidence, or the change has grown from a fix into a
-   redesign that `shape-idea` should settle first, stop the item as `blocked`.
+   the three why it cannot work. Run the affected tests. When the fix changes
+   what an app does, invoke `prove-it-works` with the reproduced symptom and
+   the behavior around it; it hands back what it saw in the running app and
+   what it could not check, and static checks alone do not close the item. When
+   attempts stop producing new evidence, or the change has grown from a fix
+   into a redesign that `shape-idea` should settle first, stop the item as
+   `blocked`.
 4. Delete the follow-up file in the same commit series as the fix, push the
    branch, and open one ready-for-review pull request into the default branch
    with the before-and-after reproduction, the checks run, and what they showed.

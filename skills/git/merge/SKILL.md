@@ -11,10 +11,11 @@ and PR work, using the `pull` skill for base synchronization, the `pr` skill to
 create or update the pull request, the `babysit-pr` skill to bring it to
 ready, and the `clean-branches` skill for the cleanup after the merge.
 
-This skill requires `pull`, `pr`, `babysit-pr`, and `clean-branches`. Before doing any work,
-confirm each one is installed. When one is missing, stop and report it with
-its install command, `npx skills@latest add toy-crane/skills --skill <name>`,
-using the project's package manager runner where it pins one.
+This skill requires `pull`, `pr`, `babysit-pr`, `prove-it-works`, and
+`clean-branches`. Before doing any work, confirm each one is installed. When
+one is missing, stop and report it with its install command,
+`npx skills@latest add toy-crane/skills --skill <name>`, using the project's
+package manager runner where it pins one.
 
 Start from current remote truth. Preserve unrelated work, commit only the
 request's changes as logical Conventional Commits, resolve the named base or
@@ -72,7 +73,9 @@ ones that overlap it: they touch a file the PR changes, or change behavior the
 PR calls or relies on, such as a default value, a shared constant, or a
 helper's name or signature. For each overlap, re-verify on the current head
 the behaviors that the PR's spec acceptance criteria or PR body state and the
-overlap could affect, by running or exercising them. Passing tests and CI do
+overlap could affect, by running or exercising them. When what an app does may
+have changed, invoke `prove-it-works` with those behaviors; it hands back what
+it saw in the running app and what it could not check. Passing tests and CI do
 not settle this when they do not exercise the assumption the overlap changed.
 Correct the PR when its intended behavior is clear; otherwise keep the PR open
 and report the blocker. Without an overlap, the verification below is enough;
