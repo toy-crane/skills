@@ -1,5 +1,8 @@
 # Running the build-prototype evals
 
+The core behaviors are scored by the suite in [regression](regression/log.md),
+which gives its command. The rest of this file is for `evals.json`.
+
 `evals.json` contains independent requests except entries with
 `type: "multi_turn"`. Case 21 is a sequential Compare → choice → new Prototype
 test. Running only its top-level `prompt` does not execute the case.
