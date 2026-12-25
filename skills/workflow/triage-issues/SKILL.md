@@ -66,9 +66,10 @@ carries. It conditionally
 creates a remote Git claim ref, so assignment or a working label is never the
 lock. A competing run skips the issue. A claim prints `expected` and `token`.
 Every later call needs both, so keep them as printed until the run ends, and out
-of issues, commits, and PRs. Verify the claim before each issue write, branch publication, and PR creation; renew it during
-long work and use the new `expected`. If ownership is lost, stop writing and report
-the partial state. Release only the revision still owned by this run.
+of issues, commits, and PRs. Verify the claim before each issue write, branch
+publication, and PR creation; renew it during long work and use the new
+`expected`. If ownership is lost, stop writing and report the partial state.
+Release only the revision still owned by this run.
 At every terminal outcome after claiming—including a question, disposition,
 published PR, changed-issue skip, or failure—verify and release the current
 owned revision. Finish the issue outcome before releasing; do not wait for an
