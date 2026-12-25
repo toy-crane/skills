@@ -27,22 +27,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
@@ -57,22 +57,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      }
     },
@@ -80,22 +80,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
@@ -110,22 +110,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
@@ -147,8 +147,8 @@
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-2": {
@@ -170,22 +170,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      }
     },
@@ -193,22 +193,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      }
     },
@@ -216,22 +216,22 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      },
      "product_untouched": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 10,
-      "passes": 10,
+      "trials": 12,
+      "passes": 12,
       "recent": "pppppppppp"
      }
     }

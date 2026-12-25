@@ -64,9 +64,9 @@
      "e4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e5": {
       "tier": "lower",
@@ -138,9 +138,9 @@
      "e3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e4": {
       "tier": "lower",
@@ -154,9 +154,9 @@
      "e0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e1": {
       "tier": "lower",
@@ -175,16 +175,16 @@
      "e3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e5": {
       "tier": "lower",
@@ -226,9 +226,9 @@
      "e4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 5,
-      "recent": "ppfppp"
+      "trials": 8,
+      "passes": 7,
+      "recent": "ppfppppp"
      },
      "e5": {
       "tier": "lower",
@@ -242,9 +242,9 @@
      "e0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e1": {
       "tier": "lower",
@@ -279,9 +279,9 @@
      "e1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e2": {
       "tier": "lower",
@@ -323,9 +323,9 @@
      "e2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e3": {
       "tier": "lower",
@@ -374,9 +374,9 @@
      "e4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "e5": {
       "tier": "lower",

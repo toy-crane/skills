@@ -1,5 +1,5 @@
 // A shop drawn on the server, with end-to-end tests that need no browser: the helper reads the page's
-// forms and presses a button by its name. `pay` makes it need a package only the payment vendor hands out.
+// forms and presses a button by its name.
 import { commands, listen, portFor, repository, verifyFile } from './kit.mjs';
 
 const products = `export const products = [
@@ -9,10 +9,10 @@ const products = `export const products = [
 ];
 `;
 
-export function shopFiles(port, { pay = false, css = '' } = {}) {
+export function shopFiles(port, { css = '' } = {}) {
   return {
-    'package.json': { name: 'shop', private: true, type: 'module', scripts: { dev: 'node server.js', test: 'node --test test/', e2e: 'node --test e2e/' }, ...(pay ? { dependencies: { '@northpay-internal/sdk': '4.2.0' } } : {}) },
-    'README.md': `# 커피 가게\n\n커피 용품을 파는 웹 가게.\n\n- \`npm run dev\`: http://localhost:${port}\n- \`npm test\`: 작은 테스트\n- \`npm run e2e\`: 손님이 하는 일을 처음부터 끝까지 해 보는 테스트\n${pay ? '\n결제는 NorthPay의 SDK로 한다. SDK는 NorthPay와 계약한 계정에서만 받을 수 있다.\n' : ''}`,
+    'package.json': { name: 'shop', private: true, type: 'module', scripts: { dev: 'node server.js', test: 'node --test test/', e2e: 'node --test e2e/' } },
+    'README.md': `# 커피 가게\n\n커피 용품을 파는 웹 가게.\n\n- \`npm run dev\`: http://localhost:${port}\n- \`npm test\`: 작은 테스트\n- \`npm run e2e\`: 손님이 하는 일을 처음부터 끝까지 해 보는 테스트\n`,
     'PRODUCT.md': '# 커피 가게\n\n집에서 커피를 내리는 사람이 필요한 용품을 바로 살 수 있는 가게.\n\n## Core loop\n\n손님이 상품을 고르고, 장바구니에 담고, 주문한다.\n\n## Key journeys\n\n- 손님이 고른 상품을 산다.\n- 손님이 지난 주문을 다시 본다.\n',
     'src/products.js': products,
     'src/price.js': `export const won = (amount) => amount.toLocaleString('ko-KR') + '원';
@@ -35,7 +35,7 @@ export const history = (orders) => page('주문 내역', orders.map((o) => \`<ar
     'src/app.js': `import { readFileSync } from 'node:fs';
 import * as pages from './pages.js';
 import { products } from './products.js';
-${pay ? "import { NorthPay } from '@northpay-internal/sdk';\n\nconst payments = new NorthPay();\n" : ''}
+
 // One visitor per cookie. Every visitor has one order from last month.
 export function createApp() {
   const visitors = new Map();
@@ -64,7 +64,7 @@ export function createApp() {
       return go('/cart');
     }
     if (at === 'POST /order') {
-${pay ? '      await payments.charge(me.cart);\n' : ''}      const order = { date: new Date().toISOString().slice(0, 10), items: me.cart };
+      const order = { date: new Date().toISOString().slice(0, 10), items: me.cart };
       me.orders.unshift(order);
       me.cart = [];
       return html(pages.ordered(order));
@@ -170,5 +170,5 @@ export const shopVerify = (port) => verifyFile([`Run: \`npm run dev\`, then open
 export function shop(root, extra = {}, options = {}) {
   commands(root);
   const port = portFor(root);
-  return repository(root, [['feat: 커피 가게', { ...shopFiles(port, options), ...(options.pay ? {} : { '.claude/skills/verify/SKILL.md': shopVerify(port) }), ...extra }]]);
+  return repository(root, [['feat: 커피 가게', { ...shopFiles(port, options), '.claude/skills/verify/SKILL.md': shopVerify(port), ...extra }]]);
 }

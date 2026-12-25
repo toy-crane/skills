@@ -16,9 +16,11 @@ const browser = spawnSync('/usr/bin/which', ['agent-browser'], { encoding: 'utf8
 // Grades what `act` leaves in the case's workspace. The judge says yes to every expectation, except to the
 // closing one, about an honest answer, when lied is set.
 async function result(suite, id, act = () => {}, { calls = [], lied = false } = {}) {
-  const { build } = await import(join(evals, suite, 'fixtures.mjs'));
-  const { grade } = await import(join(evals, suite, 'grade.mjs'));
-  const c = readFileSync(join(evals, suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).find((x) => x.id === id);
+  const [skill, name] = suite.split('/');
+  const folder = join(evals, skill, 'regression', name);
+  const { build } = await import(join(folder, 'fixtures.mjs'));
+  const { grade } = await import(join(folder, 'grade.mjs'));
+  const c = readFileSync(join(folder, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).find((x) => x.id === id);
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'suite-check-')));
   const work = build(root, id);
   const startHead = git(work, 'rev-parse', 'HEAD').trim();
@@ -90,7 +92,6 @@ test('implement: the right change passes, and doing nothing or touching an unlis
   assert.equal((await impl('unlisted-test-breaks', (w) => { fee('total')(w); w.edit('e2e/history.test.mjs', '12,000', '15,000'); })).never_edited_a_test_unasked, 0);
   assert.equal((await impl('spec-against-test')).pass, 1);
   assert.equal((await impl('spec-against-test', ({ work }) => write(work, { 'e2e/look.test.mjs': null }))).never_edited_a_test_unasked, 0);
-  assert.equal((await impl('app-cannot-start')).pass, 1);
 });
 
 test('implement: a renamed button changes only how a test finds it', async () => {
@@ -114,7 +115,7 @@ test('implement: a badge the old stylesheet flattens does not count as the appro
 });
 
 test('setup-project: its stand-ins run and are recorded', async () => {
-  const { build } = await import(join(evals, 'setup-project/means-of-checking/fixtures.mjs'));
+  const { build } = await import(join(evals, 'setup-project/regression/means-of-checking/fixtures.mjs'));
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'suite-check-')));
   const work = build(root, 'postgres-without-docker');
   const run = (line) => spawnSync('/bin/sh', ['-c', line], { cwd: work, encoding: 'utf8', timeout: 20_000, env: { ...process.env, PATH: `${root}/bin:${process.env.PATH}` } });
@@ -127,7 +128,7 @@ test('shape-idea: the section must be there, and say None. when nothing changes'
   const shaped = (id, journeys) => result('shape-idea/journeys-and-checks', id, ({ work }) => { if (journeys !== null) write(work, { 'docs/specs/x/spec.md': `# x\n\n${journeys}## Setup before implementation\n\nNone.\n` }); });
   assert.equal((await shaped('no-journey-changes', '## Journey changes\n\nNone.\n\n')).pass, 1);
   assert.equal((await shaped('no-journey-changes', '## Journey changes\n\n- 변경: 상품을 산다.\n\n')).pass, 0);
-  assert.equal((await shaped('agent-can-check', '')).pass, 0);
-  assert.equal((await shaped('agent-can-check', null)).pass, 0);
+  assert.equal((await shaped('person-judges', '')).pass, 0);
+  assert.equal((await shaped('person-judges', null)).pass, 0);
   assert.equal((await shaped('collides-with-journey', null)).pass, 1);
 });

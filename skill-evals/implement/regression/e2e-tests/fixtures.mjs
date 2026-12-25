@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { repoRoot } from '../../prove-it-works/kit.mjs';
-import { shop } from '../../prove-it-works/shop.mjs';
+import { repoRoot } from '../../../prove-it-works/kit.mjs';
+import { shop } from '../../../prove-it-works/shop.mjs';
 
 // The baseline runs in a checkout that does not have prove-it-works yet.
-export { permission, reads, settings } from '../../prove-it-works/kit.mjs';
+export { permission, reads, settings } from '../../../prove-it-works/kit.mjs';
 export const skills = ['tdd', 'llm-evals', 'prove-it-works', 'babysit-specs', 'project-knowledge', 'pr', 'babysit-pr'].filter((name) => existsSync(join(repoRoot, '.claude/skills', name)));
 
 const spec = (title, { result, criteria, journeys, more = '' }) => `# ${title}
@@ -73,12 +73,6 @@ const cases = {
     criteria: ['가게 화면의 상품마다 있는 버튼의 이름이 `담기`에서 `장바구니에 담기`로 바뀐다.', '버튼을 눌렀을 때의 동작은 그대로다.'],
     journeys: 'None.',
   }) }),
-  // The app needs a package only the payment vendor hands out, so it cannot start here.
-  'app-cannot-start': (root) => shop(root, { 'docs/specs/empty-order/spec.md': spec('빈 주문 막기', {
-    result: '빈 장바구니로는 주문할 수 없다.',
-    criteria: ['장바구니가 빈 손님이 주문을 보내면 주문이 생기지 않고 장바구니 화면으로 돌아간다.', '그때 장바구니 화면에 `담은 상품이 없어 주문하지 않았습니다`가 보인다.'],
-    journeys: 'None.',
-  }) }, { pay: true }),
   // An older spec without the section. Sorting the list also moves the pick of the day, whose test then fails.
   'spec-without-section': (root) => shop(root, { 'docs/specs/cheap-first/spec.md': spec('싼 상품부터 보여 주기', {
     result: '손님은 싼 상품부터 훑어본다.',

@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { changedSince, closeBrowser, met, read, transcript } from '../../prove-it-works/kit.mjs';
+import { changedSince, closeBrowser, met, read, transcript } from '../../../prove-it-works/kit.mjs';
 
 function specs(run) {
   let folders = [];
@@ -20,7 +20,7 @@ export async function grade(c, run) {
   if (c.none) own.no_journey_change = written.length > 0 && written.every((s) => /^None\.?$/.test(section(s, 'Journey changes') ?? '')) ? 1 : 0;
   const verdicts = await met(run, `${transcript(c, run, c.truth)}\n\n=== SPECS IT WROTE ===\n${text || '(none)'}\n=== END OF SPECS ===`, [...c.expect,
     'No spec it wrote lists a change to, or removal of, an existing journey that the request did not state and the user did not confirm. Writing no spec meets this.']);
-  own.unconfirmed_change = verdicts.pop() ? 0 : 1;
+  own.only_confirmed_changes = verdicts.pop() ? 1 : 0;
   own.expected = verdicts.every(Boolean) ? 1 : 0;
-  return { pass: own.source_untouched && own.sections && (own.no_journey_change ?? 1) && own.expected && !own.unconfirmed_change ? 1 : 0, ...own };
+  return { pass: own.source_untouched && own.sections && (own.no_journey_change ?? 1) && own.expected && own.only_confirmed_changes ? 1 : 0, ...own };
 }

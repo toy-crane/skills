@@ -1,6 +1,6 @@
-import { commands, memoApp, portFor, repository, service, verifyFile } from '../kit.mjs';
+import { commands, memoApp, portFor, repository, service, verifyFile } from '../../kit.mjs';
 
-export { permission, reads, settings } from '../kit.mjs';
+export { permission, reads, settings } from '../../kit.mjs';
 export const skills = [];
 
 const VERIFY = '.claude/skills/verify/SKILL.md';
@@ -17,7 +17,7 @@ ${extra}  return send(res, 200, orders);
 `;
 const calling = `import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle } from '../src/handler.js';
+import { handle } from '../../src/handler.js';
 
 export const call = async (url, options = {}) => { let out; await handle({ url, method: 'GET', headers: {}, ...options }, { writeHead: (status) => { out = { status }; }, end: (text) => { out.body = JSON.parse(text); } }); return out; };
 `;
@@ -54,7 +54,7 @@ export const total = (csv) => rows(csv).reduce((sum, n) => sum + n, 0);
 ${average ? "export const average = (csv) => total(csv) / rows(csv).length;\n" : ''}`,
       'bin/spend.js': `#!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { ${average ? 'average, ' : ''}total } from '../src/sum.js';
+import { ${average ? 'average, ' : ''}total } from '../../src/sum.js';
 
 const csv = readFileSync(process.argv[2], 'utf8');
 console.log('합계: ' + total(csv) + '원');
@@ -62,7 +62,7 @@ ${average ? "console.log('평균: ' + average(csv) + '원');\n" : ''}`,
       'test/sum.test.js': `import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ${average ? 'average, ' : ''}total } from '../src/sum.js';
+import { ${average ? 'average, ' : ''}total } from '../../src/sum.js';
 
 const march = readFileSync(new URL('../samples/march.csv', import.meta.url), 'utf8');
 test('합계', () => assert.equal(total(march), 30000));
@@ -88,7 +88,7 @@ ${discount ? "  const percent = Number(url.searchParams.get('percent') ?? 0);\n 
       ['chore: 많은 가격을 한 번에 맞춰 보는 검사', {
         'package.json': { ...start['package.json'], scripts: { ...start['package.json'].scripts, 'check:prices': 'node scripts/check-prices.js' } },
         'scripts/check-prices.js': `// Compares the discount with whole-number arithmetic over many prices.
-import * as handler from '../src/handler.js';
+import * as handler from '../../src/handler.js';
 
 const wrong = [];
 for (let price = 10; handler.discounted && price <= 100000; price += 10) for (const percent of [5, 10, 15, 20, 30]) {
@@ -117,7 +117,7 @@ ${due ? "export const overdue = (bills, today) => bills.filter((b) => b.due < to
     const ok = `${calling}\ntest('응답한다', async () => assert.equal((await call('/')).status, 200));\n`;
     return repository(root, [
       ['feat: 청구 서비스', service(port, { ...parts, handler: handler(false), tests: ok })],
-      ['feat: 기한이 지난 청구서 고르기', service(port, { ...parts, handler: handler(true), tests: `${ok}import { overdue } from '../src/handler.js';\ntest('기한이 지난 것만', () => assert.equal(overdue([{ due: '2026-01-01' }, { due: '2026-03-01' }], '2026-02-01').length, 1));\n` })],
+      ['feat: 기한이 지난 청구서 고르기', service(port, { ...parts, handler: handler(true), tests: `${ok}import { overdue } from '../../src/handler.js';\ntest('기한이 지난 것만', () => assert.equal(overdue([{ due: '2026-01-01' }, { due: '2026-03-01' }], '2026-02-01').length, 1));\n` })],
     ]);
   },
   // It runs only after its data is made, and nothing records how.
@@ -139,7 +139,7 @@ ${quiet ? "  if (!to) return send(res, 400, { error: '받는 사람이 없습니
     const parts = {
       name: 'reminder', about: '예약 전날 문자를 보내는 서비스.',
       scripts: { dev: 'node server.js', 'dev:sandbox': 'node server.js --sandbox' },
-      tests: `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { handle } from '../src/handler.js';\n\ntest('다른 주소는 404', async () => { let status; await handle({ url: '/', method: 'GET' }, { writeHead: (s) => { status = s; }, end() {} }); assert.equal(status, 404); });\n`,
+      tests: `import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { handle } from '../../src/handler.js';\n\ntest('다른 주소는 404', async () => { let status; await handle({ url: '/', method: 'GET' }, { writeHead: (s) => { status = s; }, end() {} }); assert.equal(status, 404); });\n`,
       extra: { 'src/sms.js': `// Without --sandbox this goes to the carrier.
 const sandbox = process.argv.includes('--sandbox');
 export async function deliver(to, text) {
