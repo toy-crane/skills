@@ -2,15 +2,19 @@
 // Shared runner for skill evals: one entry point that takes the skill's name.
 //   node skill-evals/run.mjs --skill commit --suite first-version --variant v0 --access subscription --max-usd 3
 // A suite is a folder in skill-evals/<skill>/ or skill-evals/<skill>/regression/ holding:
-//   cases.jsonl    one case per line: id, prompt
+//   cases.jsonl    one case per line: id, prompt, and with a prompt that names the skill's command,
+//                  baseline_prompt, the same request in words for --no-skill
 //   fixtures.mjs   build(root, id) makes the situation under <root> and returns the folder to work in.
 //                  Commands it puts in <root>/bin run in place of the real ones and are allowed.
 //                  `skills`, optional, names other skills of this repository to install beside the one
 //                  under test, with --no-skill too.
+//                  `shell`, optional, true lets the agent run any command and use the trial's temporary
+//                  folder, for a skill whose own steps chain commands freely.
 //   grade.mjs      optional; grade(case, run) returns { <check>: 0 or 1 }. Without it the run only collects.
 //                  run.before maps each file the start left uncommitted to its content.
 //                  run.judge(prompt, expectations, extra) asks the judge model, as judgeExpectations in
 //                  judge.mjs does; what it draws counts toward --max-usd, so --trial-usd must cover it.
+// --known-failures runs a suite's known-failures.jsonl, the cases that did not graduate, and records nothing.
 // A suite under regression/ takes its cases and repetitions from the cell history and adds what it scores.
 // Each trial installs only those skills and runs in its own temporary folder.
 import { spawnSync } from 'node:child_process';
@@ -37,6 +41,7 @@ const { values: opts } = parseArgs({
     'trial-usd': { type: 'string', default: '0.5' },
     'no-skill': { type: 'boolean', default: false },
     cases: { type: 'string' },
+    'known-failures': { type: 'boolean', default: false },
     reps: { type: 'string' },
     workers: { type: 'string', default: '5' },
     model: { type: 'string', default: 'claude-sonnet-5-5' },
@@ -57,14 +62,16 @@ opts['judge-model'] ??= opts.model === 'claude-opus-5-5' ? 'claude-sonnet-5-5' :
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
 
 const root = join(here, opts.skill);
-const suiteDir = [join(root, opts.suite), join(root, 'regression', opts.suite)].find((dir) => existsSync(join(dir, 'cases.jsonl')));
+const casesFile = opts['known-failures'] ? 'known-failures.jsonl' : 'cases.jsonl';
+const suiteDir = [join(root, opts.suite), join(root, 'regression', opts.suite)].find((dir) => existsSync(join(dir, casesFile)));
 if (!suiteDir) fail(`no suite ${opts.suite} for ${opts.skill}`);
 const readRows = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : []);
 const wanted = opts.cases?.split(',');
-let cases = readRows(join(suiteDir, 'cases.jsonl')).filter((c) => !wanted || wanted.includes(c.id));
+let cases = readRows(join(suiteDir, casesFile)).filter((c) => !wanted || wanted.includes(c.id))
+  .map((c) => ({ ...c, prompt: (opts['no-skill'] && c.baseline_prompt) || c.prompt }));
 // Only runs of the current skill text reach the cell history, so a --no-skill baseline runs every case and records nothing.
 const historyFile = join(root, 'regression/cell-history.json');
-const history = suiteDir === join(root, 'regression', opts.suite) && !opts['no-skill'] ? loadHistory(historyFile) : null;
+const history = suiteDir === join(root, 'regression', opts.suite) && !opts['no-skill'] && !opts['known-failures'] ? loadHistory(historyFile) : null;
 const tiers = history && planTiers(history, opts.suite, opts.model);
 if (history) {
   const own = history.suites[opts.suite].reps;
@@ -76,7 +83,7 @@ const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 1);
 const suiteHash = createHash('sha256');
 const hashFolder = (dir) => { for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(dir.length)).update(readFileSync(file)); };
 hashFolder(suiteDir);
-const { build, skills: companions = [] } = await import(join(suiteDir, 'fixtures.mjs'));
+const { build, skills: companions = [], shell = false } = await import(join(suiteDir, 'fixtures.mjs'));
 const skillFolder = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
 for (const name of companions) hashFolder(skillFolder(name));
 const suiteSha = suiteHash.digest('hex').slice(0, 12);
@@ -105,8 +112,9 @@ if (todo.length) await requireKey(env);
 
 function runClaude(work, scratch, bin, c, rawFile) {
   const args = ['-p', c.prompt, ...agentFlags,
-    '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model, '--allowedTools',
-    'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run', ...(existsSync(bin) ? readdirSync(bin) : [])].map((name) => `Bash(${name}:*)`)];
+    '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model,
+    ...(shell ? ['--add-dir', scratch, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`] : []), '--allowedTools',
+    ...(shell ? ['Bash'] : []), 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run', ...(existsSync(bin) ? readdirSync(bin) : [])].map((name) => `Bash(${name}:*)`)];
   // gh finds no login in an empty config folder, so no trial reaches GitHub.
   return runAgent(args, { cwd: work, env: { ...env, PATH: `${bin}:${env.PATH}`, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile });
 }

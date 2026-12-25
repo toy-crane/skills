@@ -84,3 +84,36 @@ test('the default judge is never the model under test', () => {
   const r = suite('opus', {})({}, '--cases', 'a', '--model', 'claude-opus-5-5');
   assert.equal(r.scored.length, 1, r.stderr);
 });
+
+test('a suite whose skill needs a free shell gets one, with the trial\'s temporary folder open to it', () => {
+  const [plain] = suite('allowlist', {})({}, '--cases', 'a').calls;
+  assert.ok(!plain.allowed.includes('Bash'));
+  assert.deepEqual(plain.addDirs, []);
+  const r = suite('shell', { fixtures: 'export const shell = true;' })({}, '--cases', 'a');
+  assert.ok(r.calls[0].allowed.includes('Bash'), r.stderr);
+  assert.deepEqual(r.calls[0].addDirs, [r.calls[0].temp]);
+  assert.ok(r.calls[0].says.includes(r.calls[0].temp), 'the agent is told where to put temporary files');
+});
+
+test('without the skill, a case that names the skill\'s command asks in words instead', () => {
+  const run = suite('worded', {});
+  fs.writeFileSync(path.join(clone, 'skill-evals/commit/worded/cases.jsonl'), `${JSON.stringify({ id: 'a', prompt: '/commit now', baseline_prompt: 'commit this' })}\n`);
+  assert.equal(run({}).scored[0].prompt, '/commit now');
+  fs.rmSync(path.join(dir, 'out/worded'), { recursive: true });
+  assert.equal(run({}, '--no-skill').scored[0].prompt, 'commit this');
+});
+
+test('--known-failures runs a regression suite\'s failed cases and leaves its history alone', () => {
+  const root = path.join(clone, 'skill-evals/commit/regression');
+  const suiteName = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'cell-history.json'), 'utf8')).suites)[0];
+  fs.writeFileSync(path.join(root, suiteName, 'known-failures.jsonl'), `${JSON.stringify({ ...readRows(path.join(root, suiteName, 'cases.jsonl'))[0], prompt: 'a case that failed' })}\n`);
+  const before = fs.readFileSync(path.join(root, 'cell-history.json'), 'utf8');
+  fs.writeFileSync(log, '');
+  tell({ log });
+  const out = path.join(dir, 'out/known');
+  const r = spawnSync(process.execPath, [path.join(clone, 'skill-evals/run.mjs'), '--skill', 'commit', '--suite', suiteName, '--known-failures', '--variant', 'v1', '--reps', '1', '--access', 'subscription', '--max-usd', '10', '--out', out], {
+    encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}` },
+  });
+  assert.deepEqual(readRows(path.join(out, 'v1/results.jsonl')).map((row) => row.prompt), ['a case that failed'], r.stderr);
+  assert.equal(fs.readFileSync(path.join(root, 'cell-history.json'), 'utf8'), before);
+});
