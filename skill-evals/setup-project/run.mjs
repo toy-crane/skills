@@ -5,7 +5,7 @@
 // .claude/hillclimb/setup-project/, which is not committed.
 // Each (case, rep) gets an empty workspace in the system temp folder and its own
 // CLAUDE_CONFIG_DIR whose skills/ holds the required skills (add-stack-context,
-// add-project-skills) and, unless --no-skill, setup-project from this checkout, the
+// add-project-skills, prove-it-works) and, unless --no-skill, setup-project from this checkout, the
 // way a plugin install puts them outside the project. A turn that ends on a question
 // gets the case's canned reply, up to three times.
 //   node run.mjs --variant baseline --no-skill --access api
@@ -27,6 +27,7 @@ const skills = {
   'setup-project': join(repoRoot, 'skills/workflow/setup-project'),
   'add-stack-context': join(repoRoot, 'skills/workflow/add-stack-context'),
   'add-project-skills': join(repoRoot, 'skills/workflow/add-project-skills'),
+  'prove-it-works': join(repoRoot, 'skills/workflow/prove-it-works'),
 };
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
   --suite <folder>      suite under regression/ (default setup-project)
