@@ -105,7 +105,7 @@ with `npx skills add` do not get it until one of those two runs.
 
 ## The pipeline
 
-Nine skills cover product definition through implementation.
+Ten skills cover product definition through implementation.
 
 ```mermaid
 flowchart LR
@@ -129,7 +129,7 @@ flowchart LR
     BP --> SPEC
     SPEC --> IM["implement<br/>(one folder per run)"]
     IM --> ONE["build one outcome"]
-    ONE --> CHECK["check real behavior"]
+    ONE --> CHECK["prove-it-works:<br/>use the running app"]
     CHECK --> MATCH{"still matches<br/>the spec?"}
     MATCH -- "technical facts changed" --> UPDATE["correct the technical approach"]
     UPDATE --> ONE
@@ -153,7 +153,7 @@ flowchart LR
     FINAL -- "passes" --> DONE["verified and runnable<br/>reviewed or explicitly waived"]
     IM -. "hands criteria to test" .-> TDD[tdd]
     IM -. "hands LLM-output criteria" .-> EV[llm-evals]
-    IM -. "proves affected surfaces" .-> RV["matching runtime skill<br/>or strongest usable path"]
+    IM -. "proves changed behavior" .-> RV["prove-it-works<br/>+ the app's own verify"]
     IM -. "open workaround, obstacle whose<br/>cause stays, or out-of-scope defect" .-> FU["follow-up"]
 ```
 
@@ -190,7 +190,9 @@ product context.
 `shape-idea` records one stable product contract in
 `docs/specs/<slug>/spec.md`: user-visible outcomes, scope, observable acceptance
 criteria, settled constraints and rationale, assumptions, off-limits areas and
-reasons, deferrals, and risks. `build-prototype` can start from the current
+reasons, deferrals, risks, and which of the things users can do today change.
+While shaping, it also settles how each criterion will be checked, so a missing
+test account or seed data comes up before you leave the work to an agent. `build-prototype` can start from the current
 conversation alone; when a whole interface is approved and consequential
 non-visual behavior is settled or explicitly deferred, it creates or updates
 that same contract and preserves `prototype.html` beside it.
@@ -240,12 +242,12 @@ repository exposes the result through a user-reviewable local server,
 server available until the user finishes review or later delivery cleanup. `implement` maps every acceptance criterion
 to automated tests, evals, runtime evidence, or a combination, hands the
 criteria to prove by tests to `tdd`, which selects the public seams, and hands
-criteria about LLM output that varies run to run to `llm-evals`. For an affected product
-surface, it
-uses an available matching runtime-verification skill. When none is available,
-it autonomously investigates the repository and current environment and builds
-the strongest usable runtime path instead of asking the user to approve the
-method. After focused checks and reconciliation, it runs the complete
+criteria about LLM output that varies run to run to `llm-evals`. Using the
+running product is `prove-it-works`' job, after each outcome and once more on
+the revision it hands off. End-to-end tests of existing journeys change only
+where the spec's `## Journey changes` says the journey changes; any other one
+that fails means the implementation is wrong, or a conflict for you to settle.
+After focused checks and reconciliation, it runs the complete
 deterministic checks, then the whole-diff review and any must-fix repairs with
 affected verification. It finally verifies the changed flow and the
 `PRODUCT.md` key journeys the change touches, or its core loop when it lists
@@ -319,6 +321,13 @@ new session or a closing-message handoff is not required for correctness.
   review execution failures and reuse granted authority; blocked review leaves
   completion pending, with no PR, while the verified result and runnable
   product address remain available.
+- **[prove-it-works](./skills/workflow/prove-it-works/SKILL.md)**: Prove a
+  behavior change by using the running app before calling it done. Runs the
+  app the way its own `verify` file says, watches every criterion hold, runs
+  the repository's checks that cover the change, tries to break what sits next
+  to it, and reports what it saw and what it could not check. An app that does
+  not start is never reported as proven. Finds problems and leaves the fix to
+  whoever made the change.
 - **[self-ship](./skills/workflow/self-ship/SKILL.md)**: Carry one spec folder
   through `implement`, its pull request, CI and review bots, `merge`, and
   cleanup with no person present. Runs only when you invoke it by name
@@ -355,6 +364,45 @@ new session or a closing-message handoff is not required for correctness.
   runs only when the model changes, and applies only the demotions the user
   approves. Nothing is deleted.
 
+### Checking an app
+
+`prove-it-works` holds what every app shares: when a change counts as proven.
+What differs per app sits in that app's own `.claude/skills/verify/SKILL.md`,
+committed with its code. In a repository with one app, the app's folder is the
+root:
+
+```text
+one app                             monorepo
+.claude/skills/                     .claude/skills/
+  prove-it-works/                     prove-it-works/
+  verify/                           apps/web/.claude/skills/verify/
+                                    apps/api/.claude/skills/verify/
+```
+
+A `verify` file is a few lines about how to run the app, where to look, and
+what never to touch:
+
+```markdown
+Run: `bun run dev:seed`, then open http://localhost:3000
+Sign in: /dev-login?user=test
+Look at: the screen at phone and desktop width
+E2E: `bun run e2e`
+Never: use the `.env.production` database
+```
+
+Nothing has to be set up first. When an app has no `verify`, the first
+`prove-it-works` run works out how to run it and leaves the file with what
+worked; `setup-project` ends with that run for a new project. Problems found
+later become tests, not lines in this file.
+
+In a repository where agents merge their own pull requests, add this to
+`SECURITY.md`, so an agent cannot pass by editing its own exam:
+
+> A person merges a pull request that edits or deletes existing lines in the
+> end-to-end tests, or in the helpers, seed data, run configuration, or CI
+> steps they use. A pull request that only adds lines is not covered, except
+> that an addition that skips or loosens an existing test counts as an edit.
+
 ## Git delivery
 
 Six skills cover the repository handoff from a local change to a merged base
@@ -381,9 +429,8 @@ flowchart LR
 ```
 
 Each skill owns its whole advertised outcome. A skill that invokes another one
-by name requires it: `merge` requires `pull`, `pr`, `babysit-pr`, and
-`clean-branches`, and
-stops before any work with the install command when one is missing. `push`
+by name requires it: `merge` requires `pull`, `pr`, `babysit-pr`,
+`prove-it-works`, and `clean-branches`, and stops before any work with the install command when one is missing. `push`
 deliberately leaves dirty changes local. `pr` may perform the necessary
 commit, synchronization, and publication, but stops before merge. `merge`
 continues through verified remote merge and hands the merged branch to
@@ -451,14 +498,16 @@ synchronization, incremental project knowledge, verified follow-up resolution,
 visual explanation, final human judgment, periodic context maintenance, and
 periodic review of session logs for work to make deterministic, and getting
 an issued key into `.env` without the value reaching the model.
-`implement` also uses a matching runtime-verification skill when one is
-available for an affected product surface.
+`prove-it-works` also uses an installed skill that specializes in the changed
+surface, such as the Expo ones.
 
 - **[setup-project](./skills/workflow/setup-project/SKILL.md)**: Start a project
   from an empty folder. Settles the stack with the user (or recommends one from
   current official sources), generates it through the vendor's official path,
-  adds styling where there is a screen, and finishes only when every app shows
-  a test seen failing then passing and an observed run of the app. Installs
+  adds styling where there is a screen, and finishes only when every app has
+  static checks, tests, and a run with test data that each work with one
+  command, and `prove-it-works` has used the app and left its first `verify`
+  file. Installs
   official agent context through `add-stack-context` and the fitting Toycrane
   skills through `add-project-skills`. Holds no stack list, so it keeps up as
   stacks change.

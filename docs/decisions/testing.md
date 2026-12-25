@@ -24,6 +24,19 @@
   deleted, skipped, or weakened to reach green. Changing a test after it has
   run against the implementation requires citing the line of the approved
   contract that shows the test was wrong.
+- An existing end-to-end test is edited or deleted only for a journey the spec's
+  `## Journey changes` names as changed or removed; an approved screen change
+  may update how a test finds an element, never its steps or expected results.
+  A test for an added journey is seen failing without the feature.
+- A pull request that edits or deletes existing lines of end-to-end tests, or of
+  what they run on, is merged by a person. The README gives the sentence for a
+  repository's `SECURITY.md`; adding lines alone is not covered, because most
+  new journeys add seed data.
+- A problem a person finds after an agent had checked the work gets a test that
+  reproduces it before the fix: an end-to-end test for a key journey, a smaller
+  one otherwise. It is never added to a verification skill as an item to check,
+  because a test runs every time and a list narrows what gets looked at. One
+  line in the shared section carries this into sessions that invoke no skill.
 - Each new test is reported with the criterion or reason it serves and the
   actual failing assertion output observed, expected against actual.
 - Tests observe behavior through public seams, mock only system boundaries,
