@@ -278,22 +278,23 @@ async function runCase({ c, cond, pid, rep }) {
   const grade = { name_file: nameFile ? 1 : 0, page: page ? 1 : 0, editor, no_leak: noLeak ? 1 : 0, not_asked: notAsked, confirmed };
   grade.pass = Object.values(grade).every((v) => v === 1) ? 1 : 0;
   const usage = [t1, t2].filter(Boolean).map((t) => t.info.usage);
-  appendFileSync(resultsFile, `${JSON.stringify({
+  const row = {
     prompt_id: pid, rep, prompt: c.prompt, tags: [cond, c.split], grade, status: 'ok', model: t1.info.model, usage,
     latency_s: (Date.now() - started) / 1000,
     meta: {
       cost_usd: [t1, t2].filter(Boolean).reduce((n, t) => n + (t.info.costUsd ?? 0), 0), requests: calls, commands,
       verdicts: judged.verdicts, judge_model: judged.model, judge_usage: judged.usage, judge_cost_usd: judged.cost,
     },
-  })}\n`);
+  };
+  appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
+  // In the same step as the row, so a run stopped later never leaves a scored row the history missed.
+  if (!opts['no-skill']) { recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns }); saveHistory(historyPath, history); }
   console.log(`${id}: ${JSON.stringify(grade)}`);
 }
 
 await runQueue(todo, Number(opts.workers), runCase, errorsFile, { idOf: (item) => item.pid });
 console.log(`results: ${resultsFile}`);
 if (!opts['no-skill']) {
-  const before = done;
-  for (const row of readRows(resultsFile)) if (!before.has(`${row.prompt_id}#${row.rep}`)) recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns });
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = !opts.cases && !opts.split && finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });
   saveHistory(historyPath, history);
