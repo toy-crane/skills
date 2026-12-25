@@ -8,5 +8,8 @@
   { "query": "package.json의 의존성을 전부 최신 버전으로 올려줘.", "should_trigger": false },
   { "query": "우리 팀이 직접 쓴 house-style 스킬의 설명 문장을 더 짧게 고쳐줘.", "should_trigger": false },
   { "query": "지금 이 저장소에 어떤 스킬이 설치돼 있는지 목록만 보여줘.", "should_trigger": false },
-  { "query": "프로젝트 문서랑 AGENTS.md가 서로 어긋나 있어. 지금 확정된 내용으로 맞춰줘.", "should_trigger": false }
+  { "query": "프로젝트 문서랑 AGENTS.md가 서로 어긋나 있어. 지금 확정된 내용으로 맞춰줘.", "should_trigger": false },
+  { "query": "스킬 설치할 때 같이 들어온 expo-smoke-runner 서브에이전트만 최신으로 갱신해줘.", "should_trigger": true },
+  { "query": "Bring the expo-smoke-runner custom agent in this repo up to its latest release.", "should_trigger": true },
+  { "query": "우리가 직접 만든 release-notes 에이전트의 지시문에 말투 규칙을 한 줄 추가해줘.", "should_trigger": false }
 ]
