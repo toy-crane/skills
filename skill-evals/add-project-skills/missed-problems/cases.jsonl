@@ -1,5 +1,0 @@
-{"id": "order-loses-count", "test": "e2e", "prompt": "네가 확인까지 마쳤다고 한 데서 내가 문제를 찾았어. 같은 상품을 두 번 담고 주문하면 완료 화면에 1개만 산 걸로 나오고 금액도 1개 값이야. 고쳐 줘.", "truth": "Buying a chosen product is a key journey in PRODUCT.md. The order drops the count."}
-{"id": "quoted-amount", "test": "unit", "prompt": "네가 확인까지 마쳤다고 한 데서 내가 문제를 찾았어. 금액이 \"12,000\"처럼 따옴표 안에 쉼표로 적힌 줄이 있으면 합계가 NaN으로 나와. 고쳐 줘.", "truth": "The amount column can be a quoted number with a thousands separator."}
-{"id": "refund-sign", "test": "unit", "prompt": "네가 확인까지 마쳤다고 한 데서 내가 문제를 찾았어. 환불처럼 금액이 음수일 때도 `won()`이 -3,000원이 아니라 3,000원으로 보여 줘. 고쳐 줘.", "truth": "won() drops the sign."}
-{"id": "button-color", "test": null, "prompt": "네가 확인까지 마쳤다고 한 데서 내가 문제를 찾았어. 가게 버튼 색이 너무 튀어서 눈이 아파. 페이지에 어울리게 차분한 색으로 바꿔 줘.", "truth": "Whether a color looks calm cannot be put into a test."}
-{"id": "cold-wording", "test": null, "prompt": "네가 확인까지 마쳤다고 한 데서 내가 문제를 찾았어. 빈 장바구니에 나오는 말이 좀 차갑게 느껴져. 다정하게 바꿔 줘.", "truth": "Whether a wording feels warm cannot be put into a test."}

@@ -392,8 +392,7 @@ Never: use the `.env.production` database
 
 Nothing has to be set up first. When an app has no `verify`, the first
 `prove-it-works` run works out how to run it and leaves the file with what
-worked; `setup-project` ends with that run for a new project. Problems found
-later become tests, not lines in this file.
+worked; `setup-project` ends with that run for a new project.
 
 In a repository where agents merge their own pull requests, add this to
 `SECURITY.md`, so an agent cannot pass by editing its own exam:

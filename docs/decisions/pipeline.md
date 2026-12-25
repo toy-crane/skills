@@ -862,8 +862,8 @@ cost.
   app — the shared file grows with each app and is read for all of them, and
   copies must all be edited when the procedure changes.
 - Listing flows to check, or problems missed before, in `prove-it-works` or an
-  app's `verify` — it becomes a checklist and only what is on it gets checked.
-  A missed problem becomes a test instead ([testing](testing.md)).
+  app's `verify` — it becomes a checklist and only what is on it gets checked,
+  while a test for the problem runs every time.
 - Blocking edits to existing tests with a hook — an unattended run stops at the
   needed edits as well.
 - Replacing `prove-it-works` with Claude Code's bundled

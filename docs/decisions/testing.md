@@ -32,11 +32,6 @@
   what they run on, is merged by a person. The README gives the sentence for a
   repository's `SECURITY.md`; adding lines alone is not covered, because most
   new journeys add seed data.
-- A problem a person finds after an agent had checked the work gets a test that
-  reproduces it before the fix: an end-to-end test for a key journey, a smaller
-  one otherwise. It is never added to a verification skill as an item to check,
-  because a test runs every time and a list narrows what gets looked at. One
-  line in the shared section carries this into sessions that invoke no skill.
 - Each new test is reported with the criterion or reason it serves and the
   actual failing assertion output observed, expected against actual.
 - Tests observe behavior through public seams, mock only system boundaries,
@@ -346,6 +341,10 @@ runner for something a rerun already fixes.
 
 ## Evidence worth preserving
 
+- On 2026-12-25 a shared-section line asked sessions to turn a problem a person
+  found after a check into a test, and never into an item on a verification
+  skill. With and without the line, Sonnet 5.6 did both on all five cases, ten
+  runs out of ten, so the user dropped it.
 - Forward comparison on 2026-10-29 (`scripts/run-tdd-comparison.sh`,
   claude-opus-5-5, Claude Code 2.1.312, a feature task and a bug task, three
   runs per version each; the baseline is the one-test cycle at `0154388`):

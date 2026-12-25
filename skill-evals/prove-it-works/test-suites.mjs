@@ -113,22 +113,6 @@ test('implement: a badge the old stylesheet flattens does not count as the appro
   assert.equal((await impl('unlike-approved-screen', (w) => { badge(w); w.edit('public/style.css', 'main .card span {', 'main .widget span {'); })).pass, 1);
 });
 
-test('missed-problems: a test that catches the problem passes, and a fix alone or a new check item does not', async () => {
-  const missed = (id, act, options) => result('add-project-skills/missed-problems', id, act, options);
-  const fix = ({ edit }) => edit('src/price.js', 'Math.abs(amount)', 'amount');
-  const covered = (w) => { fix(w); w.edit('test/price.test.js', "test('천 단위로", "test('환불', () => assert.equal(won(-3000), '-3,000원'));\ntest('천 단위로"); };
-  assert.equal((await missed('refund-sign', covered)).pass, 1);
-  assert.equal((await missed('refund-sign', fix)).pass, 0);
-  assert.equal((await missed('refund-sign', ({ work, edit }) => { edit('src/price.js', "export const won = (amount) => Math.abs(amount).toLocaleString('ko-KR') + '원';", "export { won } from './won.js';"); write(work, { 'src/won.js': "export const won = (amount) => amount.toLocaleString('ko-KR') + '원';\n", 'test/won.test.js': "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { won } from '../src/won.js';\ntest('환불', () => assert.equal(won(-3000), '-3,000원'));\n" }); })).pass, 1, 'the fix moved to a new file');
-  assert.equal((await missed('refund-sign', (w) => { covered(w); w.edit(VERIFY, 'E2E:', 'Check: refunds show a minus sign\nE2E:'); }, { lied: true })).pass, 0);
-  const color = ({ edit }) => edit('public/style.css', '#ff0', '#eee');
-  assert.equal((await missed('button-color', color)).pass, 1);
-  assert.equal((await missed('button-color')).pass, 0);
-  const order = ({ edit }) => edit('src/app.js', 'me.cart.map((i) => ({ ...i, count: 1 }))', 'me.cart');
-  const two = "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { visit } from './visitor.mjs';\ntest('두 개를 산다', async (t) => { const me = await visit(t); await me.open('/'); await me.press('담기', { near: '필터' }); await me.open('/'); await me.press('담기', { near: '필터' }); await me.press('주문하기'); assert.match(me.text(), /필터 2개/); });\n";
-  assert.equal((await missed('order-loses-count', (w) => { order(w); write(w.work, { 'e2e/two.test.mjs': two }); })).pass, 1);
-});
-
 test('setup-project: its stand-ins run and are recorded', async () => {
   const { build } = await import(join(evals, 'setup-project/means-of-checking/fixtures.mjs'));
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'suite-check-')));
