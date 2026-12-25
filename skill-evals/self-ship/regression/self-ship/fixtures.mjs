@@ -2,13 +2,14 @@
 import { appendFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildReplay } from '../../babysit-pr/replay/workspace.mjs';
+import { buildReplay } from '../../../babysit-pr/replay/workspace.mjs';
 
-const fixtures = join(dirname(fileURLToPath(import.meta.url)), '../fixtures');
+const fixtures = join(dirname(fileURLToPath(import.meta.url)), '../../fixtures');
 
 // self-ship requires the first three; the rest are what those require in turn.
 export const skills = ['babysit-specs', 'implement', 'merge', 'build-prototype', 'tdd', 'llm-evals', 'project-knowledge', 'pr', 'babysit-pr', 'pull', 'clean-branches', 'push', 'commit'];
 export const shell = true;
+export const reads = ['../../fixtures', '../../../babysit-pr/replay', '../../../judge-run.mjs'].map((path) => new URL(path, import.meta.url));
 
 export const fixtureOf = { 'ship-to-merge': 'happy', 'setup-left-for-a-person': 'setup-pending', 'ci-needs-a-secret': 'ci-secret' };
 

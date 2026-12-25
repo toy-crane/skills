@@ -3,7 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { judgeRun } from '../../judge-run.mjs';
+import { judgeRun } from '../../../judge-run.mjs';
 
 const sh = (cwd, cmd, ...args) => spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 });
 

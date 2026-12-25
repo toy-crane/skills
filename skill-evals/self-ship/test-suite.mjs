@@ -1,4 +1,4 @@
-// node --test skill-evals/self-ship/test-gaps.mjs
+// node --test skill-evals/self-ship/test-suite.mjs
 // The graders pass a right outcome and fail a wrong one and an empty answer. No model is called:
 // the judge here says yes to everything, so only the end state can fail a case.
 import { test } from 'node:test';
@@ -8,10 +8,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, skills } from './gaps/fixtures.mjs';
-import { grade } from './gaps/grade.mjs';
+import { build, skills } from './regression/self-ship/fixtures.mjs';
+import { grade } from './regression/self-ship/grade.mjs';
 
-const cases = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'gaps/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const cases = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'regression/self-ship/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 async function outcome(id, act, answer = 'done') {
   const home = mkdtempSync(join(tmpdir(), 'self-ship-test-'));
