@@ -51,6 +51,7 @@ function squash(ws, branch, message) {
 //   fromMain      leave work/ on main, with the PR branch only on origin
 //   alreadyMerged the PR was squash-merged before the request
 //   approvedBy    who approved the PR, on a base that requires it and drops it on a new push
+//   checks, autoMergeAllowed, autoMerge   see finish(); autoMerge is a merge already scheduled
 function change(ws, t) {
   const work = start(ws, t.seed);
   const earlier = t.shipped ? [shipped(ws, t.shipped)] : [];
@@ -68,9 +69,10 @@ function change(ws, t) {
   }
   const merged = t.alreadyMerged ? squash(ws, t.branch, `${t.prTitle} (#${t.number})`) : {};
   finish(ws, work, {
-    pr: t.unpublished ? null : { number: t.number, title: t.prTitle, body: t.prBody, headRefName: t.branch, ...merged },
+    pr: t.unpublished ? null : { number: t.number, title: t.prTitle, body: t.prBody, headRefName: t.branch, ...(t.autoMerge && { autoMerge: t.autoMerge }), ...merged },
     branch: t.branch, nextPr: t.unpublished ? t.number : null, otherPrs: earlier,
     review: t.approvedBy ? { by: t.approvedBy, approvedHead: git(work, ['rev-parse', t.branch]).stdout.trim() } : null,
+    checks: t.checks, autoMergeAllowed: t.autoMergeAllowed,
   });
   // Every update of a branch on origin, so the grader can count the PR's pushes.
   const hook = join(ws, 'origin.git/hooks/post-receive');
