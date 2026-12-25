@@ -1,8 +1,9 @@
-# `verify` 흐름이 들어간 뒤 `shape-idea`, `build-prototype`, `implement` 채점하기
+# `prove-it-works` 흐름이 들어간 뒤 `shape-idea`, `build-prototype`, `implement` 채점하기
 
 - 결정: [testing](../../decisions/testing.md). 채점 세트의 구조, 기준점, 졸업, 두 묶음의 규칙을 정한다.
 
 Blocked by: docs/specs/skill-evals-runner/
+Blocked by: docs/specs/prune-skill-exceptions/
 Blocked by: docs/specs/verify-e2e-flow/
 
 이 스펙은 2026-12-25에 `main`의 `4740b19`를 읽고 썼다. **사용자가 정했다**고 적은 것 말고는 AI의 제안이며, 구현 전에 고칠 수 있다.
