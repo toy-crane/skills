@@ -1,0 +1,32 @@
+# Runs the checks of the skill-eval runners and graders. They drive every runner
+# against a fake `claude`, so no model is called and no secret is needed.
+#
+# macOS, because the evals run there: review-sessions' trials live under
+# /Users/Shared, and one case needs macOS's own file system.
+name: Skill evals
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-evals-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: skill-evals
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # Some checks read an earlier skill text from Git.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Test the runners and graders
+        run: node --test 'skill-evals/**/test[-_]*.mjs'

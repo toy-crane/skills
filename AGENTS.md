@@ -90,7 +90,9 @@ see an update. No changeset or CI automation.
 
 ## Merging into `main`
 
-`.github/workflows/` holds two pull request checks.
+`.github/workflows/` holds three pull request checks.
+`skill-evals` runs every `node --test` check under `skill-evals/`; none calls a
+model, and scored eval runs stay out of CI.
 `plugin-manifest` runs the same `claude plugin validate . --strict` this file
 already asks for, then the same check on each `mods/<name>/`, and reports a
 broken manifest.

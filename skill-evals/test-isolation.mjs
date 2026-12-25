@@ -10,8 +10,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { git, here, readRows, regression, repo, sandbox } from './drive.mjs';
 
+// Runners and graders: neither the checks nor the fake `claude` they share.
 const files = git(repo, 'ls-files', '-co', '--exclude-standard', '-z', 'skill-evals').split('\0')
-  .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && !/\/test[-_][^/]*$/.test(f));
+  .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && f !== 'skill-evals/drive.mjs' && !/\/test[-_][^/]*$/.test(f));
 
 test('every suite in a cell history sits beside it with its cases', () => {
   for (const skill of fs.readdirSync(here)) {
