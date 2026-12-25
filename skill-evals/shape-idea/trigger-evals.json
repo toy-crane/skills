@@ -1,0 +1,14 @@
+[
+  {"query":"회원이 스스로 탈퇴하는 기능을 넣으려고 해. 어떻게 동작해야 할지 나랑 정하고 구현할 수 있게 정리해줘.","should_trigger":true},
+  {"query":"기존 결제 화면에 쿠폰 입력을 추가할 건데 동작과 오류 상태를 구현 가능한 spec으로 만들어줘.","should_trigger":true},
+  {"query":"공유 링크에 만료 기간을 붙이자. 7일, 30일, 무제한 중에서 고르게 할 거야. 정할 건 다 정했으니 스펙으로 써줘.","should_trigger":true},
+  {"query":"알림을 하루에 한 번으로 묶어 보내려고 해. 구현하기 전에 빠뜨린 경우가 없는지 꼼꼼히 따져 묻고 범위를 맞춰보자.","should_trigger":true},
+  {"query":"배치 동기화를 이벤트 기반으로 바꾸기로 했어. 실패한 이벤트를 어떻게 다룰지 같이 정하고 나서 구현에 넘기고 싶어.","should_trigger":true},
+  {"query":"Let's pin down how team invites should behave before anyone writes code, then leave a spec the next session can build from.","should_trigger":true},
+  {"query":"docs/specs/team-invites/ 스펙대로 구현하고 검증까지 해줘.","should_trigger":false},
+  {"query":"앞 작업이 머지됐어. docs/specs/billing-retry/ 스펙이 아직 지금 코드랑 맞는지 보고 고쳐줘.","should_trigger":false},
+  {"query":"우리 앱의 대상 사용자를 개인에서 작은 팀으로 바꾸려고 해. 앱 전체의 제품 정의를 다시 잡자.","should_trigger":false},
+  {"query":"로그인 버튼을 누르면 500 오류가 나. 원인 찾아서 고쳐줘.","should_trigger":false},
+  {"query":"docs/specs/refunds/spec.md 를 읽고 투자자에게 보낼 세 줄 요약만 써줘.","should_trigger":false},
+  {"query":"OAuth 로그인이 어떤 순서로 오가는지 그림으로 설명해줘.","should_trigger":false}
+]

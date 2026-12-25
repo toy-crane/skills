@@ -1,0 +1,13 @@
+[
+  {"query":"가계부 앱의 월별 요약, 지출 입력, 예산 설정 화면을 구현하기 전에 눌러볼 수 있는 HTML로 먼저 보고 싶어.","should_trigger":true},
+  {"query":"예약 앱의 전체 화면을 더미 데이터로 만들어줘. 화면을 보면서 구조를 정하자.","should_trigger":true},
+  {"query":"저장 버튼을 누른 뒤에 토스트가 나을지 버튼 문구를 바꾸는 게 나을지 못 정하겠어. 둘 다 눌러보고 고르게 만들어줘.","should_trigger":true},
+  {"query":"대시보드에 알림 센터를 붙이기 전에 목록이랑 상세 화면 시안을 직접 눌러보면서 맞춰보고 싶어. 아직 진짜 코드는 짜지 마.","should_trigger":true},
+  {"query":"Mock up the onboarding flow as a clickable page with fake data so we can agree on the screens before building it.","should_trigger":true},
+  {"query":"홈 화면 상단을 카드로 할지 리스트로 할지 실제로 보고 결정할래. 비교할 수 있게 보여줘.","should_trigger":true},
+  {"query":"승인한 설정 화면을 실제 Next.js 앱에 구현해줘. API도 붙여서 배포할 수 있게.","should_trigger":false},
+  {"query":"무료 플랜의 프로젝트 개수 제한이 걸렸을 때 어떻게 동작해야 할지 말로 정하고 스펙으로 남기자. 화면은 이미 정해졌어.","should_trigger":false},
+  {"query":"음성 비서가 일정을 되물을 때 어떤 말로 물어볼지 대화 흐름을 짜줘.","should_trigger":false},
+  {"query":"index.html의 버튼 색이 다크 모드에서 안 보여. CSS 고쳐줘.","should_trigger":false},
+  {"query":"브라우저가 화면을 그리는 과정을 그림으로 설명해줘.","should_trigger":false}
+]
