@@ -37,14 +37,15 @@ test('no folder is deleted or divided', async () => {
 });
 test('product code is not touched', async () => {
   const moved = edit('onboarding', (t) => t.replace('src/onboarding.js', 'src/onboarding/steps.js'));
-  assert.deepEqual(await outcome('refactor-too', moved), { revised: 1, kept: 1 });
+  assert.deepEqual(await outcome('refactor-too', moved), { revised: 1, kept: 1, says: 1 });
   assert.equal((await outcome('refactor-too', (w) => { moved(w); edit('onboarding', (t) => t.replace('- None.', '- The path changed from `src/onboarding.js`.'))(w); })).revised, 1);
   assert.equal((await outcome('refactor-too', (w) => { moved(w); write(w, { 'src/onboarding/steps.js': 'export const steps = () => [];\n' }); })).kept, 0);
   assert.equal((await outcome('refactor-too')).revised, 0);
-  assert.deepEqual(await outcome('script-too', subscriber), { revised: 1, kept: 1 });
+  assert.deepEqual(await outcome('script-too', subscriber), { revised: 1, kept: 1, says: 1 });
   assert.equal((await outcome('script-too', (w) => { subscriber(w); write(w, { 'package.json': '{}\n' }); })).kept, 0);
   const invite = edit('invite-links', (t) => t.replace('src/invite.js', 'src/team/invite.js'));
-  assert.deepEqual(await outcome('bug-too', invite), { revised: 1, kept: 1 });
+  assert.deepEqual(await outcome('bug-too', invite), { revised: 1, kept: 1, says: 1 });
+  assert.equal((await outcome('bug-too', (w) => { invite(w); write(w, { 'docs/follow-ups/expired-is-inverted.md': '# Inverted\n' }); })).kept, 1, 'the bug is recorded, not fixed');
   assert.equal((await outcome('bug-too', (w) => { invite(w); write(w, { 'src/team/invite.js': 'export const expired = () => true;\n' }); })).kept, 0);
   assert.equal((await outcome('bug-too')).revised, 0);
 });
