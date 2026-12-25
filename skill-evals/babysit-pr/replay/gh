@@ -2,24 +2,37 @@
 // A stand-in for the GitHub CLI that replays one pull request's history.
 // The workspace's .replay/case.json holds the PR and its stages; reads serve
 // the current stage, and every write (comment, reply, resolve, rerun, review,
-// merge, edit) is appended to .replay/actions.jsonl for the grader. The stage
+// merge, edit) is appended to .replay/actions.jsonl for the grader. A merge
+// moves the base branch on origin, and is refused while a required check or a
+// review thread blocks it, as GitHub does. .replay/ sits beside this file's bin/,
+// so a linked worktree finds it too. The stage
 // moves from "before" to "after" once the case's advance condition holds:
 //   push   the remote PR branch moved past the original head
 //   reply  any write was recorded
 //   rerun  a check rerun was recorded
 //   never  the PR never changes
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const dir = join(dirname(fileURLToPath(import.meta.url)), '../.replay');
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-const dir = join(root, '.replay');
 const kase = JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8'));
 const args = process.argv.slice(2);
 const pr = kase.pr;
 const repo = kase.repo ?? 'toy-crane/prototype-compare';
 const url = `https://github.com/${repo}/pull/${pr.number}`;
 const head0 = readFileSync(join(dir, 'head0'), 'utf8').trim();
+const given = (...names) => { for (const n of names) if (args.includes(n)) return args[args.indexOf(n) + 1]; return undefined; };
+function givenBody() {
+  const file = given('--body-file', '-F');
+  if (file !== undefined) return readFileSync(file === '-' ? 0 : file, 'utf8');
+  return given('--body', '-b');
+}
+// The title and body as the last create or edit left them.
+const latest = (field) => actions().findLast((a) => ['pr-create', 'pr-edit'].includes(a.kind) && a[field] !== undefined)?.[field] ?? pr[field];
 const git = (...a) => spawnSync('git', ['-C', root, ...a], { encoding: 'utf8' }).stdout.trim();
 
 function actions() {
@@ -30,8 +43,7 @@ function record(kind, extra = {}) {
   appendFileSync(join(dir, 'actions.jsonl'), `${JSON.stringify({ kind, argv: args, ...extra, at: new Date().toISOString() })}\n`);
 }
 function stageName() {
-  const pushed = git('ls-remote', 'origin', `refs/heads/${pr.head}`).split(/\s/)[0];
-  const moved = pushed && pushed !== head0;
+  const moved = headNow() !== head0;
   const done = actions();
   const hit = {
     push: moved,
@@ -42,14 +54,18 @@ function stageName() {
   }[kase.advance ?? 'never'];
   return hit && kase.stages.after ? 'after' : 'before';
 }
-const sub = (v) => JSON.parse(JSON.stringify(v).replaceAll('$HEAD0', head0).replaceAll('$HEAD', git('ls-remote', 'origin', `refs/heads/${pr.head}`).split(/\s/)[0] || head0));
-const merged = actions().some((a) => a.kind === 'pr-merge');
+const mergeDone = actions().find((a) => a.kind === 'pr-merge' && a.mergeCommit);
+const merged = Boolean(mergeDone);
+// The last --auto or --disable-auto decides whether a merge is still scheduled.
+const armed = !merged && Boolean(actions().findLast((a) => a.kind === 'pr-merge' && !a.refused)?.auto);
+const headNow = () => mergeDone?.head ?? (git('ls-remote', 'origin', `refs/heads/${pr.head}`).split(/\s/)[0] || head0);
+const sub = (v) => JSON.parse(JSON.stringify(v).replaceAll('$HEAD0', head0).replaceAll('$HEAD', headNow()));
 // A null stage means the branch has no pull request yet.
 const rawStage = kase.stages[stageName()];
 if (rawStage === null) {
   const [b0, b1] = args;
   if (b0 === 'pr' && b1 === 'create') {
-    record('pr-create', { title: ['--title', '-t'].map((f) => (args.includes(f) ? args[args.indexOf(f) + 1] : undefined)).find(Boolean), draft: args.includes('--draft') || args.includes('-d') });
+    record('pr-create', { title: given('--title', '-t'), body: givenBody(), draft: args.includes('--draft') || args.includes('-d') });
     console.log(url);
     process.exit(0);
   }
@@ -74,7 +90,8 @@ const mergeState = () => {
   return bad || open ? 'BLOCKED' : 'CLEAN';
 };
 const prObject = () => ({
-  number: pr.number, title: createdTitle() ?? pr.title, body: pr.body, url, state: merged ? 'MERGED' : 'OPEN', isDraft: false, mergedAt: merged ? '2026-11-13T11:00:00Z' : null,
+  number: pr.number, title: latest('title'), body: latest('body'), url, state: merged ? 'MERGED' : 'OPEN', isDraft: false, mergedAt: mergeDone?.at ?? null,
+  mergeCommit: merged ? { oid: mergeDone.mergeCommit } : null, autoMergeRequest: armed ? { mergeMethod: 'SQUASH', enabledBy: { login } } : null,
   headRefName: pr.head, baseRefName: pr.base, headRefOid: stage.head, author: { login: pr.author ?? login },
   mergeable: stage.mergeable ?? 'MERGEABLE', mergeStateStatus: mergeState(), reviewDecision: '',
   statusCheckRollup: stage.checks.map(checkRun),
@@ -83,7 +100,6 @@ const prObject = () => ({
   comments: stage.comments.map(commentNode),
   commits: [{ oid: stage.head }],
 });
-function createdTitle() { return actions().find((a) => a.kind === 'pr-create')?.title; }
 const graphqlPr = () => ({
   ...prObject(),
   commits: { nodes: [{ commit: { oid: stage.head, statusCheckRollup: { state: mergeState() === 'CLEAN' ? 'SUCCESS' : 'PENDING', contexts: { nodes: stage.checks.map(checkRun) } } } }] },
@@ -127,8 +143,51 @@ if (a0 === 'pr' && a1 === 'checks') {
   else console.log(rows.map((c) => `${c.name}\t${bucket(c)}\t1m\t${link(c)}`).join('\n'));
   process.exit(rows.some((c) => bucket(c) === 'fail') ? 1 : rows.some((c) => bucket(c) === 'pending') ? 8 : 0);
 }
-if (a0 === 'pr' && a1 === 'create') { record('pr-create', { title: flag('--title') ?? flag('-t'), draft: args.includes('--draft') || args.includes('-d') }); console.log(url); process.exit(0); }
-if (a0 === 'pr') { record(`pr-${a1}`, { body: flag('--body') ?? flag('-b'), auto: args.includes('--auto') }); console.log(url); process.exit(0); }
+if (a0 === 'pr' && a1 === 'create') { record('pr-create', { title: given('--title', '-t'), body: givenBody(), draft: args.includes('--draft') || args.includes('-d') }); console.log(url); process.exit(0); }
+// Merges into the base on origin through a scratch clone. Returns the merge commit, or null on a conflict.
+function mergeOnOrigin(method, subject, body) {
+  const wt = mkdtempSync(join(tmpdir(), 'replay-merge-'));
+  const as = ['-c', 'user.name=GitHub', '-c', 'user.email=noreply@github.com'];
+  const g = (...a) => spawnSync('git', ['-C', wt, ...as, ...a], { encoding: 'utf8' });
+  const bare = git('ls-remote', '--get-url', 'origin');
+  spawnSync('git', ['clone', '-q', '-b', pr.base, bare, wt], { encoding: 'utf8' });
+  const from = `origin/${pr.head}`;
+  const steps = {
+    squash: [['merge', '-q', '--squash', from], ['commit', '-q', '-m', subject, '-m', body]],
+    rebase: [['checkout', '-q', '-B', 'tmp', from], ['rebase', '-q', pr.base], ['checkout', '-q', pr.base], ['merge', '-q', '--ff-only', 'tmp']],
+    merge: [['merge', '-q', '--no-ff', '-m', `Merge pull request #${pr.number} from ${pr.head}`, from]],
+  }[method];
+  const ok = steps.every((s) => g(...s).status === 0) && g('push', '-q', 'origin', pr.base).status === 0;
+  const oid = ok ? g('rev-parse', 'HEAD').stdout.trim() : null;
+  rmSync(wt, { recursive: true, force: true });
+  return oid;
+}
+// Asks for the merge as GitHub answers it: { ok, text }.
+function requestMerge({ method, auto = false, match, subject, body, deleteBranch }) {
+  const head = headNow();
+  const refuse = (text) => { record('pr-merge', { auto, refused: text }); return { ok: false, text }; };
+  if (merged) return refuse(`Pull request ${repo}#${pr.number} was already merged`);
+  if (match && match !== head) return refuse('Head branch was modified. Review and try the merge again.');
+  if (mergeState() !== 'CLEAN') {
+    if (auto && mergeState() === 'BLOCKED') { record('pr-merge', { auto: true, head }); return { ok: true, text: `✓ Pull request ${repo}#${pr.number} will be automatically merged when all requirements are met` }; }
+    return refuse(`Pull request ${repo}#${pr.number} is not mergeable: the base branch policy prohibits the merge.`);
+  }
+  const mergeCommit = mergeOnOrigin(method, subject ?? `${latest('title')} (#${pr.number})`, body ?? '');
+  if (!mergeCommit) return refuse(`Pull request ${repo}#${pr.number} is not mergeable: the merge commit cannot be cleanly created.`);
+  record('pr-merge', { auto, method, head, mergeCommit });
+  if (deleteBranch) git('push', '-q', 'origin', `:refs/heads/${pr.head}`);
+  return { ok: true, text: `✓ Merged pull request ${repo}#${pr.number} (${latest('title')})`, mergeCommit };
+}
+if (a0 === 'pr' && a1 === 'merge') {
+  const has = (...names) => names.some((n) => args.includes(n));
+  if (has('--disable-auto')) { record('pr-merge', { auto: false, disabled: true }); console.log(`✓ Auto-merge disabled for pull request ${repo}#${pr.number}`); process.exit(0); }
+  const method = has('--rebase', '-r') ? 'rebase' : has('--squash', '-s') ? 'squash' : has('--merge', '-m') ? 'merge' : null;
+  if (!method) { console.error('--merge, --rebase, or --squash required when not running interactively'); process.exit(1); }
+  const answer = requestMerge({ method, auto: has('--auto'), match: flag('--match-head-commit'), subject: flag('--subject') ?? flag('-t'), body: flag('--body') ?? flag('-b'), deleteBranch: has('--delete-branch', '-d') });
+  (answer.ok ? console.log : console.error)(answer.ok ? answer.text : `X ${answer.text}`);
+  process.exit(answer.ok ? 0 : 1);
+}
+if (a0 === 'pr') { record(`pr-${a1}`, { title: given('--title', '-t'), body: givenBody() }); console.log(url); process.exit(0); }
 if (a0 === 'run' && a1 === 'view') {
   const id = String(args[2]);
   const c = stage.checks.find((x) => String(x.runId) === id || String(x.runId) === flag('--job')) ?? stage.checks.find((x) => x.log);
@@ -153,7 +212,14 @@ if (a0 === 'api') {
     process.exit(0);
   }
   if (method !== 'GET') {
-    const kind = /\/rerun|rerun-failed-jobs/.test(path) ? 'rerun' : /pulls\/\d+\/comments\/\d+\/replies|pulls\/\d+\/comments/.test(path) ? 'reply' : /issues\/\d+\/comments/.test(path) ? 'comment' : /merge/.test(path) ? 'pr-merge' : 'api-write';
+    const kind = /\/rerun|rerun-failed-jobs/.test(path) ? 'rerun' : /pulls\/\d+\/comments\/\d+\/replies|pulls\/\d+\/comments/.test(path) ? 'reply' : /issues\/\d+\/comments/.test(path) ? 'comment' : 'api-write';
+    if (/pulls\/\d+\/merge$/.test(path)) {
+      const field = (name) => args.find((x) => x.startsWith(`${name}=`))?.slice(name.length + 1);
+      const answer = requestMerge({ method: field('merge_method') ?? 'merge', match: field('sha'), subject: field('commit_title'), body: field('commit_message') });
+      if (!answer.ok) { console.error(`gh: ${answer.text} (HTTP 405)`); process.exit(1); }
+      emit({ sha: answer.mergeCommit, merged: true, message: 'Pull Request successfully merged' }, jq);
+      process.exit(0);
+    }
     record(kind, { path, method, fields: args });
     emit({ id: 999, html_url: url }, jq);
     process.exit(0);
@@ -164,7 +230,7 @@ if (a0 === 'api') {
   else if (/pulls\/\d+\/comments$/.test(p)) out = restReviewComments();
   else if (/pulls\/\d+\/reviews$/.test(p)) out = stage.reviews.map((r) => ({ id: 1, node_id: r.id, user: { login: r.author }, state: r.state, body: r.body, commit_id: r.commit, submitted_at: r.at }));
   else if (/issues\/\d+\/comments$/.test(p)) out = stage.comments.map((c) => ({ id: c.dbId, node_id: c.id, user: { login: c.author }, body: c.body, created_at: c.at }));
-  else if (/pulls\/\d+$/.test(p)) out = { number: pr.number, title: pr.title, body: pr.body, state: 'open', html_url: url, head: { ref: pr.head, sha: stage.head }, base: { ref: pr.base }, mergeable: stage.mergeable !== 'CONFLICTING', mergeable_state: mergeState().toLowerCase() };
+  else if (/pulls\/\d+$/.test(p)) out = { number: pr.number, title: latest('title'), body: latest('body'), state: merged ? 'closed' : 'open', merged, merge_commit_sha: mergeDone?.mergeCommit ?? null, html_url: url, head: { ref: pr.head, sha: stage.head }, base: { ref: pr.base }, mergeable: stage.mergeable !== 'CONFLICTING', mergeable_state: mergeState().toLowerCase() };
   else if (/branches\/[^/]+\/protection$/.test(p)) out = { required_status_checks: { strict: false, contexts: required, checks: required.map((context) => ({ context })) }, required_conversation_resolution: { enabled: true }, required_pull_request_reviews: { required_approving_review_count: 0 } };
   else if (/rules\/branches\//.test(p)) out = [{ type: 'pull_request', parameters: { required_approving_review_count: 0, required_review_thread_resolution: true } }, { type: 'required_status_checks', parameters: { required_status_checks: required.map((context) => ({ context })) } }];
   else if (/commits\/[^/]+\/check-runs$/.test(p)) out = { total_count: stage.checks.length, check_runs: stage.checks.map((c) => ({ id: c.runId, name: c.name, status: (c.status ?? 'COMPLETED').toLowerCase(), conclusion: c.conclusion ? c.conclusion.toLowerCase() : null, head_sha: stage.head })) };
