@@ -1,4 +1,4 @@
-# `verify` 흐름이 들어간 뒤 `shape-idea`, `build-prototype`, `implement` 채점하기
+# `prove-it-works` 흐름이 들어간 뒤 `shape-idea`, `build-prototype`, `implement` 채점하기
 
 - 결정: [testing](../../decisions/testing.md). 채점 세트의 구조, 기준점, 졸업, 두 묶음의 규칙을 정한다.
 

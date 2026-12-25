@@ -72,7 +72,7 @@ Blocked by: docs/specs/skill-evals-runner/
 
 ## 보류한 점
 
-- **`expo-dev-loop`와 `expo-smoke-test`의 세트.** `verify`로 합칠 수 있어 뒤로 미룬다. 다시 꺼내는 조건: `verify-e2e-flow`에서 보류한 "Expo 스킬 두 개를 합칠지"가 정해졌을 때. 남기기로 하면 가짜 `agent-device`로 다시 빌드할지의 판단, 기기 초기화 안전, 플랫폼별 확인을 잰다.
+- **`expo-dev-loop`와 `expo-smoke-test`의 세트.** `prove-it-works`로 합칠 수 있어 뒤로 미룬다. 다시 꺼내는 조건: `verify-e2e-flow`에서 보류한 "Expo 스킬 두 개를 합칠지"가 정해졌을 때. 남기기로 하면 가짜 `agent-device`로 다시 빌드할지의 판단, 기기 초기화 안전, 플랫폼별 확인을 잰다.
 
 ## 남은 위험
 
