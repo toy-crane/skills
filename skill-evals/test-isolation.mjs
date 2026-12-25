@@ -108,6 +108,7 @@ for (const { runner, args, flow, label = runner } of RUNNERS) {
       assert.ok(c.args.includes('--strict-mcp-config'), `${who}: connectors stay out`);
       // A runner may point a run at a settings folder of its own; the launching session's never reaches it.
       assert.deepEqual(c.names.filter((n) => !['CLAUDE_CODE_TMPDIR', 'CLAUDE_CONFIG_DIR'].includes(n)), [], `${who}: no login or token of the launching session`);
+      if (c.config) assert.equal(c.storage, '', `${who}: with a settings folder of its own, the subscription's login is still found`);
       if (c.judge) {
         assert.ok(c.args.includes('--safe-mode'), 'judge: no instructions of the machine');
         assert.deepEqual(c.files, [], 'judge: runs in an empty folder');

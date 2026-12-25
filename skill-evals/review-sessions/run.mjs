@@ -97,13 +97,12 @@ const claude = spawnSync('/bin/sh', ['-c', 'command -v claude'], { encoding: 'ut
 if (!claude) fail('claude is not on PATH');
 // Nothing else of this shell reaches a trial: no session variable and no path into the real home. The
 // login is the key, or the machine's own, which macOS finds by the user's name in the keychain that
-// openHome links to. The empty CLAUDE_SECURESTORAGE_CONFIG_DIR names that login's entry, which Claude Code
-// otherwise names after the settings folder.
+// openHome links to.
 const subscription = opts.access === 'subscription';
-const { ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, CLAUDE_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'eval-claude-config-')) } = modelEnv(opts.access);
+const { ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, CLAUDE_SECURESTORAGE_CONFIG_DIR, CLAUDE_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'eval-claude-config-')) } = modelEnv(opts.access);
 process.on('exit', () => rmSync(CLAUDE_CONFIG_DIR, { recursive: true, force: true }));
 const user = subscription ? userInfo().username : 'dana';
-const login = subscription ? { CLAUDE_SECURESTORAGE_CONFIG_DIR: '' } : { ANTHROPIC_API_KEY, ...(ANTHROPIC_BASE_URL ? { ANTHROPIC_BASE_URL } : {}) };
+const login = subscription ? { CLAUDE_SECURESTORAGE_CONFIG_DIR } : { ANTHROPIC_API_KEY, ...(ANTHROPIC_BASE_URL ? { ANTHROPIC_BASE_URL } : {}) };
 const bareEnv = { ...login, CLAUDE_CONFIG_DIR, PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin', LANG: 'en_US.UTF-8', TZ: 'Asia/Seoul', TERM: 'dumb', SHELL: '/bin/zsh', USER: user, LOGNAME: user, DISABLE_AUTOUPDATER: '1' };
 function openHome(home) {
   if (!subscription) return;

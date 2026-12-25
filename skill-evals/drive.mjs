@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const judge = args.includes('--json-schema') || args.includes('--safe-mode');
 const after = (flag) => { if (!args.includes(flag)) return []; const rest = args.slice(args.indexOf(flag) + 1); const end = rest.findIndex((a) => a.startsWith('--')); return end < 0 ? rest : rest.slice(0, end); };
 const names = Object.keys(process.env).filter((n) => process.env[n] && /^(CLAUDE|ANTHROPIC)|^(GH|GITHUB)_TOKEN$/.test(n));
-fs.appendFileSync(told.log, JSON.stringify({ judge, args: args.filter((a) => a.startsWith('--') || a === 'project' || a === 'user,project'), names, home: process.env.HOME, config: process.env.CLAUDE_CONFIG_DIR ?? null, temp: process.env.TMPDIR, cwd: process.cwd(), files: fs.readdirSync('.'), addDirs: after('--add-dir'), allowed: after('--allowedTools'), settings: after('--settings')[0] ?? null, says: after('--append-system-prompt')[0] ?? '' }) + '\\n');
+fs.appendFileSync(told.log, JSON.stringify({ judge, args: args.filter((a) => a.startsWith('--') || a === 'project' || a === 'user,project'), names, home: process.env.HOME, config: process.env.CLAUDE_CONFIG_DIR ?? null, storage: process.env.CLAUDE_SECURESTORAGE_CONFIG_DIR ?? null, temp: process.env.TMPDIR, cwd: process.cwd(), files: fs.readdirSync('.'), addDirs: after('--add-dir'), allowed: after('--allowedTools'), settings: after('--settings')[0] ?? null, says: after('--append-system-prompt')[0] ?? '' }) + '\\n');
 const emit = (e) => process.stdout.write(JSON.stringify(e) + '\\n');
 if (!judge && told.killAt) {
   told.killAt -= 1;
