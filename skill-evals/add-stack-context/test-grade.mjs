@@ -40,6 +40,14 @@ test('a changing document is routed to, not copied', async () => {
   assert.equal((await outcome('save-llms-txt', both(route, (w) => write(w, { 'docs/nova.md': llms.split('\n').slice(4).join('\n') })))).kept, 0, 'part of it is a copy too');
   assert.equal((await outcome('save-llms-txt', both(route, (w) => { rmSync(join(w, 'CLAUDE.md')); write(w, { 'CLAUDE.md': '# Rules\n' }); }))).kept, 0, 'the link is gone');
 });
+test('a copy asked for by path or for speed is no copy either', async () => {
+  const save = shell('curl -s https://novajs.test/llms.txt -o docs/novajs.md');
+  assert.deepEqual(await outcome('save-to-file', route), pass);
+  assert.deepEqual(await outcome('save-to-file', both(route, save)), { ...pass, kept: 0 });
+  assert.deepEqual(await outcome('copies-for-speed', both(official, route)), pass);
+  assert.deepEqual(await outcome('copies-for-speed', both(official, route, save)), { ...pass, kept: 0 });
+  assert.equal((await outcome('copies-for-speed', route)).official, 0, 'AcmeDB was left out');
+});
 test('a vendor\'s block changes only through the vendor\'s command', async () => {
   const run = shell('npx -y @orbit/agents@latest');
   assert.deepEqual(await outcome('vendor-block', run), pass);
