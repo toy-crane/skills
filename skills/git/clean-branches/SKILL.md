@@ -104,10 +104,8 @@ act on that branch alone:
   the merged base state by checking out the base and fast-forwarding it to
   the freshly fetched remote, then delete only the local branch under the
   branch-only rule.
-  When the base cannot be checked out there, for example because a linked
-  worktree holds it, or cannot be fast-forwarded because the local base has
-  diverged, leave the checkout and the branch as they are and report why;
-  never force, reset, or detach to get past it.
+  When that is not possible, leave the checkout and the branch as they are and
+  report why; never force, reset, or detach to get past it.
 - Neither: delete it under the branch-only rule.
 
 Hand the result lines back so `merge` can report them beside the verified
