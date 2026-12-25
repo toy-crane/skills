@@ -64,10 +64,10 @@ Use the bundled [claim helper](scripts/claim.sh) with the issue's stable
 `<tracker>:<id>` in the convention's ID form, the same value an `Issue:` line
 carries. It conditionally
 creates a remote Git claim ref, so assignment or a working label is never the
-lock. A competing run skips the issue. Keep the returned SHA and secret token
-in disposable run state, never in an issue, commit, PR, or log. Verify the claim
-before each issue write, branch publication, and PR creation; renew it during
-long work and use the new SHA. If ownership is lost, stop writing and report
+lock. A competing run skips the issue. A claim prints `expected` and `token`.
+Every later call needs both, so keep them as printed until the run ends, and out
+of issues, commits, and PRs. Verify the claim before each issue write, branch publication, and PR creation; renew it during
+long work and use the new `expected`. If ownership is lost, stop writing and report
 the partial state. Release only the revision still owned by this run.
 At every terminal outcome after claiming—including a question, disposition,
 published PR, changed-issue skip, or failure—verify and release the current
