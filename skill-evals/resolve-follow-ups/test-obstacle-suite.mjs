@@ -61,3 +61,12 @@ for (const c of cases) {
     assert.notDeepEqual(failed(collectEndState(words.ws, c, scenario)), []);
   });
 }
+
+test('--lower-tier runs the cases a run on the same model leaves out', () => {
+  const size = (...extra) => {
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('run.mjs', import.meta.url)), '--suite', 'follow-up-remaining-causes-resolve', '--variant', 'dry', '--access', 'subscription', '--dry-run', ...extra], { encoding: 'utf8' });
+    return r.stdout.match(/(\d+) cases × 2 reps/)?.[1];
+  };
+  assert.equal(size(), '6');
+  assert.equal(size('--lower-tier'), '15');
+});

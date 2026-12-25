@@ -83,6 +83,7 @@ if (opts.suite === 'evals') {
 } else {
   const suiteFile = join(here, 'regression', opts.suite, 'cases.jsonl');
   if (!existsSync(suiteFile)) fail(`no regression suite ${opts.suite}: ${suiteFile} is missing`);
+  if (existsSync(join(here, 'regression', opts.suite, 'fixtures.mjs'))) fail(`${opts.suite} runs on skill-evals/run.mjs; its line in regression/log.md gives the command`);
   cases = readFileSync(suiteFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).map((e) => ({
     id: `${SKILL}-${e.id}`, tags: ['regression'], prompt: e.prompt, expectations: e.expectations, fixture: e.fixture ?? null, skills: [SKILL],
   }));
