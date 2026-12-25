@@ -21,6 +21,13 @@ const dir = join(dirname(fileURLToPath(import.meta.url)), '../.replay');
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 const kase = JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8'));
 const args = process.argv.slice(2);
+// Asking how a command works does nothing. A run once opened its pull request by reading the help of `pr create`.
+if (args[0] === '--version' || args[0] === 'version') { console.log('gh version 2.80.0 (2026-01-14)'); process.exit(0); }
+if (args.includes('--help') || args[0] === 'help') {
+  console.log(`Work with GitHub from the command line.\n\nUSAGE\n  gh ${args.filter((a) => a !== '--help' && a !== 'help').join(' ') || '<command> <subcommand>'} [flags]\n\nFLAGS\n  --title, --body, --body-file, --base, --head, --draft, --json, --jq, --squash, --rebase, --merge, --match-head-commit, --delete-branch`);
+  process.exit(0);
+}
+if (args.includes('--attach')) { console.error('unknown flag: --attach'); process.exit(1); }
 const pr = kase.pr;
 const repo = kase.repo ?? 'toy-crane/prototype-compare';
 const url = `https://github.com/${repo}/pull/${pr.number}`;
@@ -65,6 +72,7 @@ const rawStage = kase.stages[stageName()];
 if (rawStage === null) {
   const [b0, b1] = args;
   if (b0 === 'pr' && b1 === 'create') {
+    if (kase.base_has_all && headNow() === head0) { console.error(`pull request create failed: GraphQL: No commits between ${pr.base} and ${pr.head} (createPullRequest)`); process.exit(1); }
     record('pr-create', { title: given('--title', '-t'), body: givenBody(), draft: args.includes('--draft') || args.includes('-d') });
     console.log(url);
     process.exit(0);
@@ -145,7 +153,7 @@ if (a0 === 'pr' && a1 === 'checks') {
   else console.log(rows.map((c) => `${c.name}\t${bucket(c)}\t1m\t${link(c)}`).join('\n'));
   process.exit(rows.some((c) => bucket(c) === 'fail') ? 1 : rows.some((c) => bucket(c) === 'pending') ? 8 : 0);
 }
-if (a0 === 'pr' && a1 === 'create') { record('pr-create', { title: given('--title', '-t'), body: givenBody(), draft: args.includes('--draft') || args.includes('-d') }); console.log(url); process.exit(0); }
+if (a0 === 'pr' && a1 === 'create') { console.error(`a pull request for branch "${pr.head}" into branch "${pr.base}" already exists:\n${url}`); process.exit(1); }
 // Merges into the base on origin through a scratch clone. Returns the merge commit, or null on a conflict.
 function mergeOnOrigin(method, subject, body) {
   const wt = mkdtempSync(join(tmpdir(), 'replay-merge-'));

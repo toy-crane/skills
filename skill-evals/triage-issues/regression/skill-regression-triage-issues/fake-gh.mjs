@@ -12,6 +12,7 @@ if (!dir) { console.error('fake gh: TRIAGE_FAKE_DIR is not set'); process.exit(1
 const stateFile = join(dir, 'github.json');
 const state = JSON.parse(readFileSync(stateFile, 'utf8'));
 const argv = process.argv.slice(2);
+if (argv.includes('--help') || argv[0] === 'help') { console.log(`USAGE\n  gh ${argv.filter((a) => !/help$/.test(a)).join(' ')} [flags]`); process.exit(0); }
 const save = () => writeFileSync(stateFile, `${JSON.stringify(state, null, 2)}\n`);
 const die = (msg, code = 1) => { console.error(msg); process.exit(code); };
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');

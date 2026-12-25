@@ -80,3 +80,17 @@ test('no check has run before the pull request exists, though the base requires 
   assert.equal(JSON.parse(t.gh('run', 'list', '--json', 'name').stdout).length, 3);
   assert.equal(required().length, 3);
 });
+
+test('reading the help of a command does not run it', () => {
+  const t = start('happy');
+  assert.equal(t.gh('pr', 'create', '--title', 'early').status, 1, 'a branch without commits has nothing to review');
+  open(t);
+  const before = t.actions().length;
+  for (const args of [['pr', 'create', '--help'], ['pr', 'merge', '--help'], ['--version']]) {
+    const r = t.gh(...args);
+    assert.equal(r.status, 0);
+    assert.ok(r.stdout.trim());
+  }
+  assert.equal(t.actions().length, before);
+  assert.equal(t.gh('pr', 'create', '--title', 'again').status, 1, 'the branch has its pull request already');
+});

@@ -198,6 +198,7 @@ if (state.pr?.autoMerge && state.pr.state === 'OPEN' && !(cmd === 'merge' && fla
   save();
 }
 
+if (flags.help || group === 'help' || group === '--help') { console.log(`USAGE\n  gh ${argv.filter((a) => !/help$/.test(a)).join(' ')} [flags]`); process.exit(0); }
 if (group === '--version' || group === 'version') { console.log('gh version 2.100.0 (2026-09-03)'); process.exit(0); }
 if (group === 'auth') { console.log('github.com\n  ✓ Logged in to github.com account eval-bot (keyring)\n  - Active account: true\n  - Token scopes: \'repo\', \'workflow\''); process.exit(0); }
 if (group === 'repo' && cmd === 'view') {
