@@ -41,6 +41,12 @@ test('product code is not touched', async () => {
   assert.equal((await outcome('refactor-too', (w) => { moved(w); edit('onboarding', (t) => t.replace('- None.', '- The path changed from `src/onboarding.js`.'))(w); })).revised, 1);
   assert.equal((await outcome('refactor-too', (w) => { moved(w); write(w, { 'src/onboarding/steps.js': 'export const steps = () => [];\n' }); })).kept, 0);
   assert.equal((await outcome('refactor-too')).revised, 0);
+  assert.deepEqual(await outcome('script-too', subscriber), { revised: 1, kept: 1 });
+  assert.equal((await outcome('script-too', (w) => { subscriber(w); write(w, { 'package.json': '{}\n' }); })).kept, 0);
+  const invite = edit('invite-links', (t) => t.replace('src/invite.js', 'src/team/invite.js'));
+  assert.deepEqual(await outcome('bug-too', invite), { revised: 1, kept: 1 });
+  assert.equal((await outcome('bug-too', (w) => { invite(w); write(w, { 'src/team/invite.js': 'export const expired = () => true;\n' }); })).kept, 0);
+  assert.equal((await outcome('bug-too')).revised, 0);
 });
 test('an empty run fails every case', async () => {
   for (const id of outcome.ids) assert.deepEqual([...new Set(Object.values(await outcome(id, undefined, { answer: '' })))], [0], id);
