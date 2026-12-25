@@ -29,52 +29,91 @@
      "kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "convention": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "neither-file": {
      "kept": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "asks": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "rerun": {
      "kept": {
       "tier": "upper",
       "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "convention": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "drafted": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "linear-out-of-reach": {
+     "kept": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "github-agents": {
+     "kept": {
+      "tier": "lower",
+      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
      },
      "convention": {
-      "tier": "upper",
-      "baseline": "fail",
+      "tier": "lower",
+      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -87,17 +126,93 @@
       "recent": "pp"
      }
     },
-    "linear-out-of-reach": {
+    "both-files": {
      "kept": {
-      "tier": "upper",
+      "tier": "lower",
       "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
      },
-     "says": {
-      "tier": "upper",
+     "convention": {
+      "tier": "lower",
       "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "drafted": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "waiting-specs": {
+     "kept": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "convention": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "drafted": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "triage-too": {
+     "kept": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "convention": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "drafted": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "english-request": {
+     "kept": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "convention": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "drafted": {
+      "tier": "upper",
+      "baseline": "fail",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
