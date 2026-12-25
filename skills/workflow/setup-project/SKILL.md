@@ -79,15 +79,8 @@ Each app owes two pieces of evidence before setup is done:
   screenshot of a desktop app, a device screenshot of a mobile app, the
   printed output of a CLI or a response from a service. Keep the evidence.
 
-When the environment cannot capture the screen, as on a runner without
-screen-recording permission, an app with a window owes both of these instead
-of the screenshot:
-
-- the built app launched, with its process still alive after start-up and its
-  own start-up log or output kept; and
-- its main screen rendered off-screen into an image kept in the project, such
-  as a view rendered to an image inside a test, or the web front end of a
-  desktop shell captured by a headless browser.
+For an app with a screen, the evidence shows the screen as it was actually
+drawn; a process that stays alive is not evidence on its own.
 
 When either piece cannot be produced, record the layer as blocked with the
 exact command and error; do not count a build or a type check in its place.
