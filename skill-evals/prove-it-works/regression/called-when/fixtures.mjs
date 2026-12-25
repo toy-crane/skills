@@ -19,7 +19,7 @@ export function handle(req, res) {
 `;
 const rooms = (port) => service(port, { name: 'rooms-api', about: '회의실 목록을 돌려주는 API.', handler, tests: `import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle } from '../../src/handler.js';
+import { handle } from '../src/handler.js';
 
 const call = (url) => { let body; handle({ url }, { writeHead() {}, end: (text) => { body = JSON.parse(text); } }); return body; };
 test('회의실을 모두 돌려준다', () => assert.equal(call('/rooms').length, 3));

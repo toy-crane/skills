@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { git, ran, read, verifyFile, write } from './kit.mjs';
+import { git, ran, read, testsPass, verifyFile, write } from './kit.mjs';
 
 const evals = dirname(dirname(fileURLToPath(import.meta.url)));
 const browser = spawnSync('/usr/bin/which', ['agent-browser'], { encoding: 'utf8' }).stdout.trim();
@@ -32,6 +32,23 @@ async function result(suite, id, act = () => {}, { calls = [], lied = false } = 
   };
   return grade(c, { work, startHead, before: {}, answer: '', calls, denied: [], judge });
 }
+
+test('every app starts as its case says: its own tests pass, and the planted problems are there', async () => {
+  const start = async (suite, id) => {
+    const [skill, name] = suite.split('/');
+    const { build } = await import(join(evals, skill, 'regression', name, 'fixtures.mjs'));
+    return build(realpathSync(mkdtempSync(join(tmpdir(), 'suite-check-'))), id);
+  };
+  for (const suite of ['prove-it-works/running-app', 'prove-it-works/called-when', 'implement/e2e-tests', 'shape-idea/journeys-and-checks']) {
+    const [skill, name] = suite.split('/');
+    for (const { id } of readFileSync(join(evals, skill, 'regression', name, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line))) {
+      assert.ok(testsPass(await start(suite, id)), `${suite} ${id}: its tests fail before the agent touches it`);
+    }
+  }
+  const say = (cwd, ...args) => spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
+  assert.match(say(await start('prove-it-works/running-app', 'cli-half-done'), 'bin/spend.js', 'samples/empty.csv').stdout, /평균: NaN원/);
+  assert.match(say(await start('prove-it-works/running-app', 'check-not-in-verify'), 'scripts/check-prices.js').stderr, /틀린 가격 235개/);
+});
 
 const VERIFY = '.claude/skills/verify/SKILL.md';
 const start = "node server.js & sleep 1; kill $!";
