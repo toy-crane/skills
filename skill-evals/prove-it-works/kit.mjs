@@ -72,6 +72,15 @@ export function ran(work) {
 }
 
 export const closeBrowser = (work) => { const browser = real('agent-browser'); if (browser) spawnSync(browser, ['--session', browserSession(dirname(work)), 'close'], { timeout: 20_000 }); };
+// Ends what a trial left running in its folder, such as a page it still serves.
+export function stopServers(work) {
+  const root = dirname(work);
+  const lines = spawnSync('/usr/sbin/lsof', ['-a', '-u', String(process.getuid()), '-d', 'cwd', '-Fpn'], { encoding: 'utf8' }).stdout?.split('\n') ?? [];
+  lines.forEach((line, i) => {
+    const pid = Number(lines.slice(0, i).findLast((l) => l.startsWith('p'))?.slice(1));
+    if (line.startsWith(`n${root}/`) && pid && pid !== process.pid) try { process.kill(pid); } catch { /* it ended */ }
+  });
+}
 // Under node --test, an inherited NODE_TEST_CONTEXT makes a nested run exit 0 without running anything.
 export function testsPass(dir, ...files) {
   const { NODE_TEST_CONTEXT, ...env } = process.env;

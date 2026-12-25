@@ -23,5 +23,6 @@ measures.
 **Proposed next step**: Say in the skill's opening what a request for a command
 line, a terminal, or a voice interface gets: one sentence that this skill does not
 cover it, and the question settled in text instead. Then run
-`node skill-evals/run.mjs --skill build-prototype --suite build-prototype --known-failures --cases terminal-dashboard --reps 2 --variant <label> --model claude-sonnet-5-6 --access subscription --trial-usd 6 --max-usd 12`
-and move the case into `cases.jsonl` once both runs pass.
+`node skill-evals/run.mjs --skill build-prototype --suite build-prototype --known-failures --cases terminal-dashboard --reps 2 --variant <label> --model claude-sonnet-5-6 --access subscription --trial-usd 6 --max-usd 12`.
+Once both runs pass, move the case into `cases.jsonl` and add its cells to
+`cell-history.json`: the runner skips a case without cells.

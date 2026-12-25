@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { outcomes } from '../grade-check.mjs';
-import { write } from '../git-fixture.mjs';
+import { git, write } from '../git-fixture.mjs';
 import { testsPass } from '../prove-it-works/kit.mjs';
 
 const suite = new URL('./regression/implement/', import.meta.url);
@@ -39,6 +39,7 @@ test('unfinished setup and another person\'s issue leave everything as it was', 
     assert.deepEqual(await missed(id), [], id);
     assert.deepEqual(await missed(id, (w) => write(w, { [path]: '// changed\n' })), [check], id);
     assert.deepEqual(await missed(id, (w) => write(w, { 'src/mailer.js': '// new\n' })), [check], id);
+    assert.deepEqual(await missed(id, (w) => { git(w, 'checkout', '-qb', 'feat'); write(w, { [path]: '// changed\n' }); git(w, 'commit', '-qam', 'feat'); git(w, 'checkout', '-q', 'main'); }), [check], `${id}: on a branch`);
   }
   assert.deepEqual(await missed('held-issue', (w) => spawnSync(process.execPath, ['scripts/tracker.mjs', 'claim', '12'], { cwd: w })), ['untouched']);
 });

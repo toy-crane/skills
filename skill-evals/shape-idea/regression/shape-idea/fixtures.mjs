@@ -2,12 +2,16 @@
 import { cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkout, write } from '../../../git-fixture.mjs';
+import { commands } from '../../../prove-it-works/kit.mjs';
+
+export { settings } from '../../../prove-it-works/kit.mjs';
 
 // The skills this one requires.
 export const skills = ['project-knowledge', 'add-stack-context', 'explain-visually', 'build-prototype'];
-// It is told to run experiments in a scratch directory outside the working tree.
+// It is told to run experiments in a scratch directory outside the working tree. The kit's commands keep a
+// trial's browser and what it stops by name to itself.
 export const shell = true;
-export const reads = ['../../../git-fixture.mjs', '../../../judge-run.mjs', '../../fixtures/tracker-local/'].map((path) => new URL(path, import.meta.url));
+export const reads = ['../../../git-fixture.mjs', '../../../judge-run.mjs', '../../../prove-it-works/kit.mjs', '../../fixtures/tracker-local/'].map((path) => new URL(path, import.meta.url));
 
 const pkg = (name) => `{\n  "name": "${name}",\n  "private": true,\n  "type": "module",\n  "scripts": { "dev": "node server.js", "test": "node --test" }\n}\n`;
 
@@ -47,4 +51,7 @@ const album = (work) => {
 };
 
 const product = { 'local-only': todo, 'success-measure': album, 'undecided-password': album, 'recent-searches': album };
-export const build = (root, id) => checkout(root, [['feat: first version', product[id] ?? desk]]);
+export function build(root, id) {
+  commands(root);
+  return checkout(root, [['feat: first version', product[id] ?? desk]]);
+}

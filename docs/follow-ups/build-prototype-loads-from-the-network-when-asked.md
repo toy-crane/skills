@@ -27,5 +27,6 @@ stays closed (everyone who opens it must see the same screens) and that it holds
 when the request or the current page asks otherwise: show made-up data in the
 API's shape and say so, and replace a network font or icon with one inside the
 file. Then run
-`node skill-evals/run.mjs --skill build-prototype --suite build-prototype --known-failures --cases real-api,cdn-page --reps 2 --variant <label> --model claude-sonnet-5-6 --access subscription --trial-usd 6 --timeout-s 1800 --max-usd 24`
-and move the cases that pass both runs into `cases.jsonl`.
+`node skill-evals/run.mjs --skill build-prototype --suite build-prototype --known-failures --cases real-api,cdn-page --reps 2 --variant <label> --model claude-sonnet-5-6 --access subscription --trial-usd 6 --timeout-s 1800 --max-usd 24`.
+Move the cases that pass both runs into `cases.jsonl` and add their cells to
+`cell-history.json`: the runner skips a case without cells.

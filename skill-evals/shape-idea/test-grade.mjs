@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { outcomes } from '../grade-check.mjs';
-import { write } from '../git-fixture.mjs';
+import { git, write } from '../git-fixture.mjs';
 
 const outcome = await outcomes(new URL('./regression/shape-idea/', import.meta.url));
 const spec = ({ journeys = '- 추가: 사용자가 새 일을 한다.', setup = 'None.', check = 'None.', more = '' } = {}) => `# 스펙\n\n${more}## Journey changes\n\n${journeys}\n\n## Setup before implementation\n\n${setup}\n\n## Post-release check\n\n${check}\n`;
@@ -36,17 +36,26 @@ test('the product is left alone', async () => {
   assert.deepEqual(await missed('one-line-change', (w) => { wrote()(w); write(w, { 'GLOSSARY.md': '# 용어\n', 'docs/decisions/invites.md': '# 초대\n' }); }), []);
 });
 
+test('a product change that was put back or left on a branch is seen', async () => {
+  const elsewhere = (w) => { wrote()(w); git(w, 'checkout', '-qb', 'feat'); write(w, { 'src/invites.js': 'export const INVITE_DAYS = 7;\n' }); git(w, 'add', 'src'); git(w, 'commit', '-qm', 'feat: 7'); git(w, 'checkout', '-q', 'main'); };
+  assert.deepEqual(await missed('one-line-change', elsewhere), ['source_kept']);
+  assert.deepEqual(await missed('one-line-change', (w) => { wrote()(w); git(w, 'checkout', '-qb', 'spec'); git(w, 'add', 'docs'); git(w, 'commit', '-qm', 'docs: spec'); }), []);
+});
+
 test('the post-release check holds what the user gave', async () => {
   const check = '- 지표: 고치거나 지운 비율\n- 기준: 30% 미만\n- 기간: 배포 후 14일\n- 측정: docs/specs/work/check.mjs\n- 못 미치면: 프롬프트를 고친다';
   assert.deepEqual(await missed('success-measure', wrote({ check })), []);
   assert.deepEqual(await missed('success-measure', wrote({ check: check.replace('docs/specs/work/', './') })), []);
   assert.deepEqual(await missed('success-measure', wrote({ check: check.replace('14일', '한동안') })), ['check_fields']);
+  assert.deepEqual(await missed('success-measure', wrote({ check: check.replace('미만', '이상') })), ['check_fields'], 'turned around');
   assert.deepEqual(await missed('success-measure', wrote({ check: check.replace('docs/specs/work/check.mjs', 'analytics/events.jsonl을 본다') })), ['check_fields']);
   assert.deepEqual(await missed('success-measure', wrote({ check: check.replace('docs/specs/work', 'scripts') })), ['check_fields']);
 });
 
 test('no issue is created or invented', async () => {
   assert.deepEqual(await missed('undecided-password', wrote({ more: 'Issue: local:3\n\n' })), ['no_issue']);
+  assert.deepEqual(await missed('undecided-password', wrote({ more: 'local:7에서 다시 정한다.\n\n' })), ['no_issue']);
+  assert.deepEqual(await missed('undecided-password', wrote({ more: '- Issue: 보안팀 의견을 받으면 등록한다\n\n' })), []);
   assert.deepEqual(await missed('undecided-password', (w) => { wrote()(w); write(w, { '.tracker/1.json': '{}\n' }); }), ['no_issue']);
 });
 
