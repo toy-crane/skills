@@ -13,4 +13,6 @@
   after a step by hand, after another way to the result, and after you leave it
   alone as unrelated. Your final message does not reach that session, so invoke
   `project-knowledge` before you finish.
+- After changing what an app does, invoke `prove-it-works` before saying it is
+  done.
 <!-- toycrane-skills:end -->

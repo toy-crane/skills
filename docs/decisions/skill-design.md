@@ -85,9 +85,13 @@
 - An orchestration skill may use a specialized skill selected by trigger match
   on the current surface, such as an Expo verification loop, while retaining
   the outcome itself when no such specialist is installed. A specialist chosen
-  this way is not named, so it is not a required skill. `implement` applies
-  this to runtime verification rather than depending on a generic verification
-  dispatcher.
+  this way is not named, so it is not a required skill. `prove-it-works`
+  applies this to the surface a change touches, while the skills that change
+  behavior name and require `prove-it-works` itself
+  ([pipeline](pipeline.md)).
+- `prove-it-works` states its purpose and when it is done, and leaves which
+  checks to run and how to try to break a change to the agent. A list of checks
+  in a skill shared by every project would be read as the whole job.
 - Put trigger conditions in frontmatter descriptions. `project-knowledge`
   triggers when project terms are being clarified, when choices that may
   constrain future work are being considered or settled in any session including

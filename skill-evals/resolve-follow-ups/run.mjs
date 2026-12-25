@@ -24,7 +24,7 @@ const repoRoot = resolve(here, '../..');
 const skillDir = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
 const skillPath = relative(repoRoot, join(skillDir(SKILL), 'SKILL.md'));
 // resolve-follow-ups requires the first three, and merge requires the rest; the agent gets the working tree's copies.
-const companions = ['project-knowledge', 'babysit-pr', 'merge', 'pr', 'pull', 'clean-branches'];
+const companions = ['project-knowledge', 'prove-it-works', 'babysit-pr', 'merge', 'pr', 'pull', 'clean-branches'];
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]
   --no-skill              install no skill (the baseline for a skill whose text is not changing)
   --skill-ref <git-ref>   take ${SKILL}'s SKILL.md from this ref

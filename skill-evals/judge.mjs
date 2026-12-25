@@ -6,9 +6,13 @@ import { judgeFlags, judgeFolder } from './claude.mjs';
 
 // Never blocks the event loop: while a judge ran synchronously, other trials' timeouts fired late and
 // answered trials were recorded as timed out.
-function run(args, env, bin) {
+// The prompt goes in through stdin. On the command line it held whole transcripts, so anything on the machine
+// that ends programs by name could match a judge, and two were ended by a signal from elsewhere.
+function run(prompt, args, env, bin) {
   return new Promise((settle) => {
-    const child = spawn(bin, args, { cwd: judgeFolder(), env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(bin, args, { cwd: judgeFolder(), env, stdio: ['pipe', 'pipe', 'pipe'] });
+    child.stdin.on('error', () => {}); // it ended before reading; its exit is reported below
+    child.stdin.end(prompt);
     const out = [];
     const err = [];
     child.stdout.on('data', (chunk) => out.push(chunk));
@@ -24,9 +28,9 @@ function run(args, env, bin) {
 // usable answer drew too, and its cost is known once the stream holds a result. With read, the judge may
 // open files the prompt names, such as captures.
 export async function askJudge(prompt, schema, { env, model, read = false, bin = 'claude' }) {
-  const args = ['-p', prompt, ...judgeFlags, '--output-format', 'stream-json', '--verbose', '--json-schema', JSON.stringify(schema),
+  const args = ['-p', ...judgeFlags, '--output-format', 'stream-json', '--verbose', '--json-schema', JSON.stringify(schema),
     ...(read ? ['--tools', 'Read', '--allowedTools', 'Read'] : ['--tools', '']), ...(model ? ['--model', model] : [])];
-  const { status, stdout, stderr } = await run(args, env, bin);
+  const { status, stdout, stderr } = await run(prompt, args, env, bin);
   const events = stdout.split('\n').flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
   const out = events.findLast((e) => e.type === 'result');
   const failed = (error) => ({ error, cost: out?.total_cost_usd ?? null });

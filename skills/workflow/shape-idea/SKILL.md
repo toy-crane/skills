@@ -101,6 +101,34 @@ Skip review only for an already confirmed pattern, routine presentation details,
 or explicit user delegation. Record the reason and treat only agent-judged
 reasons as assumptions.
 
+## Settle which journeys change
+
+A journey is something a user can get done today. Read the repository's
+end-to-end tests and the key journeys in `PRODUCT.md` when they exist, and when
+this work collides with one, tell the user before anything else about it. Ask
+about the intent, as in "Does anything users can do today change?", never about
+whether to change a test. A change to an existing journey or its removal enters
+the spec only when the user asked for it or confirmed it, never as an
+assumption. When this work could be done without changing what users get today,
+write it that way and name the other way under the deferred points.
+
+When this work touches a key journey that has no end-to-end test, propose
+adding that journey's test with it. Other features owe none.
+
+## Settle how each criterion will be checked
+
+For each acceptance criterion, look at whether an agent can check it with what
+the repository already has. Leave those out of the conversation, and settle the
+rest one of two ways:
+
+- **The means can be provided.** What has to be prepared outside the
+  repository, such as a test account, goes under setup before implementation.
+  What can be built inside it, such as seed data, joins this work's scope. For
+  a rule whose mistakes are costly, such as money, permissions, or dates, you
+  may propose property-based tests.
+- **Only a person can judge it**, such as a tone or how a gesture feels. Mark
+  the criterion in the spec as one a person judges.
+
 ## Write the product contract
 
 Stop asking questions when every implementation-relevant decision is resolved
@@ -125,8 +153,8 @@ When ready for implementation, write `docs/specs/<slug>/spec.md` as the stable
 product contract, creating the kebab-case folder when needed. Include the
 user-visible outcomes, approved scope, observable acceptance criteria, settled
 constraints and rationale, assumptions, off-limits areas and why, deferred
-points, remaining risks, setup before implementation, and the post-release
-check. Record behavior and
+points, remaining risks, journey changes, setup before implementation, and the
+post-release check. Record behavior and
 decisions without predicting files, functions, code structure, technical
 layers, or implementation steps. Carry only applicable app-level constraints
 from `PRODUCT.md`; keep the file as their canonical product context rather than
@@ -143,6 +171,12 @@ When this work depends on another spec folder finishing first, add a
 folder, with that exact English label whatever language the spec uses. It is
 repository information that later coordination reads, so write it whether or
 not an issue tracker is set up.
+
+Always write a `## Journey changes` section under that exact English heading,
+one line per journey this work adds, changes, or removes: which of the three it
+is, and who gets what done. A changed journey gives the result before and
+after, and a removed one the reason. Write `None.` when no journey changes, and
+name no test file or code.
 
 Always write a `## Setup before implementation` section under that exact
 English heading. List each piece of work outside the repository that

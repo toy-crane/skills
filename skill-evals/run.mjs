@@ -9,6 +9,9 @@
 //                  `skills`, optional, names other skills of this repository to install beside the one
 //                  under test, with --no-skill too. `reads`, optional, lists the URLs of files and folders
 //                  outside the suite that it or its grader uses, so changing one never reuses old rows.
+//                  `permission`, optional, is the trial's permission mode. acceptEdits, the default, refuses
+//                  every write under .claude/; auto has each one reviewed, and a trial it refuses a write is
+//                  not scored. `settings`, optional, holds environment variables for the trial's Claude Code.
 //                  `shell`, optional, true lets the agent run any command and use the trial's temporary
 //                  folder, for a skill whose own steps chain commands freely.
 //   grade.mjs      optional; grade(case, run) returns { <check>: 0 or 1 }. Without it the run only collects.
@@ -16,6 +19,8 @@
 //                  the whole exchange, as toTurns in trial.mjs gives it.
 //                  run.judge(prompt, expectations, extra) asks the judge model, as judgeExpectations in
 //                  judge.mjs does; what it draws counts toward --max-usd, so --trial-usd must cover it.
+//                  run.session(prompt) starts a new agent in the folder the trial left, on what remains of
+//                  --trial-usd, and returns { answer, calls }; what it draws counts the same way.
 // --known-failures runs a suite's known-failures.jsonl, the cases that did not graduate, and records nothing.
 // A suite under regression/ takes its cases and repetitions from the cell history and adds what it scores.
 // Each trial installs only those skills and runs in its own temporary folder. A prompt may start with
@@ -85,7 +90,7 @@ const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 1);
 const suiteHash = createHash('sha256');
 const hashFolder = (dir) => { for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(dir.length)).update(readFileSync(file)); };
 hashFolder(suiteDir);
-const { build, skills: companions = [], reads = [], shell = false } = await import(join(suiteDir, 'fixtures.mjs'));
+const { build, skills: companions = [], reads = [], shell = false, permission = 'acceptEdits', settings = {} } = await import(join(suiteDir, 'fixtures.mjs'));
 const skillFolder = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
 for (const name of companions) hashFolder(skillFolder(name));
 for (const path of reads.map((url) => fileURLToPath(url))) if (statSync(path).isDirectory()) hashFolder(path); else suiteHash.update(readFileSync(path));
@@ -113,13 +118,13 @@ console.log(`${opts.skill}/${opts.suite} ${opts.variant}: skill ${skillSha}, ${o
 
 if (todo.length) await requireKey(env);
 
-function runClaude(work, scratch, bin, prompt, rawFile) {
+function runClaude(work, scratch, bin, prompt, rawFile, usd = trialUsd) {
   const args = ['-p', prompt, ...agentFlags,
-    '--max-budget-usd', String(trialUsd), '--permission-mode', 'acceptEdits', '--model', opts.model,
+    '--max-budget-usd', String(usd), '--permission-mode', permission, '--model', opts.model,
     ...(shell ? ['--add-dir', scratch, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`] : []), '--allowedTools',
     ...(shell ? ['Bash'] : []), 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', ...['git', 'ls', 'cat', 'find', 'grep', 'sed', 'head', 'tail', 'diff', 'wc', 'echo', 'node', 'npm test', 'npm run', ...(existsSync(bin) ? readdirSync(bin) : [])].map((name) => `Bash(${name}:*)`)];
   // gh finds no login in an empty config folder, so no trial reaches GitHub.
-  return runAgent(args, { cwd: work, env: { ...env, PATH: `${bin}:${env.PATH}`, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile });
+  return runAgent(args, { cwd: work, env: { ...env, ...settings, PATH: `${bin}:${env.PATH}`, TMPDIR: scratch, GH_CONFIG_DIR: scratch }, timeoutMs: Number(opts['timeout-s']) * 1000, rawFile });
 }
 
 async function trial({ c, rep }) {
@@ -150,7 +155,7 @@ async function trial({ c, rep }) {
     console.log(`${id}: ${problem.join(': ')}`);
     return problem;
   };
-  const problem = answerProblem(t, opts, { deniedWrites: false });
+  const problem = answerProblem(t, opts, { deniedWrites: permission === 'auto' });
   if (problem) return notScored(problem);
   const judge = async (prompt, expectations, extra) => {
     const answer = await judgeExpectations(prompt, expectations, { env, model: opts['judge-model'] }, extra);
@@ -159,9 +164,22 @@ async function trial({ c, rep }) {
     shared.cost_usd += drawn;
     spent += drawn;
     if (answer.error) throw new Error(answer.error);
+    appendFileSync(join(outDir, 'traces', `${id}_judge.jsonl`), `${JSON.stringify(answer.verdicts)}\n`);
     return answer;
   };
-  const run = { work, startHead, before, answer: t.info.resultText, calls: t.info.calls, turns: toTurns(rawFile, prompt), denied: t.info.permissionDenials.map((d) => d.tool_input?.command ?? d.tool_name), judge };
+  let sessions = 0;
+  const session = async (prompt) => {
+    const usd = trialUsd - shared.cost_usd;
+    if (usd <= 0) throw new Error('nothing left of --trial-usd for another session');
+    const next = await runClaude(work, scratch, join(base, 'bin'), prompt, join(outDir, 'traces', `${id}_session${sessions += 1}.jsonl`), usd);
+    const drawn = next.info.costUsd ?? usd;
+    shared.cost_usd += drawn;
+    spent += drawn;
+    const trouble = answerProblem(next, opts, { turn: `session ${sessions}`, deniedWrites: permission === 'auto' });
+    if (trouble) throw new Error(trouble.join(': '));
+    return { answer: next.info.resultText, calls: next.info.calls };
+  };
+  const run = { work, startHead, before, answer: t.info.resultText, calls: t.info.calls, turns: toTurns(rawFile, prompt), denied: t.info.permissionDenials.map((d) => d.tool_input?.command ?? d.tool_name), judge, session };
   let scored = null;
   try {
     scored = grade ? await grade(c, run) : null;

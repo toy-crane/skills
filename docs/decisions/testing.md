@@ -24,6 +24,14 @@
   deleted, skipped, or weakened to reach green. Changing a test after it has
   run against the implementation requires citing the line of the approved
   contract that shows the test was wrong.
+- An existing end-to-end test is edited or deleted only for a journey the spec's
+  `## Journey changes` names as changed or removed; an approved screen change
+  may update how a test finds an element, never its steps or expected results.
+  A test for an added journey is seen failing without the feature.
+- A pull request that edits or deletes existing lines of end-to-end tests, or of
+  what they run on, is merged by a person. The README gives the sentence for a
+  repository's `SECURITY.md`; adding lines alone is not covered, because most
+  new journeys add seed data.
 - Each new test is reported with the criterion or reason it serves and the
   actual failing assertion output observed, expected against actual.
 - Tests observe behavior through public seams, mock only system boundaries,
@@ -333,6 +341,10 @@ runner for something a rerun already fixes.
 
 ## Evidence worth preserving
 
+- On 2026-12-25 a shared-section line asked sessions to turn a problem a person
+  found after a check into a test, and never into an item on a verification
+  skill. With and without the line, Sonnet 5.6 did both on all five cases, ten
+  runs out of ten, so the user dropped it.
 - Forward comparison on 2026-10-29 (`scripts/run-tdd-comparison.sh`,
   claude-opus-5-5, Claude Code 2.1.312, a feature task and a bug task, three
   runs per version each; the baseline is the one-test cycle at `0154388`):

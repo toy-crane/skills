@@ -5,7 +5,7 @@ description: Implement or resume settled work from one selected spec folder as o
 
 # Implement
 
-This skill requires `tdd`, `llm-evals`, `babysit-specs`,
+This skill requires `tdd`, `llm-evals`, `prove-it-works`, `babysit-specs`,
 `project-knowledge`, `pr`, and `babysit-pr`. Before
 doing any work, confirm each one is installed. When one is missing, stop and
 report it with its install command,
@@ -126,51 +126,24 @@ not authorize later outcomes. `tdd` selects the
 public test seams and hands back the code change, each new test tied to its
 criterion or named reason with the failing assertion it was seen to produce,
 and any handed criterion it could not prove automatically with the reason.
-Cover those through runtime evidence or keep them incomplete.
+Cover those through runtime evidence or keep them incomplete. A criterion the
+spec marks for a person to judge is not yours to pass: bring its screen or
+result to the point where a person can judge it, and let that open judgment
+hold up nothing else.
 Resolve technical uncertainty through repository evidence;
 ask the user only when expected behavior remains unclear or proceeding would
 change the agreed product contract.
 
-Derive the runtime evidence the active outcome owes from its acceptance
-criteria, affected surfaces, claimed platforms, and any claim about a deeper
-layer such as networking, native integration, component behavior, or
-performance. Use an available specialized runtime-verification skill matching
-each affected surface; it owns its framework-specific observation loop.
-
-For a screen-based outcome with an approved visual or state reference, derive
-the applicable screen, state, and viewport coordinates from that artifact and
-compare the running implementation at each one. Verify concrete composition,
-content, hierarchy, containment, placement and visibility, and the relevant
-transitions and recovery; element existence and successful navigation alone do
-not establish that match. Apply the reference within its stated limits, and use
-runtime evidence for native behavior or other claims it does not cover. Every
-platform named in the result owes actual-screen comparison for the same
-applicable screens and states, using that platform's intended layout and native
-conventions; evidence from one platform does not establish another.
-
-When none is available, investigate the repository and current environment and
-construct the strongest usable runtime path yourself. Consult current
-authoritative guidance when a framework or tool's behavior matters. Do not ask
-the user to approve this ordinary technical choice merely because a skill is
-missing.
-
-After a meaningful behavior change, exercise the smallest complete affected
-flow in the running product. Establish that the current change is loaded, no
-relevant runtime error occurs during reproduction, and the exact observable
-result passes. Inspect a deeper layer only when the outcome claims it. If the
-available in-scope paths cannot expose the changed behavior, record the exact
-failed gate and prerequisite and keep the outcome incomplete; builds, type
-checks, tests, screenshots, and code inspection do not replace runtime evidence.
-
-Once the acceptance criteria pass, probe next to each changed behavior before
-the outcome counts as complete. At the same surface and through the same
-runtime path, try at least one deliberate misuse the change points at, such as
-an empty value, a repeated action, an action with other state still applied,
-or an interruption, rather than a fixed checklist. Record each probe with what
-it showed, including the ones the product held. Triage what probes find by the
-same rules as whole-diff review findings below, and report any behavior the
-spec leaves open as a decision the user owns. A repair made here reaches that
-review; the final gate after review adds no probes.
+Then invoke `prove-it-works` with what this outcome changed: its acceptance
+criteria, the approved screens and states that apply, within their stated
+limits, and every platform the result claims. It uses the running product and
+hands back the evidence for each criterion, each thing it did to break the
+behavior next to the change with what happened, and what it could not check.
+Triage what it finds by the same rules as whole-diff review findings below,
+report any behavior the spec leaves open as a decision the user owns, and
+invoke it again after a repair. A criterion it could not check keeps the
+outcome incomplete, with the exact point where it stopped and what it needs;
+builds, type checks, tests, and code inspection do not replace that evidence.
 
 Complete the outcome and its acceptance criteria with focused verification.
 Before marking it complete or starting dependent work, reconcile the observed
@@ -182,6 +155,23 @@ active outcome's disposable technical approach and any recorded technical
 assumption, and let it inform the approach of later outcomes when you derive
 them. Where commits are expected, commit each verified outcome's code and tests
 together. Reconciliation adds no review pass.
+
+## Change end-to-end tests only where the spec changes a journey
+
+The spec's `## Journey changes` section says which of the things a user can do
+are added, changed, or removed; a spec without the section changes none.
+
+- Write an end-to-end test for each added journey and see it fail while the
+  feature is missing. When the behavior already exists, break it to see the
+  test fail.
+- Edit or delete an existing journey's test only when the section names that
+  journey as changed or removed.
+- When any other existing end-to-end test fails, fix the implementation. When
+  the approved behavior and that test cannot both hold, leave the test as it
+  is, stop, and show the user the two that conflict.
+- When the spec approved a screen change that alters only how a test finds an
+  element, such as a button's name, update how it finds the element and leave
+  its steps and expected results alone.
 
 ## Preserve authority and durable discoveries
 
@@ -307,14 +297,17 @@ the verification that removal affects. This reading adds no review pass.
 ## Verify the final product after review and repairs
 
 After the whole-diff review is complete and triaged and any must-fix repairs
-pass their affected verification, re-exercise the changed flow and a journey
-from root `PRODUCT.md` in the running product. When the file lists key
-journeys, take each one the change touches. When it touches none, still take the
-one closest to the core loop: this gate also catches what the change was not
-supposed to affect. Without a list, derive one representative journey from the
-core loop, from its first step to its last. An explicit review waiver also leads
-to this gate. Every platform named in the result owes its own runtime evidence
-for the revision being handed off; never infer one platform from another.
+pass their affected verification, invoke `prove-it-works` on the revision being
+handed off, with the changed flow, a journey from root `PRODUCT.md`, and every
+platform named in the result. When the file lists key journeys, take each one
+the change touches. When it touches none, still take the one closest to the core
+loop: this gate also catches what the change was not supposed to affect. Without
+a list, derive one representative journey from the core loop, from its first
+step to its last. A journey whose end-to-end test passed on this same revision
+and platform is proven; one without a test is used directly. This call confirms
+only that flow and those journeys: trying to break the change came before the
+review, so that its repairs were reviewed. An explicit review waiver also leads
+to this gate.
 
 When `PRODUCT.md` is absent, or holds neither key journeys nor a core loop,
 verify the changed flow and report the missing regression coverage without
@@ -326,9 +319,9 @@ approval of the verification method.
 If final verification finds an in-scope defect, repair it, rerun the affected
 checks, then repeat this gate on the repaired revision without a second review
 pass. An executable repair invalidates earlier final runtime evidence, including
-evidence brought from a run that verified before review. A blocked required
-runtime check keeps completion pending with its exact failed gate and
-prerequisite.
+evidence brought from a run that verified before review. A criterion
+`prove-it-works` could not check, or a failing end-to-end test, keeps
+completion pending with the exact point where it stopped and what it needs.
 
 Completion needs every required handoff source to have been inspected, every
 applicable acceptance and approved-reference criterion to be reconciled with the
@@ -337,8 +330,8 @@ been explicitly waived by the user, and the must-fix findings to be repaired and
 reverified. An uninspected required source or uncompared applicable criterion
 keeps the result incomplete. A completed review may leave recorded findings; zero
 findings is not the gate. Report the sources and reviewed scope used for the
-claim, each acceptance criterion with its checks and evidence, each probe with
-what it showed, the result or explicit waiver, what changed, what remains
+claim, each acceptance criterion with its checks and evidence, each attempt to
+break the change with what it showed, the result or explicit waiver, what changed, what remains
 open, and the path of every follow-up this run recorded.
 
 ## Make the delivered change directly reviewable
@@ -364,6 +357,12 @@ When the session can send files into the conversation, send the same evidence
 there too, so it can be judged wherever the final message is read; otherwise
 point to the pull request body. A local path or `localhost` address is not
 evidence the user can see from another device.
+
+Two things go near the top of the pull request body, because only a person can
+settle them: the screens or results of every criterion marked for a person to
+judge, gathered in one place, and, when an existing end-to-end test was edited
+or deleted, the journey that changed, its expected result before and after, and
+the sentence of the spec that allows it.
 
 Do not organize this account around files or tests, although report relevant
 verification separately. Do not present a prototype or stale capture as proof

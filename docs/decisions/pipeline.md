@@ -166,31 +166,40 @@
   Technical uncertainty is resolved through repository evidence; only
   unresolved expected behavior or a change to the agreed product contract
   requires a user decision.
-- For each affected product surface, `implement` uses an available matching
-  runtime-verification skill. When none is available, implementation authority
-  covers investigating the repository and current environment, selecting the
-  strongest usable runtime observation path, and carrying out that verification
-  without pausing for approval of the technical method. Behavior not verified
-  in the running product remains incomplete; static checks do not replace it.
-- Each outcome's focused runtime verification ends with adjacent probes: after
-  the acceptance criteria pass, `implement` exercises at least one deliberate
-  misuse next to each changed behavior, at the same surface and through the
-  same runtime path, chosen from what the change touches rather than from a
-  fixed checklist. A probe that holds is still recorded with what was tried.
-  Probe results are triaged by the same rules as whole-diff review findings:
-  repair what breaks an acceptance criterion or is a confirmed defect on a
-  path ordinary use reaches, record an evidenced out-of-scope defect as a
-  follow-up, and report behavior the spec leaves open as a decision the user
-  owns. Probes run before review so their repairs are reviewed; the final
-  changed-flow and core-loop gate adds none.
-- For a screen-based outcome with an approved visual or state reference,
-  runtime verification compares the actual implementation at every applicable
-  screen, state, and viewport coordinate. It checks composition, content,
-  hierarchy, containment, placement, visibility, and relevant transitions and
-  recovery rather than treating element presence or navigation alone as a
-  match. Every claimed platform supplies its own actual-screen comparison for
-  the same applicable screens and states through that platform's intended layout
-  and native conventions. A non-visual handoff adds no prototype or screen gate.
+- `prove-it-works` owns using the running product to show that a change works:
+  watching each criterion hold, comparing an approved screen at the same state
+  and size, running the repository's own checks that cover the change, trying to
+  break what sits next to it, and reporting what it saw and what it could not
+  check. Behavior not seen in the running product is not proven, and static
+  checks do not replace it. It finds problems and hands them back; whoever made
+  the change fixes them and calls it again.
+- `implement` keeps the orchestration: which criteria need which proof, when
+  each proof happens, and what counts as complete. It calls `prove-it-works`
+  for each outcome and once more on the revision it hands off, where it only
+  confirms the changed flow and the journeys, and triages what
+  comes back by the same rules as whole-diff review findings. It states none of
+  the procedure itself.
+- Whoever changes what an app does calls `prove-it-works` right before calling
+  it done: `implement`, `resolve-follow-ups`, `triage-issues`, `babysit-pr`,
+  `merge`, and `setup-project` each require it, and one line in the shared
+  section covers a session that invokes no skill. `shape-idea` and
+  `build-prototype` do not, because there is no product to use yet.
+- What differs per app, which is how to run it, where the result shows, and
+  what never to touch, sits in that app's own
+  `.claude/skills/verify/SKILL.md`, committed with its code. `prove-it-works`
+  reads it by path, since a session started at the repository root does not
+  list a nested skill. The first check of an app that has none writes it from
+  what worked, and an app that did not start gets no file.
+- Every spec carries a `## Journey changes` section saying which of the things
+  users can do are added, changed, or removed. Whether an existing journey
+  changes is settled with the user while shaping, as a question about intent
+  rather than about tests. `implement` edits an existing end-to-end test only
+  for a journey named there; any other failing one means the implementation is
+  wrong, or a conflict it stops on and shows the user.
+- `shape-idea` settles for each criterion whether an agent can check it with
+  what the repository has. A missing means joins the setup list or the scope,
+  and a criterion only a person can judge is marked so; `implement` shows its
+  result near the top of the pull request instead of passing it.
 - Each specialized runtime-verification skill owns its runtime preflight and
   separates readiness, known initial state, and observed behavior. It uses the
   least destructive state profile that proves the scenario: app-scoped known
@@ -200,11 +209,11 @@
   backend reset, and destructive preparation has one owner before concurrent
   observation begins.
 - After the whole-diff review and any must-fix repairs, or an explicit review
-  waiver, `implement` re-verifies the changed flow and a journey from
-  `PRODUCT.md` on every platform its result claims: each listed key journey the
+  waiver, `implement` has `prove-it-works` check the changed flow and a
+  journey from `PRODUCT.md` on every platform its result claims: each listed key journey the
   change touches, or the one closest to the core loop when it touches none.
   Without a list it derives one representative journey from the core loop. When
-  neither is defined, it verifies the changed flow and
+  neither is defined, it checks the changed flow and
   reports the missing regression coverage rather than inventing a journey. A
   later repair that changes executable product behavior invalidates earlier
   final runtime evidence, so this gate repeats on the repaired revision without
@@ -645,16 +654,27 @@ The runnable handoff lets the user inspect the verified implementation without
 turning server mechanics into a separate pipeline phase.
 
 Specialized runtime-verification skills own framework-specific observation
-loops, while `implement` owns their selection and the completion gates that
-remain: acceptance criteria, reconciliation, and verification in the running
-product. A generic dispatcher would duplicate that orchestration without adding
-a separate user outcome. The same ownership includes preflight because only the
+loops, and `prove-it-works` selects one that fits the changed surface. A shared
+verification skill was rejected earlier because it would repeat the
+orchestration `implement` already did. That no longer holds: the orchestration
+stayed in `implement` and only the use of the running product moved, and fixes
+that never go through `implement` turned out to need the same proof. The
+procedure is one because the purpose and the finish line are the same for every
+app; the facts are per app because how to run it, where to look, and what to
+avoid are not. Specialist ownership includes preflight because only the
 specialist knows which runtime, state boundary, and observation channel make its
 evidence meaningful. App-scoped known state keeps the common loop fast, while a
 conditional dedicated-device reset pays the higher cost only when the claim
 depends on first-device state. Keeping prior-state verification as a separate
 profile prevents clean-install confidence from hiding upgrade and migration
 defects.
+
+An agent that may change any test can pass by changing the test. Blocking test
+edits with a hook stops the needed ones too, because an unattended run has no
+one to ask. Settling journey changes in the spec and leaving the merge of an
+edited end-to-end test to a person keeps the needed edits possible and the
+quiet ones visible. Deciding a journey after its test has already broken invites
+changing the expected result to pass.
 
 Exercising only the flow the acceptance criteria name confirms the intended
 path and stops there, so a change can pass while the state right next to it
@@ -735,6 +755,16 @@ cost.
 - Claude Code's bundled `/verify` becomes reliably model-invocable and
   available in Codex, or starts mapping evidence to spec acceptance criteria,
   making it a candidate runtime-verification specialist.
+
+- The first Expo app has carried one real feature through this flow. Then
+  settle whether `implement`'s remaining rules can shrink, taking out one group
+  at a time against its evals, and whether `prove-it-works` takes over
+  `expo-dev-loop` and `expo-smoke-test`. A merge keeps the rule for when to
+  rebuild, the rule against resetting a device carelessly, and separate checks
+  on iOS and Android.
+- An app holds three or more end-to-end tests. CI could then run the default
+  branch's earlier tests against the new code, which would show by machine
+  whether a test was changed to pass.
 
 ## Still-rejected alternatives
 
@@ -828,17 +858,23 @@ cost.
 - A `run-server` pipeline skill — it exposes a technical mechanism rather than
   the handoff outcome; reconsider a separately invokable preview workflow only
   after repeated independent user requests establish a separate outcome.
-- A generic runtime-verification dispatcher — matching framework skills already
-  own their observation loops, while `implement` owns the implementation
-  completion gate and remains usable when none is installed.
-- Replacing `implement`'s runtime verification with Claude Code's bundled
+- One shared file for every app's facts, or a copy of the whole procedure per
+  app — the shared file grows with each app and is read for all of them, and
+  copies must all be edited when the procedure changes.
+- Listing flows to check, or problems missed before, in `prove-it-works` or an
+  app's `verify` — it becomes a checklist and only what is on it gets checked,
+  while a test for the problem runs every time.
+- Blocking edits to existing tests with a hook — an unattended run stops at the
+  needed edits as well.
+- Replacing `prove-it-works` with Claude Code's bundled
   `/verify`, or invoking it as a required step — it judges a diff and its
   description rather than spec acceptance criteria, approved reference
   coordinates, the core-loop journey, or per-platform evidence; it has no state
   profiles; whether the model may invoke it depends on a server-side rollout
   flag; it does not exist in Codex; and it leaves an uncommitted
-  `.claude/skills/verify/SKILL.md` recipe in the repository. Only its
-  adjacent-probe step was adopted, restated in `implement`.
+  `.claude/skills/verify/SKILL.md` recipe in the repository. Using the running
+  app, trying to break what sits next to the change, and keeping what worked in
+  the app's `verify` file were adopted, restated in `prove-it-works`.
 - A generic environment-readiness skill — readiness and state controls belong
   to the runtime that can interpret them, while a separately invoked helper
   would make a required completion gate optional and duplicate orchestration.

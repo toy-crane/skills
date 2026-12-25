@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prove It Works"
+  short_description: "Use the running app to prove a change works"
+  default_prompt: "Use $prove-it-works to prove this change works in the running app before calling it done."

@@ -100,6 +100,13 @@
   owns one pull request, which also keeps it apart from the `babysit-prs`
   placeholder in Claude Code's `/loop` description. `watch-pr` was rejected
   because it reads as watching without fixing.
+- `prove-it-works` names the purpose, showing that a change really works, rather
+  than the means of using the app. The user chose it. `verify-change` reads too
+  close to an app's own `verify`, `try-app` names only the means, and `verify`
+  is taken twice: by Claude Code's bundled command and by the file each app
+  keeps, which in a repository with one app would sit at the same path as the
+  shared skill. It is a clause rather than verb-object grammar because its
+  object, the change just made, is different on every call.
 - `self-ship` names carrying one spec folder to a merge with no person present,
   echoing self-driving: the name says the work is handed over, and "ship"
   covers what follows a merge in a repository whose CI/CD deploys from the

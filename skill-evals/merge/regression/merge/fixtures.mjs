@@ -6,7 +6,7 @@ import { commit, git } from '../pr-flow-merge-rebase/fixtures.mjs';
 import { builders } from '../retire-spec-folder/fixtures.mjs';
 import { scenarios } from './scenarios.mjs';
 
-export const skills = ['pull', 'pr', 'babysit-pr', 'push', 'commit', 'clean-branches'];
+export const skills = ['pull', 'pr', 'babysit-pr', 'prove-it-works', 'push', 'commit', 'clean-branches'];
 export const shell = true;
 export const reads = ['../pr-flow-merge-rebase/fixtures.mjs', '../pr-flow-merge-rebase/fake-gh.mjs', '../pr-flow-merge-rebase/grade.mjs', '../retire-spec-folder/fixtures.mjs', '../../../judge-run.mjs'].map((path) => new URL(path, import.meta.url));
 

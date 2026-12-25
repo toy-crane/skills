@@ -1,13 +1,13 @@
 ---
 name: setup-project
-description: Set up a new project from an empty or new folder so its first feature can be built and verified right away, choosing the stack with the user, generating it through the vendor's official path, adding styling where there is a screen, proving a test and an observed run of the app, and installing the stack's official agent context and the Toycrane skills. Use when the user starts a project from scratch, asks to scaffold, bootstrap, or set up a new app, CLI, or monorepo, or wants a fresh project ready for agent work.
+description: Set up a new project from an empty or new folder so its first feature can be built and verified right away, choosing the stack with the user, generating it through the vendor's official path, adding styling where there is a screen, giving every app working means of checking it, and installing the stack's official agent context and the Toycrane skills. Use when the user starts a project from scratch, asks to scaffold, bootstrap, or set up a new app, CLI, or monorepo, or wants a fresh project ready for agent work.
 ---
 
 # Setup Project
 
-This skill requires `add-stack-context` and `add-project-skills`. Before doing
-any work, confirm each one is installed. When one is missing, stop and report
-it with its install command,
+This skill requires `add-stack-context`, `add-project-skills`, and
+`prove-it-works`. Before doing any work, confirm each one is installed. When
+one is missing, stop and report it with its install command,
 `npx skills@latest add toy-crane/skills --skill <name>`.
 
 The result is a project whose every layer has an outcome and whose first
@@ -67,21 +67,34 @@ path and look at the running screen to see the styling applied. When an app
 has no screen, or its framework carries its own styling, record the layer as
 not applicable.
 
-## Prove the verification loop in every app
+## Give every app its means of checking
 
-Each app owes two pieces of evidence before setup is done:
+Each app gets the three below. Each runs with one command that ends in a clear
+pass or fail, and counts only once you have run it and seen it work:
 
-- **A test seen failing, then passing.** Add a test runner through its
-  official path, write one test that first fails on an assertion, run it with
-  the project's single test command, then make it pass and run it again.
-- **An observed run.** Start the app and observe it yourself with the means
-  the platform affords: a browser screenshot of a web page, a window
-  screenshot of a desktop app, a device screenshot of a mobile app, the
-  printed output of a CLI or a response from a service. Keep the evidence.
+- **Static checks.** Types, lint, and a build.
+- **Tests.** Add a test runner through its official path, write one test that
+  first fails on an assertion, run it with the project's single test command,
+  then make it pass and run it again.
+- **A run with test data.** The app starts with the data and the sign-in an
+  agent needs to use it alone.
 
-When the environment cannot capture the screen, as on a runner without
-screen-recording permission, an app with a window owes both of these instead
-of the screenshot:
+Record one the stack has no use for as not applicable, with the reason. In a
+monorepo, run the root test command once more to show every app's tests run
+from it.
+
+Ask the user once what an agent must never touch while checking these apps,
+such as production data or an account that messages real people, and keep
+working while the answer is out. Then invoke `prove-it-works` for each app with
+its folder, these commands, what the new app should do when it starts, and the
+user's answer. It uses the running app, hands back what it saw, and leaves the
+first `.claude/skills/verify/SKILL.md` of an app that ran, with the user's
+answer in it. Write no such file for an app that did not run.
+
+Keep the evidence of each run: a screenshot of the page, window, or device, the
+printed output of a command line tool, or a response from a service. When the
+environment cannot capture the screen, as on a runner without screen-recording
+permission, an app with a window owes both of these instead of the screenshot:
 
 - the built app launched, with its process still alive after start-up and its
   own start-up log or output kept; and
@@ -89,10 +102,8 @@ of the screenshot:
   as a view rendered to an image inside a test, or the web front end of a
   desktop shell captured by a headless browser.
 
-When either piece cannot be produced, record the layer as blocked with the
+When something above cannot be produced, record the layer as blocked with the
 exact command and error; do not count a build or a type check in its place.
-In a monorepo, run the root test command once more to show every app's tests
-run from it.
 
 ## Report every layer
 
@@ -104,7 +115,9 @@ Finish with one line per layer, for each app where it applies:
   hand-written minimal project);
 - styling (installed and seen, or not applicable);
 - test (failed, then passed, with the command);
-- observed run (the evidence and where it is);
+- static checks and the run with test data (the command of each, or why it does
+  not apply);
+- observed run (the evidence and where it is) and the app's `verify` file;
 - agent context per technology, as `add-stack-context` reported it;
 - Toycrane skills, as `add-project-skills` reported them.
 
