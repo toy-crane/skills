@@ -22,6 +22,9 @@ test('every suite in a cell history sits beside it with its cases', () => {
       const ids = fs.readFileSync(path.join(root, suite, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => String(JSON.parse(l).id));
       const missing = Object.keys(cells).filter((id) => !ids.some((own) => id === own || id.startsWith(`${own}@`) || id === `${skill}-${own}`));
       assert.deepEqual(missing, [], `${skill}/${suite}`);
+      // A case without a cell is skipped on every run, and nothing says so.
+      const unseen = ids.filter((own) => !Object.keys(cells).some((id) => id === own || id.startsWith(`${own}@`) || id === `${skill}-${own}`));
+      assert.deepEqual(unseen, [], `${skill}/${suite}: cases without cells`);
     }
   }
 });
