@@ -110,8 +110,8 @@ The user does not know the bar yet, so find it from answers.
    before writing the code that runs them. Write each input and its whole answer
    into your reply itself. The user does not see what a command printed, so
    "the output above" shows them nothing; give a file instead only when the
-   answers are too long for one reply. Keep your own reading of them after the
-   answers.
+   answers are too long for one reply. Open the reply with the answers, and
+   leave whether the feature is good enough to the user.
 3. **Ask which are bad and why.** Then write each reason as one criterion that a
    reader could pass or fail without asking what it means: the principle, not
    the wording of that case. Name separately what must never happen, and any
