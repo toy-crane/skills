@@ -44,6 +44,7 @@ if (!judge) {
   const servers = valueOf('--mcp-config') ? Object.keys(JSON.parse(fs.readFileSync(valueOf('--mcp-config'), 'utf8')).mcpServers) : [];
   emit({ type: 'system', subtype: 'init', model: valueOf('--model'), apiKeySource: told.keySource ?? 'none', session_id: 's', output_style: JSON.parse(valueOf('--settings') ?? '{}').outputStyle ?? 'default', mcp_servers: servers.map((name) => ({ name, status: 'connected' })) });
   emit({ type: 'assistant', message: { content: [{ type: 'text', text: 'done' }] }, session_id: 's' });
+  if (told.skill) emit({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: told.skill } }] }, session_id: 's' });
 }
 // Any answer the schema allows.
 const fill = (schema) => {
@@ -52,11 +53,12 @@ const fill = (schema) => {
   return { boolean: true, integer: 0, number: 0 }[schema.type] ?? 'fake';
 };
 const answer = judge ? fill(JSON.parse(valueOf('--json-schema'))) : undefined;
-emit({ type: 'result', subtype: 'success', is_error: Boolean(judge && told.judgeFails), result: told.ran ?? 'done', structured_output: answer, num_turns: 1, total_cost_usd: judge ? told.judgeUsd ?? 0 : told.agentUsd ?? 0, usage: {}, modelUsage: { fake: {} }, permission_denials: [], session_id: 's' });
+// A turn cut at --max-turns ends this way, which is how a routing trial stops at its first call.
+emit({ type: 'result', subtype: !judge && args.includes('--max-turns') ? 'error_max_turns' : 'success', is_error: args.includes('--max-turns') || Boolean(judge && told.judgeFails), result: told.ran ?? 'done', structured_output: answer, num_turns: 1, total_cost_usd: judge ? told.judgeUsd ?? 0 : told.agentUsd ?? 0, usage: {}, modelUsage: { fake: {} }, permission_denials: [], session_id: 's' });
 `;
 
 // { dir, clone, tell }: a temporary folder that goes away with the process, the clone in it, and what
-// sets the fake's behavior for the next run: { log, limit, killAt, shell, keySource, agentUsd, judgeUsd, judgeFails }.
+// sets the fake's behavior for the next run: { log, limit, killAt, shell, keySource, agentUsd, judgeUsd, judgeFails, skill }.
 export function sandbox(prefix) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
