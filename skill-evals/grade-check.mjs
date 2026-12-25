@@ -1,5 +1,5 @@
 // Plays an outcome with a known mark through a suite's grader, for the checks that draw no model usage.
-import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,9 +7,9 @@ import { git, write } from './git-fixture.mjs';
 
 // Loads the suite in the folder at url. outcome(id, act, { answer, met, calls, turns }) builds the case, lets
 // act(work, root) leave what a run would, and grades it with a stand-in judge that answers met throughout.
-// outcome.ids lists the suite's cases; a situation whose case did not graduate is graded without a judge.
+// outcome.ids lists the suite's cases and its known failures; a situation in neither is graded without a judge.
 export async function outcomes(url) {
-  const cases = readFileSync(new URL('cases.jsonl', url), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const cases = ['cases.jsonl', 'known-failures.jsonl'].filter((name) => existsSync(new URL(name, url))).flatMap((name) => readFileSync(new URL(name, url), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)));
   const { build } = await import(new URL('fixtures.mjs', url));
   const { grade } = await import(new URL('grade.mjs', url));
   const outcome = async (id, act = () => {}, { answer = '끝났습니다.', met = true, calls = [], turns = [] } = {}) => {
