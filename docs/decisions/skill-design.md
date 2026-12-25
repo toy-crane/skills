@@ -38,9 +38,8 @@
   and does not carry its own copy ([worktree-cleanup](worktree-cleanup.md)).
 - `add-project-skills` is the one owner of which skills of this set a project
   installs. It installs every skill except those whose context the project
-  lacks: the `expo` group without Expo or React Native, `triage-issues`
-  without a recorded issue tracker, and `audit-evals` without an eval
-  regression suite. It also leaves `add-env-key` out of a new install, because
+  lacks: `triage-issues` without a recorded issue tracker, and `audit-evals`
+  without an eval regression suite. It also leaves `add-env-key` out of a new install, because
   in Claude Code the `secret-env` mod's `request_secret` tool does the same
   work. That skill stays published and is installed by name, since Codex and a
   session without the mod still have a use for it, and a project that already
@@ -83,9 +82,8 @@
 - `resolve-follow-ups` bundles no script: fetching, worktrees, branches, and
   pull requests are ordinary Git and GitHub operations the agent runs itself.
 - An orchestration skill may use a specialized skill selected by trigger match
-  on the current surface, such as an Expo verification loop, while retaining
-  the outcome itself when no such specialist is installed. A specialist chosen
-  this way is not named, so it is not a required skill. `prove-it-works`
+  on the current surface, while retaining the outcome itself when no such
+  specialist is installed. A specialist chosen this way is not named, so it is not a required skill. `prove-it-works`
   applies this to the surface a change touches, while the skills that change
   behavior name and require `prove-it-works` itself
   ([pipeline](pipeline.md)).
@@ -174,9 +172,8 @@
   imply human approval.
 - A skill that drives an external CLI takes its runner from the target
   project's package manager. `update-project-skills` runs the `skills.sh` CLI
-  as `<runner> skills@latest`, and the Expo skills name `expo run:ios` and
-  `expo run:android` without a runner prefix, because npm aborts `npx` with
-  `EBADDEVENGINES` in a project whose `package.json` pins another package
+  as `<runner> skills@latest`, because npm aborts `npx` with `EBADDEVENGINES` in
+  a project whose `package.json` pins another package
   manager through `devEngines`. A global `npm install -g` reads no project pin
   and stays as written.
 
@@ -285,13 +282,6 @@ permission, so that rule prevents a failure that was seen.
   shuffled blind routing run, with the original 21 prompts unchanged and all
   eight new discovery and noise prompts correct. Two of the new prompts were
   held out of the wording work.
-- A blind routing check separated `expo-smoke-test` from `expo-dev-loop` on
-  eight prompts, run twice with the two descriptions presented in opposite
-  order to control for position bias: 16 of 16 correct. Single-target edit
-  checks routed to `expo-dev-loop`, both-platform and pre-delivery checks and
-  an explicit core-loop regression routed to `expo-smoke-test`, and two
-  non-verification prompts activated neither. The deciding wording is the
-  closing redirect sentence in `expo-smoke-test`'s description.
 - An explain-visually pruning eval found most form-selection instructions inert
   but retained the over-rendering brake. Later renderer testing required fresh
   held-out controls because each revised clause fitted the prompt that produced
@@ -360,7 +350,7 @@ permission, so that rule prevents a failure that was seen.
   binary, which is the `npx expo run:*` case, while `npm install -g` keeps
   working from inside the same project. That session recovered on its own by
   switching to `bunx`, so the instruction saves one failed call rather than a
-  stuck run. Neither the `update-project-skills` nor the Expo wording has been
+  stuck run. The wording has not been
   tested on a held-out control.
 - In dearly session records for the two weeks before 2026-10-09, 42 sessions
   ran `gh pr create`; only 11 loaded `pr`. Of the other 31, 28 created the PR

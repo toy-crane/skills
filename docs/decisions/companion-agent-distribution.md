@@ -20,13 +20,10 @@
   `shared_skills` and companion agents as `shared_agents` so the project's own
   coverage check continues to pass. Retired skills are passed explicitly
   because they have already disappeared from `skills-lock.json`.
-- The Expo both-platform worker is named `expo-smoke-runner`. One reusable role
-  receives either an iOS or Android assignment; the platform belongs in the
-  task prompt and session name rather than in two duplicated agent identities.
-- `expo-smoke-test` explicitly creates exactly two platform workers and waits
-  for both whenever the harness supports subagents. A generic instruction to
-  run two sessions concurrently is insufficient because it previously left
-  both runs in the coordinator instead of creating isolated contexts.
+- No published skill carries a companion agent now. `expo-smoke-test`, the only
+  one that did, was retired on 2026-12-26 ([pipeline](pipeline.md)). The
+  synchronizer stays, because it is what removes `expo-smoke-runner` from a
+  project that installed it.
 
 ## Boundaries
 
@@ -54,13 +51,10 @@ skill preserves version coupling, while one deterministic synchronizer handles
 the destructive parts: ownership, collision refusal, paired updates, retirement,
 and optional project-manifest reconciliation.
 
-One platform-neutral worker avoids prompt drift between iOS and Android while
-still providing separate context windows, device sessions, and evidence. The
-coordinator retains the shared build and Metro decisions that would race or be
-duplicated if each worker rediscovered them.
-
 ## Reconsider when
 
+- No project still lists a companion agent in its
+  `.agents/toycrane-agents-lock.json`. The synchronizer can then go.
 - `skills.sh` natively installs paired Claude Code and Codex custom-agent
   definitions with ownership and retirement semantics.
 - A shared agent format becomes directly discoverable by both clients.
@@ -73,8 +67,6 @@ duplicated if each worker rediscovered them.
   makes installation depend on one client's plugin system.
 - One skill per custom agent — exposes an implementation companion as a second
   product and still does not place it in native agent discovery paths.
-- Two agents named for iOS and Android — duplicates one operating contract and
-  invites platform versions to drift.
 - Symlinking the two native definitions — the formats differ, and project-local
   copies give both clients conventional discoverable files plus explicit
   ownership.
@@ -84,11 +76,3 @@ duplicated if each worker rediscovered them.
 - An isolated `skills.sh` 1.5.23 probe copied nested scripts, assets, and agent
   payload directories with a skill, but did not materialize them under either
   client's native agent directory.
-- The earlier `expo-smoke-test` wording required concurrent named sessions but
-  did not reliably cause Claude Code to create two subagents; the explicit
-  worker topology addresses that observed routing failure.
-- An isolated Claude Code 2.1.250 forward test loaded the copied project agent,
-  invoked `expo-smoke-test`, and reported `spawned: 2`, `completed: 2`,
-  `spawned_by_subagents: 0`, and `by_type: {expo-smoke-runner: 2}`. The iOS and
-  Android workers received `smoke-ios` and `smoke-android`, returned separately,
-  and were aggregated only after both completed.

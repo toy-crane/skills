@@ -33,8 +33,6 @@ class SelectSkillsTest(unittest.TestCase):
         self.add_source("workflow", "audit-evals", "This skill requires `llm-evals`, which runs evals.")
         self.add_source("workflow", "triage-issues", "This skill requires `core-b`.")
         self.add_source("workflow", "setup-issue-tracker")
-        self.add_source("expo", "expo-dev-loop", "This skill requires `core-b`.")
-        self.add_source("expo", "expo-smoke-test")
         self.add_source("workflow", "hidden", internal=True)
 
     def tearDown(self) -> None:
@@ -67,27 +65,8 @@ class SelectSkillsTest(unittest.TestCase):
         )
         self.assertEqual(
             sorted(item["name"] for item in result["excluded"]),
-            ["audit-evals", "expo-dev-loop", "expo-smoke-test", "triage-issues"],
+            ["audit-evals", "triage-issues"],
         )
-
-    def test_nextjs_project_still_excludes_expo_skills(self) -> None:
-        self.write("package.json", json.dumps({"dependencies": {"next": "16.0.0", "react": "19.0.0"}}))
-        result = self.select()
-        self.assertNotIn("expo-dev-loop", result["install"])
-        self.assertNotIn("expo-smoke-test", result["install"])
-
-    def test_expo_dependency_in_a_workspace_package_installs_expo_skills(self) -> None:
-        self.write("package.json", json.dumps({"private": True, "workspaces": ["apps/*"]}))
-        self.write("apps/mobile/package.json", json.dumps({"dependencies": {"expo": "55.0.0"}}))
-        result = self.select()
-        self.assertIn("expo-dev-loop", result["install"])
-        self.assertIn("expo-smoke-test", result["install"])
-
-    def test_react_native_dev_dependency_counts_but_node_modules_does_not(self) -> None:
-        self.write("node_modules/some-lib/package.json", json.dumps({"dependencies": {"react-native": "0.80.0"}}))
-        self.assertNotIn("expo-smoke-test", self.select()["install"])
-        self.write("package.json", json.dumps({"devDependencies": {"react-native": "0.80.0"}}))
-        self.assertIn("expo-smoke-test", self.select()["install"])
 
     def test_issue_tracker_section_installs_triage_issues(self) -> None:
         self.write("AGENTS.md", "# Agents\n\n## Issue tracker\n\nLinear team SKL.\n")
@@ -178,7 +157,7 @@ class SelectSkillsTest(unittest.TestCase):
         )
         self.assertEqual(
             [item["name"] for item in result["excluded"]],
-            ["add-env-key", "audit-evals", "expo-dev-loop", "expo-smoke-test", "triage-issues"],
+            ["add-env-key", "audit-evals", "triage-issues"],
         )
 
 

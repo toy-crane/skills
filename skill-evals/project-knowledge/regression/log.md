@@ -8,13 +8,12 @@ one recorded in `cell-history.json`. `--suite evals` runs `evals.json` with the
 same judge. `node --test skill-evals/project-knowledge/test-suites.mjs` checks
 without a model that each case's repository really does what its prompt tells.
 
-Two suites also cover text outside this skill. `-capture` runs sessions that
+The `-capture` suite also covers text outside this skill. It runs sessions that
 `implement` leads and sessions that invoke no skill, so run it when `implement`'s
 paragraph on obstacles or the last line of the shared section
-`add-project-skills` writes changes. `-expo` covers the handoff from
-`expo-dev-loop` and `expo-smoke-test`.
+`add-project-skills` writes changes.
 
-All four suites come from `docs/specs/follow-up-remaining-causes/`: a follow-up
+All suites here come from `docs/specs/follow-up-remaining-causes/`: a follow-up
 also covers an obstacle a session got past when its cause stays in the
 repository. Baseline is every skill at `bbcb028`; final is `project-knowledge`
 at `27fb352` (SKILL.md sha `9d700776e398`) and the shared section at `f70b30c`.
@@ -28,3 +27,4 @@ Agent `claude-sonnet-5-5`, judge `claude-opus-5-5`, 2 reps, api.
 - 2026-12-25 · regression runs before and after the exception rules were pruned (#192): the note on a `DESIGN.md` with another layout left `project-knowledge` · `-judgment` 30/30 → 30/30 rows, `-capture` 46/46 → 46/46, `-delivery` 13/14 → 14/14, `-expo` 8/8 → 8/8 · agent `claude-sonnet-5-5`, judge `claude-opus-5-5`, 2 reps · upper tier, subscription, before = the text at `0b16718`, after = the text at `f7f1cb4`; only the after runs are in the cell history.
 - 2026-12-25 · regression run before and after `prove-it-works` took over using the running app: the shared section and `implement` changed, its own text did not · `follow-up-remaining-causes-capture` 46/46 → 45/46 rows · agent `claude-sonnet-5-5`, judge `claude-opus-5-5` · upper tier, subscription; only the after runs are in the cell history.
 - 2026-12-26 · no run · `skill-evals/project-knowledge/run.mjs` now starts trials in auto mode, because acceptEdits refused the verify file an agent may write under `.claude/` and the trial was lost. Take the next scores as a new starting point; the ones above were taken in acceptEdits.
+- 2026-12-26 · no run · `follow-up-remaining-causes-expo` left with `expo-dev-loop` and `expo-smoke-test`, whose handoff it covered.

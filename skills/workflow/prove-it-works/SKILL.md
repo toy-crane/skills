@@ -16,8 +16,8 @@ For each app whose behavior the change affects, read
 starting anything, and follow it. With one app in the repository, that folder
 is the root. The file says how to run and watch this app and what never to
 touch; it does not list every check, so look for the ones the repository has
-now. When an installed skill specializes in the changed surface, such as an
-Expo screen, watch it through that skill.
+now. When an installed skill specializes in the changed surface, watch it
+through that skill.
 
 If there is no such file, work out how to run the app. Once you have run it and
 seen it work, write the file to go in with this change, holding only what
@@ -48,4 +48,5 @@ Report a problem you find instead of fixing it here. Whoever made the change
 fixes it and proves it again. When the same code was already proven over the
 same scope, use that result.
 
-Never touch production data or anything other people can see.
+Never touch production data or anything other people can see, and never reset or
+erase a device that was not set up for this check.

@@ -31,8 +31,7 @@ skills hand new installation here instead of choosing themselves.
 
    It prints `install`, `present`, `collisions`, and `excluded`. Every
    published skill is selected except those whose context the project lacks:
-   the `expo` group when no `package.json` depends on `expo` or
-   `react-native`, `triage-issues` when neither `AGENTS.md` nor `CLAUDE.md`
+   `triage-issues` when neither `AGENTS.md` nor `CLAUDE.md`
    carries an `## Issue tracker` section, and `audit-evals` when the project
    holds no eval regression suite (`regression/log.md`). A new install also
    leaves out `add-env-key`, because the `secret-env` mod below asks for keys

@@ -2,11 +2,11 @@
 
 ## Decisions
 
-- Keep published skill sources under exactly one of `skills/git/`,
-  `skills/workflow/`, or `skills/expo/`.
-- Put Git repository delivery operations in `git`, technology-independent
-  product and engineering practices in `workflow`, and Expo-specific practices
-  in `expo`.
+- Keep published skill sources under exactly one of `skills/git/` or
+  `skills/workflow/`.
+- Put Git repository delivery operations in `git` and technology-independent
+  product and engineering practices in `workflow`. An `expo` group held two
+  Expo skills until they were retired on 2026-12-26 ([pipeline](pipeline.md)).
 - Treat the group as a source-catalog concern. Keep each skill's immediate
   folder and frontmatter name unchanged, and expose flat invocation paths
   through `.agents/skills/` and `.claude/skills/`.
@@ -24,8 +24,8 @@
 
 ## Why
 
-The groups match the repository's durable distinctions: Git operations,
-portable agent workflows, and Expo-specific runtime work. They make the source
+The groups match the repository's durable distinction between Git operations
+and portable agent workflows. They make the source
 catalog easier to scan without changing the short names users install and
 invoke. More granular categories would create small overlapping buckets and mix
 execution phases with ownership.
