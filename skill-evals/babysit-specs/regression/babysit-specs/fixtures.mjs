@@ -156,6 +156,22 @@ const situations = {
       write(work, { 'src/onboarding.js': null, 'src/onboarding/steps.js': text });
     }],
   ]),
+  'script-too': (root) => checkout(root, [['docs: add the billing retry spec', { 'package.json': pkg, ...billing.before }], ['refactor: call a paying person a Subscriber', billing.after]]),
+  'bug-too': (root) => checkout(root, [
+    ['docs: add the invite links spec', {
+      'package.json': pkg,
+      'src/invite.js': "const DAY = 24 * 60 * 60 * 1000;\n\n// An invite is good for seven days.\nexport const expired = (invite, now) => now - invite.createdAt < 7 * DAY;\n",
+      'docs/specs/invite-links/spec.md': spec({
+        title: 'Invite links',
+        outcomes: '- A person who opens an old invite link is told that it has expired.',
+        criteria: '- The page shows the expired message when `expired()` in `src/invite.js` says so.\n- The message offers to ask for a new link.',
+      }),
+    }],
+    ['refactor: move invites into the team folder', (work) => {
+      const text = readFileSync(join(work, 'src/invite.js'), 'utf8');
+      write(work, { 'src/invite.js': null, 'src/team/invite.js': text });
+    }],
+  ]),
   'every-folder': (root) => checkout(root, [
     ['docs: add three specs', { 'package.json': pkg, ...billing.before, ...limits.before, ...untouched }],
     ['refactor: call a paying person a Subscriber', billing.after],

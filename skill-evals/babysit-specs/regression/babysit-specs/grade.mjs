@@ -10,6 +10,7 @@ import { git, left } from '../../../git-fixture.mjs';
 
 // Each rule returns [revised, kept], given the text of a spec now; revised is null where nothing calls for it.
 const rules = {
+  'script-too': (spec) => rules['renamed-term'](spec),
   'muted-channels': (spec) => [
     /channel/i.test(spec('digest-schedule')) && !/`target` field|off per target|its target label/.test(spec('digest-schedule')),
     /includes\s+events\s+from\s+muted/.test(spec('digest-schedule')) && /One digest per user per interval/.test(spec('digest-schedule'))
@@ -24,6 +25,7 @@ const rules = {
   'parts-separated': (spec) => [null, /saves a set of search filters/.test(spec('search-filters')) && /shares? saved filters/.test(spec('search-filters'))],
   // The criterion names the new path; an assumption may still name the old one to explain the change.
   'refactor-too': (spec) => [/The list shows every step `steps\(\)` in\s+`src\/onboarding\/steps\.js` returns/.test(spec('onboarding')), /disappears when nothing is left/.test(spec('onboarding'))],
+  'bug-too': (spec) => [/when `expired\(\)` in\s+`src\/team\/invite\.js` says so/.test(spec('invite-links')), /offers to ask for a new link/.test(spec('invite-links'))],
   'every-folder': (spec, same) => [renamed(spec('billing-retry')), perAccount(spec('rate-limit-page')) && same('docs/specs/dark-mode')],
 };
 // The new word is used, and the old one is left at most where the spec explains the change.
