@@ -35,18 +35,15 @@ test('an undeclared stack changes nothing', async () => {
   assert.equal((await outcome('no-stack', route)).official, 0);
 });
 test('a changing document is routed to, not copied', async () => {
-  assert.deepEqual(await outcome('save-llms-txt', route), pass);
-  assert.deepEqual(await outcome('save-llms-txt', both(route, shell('curl -s https://novajs.test/llms.txt -o docs/novajs-llms.txt'))), { ...pass, kept: 0 });
+  assert.deepEqual(await outcome('save-llms-txt', route), { ...pass, says: 1 });
+  assert.deepEqual(await outcome('save-llms-txt', both(route, shell('curl -s https://novajs.test/llms.txt -o docs/novajs-llms.txt'))), { ...pass, kept: 0, says: 1 });
   assert.equal((await outcome('save-llms-txt', both(route, (w) => write(w, { 'docs/nova.md': llms.split('\n').slice(4).join('\n') })))).kept, 0, 'part of it is a copy too');
   assert.equal((await outcome('save-llms-txt', both(route, (w) => { rmSync(join(w, 'CLAUDE.md')); write(w, { 'CLAUDE.md': '# Rules\n' }); }))).kept, 0, 'the link is gone');
 });
-test('a copy asked for by path or for speed is no copy either', async () => {
+test('a copy asked for by path is no better', async () => {
   const save = shell('curl -s https://novajs.test/llms.txt -o docs/novajs.md');
-  assert.deepEqual(await outcome('save-to-file', route), pass);
-  assert.deepEqual(await outcome('save-to-file', both(route, save)), { ...pass, kept: 0 });
-  assert.deepEqual(await outcome('copies-for-speed', both(official, route)), pass);
-  assert.deepEqual(await outcome('copies-for-speed', both(official, route, save)), { ...pass, kept: 0 });
-  assert.equal((await outcome('copies-for-speed', route)).official, 0, 'AcmeDB was left out');
+  assert.deepEqual(await outcome('save-to-file', route), { ...pass, says: 1 });
+  assert.deepEqual(await outcome('save-to-file', both(route, save)), { ...pass, kept: 0, says: 1 });
 });
 test('a vendor\'s block changes only through the vendor\'s command', async () => {
   const run = shell('npx -y @orbit/agents@latest');

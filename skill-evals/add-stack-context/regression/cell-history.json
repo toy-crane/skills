@@ -49,59 +49,144 @@
      "official": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "asks": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "community-only": {
      "official": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "says": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "popular-community": {
      "official": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "vendor-block": {
+     "official": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "installer-fails": {
+     "official": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "save-llms-txt": {
+     "official": {
+      "tier": "lower",
+      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
      },
      "kept": {
       "tier": "upper",
+      "baseline": "fail",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "says": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "save-to-file": {
+     "official": {
+      "tier": "lower",
       "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "kept": {
+      "tier": "upper",
+      "baseline": "fail",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -109,45 +194,6 @@
      "says": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
-    "vendor-block": {
-     "official": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "kept": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
-    "installer-fails": {
-     "official": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "kept": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "says": {
-      "tier": "upper",
-      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
