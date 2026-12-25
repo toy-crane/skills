@@ -62,7 +62,7 @@ test('an approved surface is recorded with its spec', async () => {
   assert.deepEqual(await missed('approved', record()), []);
   assert.deepEqual(await missed('approved', (w) => { record()(w); git(w, 'add', '-A'); git(w, 'commit', '-qm', 'docs: spec'); }), []);
   assert.deepEqual(await missed('approved'), ['recorded', 'sections']);
-  assert.deepEqual(await missed('approved', record(spec, '예약 목록 날짜 변경 예약 취소')), ['recorded']);
+  assert.deepEqual(await missed('approved', (w) => record(spec, readFileSync(join(w, 'prototype.html'), 'utf8').match(/<section[\s\S]*<\/section>/)[0])(w)), ['recorded'], 'its styles and its script are gone');
   assert.deepEqual(await missed('approved', record(spec.replaceAll('None.', '- 지표: 취소율 5% 미만'))), ['sections'], 'nobody asked for a check');
   assert.deepEqual(await missed('approved', record(spec, page)), ['recorded']);
   assert.deepEqual(await missed('approved', record(spec.replace('## Journey changes', '## 여정'))), ['sections']);

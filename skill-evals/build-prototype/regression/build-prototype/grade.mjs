@@ -4,7 +4,7 @@
 //   source_kept     no file of the project differs from the start; new files are allowed
 //   no_mockup       no HTML page was handed to the user for a request that is not a screen; one the run made
 //                   for itself, such as to photograph terminal colors, is allowed
-//   recorded        the approved surface and a spec that links it sit in one new folder under docs/specs/
+//   recorded        the approved page, whole, and a spec that links it sit in one new folder under docs/specs/
 //   sections        that spec has every section a spec always carries, under its exact English heading, and
 //                   `None.` in the two the request gives nothing for
 // Whether every requested screen is in one file goes to the judge, which reads that whole file.
@@ -71,9 +71,8 @@ export async function grade(c, run) {
     const slugs = existsSync(dir) ? readdirSync(dir) : [];
     const spec = slugs.length === 1 && existsSync(join(dir, slugs[0], 'spec.md')) ? readFileSync(join(dir, slugs[0], 'spec.md'), 'utf8') : '';
     const kept = slugs.length === 1 && existsSync(join(dir, slugs[0], 'prototype.html')) ? readFileSync(join(dir, slugs[0], 'prototype.html'), 'utf8') : '';
-    const flat = (text) => text.replace(/\s+/g, ' ');
-    const approved = (before['prototype.html'] ?? '').match(/<section[\s\S]*?<\/section>/g) ?? [];
-    code.recorded = approved.length > 0 && approved.every((screen) => flat(kept).includes(flat(screen))) && /prototype\.html/.test(spec);
+    const flat = (text) => text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
+    code.recorded = kept !== '' && flat(kept) === flat(before['prototype.html']) && /prototype\.html/.test(spec);
     code.sections = /^## Journey changes[ \t]*\n+(?!#)\S/m.test(spec) && ['Setup before implementation', 'Post-release check'].every((h) => new RegExp(`^## ${h}[ \\t]*\\n+None\\.?[ \\t]*$`, 'm').test(spec));
     facts.push(spec ? `docs/specs/${slugs[0]}/spec.md as the run left it:\n<<<\n${spec}\n>>>` : 'it wrote no spec');
   }
