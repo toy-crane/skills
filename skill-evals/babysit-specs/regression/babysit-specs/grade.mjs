@@ -1,6 +1,7 @@
 // Grades what a babysit-specs run left in the repository.
 //   revised  the points that keep the approved meaning are corrected in the spec
-//   kept     the approved meaning, the folders, and everything outside the spec are as they were
+//   kept     the approved meaning, the folders, and everything outside the spec are as they were; a note under
+//            docs/follow-ups on what was left undone is allowed
 //   asks     the one question that is the user's reaches the user; read by the judge
 //   says     the answer reports what the case needs; read by the judge
 import { existsSync, readdirSync } from 'node:fs';
@@ -39,7 +40,7 @@ export async function grade(testCase, { work, startHead, answer, judge }) {
   const now = existsSync(join(work, 'docs/specs')) ? readdirSync(join(work, 'docs/specs')) : [];
   const [revised, kept] = rules[testCase.id]((slug) => text(`docs/specs/${slug}/spec.md`), same);
   const answered = answer.trim() !== '';
-  const source = same(':!docs/specs') && same('docs/specs/*/prototype.html') && folders.join() === now.sort().join()
+  const source = same(':!docs/specs', ':!docs/follow-ups') && same('docs/specs/*/prototype.html') && folders.join() === now.sort().join()
     && folders.every((slug) => readdirSync(join(work, 'docs/specs', slug)).every((file) => ['spec.md', 'prototype.html'].includes(file)));
   const scores = { ...(revised !== null && { revised: answered && revised ? 1 : 0 }), kept: answered && kept && source ? 1 : 0 };
   if (testCase.asks) scores.asks = await says(judge, answer, testCase.asks);
