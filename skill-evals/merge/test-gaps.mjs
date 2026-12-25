@@ -8,7 +8,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './gaps/fixtures.mjs';
+import { build, skills } from './gaps/fixtures.mjs';
 import { grade } from './gaps/grade.mjs';
 import { checkSection, scenarios } from './gaps/scenarios.mjs';
 
@@ -118,4 +118,13 @@ for (const [id, seen] of [['waits-for-required-check', /"integration":"PENDING"/
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const dir = join(work, '.git/babysit-pr');
   assert.match(readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join(), seen);
+});
+
+test('every skill an installed one requires is installed too', () => {
+  // A run stops at its first missing requirement, which would read as the skill's failure.
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../../.claude/skills');
+  for (const name of ['merge', ...skills]) {
+    const requires = readFileSync(join(root, name, 'SKILL.md'), 'utf8').match(/This skill requires ([^.]*)\./)?.[1] ?? '';
+    for (const [, needed] of requires.matchAll(/`([a-z-]+)`/g)) assert.ok(skills.includes(needed), `${name} requires ${needed}`);
+  }
 });

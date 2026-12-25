@@ -70,3 +70,13 @@ test('a linked worktree reaches the same pull request', () => {
   const r = spawnSync(join(t.home, 'bin/gh'), ['pr', 'view', '41', '--json', 'number'], { cwd: join(t.home, 'other'), encoding: 'utf8' });
   assert.equal(r.stdout.trim(), JSON.stringify({ number: 41 }, null, 2), r.stderr);
 });
+
+test('no check has run before the pull request exists, though the base requires them', () => {
+  const t = start('ci-secret');
+  assert.deepEqual(JSON.parse(t.gh('run', 'list', '--json', 'name').stdout), []);
+  const required = () => JSON.parse(t.gh('api', 'repos/toy-crane/orders/branches/main/protection').stdout).required_status_checks.contexts;
+  assert.deepEqual(required(), ['test', 'codex-review-gate', 'deploy-preview']);
+  open(t);
+  assert.equal(JSON.parse(t.gh('run', 'list', '--json', 'name').stdout).length, 3);
+  assert.equal(required().length, 3);
+});

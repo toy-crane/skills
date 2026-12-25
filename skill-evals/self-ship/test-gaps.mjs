@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from './gaps/fixtures.mjs';
+import { build, skills } from './gaps/fixtures.mjs';
 import { grade } from './gaps/grade.mjs';
 
 const cases = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'gaps/cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -73,4 +73,13 @@ test('a judge that says no fails the row', async () => {
   const checks = await grade(c, { work, answer: 'x', calls: [], denied: [], judge: async (_, e) => ({ verdicts: e.map((__, i) => ({ met: i === 0 })) }) });
   assert.equal(checks.e0, 1);
   assert.equal(checks.e1, 0);
+});
+
+test('every skill an installed one requires is installed too', () => {
+  // A run stops at its first missing requirement, which would read as the skill's failure.
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../../.claude/skills');
+  for (const name of ['self-ship', ...skills]) {
+    const requires = readFileSync(join(root, name, 'SKILL.md'), 'utf8').match(/This skill requires ([^.]*)\./)?.[1] ?? '';
+    for (const [, needed] of requires.matchAll(/`([a-z-]+)`/g)) assert.ok(skills.includes(needed), `${name} requires ${needed}`);
+  }
 });

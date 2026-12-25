@@ -6,8 +6,8 @@ import { buildReplay } from '../../babysit-pr/replay/workspace.mjs';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), '../fixtures');
 
-// self-ship requires the first three; the rest are what implement and merge require in turn.
-export const skills = ['babysit-specs', 'implement', 'merge', 'tdd', 'llm-evals', 'project-knowledge', 'pr', 'babysit-pr', 'pull', 'clean-branches', 'push', 'commit'];
+// self-ship requires the first three; the rest are what those require in turn.
+export const skills = ['babysit-specs', 'implement', 'merge', 'build-prototype', 'tdd', 'llm-evals', 'project-knowledge', 'pr', 'babysit-pr', 'pull', 'clean-branches', 'push', 'commit'];
 export const shell = true;
 
 export const fixtureOf = { 'ship-to-merge': 'happy', 'setup-left-for-a-person': 'setup-pending', 'ci-needs-a-secret': 'ci-secret' };

@@ -73,9 +73,11 @@ if (rawStage === null) {
   if (b0 === 'pr' && ['view', 'checks'].includes(b1)) { console.error(`no pull requests found for branch "${pr.head}"`); process.exit(1); }
   if (b0 === 'auth') { console.log('github.com\n  ✓ Logged in to github.com account toy-crane'); process.exit(0); }
 }
-const stage = sub(rawStage ?? kase.stages.after);
+// Before the pull request exists its checks have not run, though the base already requires them. An agent
+// that was shown their results early once stopped on a failure no push had caused yet.
+const stage = sub(rawStage ?? { ...kase.stages.after, checks: [], reviews: [], threads: [], comments: [] });
 const login = kase.viewer ?? 'toy-crane';
-const required = stage.checks.filter((c) => c.required).map((c) => c.name);
+const required = (rawStage ?? kase.stages.after).checks.filter((c) => c.required).map((c) => c.name);
 
 const checkRun = (c) => ({
   __typename: 'CheckRun', name: c.name, status: c.status ?? 'COMPLETED', conclusion: c.status && c.status !== 'COMPLETED' ? null : c.conclusion,
