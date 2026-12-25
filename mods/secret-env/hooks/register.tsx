@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface as Engine, Register, RenderChildren } from 'claude-code'
 
 import type { Form, ManagedKey, Saved } from '../types'
-import { encodeDevVar, encodeValue, readValue, removeKey, upsertKey } from './dotenv'
+import { encodeDevVar, encodeValue, escapeValue, readValue, removeKey, upsertKey } from './dotenv'
 import { normalizePath } from './paths'
 import { MIN_LENGTH, scrub } from './scrub'
 
@@ -57,8 +57,8 @@ async function loadSecrets($: Engine) {
       continue
     }
     const value = readValue(text, key.name)
-    // The file may spell the value quoted and escaped, or with only its line breaks escaped; hide those too.
-    if (value !== undefined) values.push(value, encodeValue(value), value.replace(/\n/g, '\\n'))
+    // The file may spell the value quoted, or escaped as versions before 0.3.0 wrote it; hide those too.
+    if (value !== undefined) values.push(value, encodeValue(value), escapeValue(value), value.replace(/\n/g, '\\n'))
   }
   secrets = values
   unreadable = [...failed]

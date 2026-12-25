@@ -1,6 +1,6 @@
 {
   "name": "secret-env",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Type secret keys into a Claude Code pane; they go to .env or .dev.vars files and Claude only ever sees [hidden].",
   "author": {
     "name": "toy-crane",

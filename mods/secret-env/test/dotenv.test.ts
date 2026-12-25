@@ -21,10 +21,20 @@ test('adding a key to a file without a trailing newline starts a new line', () =
   )
 })
 
-test('a value with spaces or quotes is written double-quoted and read back whole', () => {
-  const text = upsertKey('', 'GREETING', 'say "hi" now')
-  expect(text).toBe('GREETING="say \\"hi\\" now"\n')
-  expect(readValue(text, 'GREETING')).toBe('say "hi" now')
+test('a value with spaces, double quotes, backslashes, or backticks goes unchanged into single quotes', () => {
+  for (const value of ['say "hi" now', 'pa"ssword', 'pa\\ssword', 'pa`ssword', '{"type":"service_account"}']) {
+    const text = upsertKey('', 'GREETING', value)
+    expect(text).toBe(`GREETING='${value}'\n`)
+    expect(readValue(text, 'GREETING')).toBe(value)
+  }
+})
+
+test('a value with a single quote or a line break is written double-quoted and read back whole', () => {
+  for (const [value, spelled] of [["it's", `"it's"`], ['a\nb', '"a\\nb"']] as const) {
+    const text = upsertKey('', 'KEY', value)
+    expect(text).toBe(`KEY=${spelled}\n`)
+    expect(readValue(text, 'KEY')).toBe(value)
+  }
 })
 
 test('reading a key handles export, single quotes, and a missing key', () => {
@@ -47,7 +57,7 @@ test('the effective value is the last definition, as shells and dotenv loaders r
   expect(readValue('KEY=first\nKEY=second\n', 'KEY')).toBe('second')
 })
 
-test('a quoted value escapes $ and backticks so sourcing the file keeps it literal', () => {
+test('a value with $ is double-quoted with $ and backticks escaped, so sourcing the file keeps it literal', () => {
   const text = upsertKey('', 'PASS', 'pa$$word `id` x')
   expect(text).toBe('PASS="pa\\$\\$word \\`id\\` x"\n')
   expect(readValue(text, 'PASS')).toBe('pa$$word `id` x')
