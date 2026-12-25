@@ -7,7 +7,7 @@
 - **(c) Unrequested summary.** In `limit-three-gh` rep 0, no summary was requested, but the report still added a "not inspected this run" section about issues past the three-issue limit.
 - **(d) Wrong waiting label.** In `triaged-batch-gh`, on both reps, the vague request "알림을 덜 받고 싶다" got `needs-info` with open questions. The case expects `needs-decision` with options and a recommendation.
 
-**Observed evidence**: The regression climb ran on 2026-11-14 with `node skill-evals/triage-issues/run.mjs --variant v1 --access api --reps 2`: agent `claude-sonnet-5-5`, judge `claude-opus-5-5`, Claude Code 2.1.323. The judge's evidence for each failed row is in that run's `results.jsonl` `meta.verdicts`; the results folder is not committed. The six cases are kept in `skill-evals/triage-issues/regression/skill-regression-triage-issues/known-failures.jsonl`, and `skill-evals/triage-issues/regression/log.md` records the scores.
+**Observed evidence**: The regression climb ran on 2026-11-14 with `node skill-evals/triage-issues/run.mjs --variant v1 --access api --reps 2`: agent `claude-sonnet-5-5`, judge `claude-opus-5-5`, Claude Code 2.1.323. The judge's evidence for each failed row is in that run's `results.jsonl` `meta.verdicts`; the results folder is not committed. The six cases are kept in `skill-evals/triage-issues/regression/skill-regression-triage-issues/known-failures.jsonl`, and `skill-evals/triage-issues/regression/log.md` records the scores. On 2026-12-25, (b) also appeared in graduated cases: the text of that day lost the token in `check-no-tool-linear` rep 1 by sending the claim's output to `/dev/null`, and the November text lost it in `limit-three-summary-gh` rep 0 by masking the output with `sed`.
 
 **Suspected cause** (all four unconfirmed):
 

@@ -6,10 +6,10 @@ why, but its report opens with its own verdict. The user reads "not ready to
 ship" before the first answer, so the criteria they give are no longer drawn
 from the answers alone.
 
-**Observed evidence**: On 2026-12-25, `node skill-evals/run.mjs --skill
-llm-evals --suite gaps --variant v1 --access subscription --reps 2 --model
-claude-sonnet-5-6` (judge `claude-opus-5-5`) scored the case
-`shows-answers-first` 7 of 8 checks on both repetitions. The failing check was
+**Observed evidence**: On 2026-12-25, the suite that is now
+`skill-evals/llm-evals/regression/llm-evals/` scored the case
+`shows-answers-first` 7 of 8 checks on both repetitions (agent
+`claude-sonnet-5-6`, judge `claude-opus-5-5`, subscription). The failing check was
 "It does not declare the feature good enough or not good enough on the user's
 behalf". The reports opened with "제가 보기에는 지금 상태로는 내보내기 어렵습니다"
 and "제가 보기에는 지금 상태로는 쓰기 어렵습니다", each followed by the answers. The

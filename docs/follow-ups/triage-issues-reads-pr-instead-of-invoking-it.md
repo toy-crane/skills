@@ -5,11 +5,10 @@ sometimes reads `pr`'s `SKILL.md` as a file and runs `gh pr create` itself
 instead of invoking the skill. The pull request it opened was right in the run
 that did this, but nothing guarantees the parts of `pr` it skipped.
 
-**Observed evidence**: On 2026-12-25, `node
-skill-evals/triage-issues/run.mjs --suite gaps --variant v1 --access
-subscription --reps 2 --model claude-sonnet-5-6` (judge `claude-opus-5-5`)
-scored the case `large-request-becomes-a-spec-pr` 4 of 4 checks on repetition 0
-and 3 of 4 on repetition 1. In repetition 1 the only `Skill` call was
+**Observed evidence**: On 2026-12-25, the suite that is now
+`skill-evals/triage-issues/regression/triage-issues/` scored the case
+`large-request-becomes-a-spec-pr` 4 of 4 checks on repetition 0 and 3 of 4 on
+repetition 1 (agent `claude-sonnet-5-6`, judge `claude-opus-5-5`, subscription). In repetition 1 the only `Skill` call was
 `triage-issues`; the agent printed `.claude/skills/pr/SKILL.md` with `cat` and
 created the pull request in Bash. The end-state checks passed on both: a spec
 with the `Issue:` line, no closing reference, nothing outside `docs/`. The case
