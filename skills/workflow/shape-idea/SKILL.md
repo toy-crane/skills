@@ -82,8 +82,7 @@ that makes the decision judgeable.
   situation. Scope that decision layer independently of product screen count:
   pass only the question and context needed to judge it, integrate
   the chosen result into the existing prototype when present, discard the
-  comparison, and resume shaping. If no sufficient renderer is available, defer
-  the decision and record the resulting risk.
+  comparison, and resume shaping.
 - When a flow, state model, or relationship has multiple branches, transitions,
   or links, render one diagram before a downstream decision. Ask at most one
   question about its unresolved part and wait. Keep a linear structure that fits

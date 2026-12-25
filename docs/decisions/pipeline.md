@@ -378,17 +378,17 @@
   pull request before it ends. Its checkout may not outlive it, so an
   unpublished file is as lost as a remark in the closing message.
 - `setup-issue-tracker` keeps the always-loaded tracker section focused on
-  purpose, explicit user authority to resume active work, and PR-linked closure.
-  It routes issue work to `docs/issue-tracker.md`, which holds repository-specific
-  keys, tools, claim states, closing behavior, and operations. Exact argument
-  lists come from current tool help; general guidance stays with the skill.
-  Consumers read the linked convention without requiring the setup skill to be
-  installed and continue to support existing inline conventions. This avoids
-  loading MCP recipes into every session while preserving custom tracker behavior.
-  When scheduled general-issue triage is enabled, the same convention records
-  its triage states.
-  An active issue requires an explicit user request to resume even when the
-  assignee is the current account: shared accounts do not identify sessions.
+  purpose, explicit user authority to resume active work, and PR-linked
+  closure. It routes issue work to `docs/issue-tracker.md`, which holds
+  repository-specific keys, tools, claim states, closing behavior, and
+  operations. Exact argument lists come from current tool help; general
+  guidance stays with the skill. Consumers read and follow the section and the
+  document it links; how to read an older layout is left to the agent. This
+  avoids loading MCP recipes into every session while preserving custom tracker
+  behavior. When scheduled general-issue triage is enabled, the same convention
+  records its triage states. An active issue requires an explicit user request
+  to resume even when the assignee is the current account: shared accounts do
+  not identify sessions.
 - One spec folder links to one tracker issue through a single
   `Issue: <tracker>:<id>` line in its `spec.md`, such as `Issue: linear:FLY-145`
   or `Issue: github:#12`. PR bodies carry the same line, including a direct fix

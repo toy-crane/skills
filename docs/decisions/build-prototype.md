@@ -2,26 +2,24 @@
 
 ## Decisions
 
-- When the user's preview access needs are unclear, ask once whether they will
-  review on the computer running the work or also on another device. Use a
-  nonblocking question when the host supports one; otherwise finish the
-  access-independent build before asking. Keep execution and hosting choices
-  situational rather than prescribing a platform or an instruction lookup order.
-- Accept `effort=standard` and `effort=high`, with `standard` as the recommended
-  default. Hold one base completion gate fixed across both values: finished
-  visual quality, complete requested screen and relevant-state coverage,
-  working intended interactions and reset paths, browser exercise at every
-  relevant viewport, correction of every reproduced defect found during that
-  inspection, and a runnable address for the user. `standard` is complete when
-  that gate passes. `high` passes the same gate, then broadens mismatch discovery
-  across same-coordinate reference fidelity and layout or interaction
-  robustness, independently reproduces material candidates when the host
-  supports subagents, corrects only the verified set, and rechecks surfaces that
-  share the changed token, component, or shell behavior. Delegate the audit to
-  one fresh reviewer subagent at high model effort and supply the raw reference
-  plus candidate artifact without the builder's findings. Report when reviewer
-  independence or model effort is unavailable. Without an inspectable reference
-  it strengthens layout robustness but does not claim visual equivalence.
+- Share an address the user can open. Where they will review it and how to host
+  it are the agent's judgment: the skill asks nothing by rule and prescribes no
+  platform.
+- Accept `effort=standard` and `effort=high`, with `standard` as the
+  recommended default. Hold one base completion gate fixed across both values:
+  finished visual quality, complete requested screen and relevant-state
+  coverage, working intended interactions and reset paths, browser exercise at
+  every relevant viewport, correction of every reproduced defect found during
+  that inspection, and a runnable address for the user. `standard` is complete
+  when that gate passes. `high` passes the same gate, then broadens mismatch
+  discovery across same-coordinate reference fidelity and layout or interaction
+  robustness, independently reproduces material candidates, corrects only the
+  verified set, and rechecks surfaces that share the changed token, component,
+  or shell behavior. Delegate the audit to one fresh reviewer subagent at high
+  model effort and supply the raw reference plus candidate artifact without the
+  builder's findings. Report the audited coverage and any coordinate or
+  fidelity claim left unverified; the skill carries no substitute procedure for
+  a host without subagents or a surface without a reference.
 - Build every screen of the surface in one self-contained HTML file with shared
   design tokens, realistic dummy data, relevant edge states, and the pinned
   review shell.
@@ -131,13 +129,10 @@
 
 ## Why
 
-The machine running an agent does not establish where the user will review its
-output. Asking about access only when unclear resolves that uncertainty without
-repeating a choice already known from context. Since some hosts pause work for
-a user answer, access-independent building precedes a blocking question rather
-than depending on concurrency the host cannot provide. A prescribed hosting
-service or instruction lookup order would constrain installations without
-improving the user's ability to open the prototype.
+The requirement is an address the user can open. An agent can tell from the
+session where that is, or ask when it cannot, so a rule about when to ask and a
+prescribed hosting service would constrain installations without improving the
+user's ability to open the prototype.
 
 Product navigation and decision alternatives serve different roles. Keeping
 those layers separate lets a comparison follow the user's actual question,

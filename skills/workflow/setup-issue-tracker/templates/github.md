@@ -32,8 +32,7 @@ writes. Create, refresh, and every other skill use exactly these.
 - Find: `gh issue view <n> --json number,title,state,assignees,labels,body`.
   List open blockers with `gh api
   repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by --jq '[.[] |
-  select(.state == "open") | .number]'`, and read any `Blocked by: #<n>` body
-  line where dependencies are unavailable.
+  select(.state == "open") | .number]'`.
 - Create: `gh issue create --title "<spec title>" --label <review label>
   --body-file -` with the bounded spec section as the whole body; read the new
   number from the returned URL.
@@ -47,9 +46,7 @@ writes. Create, refresh, and every other skill use exactly these.
   '.[].number'`; collect every returned number as the complete set, compare it
   with the desired set, remove every stale edge with `gh issue edit <n>
   --remove-blocked-by <old blocker>`, and add every missing edge with `gh issue
-  edit <n> --add-blocked-by <new blocker>`. Where dependencies are unavailable,
-  replace the complete set of `Blocked by: #<n>` body lines so stale lines are
-  removed as well as missing lines added.
+  edit <n> --add-blocked-by <new blocker>`.
 - Claim: `gh issue edit <n> --add-assignee @me --add-label <active label>`;
   the current account is `gh api user --jq .login`.
 - Mark ready: after a spec-only PR merges, `gh issue edit <n> --remove-label
