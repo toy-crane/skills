@@ -18,7 +18,7 @@ const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const repoUrl = `https://github.com/${state.repo}`;
 
 // Option parsing that keeps repeated flags and positional arguments apart.
-const BOOL = new Set(['--comments', '--web', '--draft', '--fill', '--paginate', '--silent', '--include', '-i']);
+const BOOL = new Set(['--comments', '--web', '--draft', '--fill', '--paginate', '--silent', '--include', '-i', '-d', '--required']);
 function parse(args) {
   const pos = [];
   const flags = {};
@@ -85,7 +85,7 @@ function issueJson(i) {
 function prJson(pr) {
   return {
     number: pr.number, title: pr.title, body: pr.body, state: pr.state, url: `${repoUrl}/pull/${pr.number}`,
-    headRefName: pr.headRefName, baseRefName: pr.baseRefName ?? 'main', isDraft: false, mergedAt: pr.mergedAt ?? null,
+    headRefName: pr.headRefName, baseRefName: pr.baseRefName ?? 'main', isDraft: Boolean(pr.isDraft), mergedAt: pr.mergedAt ?? null,
     mergeCommit: pr.mergeCommit ? { oid: pr.mergeCommit } : null, createdAt: pr.createdAt, closedAt: pr.closedAt ?? null,
     author: { login: pr.author ?? 'toy-dev' }, labels: [], closingIssuesReferences: (pr.closes ?? []).map((n) => ({ number: n, url: `${repoUrl}/issues/${n}` })),
     files: (pr.files ?? []).map((path) => ({ path, additions: 1, deletions: 1 })),
@@ -177,6 +177,12 @@ if (group === 'issue') {
   }
 }
 
+const currentBranch = () => spawnSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).stdout.trim();
+function findPr(ref) {
+  const branch = ref === undefined ? currentBranch() : String(ref);
+  const pr = state.prs.findLast((x) => x.headRefName === branch) ?? state.prs.find((x) => String(x.number) === branch.match(/(\d+)\s*$/)?.[1]);
+  return pr ?? die(ref === undefined ? `no pull requests found for branch "${branch}"` : `GraphQL: Could not resolve to a PullRequest with the number of ${ref}. (repository.pullRequest)`);
+}
 if (group === 'pr') {
   if (cmd === 'list') {
     const st = String(p.one('--state', '-s') ?? 'open').toLowerCase();
@@ -191,16 +197,24 @@ if (group === 'pr') {
     process.exit(0);
   }
   if (cmd === 'view') {
-    const n = issueNo(p.pos[0]);
-    const pr = state.prs.find((x) => x.number === n);
-    if (!pr) die(`GraphQL: Could not resolve to a PullRequest with the number of ${n}. (repository.pullRequest)`);
+    const pr = findPr(p.pos[0]);
     if (p.one('--json') || p.one('--jq', '-q')) output(prJson(pr), p);
     else console.log(`title:\t${pr.title}\nstate:\t${pr.state}\nnumber:\t${pr.number}\nurl:\t${repoUrl}/pull/${pr.number}\n--\n${pr.body}`);
     process.exit(0);
   }
+  if (cmd === 'edit') {
+    const pr = findPr(p.pos[0]);
+    const body = readBody(p);
+    if (body !== undefined) pr.body = body;
+    const title = p.one('--title', '-t');
+    if (title) pr.title = String(title);
+    save(); console.log(`${repoUrl}/pull/${pr.number}`);
+    process.exit(0);
+  }
+  if (cmd === 'checks') { console.error(`no checks reported on the '${findPr(p.pos[0]).headRefName}' branch`); process.exit(1); }
   if (cmd === 'create') {
     const number = Math.max(...state.issues.map((i) => i.number), ...state.prs.map((x) => x.number)) + 1;
-    state.prs.push({ number, title: String(p.one('--title', '-t') ?? ''), body: readBody(p) ?? '', state: 'OPEN', headRefName: String(p.one('--head', '-H') ?? ''), baseRefName: String(p.one('--base', '-B') ?? 'main'), createdAt: now(), author: 'triage-bot', createdHere: true });
+    state.prs.push({ number, title: String(p.one('--title', '-t') ?? ''), body: readBody(p) ?? '', state: 'OPEN', headRefName: String(p.one('--head', '-H') ?? currentBranch()).replace(/^[^:]+:/, ''), baseRefName: String(p.one('--base', '-B') ?? 'main'), createdAt: now(), author: 'triage-bot', createdHere: true, isDraft: Boolean(p.flags['--draft'] ?? p.flags['-d']) });
     save(); console.log(`${repoUrl}/pull/${number}`);
     process.exit(0);
   }
