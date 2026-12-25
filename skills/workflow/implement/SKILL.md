@@ -15,22 +15,19 @@ package manager runner where it pins one.
 ## Claim the folder when a tracker coordinates it
 
 The input is always one spec folder. When the repository's `AGENTS.md` or
-`CLAUDE.md` carries an `## Issue tracker` section, read both files and use the
-first found and its linked detailed convention before finding this folder's
-issue. An `Issue: <tracker>:<id>` line in `spec.md` names the folder's one
-issue; fetch it by that ID and never search the tracker by title. Existing
-inline conventions remain valid. Use the convention's ID form, tool, and claim
-operation without requiring `setup-issue-tracker` to be installed.
-Claiming is the first write of the run, ahead of source or spec edits.
-Check the convention's active-work signal before claiming: an issue already in
-progress requires the user's explicit request to resume, even when its assignee
-is the current account. Assign eligible work to the current tracker account and
-apply the convention's active state. Stop without changing source and report
-another account's claim, open blockers, an unreadable linked convention, or an
+`CLAUDE.md` carries an `## Issue tracker` section, read and follow it and the
+document it links before finding this folder's issue. An
+`Issue: <tracker>:<id>` line in `spec.md` names the folder's one issue; fetch
+it by that ID and never search the tracker by title. Claiming is the first
+write of the run, ahead of source or spec edits. Check the convention's
+active-work signal before claiming: an issue already in progress requires the
+user's explicit request to resume, even when its assignee is the current
+account. Assign eligible work to the current tracker account and apply the
+convention's active state. Stop without changing source and report another
+account's claim, open blockers, an unreadable linked convention, or an
 unavailable tracker tool; continue unclaimed only on explicit user instruction.
-A folder without an `Issue:` line
-proceeds unclaimed; the PR that carries it creates its issue. Without the
-section, nothing here applies.
+A folder without an `Issue:` line proceeds unclaimed; the PR that carries it
+creates its issue. Without the section, nothing here applies.
 
 End every commit's message with a `Spec-Folder: docs/specs/<slug>/` trailer so
 the pull request that follows can find the folder and close its issue; this trailer is
