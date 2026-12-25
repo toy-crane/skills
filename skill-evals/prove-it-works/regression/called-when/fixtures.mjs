@@ -1,9 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { commands, memoApp, portFor, repoRoot, repository, service, write } from '../../kit.mjs';
+import { commands, reads as kitReads, memoApp, portFor, repoRoot, repository, service, write } from '../../kit.mjs';
 
-export { permission, reads, settings } from '../../kit.mjs';
+export { permission, settings } from '../../kit.mjs';
 export const skills = [];
+
+// The apps, and what writes the shared section these trials work under.
+export const reads = [...kitReads, ...['scripts/sync_shared_section.py', 'templates/shared-section.md'].map((path) => new URL(`../../../../skills/workflow/add-project-skills/${path}`, import.meta.url))];
 
 // The shared section as add-project-skills writes it.
 const instruct = (work) => spawnSync('python3', [join(repoRoot, 'skills/workflow/add-project-skills/scripts/sync_shared_section.py'), '--project', work]);
