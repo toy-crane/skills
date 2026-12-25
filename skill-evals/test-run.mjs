@@ -51,6 +51,16 @@ test('a trial holds the skill under test and the skills its suite names, and no 
   assert.match(changed.stderr, /use a new --variant/);
 });
 
+test('rows are not reused after a file the suite reads from outside its folder changed', () => {
+  const shared = path.join(clone, 'skill-evals/shared.txt');
+  fs.writeFileSync(shared, 'one');
+  const run = suite('reading', { fixtures: "export const reads = [new URL('../../shared.txt', import.meta.url)];" });
+  assert.equal(run({}, '--cases', 'a').scored.length, 1);
+  assert.equal(run({}, '--cases', 'a').calls.length, 0);
+  fs.writeFileSync(shared, 'two');
+  assert.match(run({}, '--cases', 'a').stderr, /use a new --variant/);
+});
+
 test('a command the suite fakes runs in place of the real one and is allowed', () => {
   fs.mkdirSync(path.join(dir, 'real'), { recursive: true });
   const touched = path.join(dir, 'real-ran');
@@ -116,4 +126,13 @@ test('--known-failures runs a regression suite\'s failed cases and leaves its hi
   });
   assert.deepEqual(readRows(path.join(out, 'v1/results.jsonl')).map((row) => row.prompt), ['a case that failed'], r.stderr);
   assert.equal(fs.readFileSync(path.join(root, 'cell-history.json'), 'utf8'), before);
+});
+
+test('a baseline without the skill asks for the same thing without its command, and the grader reads the exchange', () => {
+  const run = suite('slashed', { grade: "export const grade = (c, run) => ({ read: run.turns[0].content === c.prompt.replace('/commit ', '') || run.turns[0].content === c.prompt ? 1 : 0, said: run.turns.some((t) => t.role === 'assistant' && t.content === 'done') ? 1 : 0 });\n" });
+  const cases = path.join(clone, 'skill-evals/commit/slashed/cases.jsonl');
+  fs.writeFileSync(cases, `${JSON.stringify({ id: 'a', prompt: '/commit 커밋해줘' })}\n`);
+  assert.deepEqual(run({}).scored.map((row) => [row.prompt, row.grade]), [['/commit 커밋해줘', { read: 1, said: 1 }]]);
+  assert.deepEqual(run({}, '--variant', 'base', '--no-skill').calls.length, 1);
+  assert.equal(readRows(path.join(dir, 'out/slashed/base/results.jsonl'))[0].prompt, '커밋해줘');
 });

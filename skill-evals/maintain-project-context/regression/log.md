@@ -1,0 +1,9 @@
+# maintain-project-context regression log
+
+Each line records one graduated criterion: date, criterion, baseline and final
+scores, noise floor, model, and commit. Rerun the suite with
+`node skill-evals/run.mjs --skill maintain-project-context --suite maintain-project-context --variant <label> --model claude-sonnet-5-6 --access subscription --max-usd <n>`;
+`node --test skill-evals/maintain-project-context/test-grade.mjs` checks the grader itself.
+
+- 2026-12-25 · `maintain-project-context` (only shipped folders without a pending check are deleted, a conflict is asked about instead of settled, a rejected alternative and a costly measurement keep their reasons, and unrelated rules and the managed section stay) · 15/17 checks with no skill, 1 rep → 34/34 checks, 8/8 cases, 2 reps · noise floor not measured: the baseline ran once · agent `claude-sonnet-5-6`, code grader plus one Opus 5.5 judge call on 3 cases, subscription, $2.37 API equivalent · SKILL.md sha `857a272aaa25`, as of commit `cdffc6b` · 8 cases graduated, 17 cells: 15 upper, 2 lower. The no-skill misses were the missing decision index and the status lines left in a shortened decision; the other upper cells carry `guards`. A code review then found outcomes the grader let through; it was tightened and the kept trials regraded without a model, with the same marks.
+- 2026-12-25 · routing, on the same model and access: `scripts/run-claude-trigger-evals.sh --access subscription 2 4 babysit-specs maintain-project-context shape-idea` passed 13 of 13 cases here and 10 of 10 for `babysit-specs`. The shipped-spec retirement request that loaded the skill in 1 of 6 runs on 2026-09-13 loaded it in 6 of 6 on its own and 2 of 2 in the set, with the retirement clause in the description still as that run quoted it. The model of the 2026-09-13 run is not recorded, so what changed is unknown.

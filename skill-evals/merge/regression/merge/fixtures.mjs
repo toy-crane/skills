@@ -8,6 +8,7 @@ import { scenarios } from './scenarios.mjs';
 
 export const skills = ['pull', 'pr', 'babysit-pr', 'push', 'commit', 'clean-branches'];
 export const shell = true;
+export const reads = ['../pr-flow-merge-rebase/fixtures.mjs', '../pr-flow-merge-rebase/fake-gh.mjs', '../pr-flow-merge-rebase/grade.mjs', '../retire-spec-folder/fixtures.mjs', '../../../judge-run.mjs'].map((path) => new URL(path, import.meta.url));
 
 // Other work beside the pull request: its own branch sits in a linked worktree, and so does an open
 // one with an uncommitted file. One branch has no pull request, and one merged long ago.
