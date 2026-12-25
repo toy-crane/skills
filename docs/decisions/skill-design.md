@@ -9,6 +9,16 @@
   behavior the agent should produce.
 - A fixed procedure must name a repeated, observed failure it prevents. Remove
   the procedure when improved models handle that failure without instruction.
+- A situation someone only expects is not written as an exception, whoever
+  raises it, a review bot included. This covers a project on an older layout,
+  a missing tool, and a move that happens once. Before adding one, see whether
+  the original sentence can be made simpler so that it already covers the case;
+  otherwise leave it to the agent. A rule stays when it protects authority,
+  secrets, data, or another step that is hard to undo, when a decision, commit,
+  eval record, or follow-up shows the failure it prevents, or when a script or
+  another skill relies on the form it fixes. An exception that does not qualify
+  is deleted rather than moved to a reference file, which only hides its
+  length.
 - Point at real artifacts instead of paraphrasing them. Keep detailed material
   in a referenced resource and load it only when needed.
 - A published skill never assumes another skill's text is loaded: skills load
@@ -194,6 +204,17 @@ constraint tied to an observed failure or project-specific truth.
 Positive direction keeps attention on the result the agent must produce.
 Unnecessary prohibitions narrow useful judgment, duplicate harness policy, and
 make a skill brittle across capable models.
+
+Many projects load the same skill, so an exception for one of them is read by
+all of them on every run and takes attention from the rules that matter. In
+2026-12 the skills carried several of these: conversions from older tracker
+settings and lock files, substitutes for a missing subagent, and conditions for
+a scheduled merge that `babysit-pr` had already made unnecessary. They were
+removed because an agent that meets such a situation can see it and handle it.
+One removal was taken back: without `setup-project`'s evidence for a screen
+that cannot be captured, both trials of the Tauri case in its regression suite
+stopped short of an observed run on a runner without screen-recording
+permission, so that rule prevents a failure that was seen.
 
 ## Reconsider when
 

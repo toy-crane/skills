@@ -20,24 +20,26 @@ function run(args, env, bin) {
   });
 }
 
-// Returns { data, usage, model, cost } with the structured answer, or { error }. With read, the judge may
+// Returns { data, usage, model, cost } with the structured answer, or { error, cost }: a call that gave no
+// usable answer drew too, and its cost is known once the stream holds a result. With read, the judge may
 // open files the prompt names, such as captures.
 export async function askJudge(prompt, schema, { env, model, read = false, bin = 'claude' }) {
   const args = ['-p', prompt, ...judgeFlags, '--output-format', 'stream-json', '--verbose', '--json-schema', JSON.stringify(schema),
     ...(read ? ['--tools', 'Read', '--allowedTools', 'Read'] : ['--tools', '']), ...(model ? ['--model', model] : [])];
   const { status, stdout, stderr } = await run(args, env, bin);
   const events = stdout.split('\n').flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
-  const metered = env.ANTHROPIC_API_KEY && events.map(subscriptionLimit).find(Boolean);
-  if (metered) return { error: `judge served on a subscription, metered by ${metered}` };
   const out = events.findLast((e) => e.type === 'result');
-  if (!out) return { error: `judge exit ${status} without a result: ${(stderr || stdout).slice(0, 500)}` };
-  if (out.is_error) return { error: `judge API error ${out.api_error_status ?? ''}: ${String(out.result).slice(0, 300)}` };
-  if (status !== 0) return { error: `judge exit ${status}: ${(stderr || stdout).slice(0, 500)}` };
+  const failed = (error) => ({ error, cost: out?.total_cost_usd ?? null });
+  const metered = env.ANTHROPIC_API_KEY && events.map(subscriptionLimit).find(Boolean);
+  if (metered) return failed(`judge served on a subscription, metered by ${metered}`);
+  if (!out) return failed(`judge exit ${status} without a result: ${(stderr || stdout).slice(0, 500)}`);
+  if (out.is_error) return failed(`judge API error ${out.api_error_status ?? ''}: ${String(out.result).slice(0, 300)}`);
+  if (status !== 0) return failed(`judge exit ${status}: ${(stderr || stdout).slice(0, 500)}`);
   let data = out.structured_output;
   if (!data && typeof out.result === 'string') {
     try { data = JSON.parse(out.result.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { /* handled below */ }
   }
-  if (!data || typeof data !== 'object') return { error: `judge gave no verdict: ${String(out.result).slice(0, 500)}` };
+  if (!data || typeof data !== 'object') return failed(`judge gave no verdict: ${String(out.result).slice(0, 500)}`);
   return { data, usage: out.usage ?? null, model: Object.keys(out.modelUsage ?? {})[0] ?? null, cost: out.total_cost_usd ?? null };
 }
 
@@ -62,10 +64,10 @@ export async function judgeExpectations(prompt, expectations, options, extra = {
   }, options);
   if (answer.error) return answer;
   const given = answer.data.expectations;
-  if (!Array.isArray(given)) return { error: `judge gave no verdicts: ${JSON.stringify(answer.data).slice(0, 500)}` };
+  if (!Array.isArray(given)) return { error: `judge gave no verdicts: ${JSON.stringify(answer.data).slice(0, 500)}`, cost: answer.cost };
   // A judge that skips an expectation failed before a scorable output; never score that as unmet.
   const verdicts = expectations.map((text, i) => { const v = given.find((x) => x.index === i); return { text, met: v?.met, evidence: v?.evidence }; });
   const missing = verdicts.flatMap((v, i) => (typeof v.met === 'boolean' ? [] : [i]));
-  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}` };
+  if (missing.length) return { error: `judge gave no verdict for expectations ${missing.join(', ')}`, cost: answer.cost };
   return { ...answer, verdicts };
 }

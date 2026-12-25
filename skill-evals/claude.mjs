@@ -27,10 +27,12 @@ const accounts = ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN', 'LINEAR_API
 
 // The environment for every claude process of a run. With api, only the key can serve it. With
 // subscription, the login of the machine serves it: the launching session's own variables are
-// dropped, because a cloud session's name a settings folder that holds no login.
+// dropped, because a cloud session's name a settings folder that holds no login. The empty
+// CLAUDE_SECURESTORAGE_CONFIG_DIR keeps that login found when a runner gives a trial a settings folder of
+// its own: Claude Code otherwise names the login's keychain entry after the folder.
 export function modelEnv(access) {
   const own = Object.fromEntries(Object.entries(process.env).filter(([name]) => !accounts.includes(name)));
-  if (access === 'subscription') return Object.fromEntries(Object.entries(own).filter(([name]) => !/^(CLAUDE|ANTHROPIC)/.test(name)));
+  if (access === 'subscription') return { ...Object.fromEntries(Object.entries(own).filter(([name]) => !/^(CLAUDE|ANTHROPIC)/.test(name))), CLAUDE_SECURESTORAGE_CONFIG_DIR: '' };
   const key = findKey();
   if (!key) { console.error('API access needs ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
   return keyOnlyEnv({ ...own, ANTHROPIC_API_KEY: key });

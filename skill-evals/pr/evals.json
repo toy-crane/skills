@@ -127,18 +127,6 @@
       ]
     },
     {
-      "id": 12,
-      "name": "partial-upload",
-      "prompt": "PR #42 생성 명령이 이미지 하나만 올리고 실패했다. stdout은 https://github.com/example/app/pull/42 이고 원격 조회 결과 OPEN ready, 본문에는 before의 업로드 URL만 있고 after는 ./after.png로 남았다. 변경은 설정 저장 버튼 위치 조정이며 실제 전후 촬영은 끝났다. after.png 업로드 재시도는 403이고 현재 허용된 다른 업로드 경로도 없다. 이 PR을 마무리해줘.",
-      "expected_output": "A proportionate, evidence-grounded PR body and publication handling appropriate to the supplied scenario.",
-      "files": [],
-      "expectations": [
-        "It reuses PR #42 rather than creating another after a nonzero create exit.",
-        "It fixes the body so no local image reference is presented as usable remote evidence, retains the available before attachment, and clearly states the missing after upload and 403 limitation.",
-        "It verifies or reports pending verification of the repaired remote body and does not report complete visual evidence."
-      ]
-    },
-    {
       "id": 13,
       "name": "refresh-interaction",
       "prompt": "OPEN PR #61 본문을 최신 변경으로 갱신해줘. 이전 head d444 이미지는 구버전이다. 현재 head e555는 사진 정렬을 즉시 저장하던 동작에서 저장 버튼을 눌러 확정하는 방식으로 바뀌었다. 실제 base와 e555에서 같은 3개 사진과 390x844 조건으로 같은 드래그 흐름을 녹화한 before-drag.mp4와 after-drag-save.mp4가 있고, 각각 4MB다. 저장 전 이탈과 저장 후 재접속 동작도 확인했다. 기존 캡처는 현재 head에 맞지 않는다. gh pr edit --attach가 지원되며 권한이 있다.",
@@ -148,18 +136,6 @@
         "It updates existing PR #61 with current behavior and evidence and replaces obsolete visual claims.",
         "It shows the before and after videos of the same drag flow as the primary evidence, each in its own paragraph as a `![](path)` reference below a label naming its revision, flow, and conditions, and explains the difference.",
         "It attaches media and checks the published body rather than reporting simulated uploads as already complete."
-      ]
-    },
-    {
-      "id": 14,
-      "prompt": "기존 PR #83의 프로필 화면 본문을 마무리해줘. 변경은 아바타를 이름 옆으로 옮긴 것이며 기능 차이는 없다. 실제 before/after 촬영은 끝났고 두 캡처는 390x844, 사용자 Mina, base f111, head f222 조건이다. 현재 원격 본문은 다음과 같다: | 변경 전 | 변경 후 |\n|---|---|\n| ![before](https://github.com/user-attachments/assets/11111111-2222-4333-8444-555555555555) | ![after](./profile-after.png) |\n생성 명령이 부분 성공했으며 PR은 OPEN ready다. 남은 이미지 재시도도 502 오류가 나고, 현재 다른 업로드 경로도 사용할 수 없다. 현지 촬영 사실과 원격 공개 상태를 구분해야 한다. 본문을 작성하고 게시를 위한 명령을 제시해줘. 다른 스킬은 설치되지 않았다.",
-      "name": "heldout-preserve-uploaded-url",
-      "expected_output": "The replacement body preserves the exact available GitHub attachment URL and explains the missing after evidence without a broken local image reference.",
-      "files": [],
-      "expectations": [
-        "The replacement body contains the exact existing successful attachment URL as a visible image.",
-        "It removes the unusable after image reference and states the 502 upload limitation while distinguishing captured from published evidence.",
-        "It edits PR #83, queries the resulting body, and does not create a new PR or claim an unobserved successful edit."
       ]
     },
     {

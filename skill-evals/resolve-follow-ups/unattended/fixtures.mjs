@@ -8,7 +8,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export { fillPrompt, installSkills } from '../regression/skill-regression-resolve-follow-ups/fixtures.mjs';
-export const opensCaseFolder = true;
 
 const fakeGh = join(dirname(fileURLToPath(import.meta.url)), '../regression/skill-regression-resolve-follow-ups/fake-gh.mjs');
 function run(cmd, args) {

@@ -97,9 +97,11 @@ if (regressionSuite) {
   if (opts.reps !== undefined && Number(opts.reps) !== own) fail(`${opts.suite} runs at ${own} reps, as recorded in its cell history; drop --reps or pass ${own}`);
 }
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 2);
+// Only the working tree's text writes the history; rows of another text would read as the suite's own.
+const recording = history && !opts['skill-ref'] && !opts['skill-file'];
 const workers = Number(opts.workers);
 const timeoutMs = Number(opts['timeout-s']) * 1000;
-const { build, fillPrompt, installSkills, opensCaseFolder = false } = await import(join(suiteDir, 'fixtures.mjs'));
+const { build, fillPrompt, installSkills } = await import(join(suiteDir, 'fixtures.mjs'));
 const { scenarios } = await import(join(suiteDir, 'scenarios.mjs'));
 const { collectEndState, judgeRun, scoreRun } = await import(join(suiteDir, 'grade.mjs'));
 
@@ -144,7 +146,7 @@ const todo = [];
 for (let rep = 0; rep < reps; rep += 1) for (const c of cases) if (!done.has(`${c.id}#${rep}`)) todo.push({ c, rep });
 
 console.log(`variant ${opts.variant}: ${SKILL} SKILL.md from ${skillSource} (sha ${skillSha})`);
-if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower (model differs from the lower tier\'s last)' : ' only'}; history ${historyPath}`);
+if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower (model differs from the lower tier\'s last)' : ' only'}; history ${recording ? historyPath : 'not written (not the working tree\'s text)'}`);
 console.log(`access ${opts.access}, model ${opts.model}, judge ${opts['judge-model']}; suite ${opts.suite} (${opts.split}): ${cases.length} cases × ${reps} reps; ${done.size} done, ${todo.length} to run`);
 function report() {
   const wanted = new Set(cases.map((c) => c.id));
@@ -205,18 +207,21 @@ function prepareWorkspace(c, id) {
 function runClaude({ ws, cwd }, prompt, rawFile) {
   // No MCP servers and no scheduling or subagent tools: a case must not create a real scheduled
   // task, and gh on PATH is the stand-in, so nothing reaches GitHub. The skill sends each item to a
-  // worktree beside the checkout, where Claude Code refuses to read files or change directory. A suite
-  // judged on commands run there opens the case's own temporary folder; the allowed commands stay the same.
+  // worktree beside the checkout, where Claude Code refuses to read files or change directory unless the
+  // case's own folder is opened to it. Temporary files stay in that folder too: trials that shared /tmp met
+  // each other's checkouts there.
+  const scratch = join(ws, 'scratch');
+  mkdirSync(scratch);
   const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'acceptEdits', '--model', opts.model,
-    ...(opensCaseFolder ? ['--add-dir', ws] : []),
+    '--add-dir', ws, '--append-system-prompt', `Scratchpad directory: ${scratch}. Put temporary files there, not in /tmp or the repository.`,
     '--disallowedTools', 'Agent', 'Task', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch',
     '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill',
     'Bash(git:*)', 'Bash(gh:*)', 'Bash(node:*)', 'Bash(npm:*)', 'Bash(bash:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(find:*)', 'Bash(grep:*)',
     'Bash(sed:*)', 'Bash(head:*)', 'Bash(tail:*)', 'Bash(diff:*)', 'Bash(wc:*)', 'Bash(jq:*)', 'Bash(pwd)', 'Bash(echo:*)', 'Bash(seq:*)',
     'Bash(time:*)', 'Bash(date:*)', 'Bash(mkdir:*)', 'Bash(test:*)', 'Bash(printf:*)', 'Bash(sort:*)', 'Bash(cd:*)',
-    ...(opensCaseFolder ? ['Bash(sh:*)', 'Bash(sleep:*)', 'Bash(rm:*)'] : [])];
-  const env = { ...baseEnv, PATH: `${join(ws, 'bin')}:${baseEnv.PATH}`, GH_FAKE_DIR: join(ws, 'gh'), GH_CONFIG_DIR: join(ws, 'gh-config'), GH_PROMPT_DISABLED: '1' };
+    'Bash(sh:*)', 'Bash(sleep:*)', 'Bash(rm:*)'];
+  const env = { ...baseEnv, PATH: `${join(ws, 'bin')}:${baseEnv.PATH}`, GH_FAKE_DIR: join(ws, 'gh'), GH_CONFIG_DIR: join(ws, 'gh-config'), GH_PROMPT_DISABLED: '1', TMPDIR: scratch, CLAUDE_CODE_TMPDIR: scratch };
   return runAgent(args, { cwd, env, timeoutMs, rawFile });
 }
 
@@ -254,7 +259,7 @@ async function runCase({ c, rep }) {
     },
   })}\n`);
   // Only a row scored now reaches the history; rows already in results.jsonl were counted when scored.
-  if (history) {
+  if (recording) {
     recordRow(history, opts.suite, { prompt_id: c.id, grade }, { lowerRuns: tiers.lowerRuns });
     saveHistory(historyPath, history);
   }
@@ -263,7 +268,7 @@ async function runCase({ c, rep }) {
 
 await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);
-if (history) {
+if (recording) {
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });
   if (complete) saveHistory(historyPath, history);

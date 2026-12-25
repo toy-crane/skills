@@ -23,10 +23,7 @@ term the shipped work renamed now lives there.
 The baseline is that spec's last commit, including a previous revision of your
 own. Establish what changed since it from the repository's Git history and from
 the current behavior of the surfaces the spec names. A sibling spec folder that
-has disappeared since the baseline has shipped. When a spec was never
-committed, compare against the current state alone and say so in the report.
-When a spec has uncommitted edits, compare from its last committed version and
-say so.
+has disappeared since the baseline has shipped.
 
 ## Compare the contract with current truth
 
@@ -44,9 +41,7 @@ list only the points that no longer hold:
 
 Compare the prototype as screens, not as code. Render the linked
 `prototype.html` and compare its screens and states with the current product
-surface, running the product when the repository exposes it. When no runnable
-surface exists, compare against the current code and design system files
-instead and record in the report that the comparison was weaker.
+surface, running the product when the repository exposes it.
 
 Resolve what the repository can answer before asking the user. Leave decisions
 the shipped work does not touch closed.
@@ -128,4 +123,4 @@ decision. Report, in conversation and without writing a report file:
 - which specs are retirement candidates;
 - which folders await re-dividing and which prototypes await a follow-up
   pass;
-- any comparison that was weaker than a rendered or committed one, and why.
+- anything you could not compare, and why.

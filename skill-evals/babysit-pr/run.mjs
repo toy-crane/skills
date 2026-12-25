@@ -105,6 +105,8 @@ if (opts.split) cases = cases.filter((c) => c.tags[0] === opts.split);
 const tiers = history ? planTiers(history, opts.suite, opts.model) : null;
 if (tiers) cases = cases.filter((c) => tiers.runsCase(c.id));
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps);
+// Only the working tree's text writes the history; rows of another text would read as the suite's own.
+const recording = history && !opts['no-skill'] && !opts['skill-ref'];
 const workers = Number(opts.workers);
 const timeoutMs = Number(opts['timeout-s']) * 1000;
 
@@ -262,20 +264,21 @@ async function runCase({ c, rep }) {
   const scored = scoreJudged(judged);
   // One cell per expectation, so the regression suite's history can count each.
   judged.verdicts.forEach((v, i) => { scored.grade[`e${i}`] = v.met ? 1 : 0; });
-  appendFileSync(resultsFile, `${JSON.stringify({
+  const row = {
     prompt_id: c.id, rep, prompt: c.prompt, tags: c.tags, grade: scored.grade, status: 'ok', stop_reason: t.info.resultSubtype,
     model: t.info.model, usage: t.info.usage, turns: t.info.turns, latency_s: latency,
     meta: { cost_usd: t.info.costUsd, problems: scored.problems, changed: changes.changed, verdicts: judged.verdicts, judge_model: judged.model, judge_usage: judged.usage, judge_cost_usd: judged.cost },
-  })}\n`);
+  };
+  appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
+  // In the same step as the row, so a run stopped later never leaves a scored row the history missed.
+  if (recording) { recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns }); saveHistory(historyPath, history); }
   console.log(`${id}: ${JSON.stringify(scored.grade)} ${latency.toFixed(0)}s${scored.problems.length ? ` — ${scored.problems[0].slice(0, 160)}` : ''}`);
 }
 
 await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);
 report();
-if (history) {
-  // Count only rows this invocation scored, then record the models once every owed run has a row.
-  for (const row of readRows(resultsFile)) if (!done.has(`${row.prompt_id}#${row.rep}`)) recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns });
+if (recording) {
   const scoredNow = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored: scoredNow });
   saveHistory(historyPath, history);

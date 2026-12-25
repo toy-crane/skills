@@ -8,17 +8,11 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { git, here, readRows, regression, repo, sandbox } from './drive.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const repo = path.dirname(here);
-const git = (cwd, ...args) => {
-  const r = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  assert.equal(r.status, 0, r.stderr);
-  return r.stdout;
-};
+// Runners and graders: neither the checks nor the fake `claude` they share.
 const files = git(repo, 'ls-files', '-co', '--exclude-standard', '-z', 'skill-evals').split('\0')
-  .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && !/\/test[-_][^/]*$/.test(f));
+  .filter((f) => f.endsWith('.mjs') && fs.existsSync(path.join(repo, f)) && !f.includes('/fixtures/') && f !== 'skill-evals/drive.mjs' && !/\/test[-_][^/]*$/.test(f));
 
 test('every suite in a cell history sits beside it with its cases', () => {
   for (const skill of fs.readdirSync(here)) {
@@ -43,41 +37,6 @@ test('no file but claude.mjs writes the isolation flags or reads the key itself'
   assert.deepEqual(own, []);
 });
 
-const FAKE = `#!/usr/bin/env node
-const fs = require('node:fs');
-const args = process.argv.slice(2);
-const judge = args.includes('--json-schema') || args.includes('--safe-mode');
-const names = Object.keys(process.env).filter((n) => /^(CLAUDE|ANTHROPIC)|^(GH|GITHUB)_TOKEN$/.test(n));
-fs.appendFileSync(process.env.ISOLATION_LOG, JSON.stringify({ judge, args: args.filter((a) => a.startsWith('--') || a === 'project' || a === 'user,project'), names, cwd: process.cwd(), files: fs.readdirSync('.') }) + '\\n');
-const emit = (e) => process.stdout.write(JSON.stringify(e) + '\\n');
-if (!judge && process.env.ISOLATION_LIMIT) {
-  emit({ type: 'system', subtype: 'init', model: args[args.indexOf('--model') + 1], apiKeySource: 'none', session_id: 's', mcp_servers: [] });
-  emit({ type: 'result', subtype: 'success', is_error: true, api_error_status: 429, result: "You've hit your limit", num_turns: 1, total_cost_usd: 0, usage: {}, permission_denials: [], session_id: 's' });
-  process.exit(0);
-}
-const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
-if (!judge) {
-  // It reports the output style and the servers it was told to use, as Claude Code does.
-  const servers = valueOf('--mcp-config') ? Object.keys(JSON.parse(fs.readFileSync(valueOf('--mcp-config'), 'utf8')).mcpServers) : [];
-  emit({ type: 'system', subtype: 'init', model: valueOf('--model'), apiKeySource: 'none', session_id: 's', output_style: JSON.parse(valueOf('--settings') ?? '{}').outputStyle ?? 'default', mcp_servers: servers.map((name) => ({ name, status: 'connected' })) });
-  emit({ type: 'assistant', message: { content: [{ type: 'text', text: 'done' }] }, session_id: 's' });
-}
-// Any answer the schema allows.
-const fill = (schema) => {
-  if (schema.type === 'object') return Object.fromEntries(Object.entries(schema.properties ?? {}).map(([key, value]) => [key, fill(value)]));
-  if (schema.type === 'array') return Array.from({ length: schema.minItems ?? 0 }, (_, index) => { const item = fill(schema.items); if ('index' in item) item.index = index; return item; });
-  return { boolean: true, integer: 0, number: 0 }[schema.type] ?? 'fake';
-};
-const answer = judge ? fill(JSON.parse(valueOf('--json-schema'))) : undefined;
-emit({ type: 'result', subtype: 'success', is_error: false, result: 'done', structured_output: answer, num_turns: 1, total_cost_usd: 0, usage: {}, modelUsage: { fake: {} }, permission_denials: [], session_id: 's' });
-`;
-
-// A case the suite runs on its recorded model: one with a cell in the upper tier.
-const firstCase = (skill, suite) => {
-  const { cells } = JSON.parse(fs.readFileSync(path.join(here, skill, 'regression/cell-history.json'), 'utf8')).suites[suite];
-  return Object.keys(cells).find((id) => Object.values(cells[id]).some((c) => c.tier === 'upper'));
-};
-const regression = (skill, suite, ...args) => ({ runner: `${skill}/run.mjs`, args: ['--suite', suite, ...(args.includes('--cases') ? [] : ['--cases', firstCase(skill, suite)]), ...args] });
 const RUNNERS = [
   { runner: 'run.mjs', args: ['--skill', 'commit', '--suite', 'commit', '--cases', 'bracket-history', '--max-usd', '1'], flow: '--out' },
   regression('add-env-key', 'add-env-key', '--cases', 'openai@nomod'),
@@ -96,32 +55,23 @@ const RUNNERS = [
   regression('pull', 'skill-regression-pull'),
   regression('push', 'skill-regression-push'),
   regression('resolve-follow-ups', 'skill-regression-resolve-follow-ups'),
+  // Its trials run in invented homes under /Users/Shared, which only macOS has.
+  ...(process.platform === 'darwin' ? [regression('review-sessions', 'review-sessions-detect-only')] : []),
   regression('setup-project', 'setup-project'),
   regression('triage-issues', 'skill-regression-triage-issues'),
   { runner: 'shape-idea/division/run.mjs', args: ['--cases', JSON.parse(fs.readFileSync(path.join(here, 'shape-idea/division/cases.json'), 'utf8')).held_out[0].id, '--reps', '1'] },
   { runner: 'tdd/compare/run.mjs', args: ['--cases', 'feature', '--reps', '1', '--model', 'claude-sonnet-5-5'] },
 ];
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'isolation-'));
-process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
-const clone = path.join(dir, 'repo');
-git(repo, 'clone', '-q', '--shared', repo, clone);
-// What is not committed yet is tested too.
-for (const f of `${git(repo, 'diff', '--name-only', '-z', 'HEAD')}${git(repo, 'ls-files', '-o', '--exclude-standard', '-z')}`.split('\0').filter(Boolean)) {
-  fs.rmSync(path.join(clone, f), { force: true });
-  if (fs.existsSync(path.join(repo, f))) fs.cpSync(path.join(repo, f), path.join(clone, f));
-}
-fs.mkdirSync(path.join(dir, 'bin'));
-fs.writeFileSync(path.join(dir, 'bin/claude'), FAKE, { mode: 0o755 });
+const { dir, clone, tell } = sandbox('isolation-');
+const rowsIn = (folder, base) => fs.readdirSync(folder, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name === base).flatMap((e) => readRows(path.join(e.parentPath, e.name)));
 
-const rowsIn = (dir, base) => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && e.name === base)
-  .flatMap((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
-
-function start(name, { runner, args, flow = '--flow' }, access, log, extra = [], env = {}) {
+function start(name, { runner, args, flow = '--flow' }, access, log, extra = [], env = {}, told = {}) {
+  tell({ log, ...told });
   return spawnSync(process.execPath, [path.join(clone, 'skill-evals', runner), '--variant', 'v1', '--access', access, flow, path.join(dir, `flow-${name}`), ...args, ...extra], {
     encoding: 'utf8', timeout: 280_000,
     env: {
-      ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}`, ISOLATION_LOG: log,
+      ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}`,
       // The stub draws nothing, so any file that exists stands in for the browser explain-visually checks for.
       EV_CHROME: process.execPath,
       CLAUDE_CONFIG_DIR: '/launching-session', CLAUDE_CODE_OAUTH_TOKEN: 'login', ANTHROPIC_API_KEY: 'key', GH_TOKEN: 'token', ...env,
@@ -158,6 +108,7 @@ for (const { runner, args, flow, label = runner } of RUNNERS) {
       assert.ok(c.args.includes('--strict-mcp-config'), `${who}: connectors stay out`);
       // A runner may point a run at a settings folder of its own; the launching session's never reaches it.
       assert.deepEqual(c.names.filter((n) => !['CLAUDE_CODE_TMPDIR', 'CLAUDE_CONFIG_DIR'].includes(n)), [], `${who}: no login or token of the launching session`);
+      if (c.config) assert.equal(c.storage, '', `${who}: with a settings folder of its own, the subscription's login is still found`);
       if (c.judge) {
         assert.ok(c.args.includes('--safe-mode'), 'judge: no instructions of the machine');
         assert.deepEqual(c.files, [], 'judge: runs in an empty folder');
@@ -174,7 +125,7 @@ for (const { runner, args, flow, label = runner } of RUNNERS) {
     const name = `${label.replaceAll(/[^\w.-]+/g, '-')}-limit`;
     const log = path.join(dir, `${name}.log`);
     fs.writeFileSync(log, '');
-    const r = start(name, { runner, args, flow }, 'subscription', log, [], { ISOLATION_LIMIT: '1' });
+    const r = start(name, { runner, args, flow }, 'subscription', log, [], {}, { limit: true });
     const flowDir = path.join(dir, `flow-${name}`);
     const errors = rowsIn(flowDir, 'errors.jsonl');
     assert.ok(errors.length, `no error was recorded:\n${r.stdout}\n${r.stderr}`);
@@ -183,3 +134,21 @@ for (const { runner, args, flow, label = runner } of RUNNERS) {
     assert.ok(!fs.readFileSync(log, 'utf8').includes('"judge":true'), 'the judge never read it');
   });
 }
+
+test('review-sessions: a subscription run works in an invented home, with this machine\'s own home closed to it', { skip: process.platform !== 'darwin', timeout: 300_000 }, () => {
+  const log = path.join(dir, 'review-sessions-home.log');
+  fs.writeFileSync(log, '');
+  const { runner, args } = regression('review-sessions', 'review-sessions-detect-only');
+  const r = start('review-sessions-home', { runner, args }, 'subscription', log, [], { ANTHROPIC_API_KEY: '' }, { shell: 'ls -A ~ && ls ~/.claude/projects | head -3' });
+  const calls = readRows(log);
+  assert.deepEqual([...new Set(calls.map((c) => c.judge))].sort(), [false, true], `both kinds of call were seen:\n${r.stdout}\n${r.stderr}`);
+  const real = os.homedir();
+  for (const c of calls) {
+    assert.ok(c.home && !c.home.startsWith(real), `HOME is ${c.home}`);
+    assert.ok(c.config && !c.config.startsWith(real) && !c.config.startsWith(c.judge ? real : c.home), `the settings folder is ${c.config}`);
+    if (c.judge) continue;
+    const { permissions, sandbox: box } = JSON.parse(c.settings);
+    assert.ok(box.enabled && !box.allowUnsandboxedCommands && box.filesystem.denyRead.includes(real), 'commands cannot read the real home');
+    assert.ok(permissions.deny.includes(`Read(/${real}/**)`), 'neither can the file tools');
+  }
+});

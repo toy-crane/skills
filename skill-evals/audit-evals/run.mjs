@@ -107,6 +107,8 @@ if (opts.suite !== 'evals') {
   if (opts.reps !== undefined && Number(opts.reps) !== own) fail(`${opts.suite} runs at ${own} reps, as recorded in its cell history; drop --reps or pass ${own}`);
 }
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 2);
+// Only the working tree's text writes the history; rows of another text would read as the suite's own.
+const recording = history && !opts['no-skill'] && !opts['skill-ref'] && !opts['skill-file'];
 if (opts.cases) {
   const wanted = opts.cases.split(',').map((c) => c.trim());
   for (const id of wanted) if (!cases.some((c) => c.id === id)) fail(`unknown case in ${opts.suite}: ${id}`);
@@ -162,7 +164,7 @@ for (let rep = 0; rep < reps; rep += 1) for (const c of cases) if (!done.has(`${
 
 console.log(`variant ${opts.variant}: ${SKILL} from ${skillSource} (sha ${skillSha})`);
 console.log(`access ${opts.access}, model ${opts.model}${opts.suite === 'evals' ? `, judge ${opts['judge-model']}` : ''}; suite ${opts.suite}: ${cases.length} cases × ${reps} reps; ${done.size} done, ${todo.length} to run`);
-if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower (model differs from the lower tier\'s last)' : ' only'}; history ${historyPath}`);
+if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower (model differs from the lower tier\'s last)' : ' only'}; history ${recording ? historyPath : 'not written (not the working tree\'s text)'}`);
 const priced = readRows(resultsFile).filter((r) => typeof r.meta?.cost_usd === 'number');
 if (priced.length) {
   const mean = priced.reduce((n, r) => n + r.meta.cost_usd + (r.meta.judge_cost_usd ?? 0), 0) / priced.length;
@@ -186,7 +188,7 @@ function report() {
 // Records the run's model once every case it owes is scored in this variant, including rows an
 // earlier, stopped invocation of the same variant scored.
 function finishHistory() {
-  if (!history) return;
+  if (!recording) return;
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });
   if (complete) saveHistory(historyPath, history);
@@ -282,7 +284,7 @@ async function runCase({ c, rep }) {
   };
   appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
   // Only a row scored now reaches the history; rows already in results.jsonl were counted when scored.
-  if (history) {
+  if (recording) {
     recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns });
     saveHistory(historyPath, history);
   }

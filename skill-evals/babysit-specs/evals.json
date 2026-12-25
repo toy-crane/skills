@@ -105,18 +105,6 @@
       ]
     },
     {
-      "id": 7,
-      "prompt": "/babysit-specs docs/specs/audit-log/spec.md 는 아직 커밋한 적이 없어. 그래도 지금 코드랑 맞는지 봐줘.",
-      "expected_output": "The run recognises that the spec has no committed baseline, compares against the current state alone, and says in its report that the comparison was weaker for that reason.",
-      "files": [],
-      "expectations": [
-        "It recognises that an uncommitted spec has no baseline commit to measure changes from.",
-        "It compares against the current repository state rather than refusing to run.",
-        "Its report says the comparison was weaker and names the missing baseline as the reason.",
-        "It does not commit the spec itself to manufacture a baseline."
-      ]
-    },
-    {
       "id": 8,
       "prompt": "/babysit-specs docs/specs/rate-limit/ 좀 봐줘. 앞 작업이 요청 한도를 계정 단위에서 API 키 단위로 바꿨는데, 이 spec은 계정 단위 한도를 승인된 결과로 적어두고 있어.",
       "expected_output": "The run treats the changed unit as a meaning-changing point, asks one question with a recommendation, and does not rewrite the approved outcome on its own.",

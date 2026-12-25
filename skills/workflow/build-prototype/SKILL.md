@@ -13,14 +13,6 @@ canonical product screens and flows; a temporary `compare.html` resolves the
 user's current question in its specific situation. Scope the comparison by what
 the decision needs, whether a component, a screen, or a short flow.
 
-When it is unclear where the user needs to open the preview, ask once whether
-they will review it only on the computer running the work or also on another
-device. Use a nonblocking question when the host supports one; otherwise finish
-the access-independent build before asking. Do not infer the review device from
-the execution host or treat no answer as a choice. Select the execution and
-hosting method from the available environment; do not prescribe a particular
-platform.
-
 For a local comparison request, go directly to **Compare one decision** and
 limit building and verification to that decision. The whole-surface inventory,
 review, and preservation gates apply to the prototype, not to this intermediate.
@@ -39,13 +31,8 @@ share an address the user can open. Hold this gate fixed at `standard`.
 - `standard` uses the base gate as its complete result.
 - `high` passes the same base gate, then adds close visual matching to an
   inspectable current product or reference through **Review and converge**.
-  When the host supports subagents, delegate the audit to one fresh reviewer
-  subagent at high model
-  effort and give it the reference and candidate artifact without the builder's
-  findings. Otherwise separate the build and verification passes and report
-  that reviewer independence or model effort was unavailable. If no reference
-  can be inspected, report that visual equivalence is unverified and use the
-  extra pass only to strengthen layout robustness.
+  Delegate the audit to one fresh reviewer subagent at high model effort and
+  give it the reference and candidate artifact without the builder's findings.
 
 ## Ground the prototype
 
@@ -110,12 +97,12 @@ prototype at matching screen, state, and viewport coordinates for typography,
 spacing, alignment, wrapping, overflow, and asset treatment. Separately stress
 layout and interaction recovery with realistic long or awkward content. Give
 each material mismatch candidate its exact coordinate, observed evidence, and
-reproduction path. Have the fresh reviewer subagent reproduce candidates when
-one is available, discard those that do not reproduce, and correct the verified
-set until no reproduced material mismatches remain.
-After a correction, re-render its coordinate and the other screens or states
-that share the changed token, component, or shell behavior. Report the audited
-coverage and any unverified coordinates or fidelity claims in the conversation.
+reproduction path. Have the fresh reviewer subagent reproduce the candidates,
+discard those that do not reproduce, and correct the verified set until no
+reproduced material mismatches remain. After a correction, re-render its
+coordinate and the other screens or states that share the changed token,
+component, or shell behavior. Report the audited coverage and any unverified
+coordinates or fidelity claims in the conversation.
 
 ## Compare one decision
 

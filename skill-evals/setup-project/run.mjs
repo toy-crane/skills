@@ -199,19 +199,21 @@ async function runCase({ c, rep }) {
   const judgeEnv = { ...childEnv };
   const graded = await grade(c, run.ws, turns, changes, { env: judgeEnv, model: opts['judge-model'] });
   if (graded.error) { errorRow('judge', graded.error, infos[0]); cleanup(run); return; }
-  appendFileSync(resultsFile, `${JSON.stringify({
+  const row = {
     prompt_id: c.id, rep, prompt: c.prompt, tags: [c.split, c.monorepo ? 'monorepo' : 'single'], grade: graded.grade, status: 'ok',
     model: infos[0].model, usage: infos.map((i) => i.usage), latency_s: (Date.now() - started) / 1000,
     meta: { turns: infos.length, cost_usd: infos.reduce((n, i) => n + (i.costUsd ?? 0), 0), files: changes.changed.length,
       verdicts: graded.judged.verdicts, layers: graded.judged.layers, judge_model: graded.judged.model, judge_cost_usd: graded.judged.cost },
-  })}\n`);
+  };
+  appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
+  // In the same step as the row, so a run stopped later never leaves a scored row the history missed.
+  if (!opts['no-skill']) { recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns }); saveHistory(historyPath, history); }
   console.log(`${id}: ${JSON.stringify(graded.grade)}`);
   cleanup(run);
 }
 
 await runQueue(todo, Number(opts.workers), runCase, errorsFile);
 if (!opts['no-skill']) {
-  for (const row of readRows(resultsFile)) if (!done.has(`${row.prompt_id}#${row.rep}`)) recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns });
   const scored = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = !opts.cases && !opts.split && finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored });
   saveHistory(historyPath, history);
