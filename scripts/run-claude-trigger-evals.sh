@@ -3,9 +3,16 @@
 set -euo pipefail
 
 task_repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-# Usage: run-claude-trigger-evals.sh [repeats] [workers] [skill ...]
+# Usage: run-claude-trigger-evals.sh --access api|subscription [repeats] [workers] [skill ...]
+# Every trial runs on that access alone; one the other access answered is not scored.
 # A named skill without skill-evals/<name>/trigger-evals.json is linked into the eval
 # project as a routing distractor and contributes no cases.
+if [ "${1:-}" != --access ] || { [ "${2:-}" != api ] && [ "${2:-}" != subscription ]; }; then
+  printf 'usage: run-claude-trigger-evals.sh --access api|subscription [repeats] [workers] [skill ...]\n' >&2
+  exit 2
+fi
+task_access=$2
+shift 2
 task_repeats=${1:-2}
 task_workers=${2:-6}
 task_eval_filename=${TASK_TRIGGER_EVAL_FILE:-trigger-evals.json}
@@ -25,7 +32,7 @@ trap cleanup_trigger_eval EXIT
 mkdir -p "$task_eval_root/.claude/skills"
 git init -q "$task_eval_root"
 
-task_cases="$task_eval_root/cases.tsv"
+task_cases="$task_eval_root/cases.jsonl"
 task_results="$task_eval_root/results.jsonl"
 : > "$task_cases"
 
@@ -41,105 +48,13 @@ for task_skill in "${task_skills[@]}"; do
       "$task_skill" "$task_eval_filename" >&2
     continue
   fi
-  jq -r --arg skill "$task_skill" \
-    '.[] | [$skill, (.should_trigger | tostring), (.query | @base64)] | @tsv' \
+  jq -c --arg skill "$task_skill" '.[] | {skill: $skill, query, should_trigger}' \
     "$task_eval_path" >> "$task_cases"
 done
 
-run_trigger_case() {
-  task_skill=$1
-  task_should_trigger=$2
-  task_query_base64=$3
-  task_run=$4
-  task_query=$(python3 -c \
-    'import base64, sys; print(base64.b64decode(sys.argv[1]).decode())' \
-    "$task_query_base64")
-
-  task_claude_args=(
-    -p "$task_query"
-    --setting-sources project
-    --tools default
-    --max-turns 1
-    --output-format stream-json
-    --verbose
-  )
-  if [ -n "${TASK_CLAUDE_MODEL:-}" ]; then
-    task_claude_args+=(--model "$TASK_CLAUDE_MODEL")
-  fi
-
-  task_case_dir=$(mktemp -d "$task_eval_root/case.XXXXXX")
-  task_stdout="$task_case_dir/stdout.jsonl"
-  task_stderr="$task_case_dir/stderr.txt"
-  set +e
-  (cd "$task_eval_root" && claude "${task_claude_args[@]}") \
-    >"$task_stdout" 2>"$task_stderr"
-  task_status=$?
-  set -e
-
-  task_stream_valid=true
-  if ! jq -e . "$task_stdout" >/dev/null 2>&1; then
-    task_stream_valid=false
-  fi
-  task_result_subtype=$(jq -r '
-    select(.type == "result") | .subtype // "unknown"
-  ' "$task_stdout" 2>/dev/null | tail -n 1)
-  task_result_is_error=$(jq -r '
-    select(.type == "result") | (.is_error // false)
-  ' "$task_stdout" 2>/dev/null | tail -n 1)
-  task_assistant_error=$(jq -r '
-    select(.type == "assistant" and .error != null) | .error
-  ' "$task_stdout" 2>/dev/null | tail -n 1)
-  task_selected=$(jq -r '
-    select(.type == "assistant")
-    | .message.content[]?
-    | select(.type == "tool_use" and .name == "Skill")
-    | .input.skill
-  ' "$task_stdout" 2>/dev/null | head -n 1)
-  task_error=$(tr '\n' ' ' < "$task_stderr" | cut -c1-600)
-  if [ -z "$task_error" ] && [ -n "$task_assistant_error" ]; then
-    task_error="$task_assistant_error"
-  fi
-
-  task_valid=false
-  if [ "$task_stream_valid" = true ] \
-    && [ -z "$task_assistant_error" ] \
-    && { { [ "$task_status" -eq 0 ] \
-        && [ "$task_result_subtype" = success ] \
-        && [ "$task_result_is_error" != true ]; } \
-      || [ "$task_result_subtype" = error_max_turns ]; }; then
-    task_valid=true
-  elif [ -z "$task_error" ]; then
-    task_error="claude exited $task_status with result subtype ${task_result_subtype:-missing}"
-  fi
-
-  jq -nc \
-    --arg skill "$task_skill" \
-    --arg query "$task_query" \
-    --argjson should_trigger "$task_should_trigger" \
-    --argjson run "$task_run" \
-    --arg selected "$task_selected" \
-    --argjson valid "$task_valid" \
-    --argjson exit_status "$task_status" \
-    --arg result_subtype "${task_result_subtype:-missing}" \
-    --arg result_is_error "${task_result_is_error:-missing}" \
-    --arg error "$task_error" \
-    '{skill: $skill, query: $query, should_trigger: $should_trigger,
-      run: $run, selected: $selected, valid: $valid,
-      exit_status: $exit_status, result_subtype: $result_subtype,
-      result_is_error: $result_is_error, error: $error}'
-}
-export -f run_trigger_case
-export task_eval_root
-
-{
-  for task_run in $(seq 1 "$task_repeats"); do
-    while IFS=$'\t' read -r task_skill task_should_trigger task_query_base64; do
-      printf '%s\t%s\t%s\t%s\n' \
-        "$task_skill" "$task_should_trigger" "$task_query_base64" "$task_run"
-    done < "$task_cases"
-  done
-} | xargs -P "$task_workers" -n 4 bash -c 'run_trigger_case "$@"' _ \
-  > "$task_results"
+node "$task_repo_root/skill-evals/trigger-trials.mjs" --access "$task_access" \
+  --project "$task_eval_root" --cases "$task_cases" --repeats "$task_repeats" \
+  --workers "$task_workers" ${TASK_CLAUDE_MODEL:+--model "$TASK_CLAUDE_MODEL"} > "$task_results"
 
 task_summary=$(jq -s '
   group_by([.skill, .query])
@@ -162,7 +77,7 @@ task_summary=$(jq -s '
           selections: [ $valid_runs[].selected ],
           infrastructure_errors: [
             $invalid_runs[]
-            | {run, exit_status, result_subtype, result_is_error, error}
+            | {run, error}
           ],
           pass: (if ($invalid_runs | length) > 0
             then null

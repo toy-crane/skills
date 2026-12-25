@@ -1,1 +1,1 @@
-export { build, fillPrompt, installSkills, opensCaseFolder } from '../../unattended/fixtures.mjs';
+export { build, fillPrompt, installSkills } from '../../unattended/fixtures.mjs';

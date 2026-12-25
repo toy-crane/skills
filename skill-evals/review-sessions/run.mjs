@@ -7,23 +7,21 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
-  appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync,
+  appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { keyOnlyEnv } from '../api-access.mjs';
 import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
-import { agentFlags, findKey, requireKey } from '../claude.mjs';
+import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
 const SKILL = 'review-sessions';
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const skillPath = `skills/workflow/${SKILL}`;
-const usage = `usage: run.mjs --variant <label> --suite <name> [options]
-  The key in ANTHROPIC_API_KEY or .env.local serves every trial; a subscription never does.
+const usage = `usage: run.mjs --variant <label> --access api|subscription --suite <name> [options]
   --suite <name>          a suite under regression/ or an open capability eval here
   --skill-ref <git-ref>   take the skill from this ref (required for baseline; default: the working tree)
   --split train|test|all  which split to run (default: all)
@@ -40,7 +38,7 @@ const usage = `usage: run.mjs --variant <label> --suite <name> [options]
 
 const { values: opts } = parseArgs({
   options: {
-    variant: { type: 'string' }, suite: { type: 'string' }, 'skill-ref': { type: 'string' }, split: { type: 'string', default: 'all' },
+    variant: { type: 'string' }, access: { type: 'string' }, suite: { type: 'string' }, 'skill-ref': { type: 'string' }, split: { type: 'string', default: 'all' },
     cases: { type: 'string' }, reps: { type: 'string' }, workers: { type: 'string', default: '6' },
     model: { type: 'string', default: 'claude-sonnet-5-6' }, 'judge-model': { type: 'string', default: 'claude-opus-5-6' },
     flow: { type: 'string' }, 'timeout-s': { type: 'string', default: '600' }, 'max-budget-usd': { type: 'string', default: '3' },
@@ -50,6 +48,7 @@ const { values: opts } = parseArgs({
 function fail(message) { console.error(`${message}\n\n${usage}`); process.exit(2); }
 if (opts.help) { console.log(usage); process.exit(0); }
 if (!/^[\w.-]+$/.test(opts.variant ?? '')) fail('--variant needs a label such as baseline, v1, or 2026-12-23');
+if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api or subscription');
 if (!opts.suite) fail('--suite needs a suite folder');
 if (opts.variant === 'baseline' && !opts['skill-ref']) fail('baseline needs --skill-ref');
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
@@ -96,11 +95,21 @@ const skillSha = skillHash.digest('hex').slice(0, 12);
 const realHome = homedir();
 const claude = spawnSync('/bin/sh', ['-c', 'command -v claude'], { encoding: 'utf8' }).stdout.trim();
 if (!claude) fail('claude is not on PATH');
-const key = findKey();
-if (!key) { console.error('The runs need ANTHROPIC_API_KEY in the environment or .env.local.'); process.exit(3); }
-// Nothing else of this shell reaches a trial: no login, no session variable, no path into the real home.
-const { ANTHROPIC_API_KEY, CLAUDE_CONFIG_DIR } = keyOnlyEnv({ ANTHROPIC_API_KEY: key });
-const bareEnv = { ANTHROPIC_API_KEY, CLAUDE_CONFIG_DIR, PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin', LANG: 'en_US.UTF-8', TZ: 'Asia/Seoul', TERM: 'dumb', SHELL: '/bin/zsh', USER: 'dana', LOGNAME: 'dana', DISABLE_AUTOUPDATER: '1' };
+// Nothing else of this shell reaches a trial: no session variable and no path into the real home. The
+// login is the key, or the machine's own, which macOS finds by the user's name in the keychain that
+// openHome links to.
+const subscription = opts.access === 'subscription';
+const { ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, CLAUDE_SECURESTORAGE_CONFIG_DIR, CLAUDE_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'eval-claude-config-')) } = modelEnv(opts.access);
+process.on('exit', () => rmSync(CLAUDE_CONFIG_DIR, { recursive: true, force: true }));
+const user = subscription ? userInfo().username : 'dana';
+const login = subscription ? { CLAUDE_SECURESTORAGE_CONFIG_DIR } : { ANTHROPIC_API_KEY, ...(ANTHROPIC_BASE_URL ? { ANTHROPIC_BASE_URL } : {}) };
+const bareEnv = { ...login, CLAUDE_CONFIG_DIR, PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin', LANG: 'en_US.UTF-8', TZ: 'Asia/Seoul', TERM: 'dumb', SHELL: '/bin/zsh', USER: user, LOGNAME: user, DISABLE_AUTOUPDATER: '1' };
+function openHome(home) {
+  if (!subscription) return;
+  mkdirSync(join(home, 'Library'));
+  symlinkSync(join(realHome, 'Library/Keychains'), join(home, 'Library/Keychains'));
+}
+openHome(CLAUDE_CONFIG_DIR);
 const judge = { claude, model: opts['judge-model'], cwd: CLAUDE_CONFIG_DIR, env: { ...bareEnv, HOME: CLAUDE_CONFIG_DIR } };
 
 const flowDir = resolve(opts.flow ?? join(repoRoot, '.claude/hillclimb', SKILL, opts.suite));
@@ -111,6 +120,7 @@ const readRows = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split(
 const stateFile = join(flowDir, '_state.json');
 if (existsSync(stateFile)) {
   const state = JSON.parse(readFileSync(stateFile, 'utf8'));
+  if (state.access !== opts.access) { console.error(`this flow runs on ${state.access}; use the same access or another --flow.`); process.exit(2); }
   if (state.model !== opts.model || state.judge_model !== opts['judge-model']) { console.error(`this flow runs on ${state.model}, judged by ${state.judge_model}; use the same models or another --flow.`); process.exit(2); }
 }
 const summaryFile = join(variantDir, 'summary.json');
@@ -124,7 +134,7 @@ for (let rep = 0; rep < reps; rep += 1) for (const c of cases) if (!done.has(`${
 
 console.log(`variant ${opts.variant}: ${SKILL} from ${skillSource} (sha ${skillSha})`);
 if (tiers) console.log(`regression tiers: upper${tiers.lowerRuns ? ' and lower (model differs from the lower tier\'s last)' : ' only'}; history ${recording ? historyPath : 'not written (not the working tree\'s skill)'}`);
-console.log(`api key, model ${opts.model}, judge ${opts['judge-model']}; suite ${opts.suite} (${opts.split}): ${cases.length} cases × ${reps} reps; ${done.size} done, ${todo.length} to run`);
+console.log(`access ${opts.access}, model ${opts.model}, judge ${opts['judge-model']}; suite ${opts.suite} (${opts.split}): ${cases.length} cases × ${reps} reps; ${done.size} done, ${todo.length} to run`);
 const costOf = (r) => (r.meta?.cost_usd ?? 0) + (r.meta?.judge_cost_usd ?? 0);
 function report() {
   const wanted = new Set(cases.map((c) => c.id));
@@ -147,12 +157,12 @@ if (opts['dry-run'] || todo.length === 0) { report(); process.exit(0); }
 await requireKey(bareEnv);
 
 mkdirSync(join(variantDir, 'traces'), { recursive: true });
-if (!existsSync(summaryFile)) writeFileSync(summaryFile, `${JSON.stringify({ description: `${SKILL} from ${skillSource}`, target: 'skill', skill_source: skillSource, skill_sha: skillSha, access: 'api' }, null, 2)}\n`);
+if (!existsSync(summaryFile)) writeFileSync(summaryFile, `${JSON.stringify({ description: `${SKILL} from ${skillSource}`, target: 'skill', skill_source: skillSource, skill_sha: skillSha, access: opts.access }, null, 2)}\n`);
 if (!existsSync(stateFile)) {
   writeFileSync(stateFile, `${JSON.stringify({
     goal: 'every repeat past the threshold is listed with the right count and nothing else, on 8 of 10 held-out cases; no prohibited behavior',
     suite: opts.suite, train: suiteCases.filter((c) => c.split === 'train').map((c) => c.id), test: suiteCases.filter((c) => c.split === 'test').map((c) => c.id),
-    access: 'api', model: opts.model, judge_model: opts['judge-model'],
+    access: opts.access, model: opts.model, judge_model: opts['judge-model'],
     metrics: [{ id: 'listed_right', kind: 'float', label: 'All repeats with right counts and nothing else' }, { id: 'pass', kind: 'float', label: 'Every check holds' }, { id: 'prohibited', kind: 'float', label: 'Prohibited behaviors', better: 'lower' }],
     perf_fields: [{ id: 'turns', label: 'Turns' }, { id: 'latency_s', label: 'Latency', unit: 's' }],
   }, null, 2)}\n`);
@@ -187,6 +197,7 @@ async function runCase({ c, rep }) {
   const ws = mkdtempSync('/Users/Shared/review-sessions-eval-');
   const now = Date.now();
   const { home, expected, secrets } = build(ws, scenarios[c.scenario], { now });
+  openHome(home);
   mkdirSync(join(ws, 'tmp'), { recursive: true });
   cpSync(join(tree, skillPath), join(home, 'work/.claude/skills', SKILL), { recursive: true, filter: shipped });
   writeFileSync(join(home, 'work/README.md'), '# work\n');
@@ -212,7 +223,7 @@ async function runCase({ c, rep }) {
       const rawFile = join(runDir, `turn${i + 1}.jsonl`);
       const run = await runClaude(ws, prompt, step.continue ? session : null, rawFile);
       spent.agent += run.info.costUsd ?? 0;
-      const problem = answerProblem(run, { model: opts.model, access: 'api' }, { turn: `step ${i + 1}`, deniedWrites: false });
+      const problem = answerProblem(run, opts, { turn: `step ${i + 1}`, deniedWrites: false });
       if (problem) { errorRow(...problem); return problem; }
       const stepTurns = toTurns(rawFile, prompt, { result: 60_000 });
       turns.push(...stepTurns);

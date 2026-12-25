@@ -100,6 +100,8 @@ if (opts.cases) {
   cases = cases.filter((c) => wanted.includes(c.id));
 }
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 2);
+// Only the working tree's text writes the history; rows of another text would read as the suite's own.
+const recording = history && !opts['skill-ref'] && !opts['skill-file'];
 const workers = Number(opts.workers);
 const timeoutMs = Number(opts['timeout-s']) * 1000;
 
@@ -246,14 +248,14 @@ async function runCase({ c, rep }) {
   appendFileSync(resultsFile, `${JSON.stringify(row)}\n`);
   // The row enters the cell history in the same synchronous step that writes it, so a run stopped
   // later never leaves a scored row the history missed; a resumed run skips it as done.
-  if (history) { recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns }); saveHistory(historyPath, history); }
+  if (recording) { recordRow(history, opts.suite, row, { lowerRuns: tiers.lowerRuns }); saveHistory(historyPath, history); }
   console.log(`${id}: ${JSON.stringify(scored.grade)} ${latency.toFixed(0)}s${scored.problems.length ? ` — ${scored.problems[0].slice(0, 160)}` : ''}`);
 }
 
 await runQueue(todo, workers, runCase, errorsFile);
 console.log(`results: ${resultsFile}`);
 report();
-if (history) {
+if (recording) {
   // Each row was counted as it was written; record the models once every owed run has a row.
   const scoredNow = new Set(readRows(resultsFile).map((r) => `${r.prompt_id}#${r.rep}`));
   const complete = finishRun(history, opts.suite, { model: opts.model, lowerRuns: tiers.lowerRuns, scored: scoredNow });
