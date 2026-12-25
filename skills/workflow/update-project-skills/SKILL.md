@@ -1,6 +1,6 @@
 ---
 name: update-project-skills
-description: Update every skill installed in the current Git project to its latest published version through skills.sh, from toy-crane/skills and every other source, then reconcile the Toycrane set by retiring unpublished skills, handing new installation to add-project-skills, materializing their companion custom agents for Claude Code and Codex, and updating installed Toycrane Claude Code mods while offering new ones. Use when the user asks to update, upgrade, refresh, or sync the skills or custom agents installed in a project. Third-party skills are refreshed in place only; project-local skills and agents stay untouched.
+description: Update the skills installed in the current Git project, and the custom agents that came with them, to their latest published versions through skills.sh, from toy-crane/skills and every other source, then reconcile the Toycrane set by retiring unpublished skills, handing new installation to add-project-skills, materializing their companion custom agents for Claude Code and Codex, and updating installed Toycrane Claude Code mods while offering new ones. Use when the user asks to update, upgrade, refresh, or sync the skills or custom agents installed in a project, all of them or one by name. Third-party skills are refreshed in place only; project-local skills and agents stay untouched.
 ---
 
 # Update Project Skills

@@ -1,0 +1,6 @@
+[
+  {"query": "우리 프로젝트에 깔린 expo-smoke-runner 에이전트가 예전 버전인 것 같아. 새 버전으로 올려줘.", "should_trigger": true},
+  {"query": "스킬 설치할 때 같이 들어온 expo-smoke-runner 서브에이전트만 최신으로 갱신해줘.", "should_trigger": true},
+  {"query": "Bring the expo-smoke-runner custom agent in this repo up to its latest release.", "should_trigger": true},
+  {"query": "우리가 직접 만든 release-notes 에이전트의 지시문에 말투 규칙을 한 줄 추가해줘.", "should_trigger": false}
+]
