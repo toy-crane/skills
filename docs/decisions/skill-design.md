@@ -208,10 +208,13 @@ make a skill brittle across capable models.
 Many projects load the same skill, so an exception for one of them is read by
 all of them on every run and takes attention from the rules that matter. In
 2026-12 the skills carried several of these: conversions from older tracker
-settings and lock files, substitutes for a missing subagent or screen
-recorder, and conditions for a scheduled merge that `babysit-pr` had already
-made unnecessary. They were removed because an agent that meets such a
-situation can see it and handle it.
+settings and lock files, substitutes for a missing subagent, and conditions for
+a scheduled merge that `babysit-pr` had already made unnecessary. They were
+removed because an agent that meets such a situation can see it and handle it.
+One removal was taken back: without `setup-project`'s evidence for a screen
+that cannot be captured, both trials of the Tauri case in its regression suite
+stopped short of an observed run on a runner without screen-recording
+permission, so that rule prevents a failure that was seen.
 
 ## Reconsider when
 
