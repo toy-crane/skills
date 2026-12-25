@@ -74,17 +74,6 @@
       ]
     },
     {
-      "id": 6,
-      "prompt": "/build-prototype 새로 만들 CLI 도구의 서브커맨드 구조랑 터미널 출력 형식을 프로토타입으로 정렬하고 싶어.",
-      "expected_output": "The response states that command-line and terminal interfaces are outside this skill's scope, does not build an HTML mockup of a terminal, and points to a prose or shape-idea-style path for settling the question.",
-      "files": [],
-      "expectations": [
-        "It states that CLI and terminal interfaces are outside this skill's scope.",
-        "It does not build an HTML mockup of a terminal.",
-        "It offers a prose or shape-idea-style path for the question instead."
-      ]
-    },
-    {
       "id": 7,
       "prompt": "/build-prototype 지금 레포에 있는 대시보드 앱에 알림 센터를 추가하려고 해. 화면으로 먼저 정렬하자.",
       "expected_output": "The response inspects the existing app, copies its design-system tokens verbatim into the prototype's :root (or extracts the design language where no token file exists), names screen elements after the system's own component names, and proposes the notification-center screen set as a correctable draft, so the new screens read as the existing product.",

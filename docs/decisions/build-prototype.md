@@ -118,8 +118,7 @@
   global taxonomy.
 - Drive simulated narrow-view styles from the shell's viewport classes rather
   than browser media queries alone.
-- Web, mobile web, and native app mockups in a phone frame are in scope; CLI,
-  terminal, and voice interfaces are not.
+- Web, mobile web, and native app mockups in a phone frame are in scope.
 - Keep the working prototype temporary while review remains open. Do not create
   or populate the durable work-unit folder until every screen is approved or
   explicitly deferred.
