@@ -66,13 +66,13 @@ the current head, request it once in the way it accepts, such as a
 `@codex review` comment for Codex.
 
 Every comment posted on the user's behalf starts with a GitHub note block
-saying an agent wrote it for them, using their GitHub login and no model
-name. Write the login without `@`, so the note does not notify them on every
-comment:
+saying an agent wrote it for them, in the language the pull request uses, with
+their GitHub login and no model name. Write the login without `@`, so the note
+does not notify them on every comment:
 
 ```markdown
 > [!NOTE]
-> 🤖 에이전트가 <login> 대신 답함
+> 🤖 An agent wrote this on behalf of <login>
 ```
 
 Before posting, check the text for secrets, credentials, and personal data.
