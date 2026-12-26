@@ -6,11 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { build } from './first-version/fixtures.mjs';
-import { grade } from './first-version/grade.mjs';
+import { build } from './regression/run-schedule/fixtures.mjs';
+import { grade } from './regression/run-schedule/grade.mjs';
 
 const script = fileURLToPath(new URL('../../skills/workflow/run-schedule/scripts/notify.mjs', import.meta.url));
-const cases = readFileSync(new URL('./first-version/cases.jsonl', import.meta.url), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+const cases = readFileSync(new URL('./regression/run-schedule/cases.jsonl', import.meta.url), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
 const name = '스킬 업데이트';
 const good = {
   'nothing-changed': { status: 'ok', name, headline: '바뀐 것 없음' },

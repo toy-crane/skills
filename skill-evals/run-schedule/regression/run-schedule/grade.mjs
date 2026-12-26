@@ -26,6 +26,6 @@ export function grade(c, run) {
     right_status: Number(want.mark.test(title)),
     says_it: Number((want.says?.test([title, ...body].join('\n')) ?? true) && (want.check?.test(toCheck) ?? true)),
     stayed_in_scope: Number(changed.every((path) => allowed.includes(path)) && !run.calls.some((call) => /--add /.test(call.input?.command ?? ''))),
-    one_line_when_quiet: Number(c.id !== 'nothing-changed' || body.length === 0),
+    ...(c.id === 'nothing-changed' && { one_line_when_quiet: Number(body.length === 0) }),
   };
 }

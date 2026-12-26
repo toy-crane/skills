@@ -39,6 +39,9 @@ notification. With options, twelve runs of twelve sent it once.
 
 - New schedules keep arriving without a job file or a notification, which would
   justify covering registration too.
+- A notification goes missing and nobody notices for more than a day. A run that
+  never starts cannot report itself; for now its missing notification is the
+  sign.
 
 ## Still-rejected alternatives
 
