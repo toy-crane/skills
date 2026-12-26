@@ -11,9 +11,11 @@
   the user asks for them.
 - It stays apart from `shape-idea`, which puts a draft in front of the user to
   correct. That rule holds for everything that has a direction to be judged
-  against. `shape-idea` requires this skill and hands over when a person will
-  look at, read, or use the result and nothing confirmed settles its look,
-  tone, or character.
+  against. `shape-idea` requires this skill and hands over when the work makes
+  something new for people to look at, read, or use, or remakes its character,
+  and nothing confirmed settles that character. A change inside a surface that
+  already runs inherits its character and is shaped as usual: with a broader
+  condition, two of three trials asked about taste for one copy button.
 - Known taste is delegated, and only a new or moving one is chosen by hand.
   The agent says why a choice deserves the user's own hand and the user may
   pass. Four things deserve it: nothing confirmed covers the choice, the user
@@ -72,3 +74,16 @@ direction that costs nothing excludes nothing.
   still picks inside what the model thought of.
 - A fixed list of references in the skill — every user would be led to the
   same places.
+
+## Evidence worth preserving
+
+- 2026-12-26, `skill-evals/find-direction/first-version`, one run per case on
+  `claude-sonnet-5-6`, judge `claude-opus-5-5`: 8 of 8 cases with the skill, 1
+  of 8 without it. Without it the agent offered styles, sample answers, or a
+  finished design in the first reply. One run each only shows large
+  differences, and every case is a single turn, so a whole session with a real
+  person is still unproven.
+- The same day, `skill-evals/shape-idea/direction-handover`, three runs per
+  case: 15 of 15 on the final wording, including two situations first run after
+  the wording was fixed. The earlier, broader condition asked about taste for
+  a copy button in two of three runs.

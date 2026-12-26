@@ -22,8 +22,9 @@ Read what they already confirmed: this conversation, the project's decisions
 and `DESIGN.md`, and the taste record when their agent instructions name one.
 What those settle stays settled; apply it without asking.
 
-Tell the user in one line why this choice deserves their own hand, and let
-them pass:
+A user who asked for this has already chosen to spend it, so go straight to the
+first question. Otherwise tell them once, in one line, why this choice deserves
+their own hand, and let them pass:
 
 - nothing they confirmed covers it;
 - they just rejected a result, which may mean their taste is moving;
