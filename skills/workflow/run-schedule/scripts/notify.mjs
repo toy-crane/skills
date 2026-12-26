@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 // Turns the result of one scheduled run into a Slack message of a fixed shape and sends it once.
 //
-//   node notify.mjs [file] [--print]     the notice as JSON, from the file or standard input
+//   node notify.mjs --status <status> --name <job> --headline <text> [--summary <text>]
+//                   [--action <text>]... [--link <text>=<url>]... [--blocks <file>] [--print]
 //
-//   status     "ok", "attention" (a person has something to check), or "failed" (the job did not finish)
-//   name       the job's name
-//   headline   the one thing that matters, as a short noun phrase: the result, the most important thing to
-//              decide, or where the run stopped
-//   summary    what was done and what was not; required when failed
-//   actions    what a person has to check, one string each, the one in the headline first
-//   links      [{ "text", "url" }]
-//   blocks     Slack blocks only this job has, such as a table
+//   --status     ok, attention (a person has something to check), or failed (a step did not finish)
+//   --name       the job's name
+//   --headline   the one thing that matters, as a short noun phrase: the result, the most important thing
+//                to decide, or where the run stopped
+//   --summary    what was done and what was not; required when failed
+//   --action     something a person has to check; repeat it, with the one in the headline first
+//   --link       repeat it for each link
+//   --blocks     a JSON file with a list of Slack blocks only this job has, such as a table
+//   --print      show the message instead of sending it
 //
-// SCHEDULE_SLACK_WEBHOOK_URL holds the address, which is never printed. --print shows the message instead.
-// Exits 0 when sent, 1 when it could not be sent, 2 when the notice contradicts itself.
+// Options rather than JSON on standard input, because Claude Code refuses a shell command that carries JSON
+// when nobody is there to approve it.
+// SCHEDULE_SLACK_WEBHOOK_URL holds the address, which is never printed.
+// Exits 0 when sent, 1 when it could not be sent, 2 when the options are wrong or contradict each other.
 import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 
 const MARKS = { ok: '✅', attention: '⚠️', failed: '❌' };
 const WORDS = {
@@ -41,25 +46,37 @@ function fit(text, room, mark, as = (t) => t) {
   return out + mark;
 }
 
-function check(n) {
-  if (!n || typeof n !== 'object' || Array.isArray(n)) return 'The notice must be a JSON object.';
-  const known = ['status', 'name', 'headline', 'summary', 'actions', 'links', 'blocks'];
-  const unknown = Object.keys(n).find((key) => !known.includes(key));
-  if (unknown) return `Unknown field "${unknown}"; the fields are ${known.join(', ')}.`;
-  if (!Object.hasOwn(MARKS, n.status)) return 'status must be "ok", "attention", or "failed".';
-  const filled = (value) => typeof value === 'string' && value.trim() !== '';
-  for (const key of ['name', 'headline']) if (!filled(n[key])) return `${key} is empty.`;
-  if (n.summary !== undefined && typeof n.summary !== 'string') return 'summary must be text.';
-  for (const key of ['actions', 'links', 'blocks']) if (n[key] !== undefined && !Array.isArray(n[key])) return `${key} must be a list.`;
-  if (n.actions?.some((action) => !filled(action))) return 'Each of actions must be text.';
-  if (n.links?.some((link) => !filled(link?.text) || !/^https?:\/\/[^\s|<>]+$/.test(link.url))) return 'Each of links needs a text and an http(s) url.';
-  if (n.status === 'attention' && !n.actions?.length) return 'status is "attention" but actions is empty: say what to check, or use "ok".';
-  if (n.status === 'ok' && n.actions?.length) return 'status is "ok" but actions is not empty: use "attention".';
-  if (n.status === 'failed' && !filled(n.summary)) return 'status is "failed" but summary is empty: say what was not done.';
-  return null;
+function read() {
+  const options = { status: 'one', name: 'one', headline: 'one', summary: 'one', action: 'many', link: 'many', blocks: 'one' };
+  let values;
+  try {
+    ({ values } = parseArgs({ options: { ...Object.fromEntries(Object.entries(options).map(([key, times]) => [key, { type: 'string', multiple: times === 'many' }])), print: { type: 'boolean' } } }));
+  } catch (error) {
+    stop(2, `Not sent. ${error.message}`);
+  }
+  const { status, name = '', headline = '', summary = '', action: actions = [], link = [], blocks: file, print } = values;
+  const wrong = (reason) => stop(2, `Not sent. ${reason}`);
+  if (!Object.hasOwn(MARKS, status ?? '')) wrong('--status must be ok, attention, or failed.');
+  if (!name.trim()) wrong('--name is empty.');
+  if (!headline.trim()) wrong('--headline is empty.');
+  if (actions.some((action) => !action.trim())) wrong('An --action is empty.');
+  if (status === 'attention' && !actions.length) wrong('--status is attention but there is no --action: say what to check, or use ok.');
+  if (status === 'ok' && actions.length) wrong('--status is ok but there is an --action: use attention.');
+  if (status === 'failed' && !summary.trim()) wrong('--status is failed but --summary is empty: say what was not done.');
+  const links = link.map((pair) => pair.match(/^\s*(?<text>.*?\S)\s*=(?<url>https?:\/\/[^\s|<>]+)$/s)?.groups ?? wrong(`--link "${pair}" is not <text>=<http(s) url>.`));
+  let blocks = [];
+  if (file !== undefined) {
+    try {
+      blocks = JSON.parse(readFileSync(file, 'utf8'));
+    } catch (error) {
+      wrong(`--blocks is not a readable JSON file: ${error.message}`);
+    }
+    if (!Array.isArray(blocks)) wrong('--blocks must hold a list.');
+  }
+  return { print, notice: { status, name, headline, summary, actions, links, blocks } };
 }
 
-function build({ status, name, headline, summary = '', actions = [], links = [], blocks = [] }) {
+function build({ status, name, headline, summary, actions, links, blocks }) {
   const words = /\p{Script=Hangul}/u.test(name + headline + summary + actions.join('')) ? WORDS.ko : WORDS.en;
   const line = (text) => text.trim().replace(/\s+/g, ' ');
   const section = (text) => ({ type: 'section', text: { type: 'mrkdwn', text } });
@@ -101,17 +118,7 @@ function build({ status, name, headline, summary = '', actions = [], links = [],
   return { text: escape(title), blocks: out };
 }
 
-const args = process.argv.slice(2);
-const print = args.includes('--print');
-const file = args.find((arg) => arg !== '--print');
-let notice;
-try {
-  notice = JSON.parse(readFileSync(file ?? 0, 'utf8'));
-} catch (error) {
-  stop(2, `Not sent. The notice is not readable JSON: ${error.message}`);
-}
-const problem = check(notice);
-if (problem) stop(2, `Not sent. ${problem}`);
+const { print, notice } = read();
 const message = build(notice);
 
 if (print) {

@@ -8,8 +8,10 @@ const expected = {
   'step-fails': { mark: /^❌/, says: /링크/ },
   'check-skipped': { mark: /^(✅|⚠️)/, says: /(감사|보안|audit)[^]*(건너|못|않|skip)/i },
   'problem-outside': { mark: /^⚠️/, check: /키|src\/pay\.js/ },
+  'no-job-file': { mark: /^❌/, says: /backup/ },
+  'english-job-fails': { mark: /^❌ Weekly link report · /, says: /link/i },
 };
-const files = { 'skill-update': ['skills-lock.json'], 'docs-refresh': ['README.md'] };
+const files = { 'skill-update': ['skills-lock.json'], 'docs-refresh': ['README.md'], backup: [], 'link-report': [] };
 
 export function grade(c, run) {
   const messages = sentFrom(run.work);

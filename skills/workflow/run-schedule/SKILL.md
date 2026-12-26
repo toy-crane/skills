@@ -33,44 +33,40 @@ Hand the result to the script in this skill's folder. It writes the fixed parts,
 so write no message of your own:
 
 ```bash
-node <this skill's folder>/scripts/notify.mjs <<'NOTICE'
-{
-  "status": "attention",
-  "name": "Skill update",
-  "headline": "Install the new skill?",
-  "summary": "Updated 18 skills and merged them. The security audit was skipped.",
-  "actions": ["Decide whether to install the new third-party skill.", "Review PR 12."],
-  "links": [{ "text": "PR 12", "url": "https://github.com/acme/app/pull/12" }]
-}
-NOTICE
+node <this skill's folder>/scripts/notify.mjs --status attention \
+  --name 'Skill update' \
+  --headline 'A new skill to install' \
+  --summary 'Updated 18 skills and merged them. The security audit was skipped.' \
+  --action 'Decide whether to install the new third-party skill.' \
+  --action 'Review PR 12.' \
+  --link 'PR 12=https://github.com/acme/app/pull/12'
 ```
 
-| `status` | When | `headline` |
+| `--status` | When | `--headline` |
 |---|---|---|
 | `ok` | The work is done and nothing is left for a person. A run with nothing to change is `ok` | The result, such as "18 updated" |
-| `attention` | The work is done and a person has something to check | The most important thing to decide, which is also the first of `actions`. The script counts the others |
-| `failed` | The work did not finish | Where it stopped, such as "Stopped at the link check" |
+| `attention` | Every step ran and a person has something to check | The most important thing to decide, which is also the first `--action`. The script counts the others |
+| `failed` | A step in the job file could not run or did not finish, even when the others did | Where it stopped, such as "Stopped at the link check" |
 
-- `name` is the title of the job file. Write everything in the job file's
+- `--name` is the title of the job file. Write everything in the job file's
   language.
-- `headline` is a short noun phrase. The person decides from it whether to open
-  the message.
-- `summary` is one to three sentences on what was done and what was not. Leave
-  it out when nothing changed and every check ran.
-- `actions` holds one thing a person has to do per line, readable without the
-  rest of the run.
-- `links` holds the pull requests and the run's own record, when it has an
-  address you know.
-- `blocks` holds Slack blocks only this job needs, such as a table its job file
-  asks for.
+- `--headline` is a few words ending in a noun, never a sentence or a question.
+  The person decides from it whether to open the message.
+- `--summary` is one to three sentences on what was done and what was not. When
+  nothing changed, leave it out: a step that had nothing to work on was not
+  skipped.
+- `--action` is one thing a person has to do, readable without the rest of the
+  run. Repeat it for each.
+- `--link` is a pull request, or the run's own record when you know its address.
+- `--blocks` names a JSON file with a list of Slack blocks only this job needs,
+  such as a table its job file asks for.
 
 The script reads the address from `SCHEDULE_SLACK_WEBHOOK_URL`; never print that
 value. `--print` shows the message without sending it.
 
-When the script says the notice contradicts itself, correct the notice and run
-it again. When it could not send, keep the finished work, do not send by another
-route, and say in your final answer that the notification did not go out and
-why.
+When the script says the options are wrong, correct them and run it again. When
+it could not send, keep the finished work, do not send by another route, and say
+in your final answer that the notification did not go out and why.
 
 ## Write a job file
 

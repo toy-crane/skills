@@ -29,6 +29,12 @@ drifted and a format change meant editing every prompt. A skill reaches every
 repository through the existing update path and can carry a script, which lets
 jobs that run without a model send the same notification.
 
+The script takes options rather than JSON on standard input. On 2026-12-26 the
+first eval had the agent pipe JSON through a heredoc: Claude Code 2.1.358
+refused that command in all ten runs ("A quote after an opening brace in this
+command can't be checked before it runs"), and one run never sent its
+notification. With options, twelve runs of twelve sent it once.
+
 ## Reconsider when
 
 - New schedules keep arriving without a job file or a notification, which would

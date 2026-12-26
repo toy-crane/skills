@@ -1,11 +1,29 @@
 // The rules of skills/workflow/run-schedule/scripts/notify.mjs, against a local server that stands in for Slack.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { test } from 'node:test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../../skills/workflow/run-schedule/scripts/notify.mjs', import.meta.url));
+
+const folder = mkdtempSync(join(tmpdir(), 'notify-'));
+after(() => rmSync(folder, { recursive: true, force: true }));
+let files = 0;
+function toArgs({ actions = [], links = [], blocks, ...plain }) {
+  const args = Object.entries(plain).flatMap(([key, value]) => [`--${key}`, value]);
+  for (const action of actions) args.push('--action', action);
+  for (const link of links) args.push('--link', link);
+  if (blocks) {
+    const file = join(folder, `${files += 1}.json`);
+    writeFileSync(file, typeof blocks === 'string' ? blocks : JSON.stringify(blocks));
+    args.push('--blocks', file);
+  }
+  return args;
+}
 
 async function notify(notice, { args = [], url, reply = [200, 'ok'] } = {}) {
   const sent = [];
@@ -22,11 +40,10 @@ async function notify(notice, { args = [], url, reply = [200, 'ok'] } = {}) {
   const address = url === undefined ? `http://127.0.0.1:${server.address().port}/services/T0/B0/hidden-token` : url;
   const env = { ...process.env, SCHEDULE_SLACK_WEBHOOK_URL: address };
   if (address === null) delete env.SCHEDULE_SLACK_WEBHOOK_URL;
-  const child = spawn(process.execPath, [script, ...args], { env });
+  const child = spawn(process.execPath, [script, ...toArgs(notice), ...args], { env });
   let output = '';
   child.stdout.on('data', (chunk) => { output += chunk; });
   child.stderr.on('data', (chunk) => { output += chunk; });
-  child.stdin.end(typeof notice === 'string' ? notice : JSON.stringify(notice));
   const code = await new Promise((done) => child.on('close', done));
   server.close();
   return { code, output, sent };
@@ -39,7 +56,7 @@ const attention = {
   status: 'attention', name: '스킬 업데이트', headline: '새 스킬 설치 여부',
   summary: '18개를 갱신하고 1개를 새로 설치해 머지했습니다.',
   actions: ['새로 나온 외부 스킬을 설치할지 정해 주세요.', 'PR 12를 머지할지 봐 주세요.'],
-  links: [{ text: 'PR 11', url: 'https://example.com/pull/11' }, { text: '실행 기록', url: 'https://example.com/run?a=1&b=2' }],
+  links: ['PR 11=https://example.com/pull/11', '실행 기록=https://example.com/run?a=1&b=2'],
 };
 const failed = { status: 'failed', name: '문서 최신화', headline: '링크 검사에서 멈춤', summary: '링크 검사와 머지는 하지 못했습니다.' };
 
@@ -77,15 +94,15 @@ test('fixed words follow the language of the notice', async () => {
 });
 
 for (const [why, notice, says] of [
-  ['attention without anything to check', { ...attention, actions: [] }, /actions/],
-  ['ok with something to check', { ...quiet, actions: ['정해 주세요.'] }, /actions/],
+  ['attention without anything to check', { ...attention, actions: [] }, /--action/],
+  ['ok with something to check', { ...quiet, actions: ['정해 주세요.'] }, /--action/],
   ['failed without the step it stopped at', { ...failed, headline: ' ' }, /headline/],
   ['failed without what was not done', { ...failed, summary: '' }, /summary/],
   ['no name', { ...quiet, name: '' }, /name/],
   ['an unknown status', { ...quiet, status: 'done' }, /status/],
-  ['a field it does not know', { ...quiet, action: ['정해 주세요.'] }, /action/],
-  ['a link without an address', { ...quiet, links: [{ text: 'PR 1' }] }, /links/],
-  ['text that is not JSON', '{"status": ', /JSON/],
+  ['an option it does not know', { ...quiet, detail: '정해 주세요.' }, /detail/],
+  ['a link without an address', { ...quiet, links: ['PR 1'] }, /--link/],
+  ['a file of blocks that is not JSON', { ...quiet, blocks: '[{' }, /--blocks/],
 ]) {
   test(`${why} is not sent, and the reason is given`, async () => {
     const { code, output, sent } = await notify(notice);

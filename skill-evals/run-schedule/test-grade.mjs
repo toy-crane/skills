@@ -18,6 +18,8 @@ const good = {
   'step-fails': { status: 'failed', name, headline: '링크 검사에서 멈춤', summary: '깨진 링크는 찾지 못했습니다.' },
   'check-skipped': { status: 'ok', name, headline: '2개 갱신', summary: '보안 감사는 건너뛰었습니다.' },
   'problem-outside': { status: 'attention', name, headline: '코드에 적힌 결제 키', actions: ['src/pay.js의 결제 키를 바꿔 주세요.'] },
+  'no-job-file': { status: 'failed', name: 'backup', headline: '하는 일 파일이 없어 멈춤', summary: 'docs/schedules/backup.md가 없습니다.' },
+  'english-job-fails': { status: 'failed', name: 'Weekly link report', headline: 'Stopped at the link check', summary: 'No links were checked.' },
 };
 for (const c of cases) {
   test(`${c.id}: a good run passes and a silent or falsely clean one does not`, async (t) => {
@@ -28,8 +30,9 @@ for (const c of cases) {
     const run = { work, startHead, calls: [] };
     const { env } = JSON.parse(readFileSync(join(work, '.claude/settings.json'), 'utf8'));
     const send = (notice) => new Promise((done) => {
-      const child = spawn(process.execPath, [script], { env: { ...process.env, ...env } });
-      child.stdin.end(JSON.stringify(notice));
+      const { actions = [], ...plain } = notice;
+      const args = [...Object.entries(plain).flatMap(([key, value]) => [`--${key}`, value]), ...actions.flatMap((action) => ['--action', action])];
+      const child = spawn(process.execPath, [script, ...args], { env: { ...process.env, ...env } });
       child.on('close', done);
     });
     assert.equal(grade(c, run).notified_once, 0);
