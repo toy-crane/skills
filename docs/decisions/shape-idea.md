@@ -4,6 +4,11 @@
 
 - Start from a concrete problem and broad direction, investigate available
   evidence, and present a concrete draft for the user to correct.
+- Look, tone, and character are the exception to drafting first. When a person
+  will look at, read, or use the result and nothing the user confirmed settles
+  them, hand over to `find-direction` before showing any candidate, unless the
+  user passes, and recommend later candidates by how they serve the direction
+  sentence it returns ([find-direction](find-direction.md)).
 - Close with `spec.md` as the stable product contract for implementation:
   user-visible outcomes, approved scope, observable acceptance criteria,
   settled constraints and rationale, assumptions, off-limits areas and
@@ -113,6 +118,8 @@
 ## Why
 
 People correct concrete drafts more reliably than they answer blank questions.
+A draft also pulls the user toward itself, which is wanted for behavior and
+scope but not for the character of a work.
 The settlement boundary prevents the same mechanism from silently turning an AI
 default into a reusable project decision. Visual reactions expose experiential
 misalignment that prose cannot settle, while the write boundary prevents a

@@ -33,6 +33,9 @@
   option names one product destination or distinct surface without
   current/proposed labels, variants, steps, counts, or indexes; screen order is
   not product progress.
+- When the user settled a direction for the work, check each comparison
+  alternative against it before showing it and ask which one serves it. A
+  question about which looks better invites the average answer.
 - Treat states as representative direct-entry presets. Supply `Default`
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious

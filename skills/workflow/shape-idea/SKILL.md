@@ -6,8 +6,8 @@ description: Turn a chosen problem and broad direction into shared decisions and
 # Shape Idea
 
 This skill requires `project-knowledge`, `add-stack-context`,
-`explain-visually`, and `build-prototype`. Before the first question, confirm
-each one is installed. When one is missing, stop and report it with its
+`explain-visually`, `find-direction`, and `build-prototype`. Before the first
+question, confirm each one is installed. When one is missing, stop and report it with its
 install command, `npx skills@latest add toy-crane/skills --skill <name>`,
 using the project's package manager runner where it pins one.
 
@@ -60,6 +60,20 @@ live vendor-document routing for it, and hands back the technology's
 accounting outcome together with the paths of the skills it installed and the
 agent-instruction lines it added or changed; shaping resumes once that is in
 hand and records the outcome in the spec.
+
+## Settle the direction before showing candidates
+
+When someone will look at, read, or use the result directly and nothing the
+user confirmed settles its look, tone, or character, tell the user in one line
+that this is worth choosing by hand. Unless they pass, invoke `find-direction`
+with the task and what they already said about it, before showing any candidate
+for these. It hands back one direction sentence: what the work is for, what it
+gives up for that, and who it does not have to satisfy. Write the sentence in
+the spec as a settled constraint, and recommend later candidates by how they
+serve it. When they pass, go on with candidates.
+
+When the user rejects a candidate, ask where it differs from what they had in
+mind before showing another.
 
 ## Present one decision at a time
 
