@@ -1,7 +1,7 @@
 {
   "name": "toycrane-skills",
-  "version": "0.103.0",
-  "description": "Skills for product definition, shaping, implementation, runtime verification, project skill updates with cross-client agent synchronization, review, session log review, issued-key setup in .env, project knowledge, test-first development, LLM evals and their regression-suite audit, safe Git delivery, and pull request babysitting through CI and review bots, and unattended spec-to-merge runs.",
+  "version": "0.104.0",
+  "description": "Skills for product definition, shaping, implementation, runtime verification, project skill updates with cross-client agent synchronization, review, session log review, issued-key setup in .env, project knowledge, test-first development, LLM evals and their regression-suite audit, safe Git delivery, and pull request babysitting through CI and review bots, unattended spec-to-merge runs, and scheduled jobs that report to Slack.",
   "author": {
     "name": "toy-crane",
     "url": "https://github.com/toy-crane"
@@ -57,7 +57,10 @@
     "session-review",
     "session-logs",
     "add-env-key",
-    "env"
+    "env",
+    "run-schedule",
+    "schedule",
+    "slack"
   ],
   "skills": [
     "./skills/git/commit",
@@ -79,6 +82,7 @@
     "./skills/workflow/prove-it-works",
     "./skills/workflow/resolve-follow-ups",
     "./skills/workflow/review-sessions",
+    "./skills/workflow/run-schedule",
     "./skills/workflow/add-env-key",
     "./skills/workflow/shape-idea",
     "./skills/workflow/setup-issue-tracker",

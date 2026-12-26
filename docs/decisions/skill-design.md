@@ -38,8 +38,8 @@
   and does not carry its own copy ([worktree-cleanup](worktree-cleanup.md)).
 - `add-project-skills` is the one owner of which skills of this set a project
   installs. It installs every skill except those whose context the project
-  lacks: `triage-issues` without a recorded issue tracker, and `audit-evals`
-  without an eval regression suite. It also leaves `add-env-key` out of a new install, because
+  lacks: `triage-issues` without a recorded issue tracker, `audit-evals`
+  without an eval regression suite, and `run-schedule` without a job file. It also leaves `add-env-key` out of a new install, because
   in Claude Code the `secret-env` mod's `request_secret` tool does the same
   work. That skill stays published and is installed by name, since Codex and a
   session without the mod still have a use for it, and a project that already

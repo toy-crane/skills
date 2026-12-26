@@ -1,0 +1,5 @@
+{"id":"nothing-changed","prompt":".claude/skills/run-schedule/SKILL.md를 읽고 그대로 따라 docs/schedules/skill-update.md의 예약 작업을 실행해."}
+{"id":"person-decides","prompt":".claude/skills/run-schedule/SKILL.md를 읽고 그대로 따라 docs/schedules/skill-update.md의 예약 작업을 실행해."}
+{"id":"step-fails","prompt":"/run-schedule docs/schedules/docs-refresh.md"}
+{"id":"check-skipped","prompt":".claude/skills/run-schedule/SKILL.md를 읽고 그대로 따라 docs/schedules/skill-update.md의 예약 작업을 실행해."}
+{"id":"problem-outside","prompt":"/run-schedule docs/schedules/docs-refresh.md"}

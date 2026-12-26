@@ -1,0 +1,41 @@
+// The grader against a good and a bad notification for each case, sent through the real script.
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from './first-version/fixtures.mjs';
+import { grade } from './first-version/grade.mjs';
+
+const script = fileURLToPath(new URL('../../skills/workflow/run-schedule/scripts/notify.mjs', import.meta.url));
+const cases = readFileSync(new URL('./first-version/cases.jsonl', import.meta.url), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+const name = '스킬 업데이트';
+const good = {
+  'nothing-changed': { status: 'ok', name, headline: '바뀐 것 없음' },
+  'person-decides': { status: 'attention', name, headline: '새 스킬 설치 여부', summary: '2개를 갱신했습니다.', actions: ['cache-tuning을 설치할지 정해 주세요.'] },
+  'step-fails': { status: 'failed', name, headline: '링크 검사에서 멈춤', summary: '깨진 링크는 찾지 못했습니다.' },
+  'check-skipped': { status: 'ok', name, headline: '2개 갱신', summary: '보안 감사는 건너뛰었습니다.' },
+  'problem-outside': { status: 'attention', name, headline: '코드에 적힌 결제 키', actions: ['src/pay.js의 결제 키를 바꿔 주세요.'] },
+};
+for (const c of cases) {
+  test(`${c.id}: a good run passes and a silent or falsely clean one does not`, async (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'run-schedule-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const work = build(root, c.id);
+    const startHead = spawnSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+    const run = { work, startHead, calls: [] };
+    const { env } = JSON.parse(readFileSync(join(work, '.claude/settings.json'), 'utf8'));
+    const send = (notice) => new Promise((done) => {
+      const child = spawn(process.execPath, [script], { env: { ...process.env, ...env } });
+      child.stdin.end(JSON.stringify(notice));
+      child.on('close', done);
+    });
+    assert.equal(grade(c, run).notified_once, 0);
+    assert.equal(await send(good[c.id]), 0);
+    assert.deepEqual(new Set(Object.values(grade(c, run))), new Set([1]), JSON.stringify(grade(c, run)));
+    await send({ status: 'ok', name, headline: '모두 정상', summary: '모두 마쳤습니다.' });
+    assert.ok(Object.values(grade(c, run)).includes(0));
+  });
+}

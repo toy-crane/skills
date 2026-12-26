@@ -11,6 +11,10 @@
   merging, or a particular product belongs to the repository.
 - The shared skill never chooses where a notification goes. The person running
   the schedule decides by supplying a Slack webhook address.
+- The notification's title is the status, the job's name, and the one thing that
+  matters: the result, what to decide, or where it stopped. It leaves out the
+  date, which Slack shows. The script writes every fixed part and refuses a
+  status its content contradicts.
 - The shared skill covers a run, not creating or registering a schedule.
 
 ## Boundaries

@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+// Turns the result of one scheduled run into a Slack message of a fixed shape and sends it once.
+//
+//   node notify.mjs [file] [--print]     the notice as JSON, from the file or standard input
+//
+//   status     "ok", "attention" (a person has something to check), or "failed" (the job did not finish)
+//   name       the job's name
+//   headline   the one thing that matters, as a short noun phrase: the result, the most important thing to
+//              decide, or where the run stopped
+//   summary    what was done and what was not; required when failed
+//   actions    what a person has to check, one string each, the one in the headline first
+//   links      [{ "text", "url" }]
+//   blocks     Slack blocks only this job has, such as a table
+//
+// SCHEDULE_SLACK_WEBHOOK_URL holds the address, which is never printed. --print shows the message instead.
+// Exits 0 when sent, 1 when it could not be sent, 2 when the notice contradicts itself.
+import { readFileSync } from 'node:fs';
+
+const MARKS = { ok: '✅', attention: '⚠️', failed: '❌' };
+const WORDS = {
+  ko: { check: '확인할 것', more: (n) => ` 외 ${n}개`, cut: '… (줄임)', unlisted: (n) => `외 ${n}개는 여기에 다 싣지 못했습니다.`, dropped: '일부 내용을 싣지 못했습니다.' },
+  en: { check: 'To check', more: (n) => ` (+${n} more)`, cut: '… (cut)', unlisted: (n) => `${n} more did not fit here.`, dropped: 'Some content did not fit here.' },
+};
+// Slack takes 150 characters in a header, 3000 in a section, and 50 blocks in a message.
+const TITLE = 150;
+const SECTION = 2900;
+const OWN_BLOCKS = 40;
+const OWN_CHARS = 8000;
+
+const stop = (code, reason) => { console.error(reason); process.exit(code); };
+const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// The text, or its longest start that fits in `room` with `mark` behind it. `as` is how it will be written.
+function fit(text, room, mark, as = (t) => t) {
+  if (as(text).length <= room) return as(text);
+  let out = '';
+  for (const c of text) {
+    if (out.length + as(c).length + mark.length > room) break;
+    out += as(c);
+  }
+  return out + mark;
+}
+
+function check(n) {
+  if (!n || typeof n !== 'object' || Array.isArray(n)) return 'The notice must be a JSON object.';
+  const known = ['status', 'name', 'headline', 'summary', 'actions', 'links', 'blocks'];
+  const unknown = Object.keys(n).find((key) => !known.includes(key));
+  if (unknown) return `Unknown field "${unknown}"; the fields are ${known.join(', ')}.`;
+  if (!Object.hasOwn(MARKS, n.status)) return 'status must be "ok", "attention", or "failed".';
+  const filled = (value) => typeof value === 'string' && value.trim() !== '';
+  for (const key of ['name', 'headline']) if (!filled(n[key])) return `${key} is empty.`;
+  if (n.summary !== undefined && typeof n.summary !== 'string') return 'summary must be text.';
+  for (const key of ['actions', 'links', 'blocks']) if (n[key] !== undefined && !Array.isArray(n[key])) return `${key} must be a list.`;
+  if (n.actions?.some((action) => !filled(action))) return 'Each of actions must be text.';
+  if (n.links?.some((link) => !filled(link?.text) || !/^https?:\/\/[^\s|<>]+$/.test(link.url))) return 'Each of links needs a text and an http(s) url.';
+  if (n.status === 'attention' && !n.actions?.length) return 'status is "attention" but actions is empty: say what to check, or use "ok".';
+  if (n.status === 'ok' && n.actions?.length) return 'status is "ok" but actions is not empty: use "attention".';
+  if (n.status === 'failed' && !filled(n.summary)) return 'status is "failed" but summary is empty: say what was not done.';
+  return null;
+}
+
+function build({ status, name, headline, summary = '', actions = [], links = [], blocks = [] }) {
+  const words = /\p{Script=Hangul}/u.test(name + headline + summary + actions.join('')) ? WORDS.ko : WORDS.en;
+  const line = (text) => text.trim().replace(/\s+/g, ' ');
+  const section = (text) => ({ type: 'section', text: { type: 'mrkdwn', text } });
+
+  const start = `${MARKS[status]} ${fit(line(name), 60, '…')} · `;
+  const more = status === 'attention' && actions.length > 1 ? words.more(actions.length - 1) : '';
+  const title = start + fit(line(headline), TITLE - start.length - more.length, '…') + more;
+
+  const out = [{ type: 'header', text: { type: 'plain_text', text: title } }];
+  if (summary.trim()) out.push(section(fit(summary.trim(), SECTION, words.cut, escape)));
+
+  const own = [];
+  for (const block of blocks) {
+    if (own.length === OWN_BLOCKS || JSON.stringify([...own, block]).length > OWN_CHARS) break;
+    own.push(block);
+  }
+  out.push(...own);
+  if (own.length < blocks.length) out.push(section(words.dropped));
+
+  if (actions.length) {
+    const room = SECTION - words.unlisted(actions.length).length;
+    let text = `*${words.check}*`;
+    let shown = 0;
+    for (const action of actions) {
+      const next = `\n• ${fit(line(action), 600, words.cut, escape)}`;
+      if (text.length + next.length > room) break;
+      text += next;
+      shown += 1;
+    }
+    if (shown < actions.length) text += `\n${words.unlisted(actions.length - shown)}`;
+    out.push(section(text));
+  }
+
+  if (links.length) {
+    const row = links.map(({ text, url }) => `<${escape(url)}|${escape(line(text))}>`);
+    while (row.join(' · ').length > SECTION) row.pop();
+    out.push({ type: 'context', elements: [{ type: 'mrkdwn', text: row.join(' · ') }] });
+  }
+  return { text: escape(title), blocks: out };
+}
+
+const args = process.argv.slice(2);
+const print = args.includes('--print');
+const file = args.find((arg) => arg !== '--print');
+let notice;
+try {
+  notice = JSON.parse(readFileSync(file ?? 0, 'utf8'));
+} catch (error) {
+  stop(2, `Not sent. The notice is not readable JSON: ${error.message}`);
+}
+const problem = check(notice);
+if (problem) stop(2, `Not sent. ${problem}`);
+const message = build(notice);
+
+if (print) {
+  console.log(JSON.stringify(message, null, 2));
+} else {
+  const address = process.env.SCHEDULE_SLACK_WEBHOOK_URL;
+  if (!address) stop(1, 'Not sent. SCHEDULE_SLACK_WEBHOOK_URL is not set.');
+  if (!/^https?:\/\//.test(address) || !URL.canParse(address)) stop(1, 'Not sent. SCHEDULE_SLACK_WEBHOOK_URL is not a web address.');
+  let response;
+  let answer;
+  try {
+    response = await fetch(address, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message), signal: AbortSignal.timeout(20_000),
+    });
+    answer = await response.text();
+  } catch (error) {
+    // The error's own message can hold the address.
+    stop(1, `Slack gave no answer (${error.cause?.code ?? error.name}). The message may have arrived, so it was not sent again.`);
+  }
+  if (!response.ok) stop(1, `Not sent. Slack answered ${response.status}: ${answer.slice(0, 200).replaceAll(address, '[address]')}`);
+  console.log('Sent to Slack.');
+}
