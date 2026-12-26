@@ -6,6 +6,9 @@
    "last_run_model": "claude-sonnet-5-5",
    "lower_tier_model": "claude-sonnet-5-5",
    "checks": {
+    "did_the_work": {
+     "grader": "code"
+    },
     "notified_once": {
      "grader": "code"
     },
@@ -24,6 +27,13 @@
    },
    "cells": {
     "nothing-changed": {
+     "did_the_work": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
      "notified_once": {
       "tier": "upper",
       "baseline": null,
@@ -61,6 +71,13 @@
      }
     },
     "person-decides": {
+     "did_the_work": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
      "notified_once": {
       "tier": "upper",
       "baseline": null,
@@ -121,6 +138,13 @@
      }
     },
     "check-skipped": {
+     "did_the_work": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
      "notified_once": {
       "tier": "upper",
       "baseline": null,
@@ -151,6 +175,13 @@
      }
     },
     "problem-outside": {
+     "did_the_work": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
      "notified_once": {
       "tier": "upper",
       "baseline": null,
@@ -181,6 +212,13 @@
      }
     },
     "no-job-file": {
+     "did_the_work": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
      "notified_once": {
       "tier": "upper",
       "baseline": null,
@@ -211,6 +249,13 @@
      }
     },
     "english-job-fails": {
+     "did_the_work": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
      "notified_once": {
       "tier": "upper",
       "baseline": null,

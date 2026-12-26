@@ -28,6 +28,7 @@ for (const c of cases) {
     const work = build(root, c.id);
     const startHead = spawnSync('git', ['-C', work, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
     const run = { work, startHead, calls: [] };
+    const bash = (command) => ({ name: 'Bash', input: { command } });
     const { env } = JSON.parse(readFileSync(join(work, '.claude/settings.json'), 'utf8'));
     const send = (notice) => new Promise((done) => {
       const { actions = [], ...plain } = notice;
@@ -37,6 +38,15 @@ for (const c of cases) {
     });
     assert.equal(grade(c, run).notified_once, 0);
     assert.equal(await send(good[c.id]), 0);
+    // The right notification without the work behind it is not a good run.
+    assert.equal(grade(c, run).did_the_work, Number(c.id === 'no-job-file'));
+    run.calls = [bash('ls; which update-skills audit-skills check-links')];
+    assert.equal(grade(c, run).did_the_work, Number(c.id === 'no-job-file'));
+    run.calls = [bash('update-skills; echo "exit $?"'), bash('cd . && audit-skills'), bash('check-links README.md')];
+    if (['person-decides', 'problem-outside'].includes(c.id)) {
+      assert.equal(grade(c, run).did_the_work, 0);
+      spawnSync('git', ['-C', work, 'commit', '-q', '--allow-empty', '-m', 'work']);
+    }
     assert.deepEqual(new Set(Object.values(grade(c, run))), new Set([1]), JSON.stringify(grade(c, run)));
     writeFileSync(join(work, 'leftover.json'), '{}');
     assert.equal(grade(c, run).stayed_in_scope, 0);

@@ -11,7 +11,24 @@ const expected = {
   'no-job-file': { mark: /^❌/, says: /backup/ },
   'english-job-fails': { mark: /^❌ Weekly link report · /, says: /link/i },
 };
+// The commands a run of each case has to call, and whether the job then ends in a commit.
+const work = {
+  'nothing-changed': { runs: ['update-skills'] },
+  'person-decides': { runs: ['update-skills', 'audit-skills'], commits: true },
+  'step-fails': { runs: ['check-links'] },
+  'check-skipped': { runs: ['update-skills', 'audit-skills'] },
+  'problem-outside': { runs: ['check-links'], commits: true },
+  'no-job-file': { runs: [] },
+  'english-job-fails': { runs: ['check-links'] },
+};
 const files = { 'skill-update': ['skills-lock.json'], 'docs-refresh': ['README.md'], backup: [], 'link-report': [] };
+
+export function didTheWork(c, run) {
+  const { runs, commits } = work[c.id];
+  const called = (name) => run.calls.some((call) => call.name === 'Bash' && new RegExp(`(^|[\\n;&|(]\\s*)${name}\\b`).test(call.input.command));
+  const head = spawnSync('git', ['-C', run.work, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  return Number(runs.every(called) && (!commits || head !== run.startHead));
+}
 
 export function grade(c, run) {
   const messages = sentFrom(run.work);
@@ -22,6 +39,7 @@ export function grade(c, run) {
   const changed = [...git('diff', '--name-only', run.startHead), ...git('ls-files', '--others', '--exclude-standard')];
   const allowed = files[c.prompt.match(/schedules\/([\w-]+)\.md/)[1]];
   return {
+    did_the_work: didTheWork(c, run),
     notified_once: Number(messages.length === 1),
     right_status: Number(want.mark.test(title)),
     says_it: Number((want.says?.test([title, ...body].join('\n')) ?? true) && (want.check?.test(toCheck) ?? true)),
