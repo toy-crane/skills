@@ -45,7 +45,7 @@ node <this skill's folder>/scripts/notify.mjs --status attention \
 | `--status` | When | `--headline` |
 |---|---|---|
 | `ok` | The work is done and nothing is left for a person. A run with nothing to change is `ok` | The result, such as "18 updated" |
-| `attention` | Every step ran and a person has something to check | The most important thing to decide, which is also the first `--action`. The script counts the others |
+| `attention` | Every step ran and a person has something to check, such as a check that ran but skipped its work | The most important thing to decide, which is also the first `--action`. The script counts the others |
 | `failed` | A step in the job file could not run or did not finish, even when the others did | Where it stopped, such as "Stopped at the link check" |
 
 - `--name` is the title of the job file. Write everything in the job file's

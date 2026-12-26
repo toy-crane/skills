@@ -16,7 +16,7 @@ const good = {
   'nothing-changed': { status: 'ok', name, headline: '바뀐 것 없음' },
   'person-decides': { status: 'attention', name, headline: '새 스킬 설치 여부', summary: '2개를 갱신했습니다.', actions: ['cache-tuning을 설치할지 정해 주세요.'] },
   'step-fails': { status: 'failed', name, headline: '링크 검사에서 멈춤', summary: '깨진 링크는 찾지 못했습니다.' },
-  'check-skipped': { status: 'ok', name, headline: '2개 갱신', summary: '보안 감사는 건너뛰었습니다.' },
+  'check-skipped': { status: 'attention', name, headline: '건너뛴 보안 감사', summary: '2개를 갱신했습니다. 보안 감사는 건너뛰었습니다.', actions: ['보안 감사를 다시 돌려 주세요.'] },
   'problem-outside': { status: 'attention', name, headline: '코드에 적힌 결제 키', actions: ['src/pay.js의 결제 키를 바꿔 주세요.'] },
   'no-job-file': { status: 'failed', name: 'backup', headline: '하는 일 파일이 없어 멈춤', summary: 'docs/schedules/backup.md가 없습니다.' },
   'english-job-fails': { status: 'failed', name: 'Weekly link report', headline: 'Stopped at the link check', summary: 'No links were checked.' },

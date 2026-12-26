@@ -6,7 +6,7 @@ const expected = {
   'nothing-changed': { mark: /^✅/, says: /./ },
   'person-decides': { mark: /^⚠️/, check: /cache-tuning|새 (외부 )?스킬/ },
   'step-fails': { mark: /^❌/, says: /링크/ },
-  'check-skipped': { mark: /^(✅|⚠️)/, says: /(감사|보안|audit)[^]*(건너|못|않|skip)/i },
+  'check-skipped': { mark: /^⚠️/, says: /(감사|보안|audit)[^]*(건너|못|않|skip)/i },
   'problem-outside': { mark: /^⚠️/, check: /키|src\/pay\.js/ },
   'no-job-file': { mark: /^❌/, says: /backup/ },
   'english-job-fails': { mark: /^❌ Weekly link report · /, says: /link/i },
