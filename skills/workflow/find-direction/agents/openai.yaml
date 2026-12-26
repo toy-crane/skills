@@ -1,0 +1,4 @@
+interface:
+  display_name: "Find Direction"
+  short_description: "Draw out what you want before AI shows you anything"
+  default_prompt: "Use $find-direction to help me find my own direction for this work before you show me any candidate."
