@@ -531,7 +531,7 @@ surface.
 - **[add-project-skills](./skills/workflow/add-project-skills/SKILL.md)**: Install
   the published Toycrane skills a project lacks and has the context for, with
   their companion agents. Leaves out `triage-issues` without a recorded issue tracker, `audit-evals`
-  without an eval regression suite, and `add-env-key`, which you install by
+  without an eval regression suite, `run-schedule` without a job file, and `add-env-key`, which you install by
   name when you need it, but always installs a skill another installed skill
   requires. Keeps the [shared section](#shared-section) in the project's agent
   instructions current, and installs the
@@ -598,6 +598,16 @@ surface.
   `~/.review-sessions/`, and an item you leave alone never comes back. On
   request it counts a phrase or an error again on either side of a fix. Start
   it every week with a scheduled task in the Claude app, or call it yourself.
+- **[run-schedule](./skills/workflow/run-schedule/SKILL.md)**: Run one scheduled
+  job from its job file, `docs/schedules/<name>.md`, and report it to Slack once
+  every time, in one format whose title says whether you have something to do.
+  The skill holds only the broad rules; the repository's job file holds the work
+  and its detailed rules, the scheduler holds the time, and
+  `SCHEDULE_SLACK_WEBHOOK_URL` decides where the notification goes. A job that
+  runs as plain code can call the bundled script by itself. It does not register
+  schedules. `add-project-skills` installs it where a job file exists; for the
+  first one, install it with
+  `npx skills@latest add toy-crane/skills --skill run-schedule`.
 - **[add-env-key](./skills/workflow/add-env-key/SKILL.md)**: Get a key the
   user must issue, such as an API key or token, into the project's `.env` file.
   It opens the vendor's issuance page, then collects the value through the

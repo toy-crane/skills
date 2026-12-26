@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Schedule"
+  short_description: "Run a scheduled job and report it to Slack in one format"
+  default_prompt: "Use $run-schedule to run the scheduled job in this job file and send its result to Slack once."

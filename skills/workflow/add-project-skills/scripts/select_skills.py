@@ -72,12 +72,21 @@ def has_regression_suite(project: Path) -> bool:
     return any(path.parent.name == "regression" for path in walk(project, "log.md"))
 
 
+def has_job_file(project: Path) -> bool:
+    return any(path.name != "README.md" for path in (project / "docs" / "schedules").glob("*.md"))
+
+
 def exclusions(project: Path, toycrane_locked: set[str]) -> dict[str, str]:
     excluded: dict[str, str] = {}
     if not has_issue_tracker(project):
         excluded["triage-issues"] = "AGENTS.md and CLAUDE.md carry no ## Issue tracker section"
     if not has_regression_suite(project):
         excluded["audit-evals"] = "no eval regression suite (regression/log.md)"
+    if not has_job_file(project) and "run-schedule" not in toycrane_locked:
+        excluded["run-schedule"] = (
+            "no job file (docs/schedules/<name>.md); for the project's first scheduled job, install it by name: "
+            "<runner> skills@latest add toy-crane/skills --skill run-schedule"
+        )
     if "add-env-key" not in toycrane_locked:
         excluded["add-env-key"] = (
             "left out by default, since the secret-env mod asks for keys in Claude Code; "

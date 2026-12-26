@@ -11,6 +11,10 @@
   merging, or a particular product belongs to the repository.
 - The shared skill never chooses where a notification goes. The person running
   the schedule decides by supplying a Slack webhook address.
+- The notification's title is the status, the job's name, and the one thing that
+  matters: the result, what to decide, or where it stopped. It leaves out the
+  date, which Slack shows. The script writes every fixed part and refuses a
+  status its content contradicts.
 - The shared skill covers a run, not creating or registering a schedule.
 
 ## Boundaries
@@ -25,10 +29,19 @@ drifted and a format change meant editing every prompt. A skill reaches every
 repository through the existing update path and can carry a script, which lets
 jobs that run without a model send the same notification.
 
+The script takes options rather than JSON on standard input. On 2026-12-26 the
+first eval had the agent pipe JSON through a heredoc: Claude Code 2.1.358
+refused that command in all ten runs ("A quote after an opening brace in this
+command can't be checked before it runs"), and one run never sent its
+notification. With options, twelve runs of twelve sent it once.
+
 ## Reconsider when
 
 - New schedules keep arriving without a job file or a notification, which would
   justify covering registration too.
+- A notification goes missing and nobody notices for more than a day. A run that
+  never starts cannot report itself; for now its missing notification is the
+  sign.
 
 ## Still-rejected alternatives
 
