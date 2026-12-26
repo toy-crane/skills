@@ -29,6 +29,10 @@
   app-level context neither blocks shaping nor makes `shape-idea` create it. It
   owns new specs only; revising an existing one against later work belongs to
   `babysit-specs`.
+- `find-direction` comes before candidates, not before shaping. `shape-idea`
+  calls it when the character of the work is unsettled and writes the sentence
+  it returns into the spec, so `implement` reads it like any other settled
+  constraint ([find-direction](find-direction.md)).
 - `shape-idea` closes by summarizing the complete product contract and making
   the approved change judgeable from the user's point of view. It chooses the
   explanation and approved visual evidence that best reveal the intended

@@ -7,7 +7,7 @@ import { commands } from '../../../prove-it-works/kit.mjs';
 export { settings } from '../../../prove-it-works/kit.mjs';
 
 // The skills this one requires.
-export const skills = ['project-knowledge', 'add-stack-context', 'explain-visually', 'build-prototype'];
+export const skills = ['project-knowledge', 'add-stack-context', 'explain-visually', 'find-direction', 'build-prototype'];
 // It is told to run experiments in a scratch directory outside the working tree. The kit's commands keep a
 // trial's browser and what it stops by name to itself.
 export const shell = true;
