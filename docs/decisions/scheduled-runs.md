@@ -1,0 +1,38 @@
+# Scheduled runs
+
+## Decisions
+
+- What governs a scheduled run is split by who changes it. One shared skill
+  holds the broad rules every run follows, the notification template, and the
+  script that sends it. Each repository holds what its job does and every
+  detailed rule in `docs/schedules/<name>.md`. The scheduler holds only the time
+  and a pointer to both.
+- The shared skill carries broad rules only. A rule about pull requests,
+  merging, or a particular product belongs to the repository.
+- The shared skill never chooses where a notification goes. The person running
+  the schedule decides by supplying a Slack webhook address.
+- The shared skill covers a run, not creating or registering a schedule.
+
+## Boundaries
+
+- This repository is public, so the skill and its examples carry no real channel
+  name, schedule list, or webhook address.
+
+## Why
+
+One prompt per schedule mixed rules, work, and notification format, so formats
+drifted and a format change meant editing every prompt. A skill reaches every
+repository through the existing update path and can carry a script, which lets
+jobs that run without a model send the same notification.
+
+## Reconsider when
+
+- New schedules keep arriving without a job file or a notification, which would
+  justify covering registration too.
+
+## Still-rejected alternatives
+
+- Keeping the rules and template as notes in one private repository: they could
+  not carry the sending script, so each repository would write its own.
+- Keeping every job description in one place: it drifts from the code it
+  describes.
