@@ -67,7 +67,7 @@ export function sandbox(prefix) {
   // What is not committed yet is tested too.
   for (const f of `${git(repo, 'diff', '--name-only', '-z', 'HEAD')}${git(repo, 'ls-files', '-o', '--exclude-standard', '-z')}`.split('\0').filter(Boolean)) {
     fs.rmSync(path.join(clone, f), { force: true });
-    if (fs.existsSync(path.join(repo, f))) fs.cpSync(path.join(repo, f), path.join(clone, f));
+    if (fs.existsSync(path.join(repo, f))) fs.cpSync(path.join(repo, f), path.join(clone, f), { recursive: true, verbatimSymlinks: true });
   }
   fs.mkdirSync(path.join(dir, 'bin'));
   fs.writeFileSync(path.join(dir, 'bin/claude'), FAKE, { mode: 0o755 });
