@@ -115,7 +115,9 @@ the prototype's screen inventory. Build comparisons when a decision arises,
 not once per product screen, and keep unrelated product work in the prototype.
 
 Preserve the template's styling and contract comment, which owns the comparison
-controls and keeps product navigation inside its alternative. Hold content,
+controls and keeps product navigation inside its alternative. When the user
+has settled a direction for this work, check each alternative against it first
+and ask which one serves it, not which looks better. Hold content,
 data, surrounding layout, behavior, and confirmed elements fixed except for the
 governing choice. The reviewer sees one alternative at a time and switches
 between them, so verify each alternative at the same state and viewport

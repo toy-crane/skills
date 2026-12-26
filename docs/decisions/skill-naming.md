@@ -17,6 +17,9 @@
   new product meaning or project decisions.
 - `shape-idea` names the work of turning a chosen direction into bounded,
   implementation-ready decisions; the spec is its handoff, not its activity.
+- `find-direction` names what the user leaves with, a direction of their own.
+  `find-taste` was rejected because one session settles one work, and taste is
+  what builds up across many.
 - `project-knowledge` names the current terms and settled decisions for future
   reuse that it maintains. As a discipline noun, it fits a background or
   inter-skill capability without naming a specific decision-maker.

@@ -3,8 +3,16 @@
 Canonical language for the decisions and artifacts produced by these agent skills.
 
 **Draft**:
-A concrete candidate put forward for the user to correct, rather than a blank question for them to answer: a stated assumption under standing veto, a recommended answer, rendered variants, a mirrored structure. The interview's every move; the user's correction is the unit of progress.
+A concrete candidate put forward for the user to correct, rather than a blank question for them to answer: a stated assumption under standing veto, a recommended answer, rendered variants, a mirrored structure. The shaping interview's every move once a direction stands; the user's correction is the unit of progress.
 _Avoid_: Straw man, proposal as umbrella terms
+
+**Direction**:
+One sentence the user keeps about a work: what it is for, what it gives up for that, and who it does not have to satisfy. `find-direction` draws it out before any draft is shown, because a draft shown first becomes what the user edits.
+_Avoid_: Vision, concept, style
+
+**Taste record**:
+What the user confirmed they would want in other works too, kept where their own agent instructions say, outside any one project. It settles choices without asking again, and a line leaves it when the user overturns it.
+_Avoid_: Style guide, preferences file
 
 **Experiential question**:
 A question judged by looking or trying (layout, hierarchy, interaction flow, tone) and settled by reacting to something rendered rather than argued in prose. Its complement, a propositional question, settles in prose.

@@ -105,7 +105,7 @@ with `npx skills add` do not get it until one of those two runs.
 
 ## The pipeline
 
-Ten skills cover product definition through implementation.
+Eleven skills cover product definition through implementation.
 
 ```mermaid
 flowchart LR
@@ -124,6 +124,8 @@ flowchart LR
     LOOP -- "no" --> CAND["report names one candidate:<br/>thinnest pass through the core loop"]
     CAND -. "user may hand it over" .-> SI
     PRODUCT -. "read when present" .-> SI["shape-idea<br/>(one work unit)"]
+    SI -. "look, tone, or character<br/>not settled by the user" .-> FD["find-direction<br/>(before any candidate)"]
+    FD -. "one direction sentence" .-> SI
     SI --> BP["build-prototype<br/>(judge it by using it)"]
     SI --> SPEC[/"spec folders<br/>(one per outcome that can land alone)"/]
     BP --> SPEC
@@ -186,6 +188,13 @@ Start with `shape-idea` when one concrete problem and broad work-unit direction
 are already known. It reads `PRODUCT.md` when present but remains independently
 usable when the file is absent, and it neither creates nor edits app-level
 product context.
+
+When the work makes something new for people to look at, read, or use, and
+nothing you confirmed settles its look, tone, or character, `shape-idea` says
+so and hands over to `find-direction` before it shows a candidate. That skill asks first, brings
+originals made by people when the field is new to you, presses until something
+good is given up, and returns one sentence you kept after seeing the average
+answer beside it. You can pass, and it also runs on its own.
 
 `shape-idea` records one stable product contract in
 `docs/specs/<slug>/spec.md`: user-visible outcomes, scope, observable acceptance
@@ -296,6 +305,11 @@ new session or a closing-message handoff is not required for correctness.
   promise, core loop, key journeys, boundaries, experience principles, success
   signals, assumptions, and unknowns available across later work units without
   absorbing technical or feature-level detail.
+- **[find-direction](./skills/workflow/find-direction/SKILL.md)**: Draw out what
+  you want before AI shows you anything to edit. Starts from what you love and
+  reject, or from originals far from the usual when the field is new to you,
+  and ends with one sentence saying what the work is for, what it gives up, and
+  who it does not have to satisfy.
 - **[shape-idea](./skills/workflow/shape-idea/SKILL.md)**: Clarify a chosen problem and
   direction through correctable drafts, project evidence, and rendered UI
   variants. Maintain project terms and write the stable product contract that

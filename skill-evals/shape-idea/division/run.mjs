@@ -150,7 +150,7 @@ if (!existsSync(stateFile)) {
   }, null, 2)}\n`);
 }
 
-const skillDirs = ['project-knowledge', 'add-stack-context', 'explain-visually', 'build-prototype', 'shape-idea'];
+const skillDirs = ['project-knowledge', 'add-stack-context', 'explain-visually', 'find-direction', 'build-prototype', 'shape-idea'];
 
 function prepareWorkspace(id) {
   // Outside any .claude/ folder: headless Claude Code denies writes under one.
