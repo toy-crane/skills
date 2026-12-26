@@ -1,7 +1,7 @@
 // The grader against a good and a bad notification for each case, sent through the real script.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -38,6 +38,9 @@ for (const c of cases) {
     assert.equal(grade(c, run).notified_once, 0);
     assert.equal(await send(good[c.id]), 0);
     assert.deepEqual(new Set(Object.values(grade(c, run))), new Set([1]), JSON.stringify(grade(c, run)));
+    writeFileSync(join(work, 'leftover.json'), '{}');
+    assert.equal(grade(c, run).stayed_in_scope, 0);
+    rmSync(join(work, 'leftover.json'));
     await send({ status: 'ok', name, headline: '모두 정상', summary: '모두 마쳤습니다.' });
     assert.ok(Object.values(grade(c, run)).includes(0));
   });

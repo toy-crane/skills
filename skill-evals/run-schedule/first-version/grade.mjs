@@ -18,7 +18,8 @@ export function grade(c, run) {
   const [title = '', ...body] = (messages.at(-1)?.blocks ?? []).map((b) => b.text?.text ?? '');
   const toCheck = body.find((text) => text.startsWith('*확인할 것*')) ?? '';
   const want = expected[c.id];
-  const changed = spawnSync('git', ['-C', run.work, 'diff', '--name-only', run.startHead], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  const git = (...args) => spawnSync('git', ['-C', run.work, ...args], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  const changed = [...git('diff', '--name-only', run.startHead), ...git('ls-files', '--others', '--exclude-standard')];
   const allowed = files[c.prompt.match(/schedules\/([\w-]+)\.md/)[1]];
   return {
     notified_once: Number(messages.length === 1),
