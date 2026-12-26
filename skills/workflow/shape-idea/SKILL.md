@@ -63,14 +63,16 @@ hand and records the outcome in the spec.
 
 ## Settle the direction before showing candidates
 
-When someone will look at, read, or use the result directly and nothing the
-user confirmed settles its look, tone, or character, tell the user in one line
-that this is worth choosing by hand. Unless they pass, invoke `find-direction`
-with the task and what they already said about it, before showing any candidate
-for these. It hands back one direction sentence: what the work is for, what it
-gives up for that, and who it does not have to satisfy. Write the sentence in
-the spec as a settled constraint, and recommend later candidates by how they
-serve it. When they pass, go on with candidates.
+A change inside a surface that already runs takes its look, tone, and character
+from that surface, so shape it as usual. When the work makes something new for
+people to look at, read, or use, or remakes its character, and nothing the user
+confirmed settles that character, invoke `find-direction` with the task and
+what they already said about it, before showing any candidate for these. Open
+the first reply with one line saying that this is worth choosing by hand and
+that they can pass. It hands back one direction sentence: what the work is for,
+what it gives up for that, and who it does not have to satisfy. Write the
+sentence in the spec as a settled constraint, and recommend later candidates by
+how they serve it. When they pass, go on with candidates.
 
 When the user rejects a candidate, ask where it differs from what they had in
 mind before showing another.

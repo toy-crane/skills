@@ -189,9 +189,9 @@ are already known. It reads `PRODUCT.md` when present but remains independently
 usable when the file is absent, and it neither creates nor edits app-level
 product context.
 
-When people will look at, read, or use the result and nothing you confirmed
-settles its look, tone, or character, `shape-idea` says so and hands over to
-`find-direction` before it shows a candidate. That skill asks first, brings
+When the work makes something new for people to look at, read, or use, and
+nothing you confirmed settles its look, tone, or character, `shape-idea` says
+so and hands over to `find-direction` before it shows a candidate. That skill asks first, brings
 originals made by people when the field is new to you, presses until something
 good is given up, and returns one sentence you kept after seeing the average
 answer beside it. You can pass, and it also runs on its own.

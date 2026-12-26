@@ -4,9 +4,10 @@
 
 - Start from a concrete problem and broad direction, investigate available
   evidence, and present a concrete draft for the user to correct.
-- Look, tone, and character are the exception to drafting first. When a person
-  will look at, read, or use the result and nothing the user confirmed settles
-  them, hand over to `find-direction` before showing any candidate, unless the
+- Look, tone, and character are the exception to drafting first. A change inside
+  a surface that already runs takes them from it. When the work makes something
+  new for people to look at, read, or use, or remakes its character, and nothing
+  the user confirmed settles that character, hand over to `find-direction` before showing any candidate, unless the
   user passes, and recommend later candidates by how they serve the direction
   sentence it returns ([find-direction](find-direction.md)).
 - Close with `spec.md` as the stable product contract for implementation:
