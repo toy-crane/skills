@@ -17,7 +17,8 @@
 // Options rather than JSON on standard input, because Claude Code refuses a shell command that carries JSON
 // when nobody is there to approve it.
 // SCHEDULE_SLACK_WEBHOOK_URL holds the address, which is never printed.
-// Exits 0 when sent, 1 when it could not be sent, 2 when the options are wrong or contradict each other.
+// Exits 0 when sent, 1 when it could not be sent, 2 when the options are wrong, contradict each other,
+// or make a message Slack cannot read.
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
@@ -79,7 +80,9 @@ function read() {
 function build({ status, name, headline, summary, actions, links, blocks }) {
   const words = /\p{Script=Hangul}/u.test(name + headline + summary + actions.join('')) ? WORDS.ko : WORDS.en;
   const line = (text) => text.trim().replace(/\s+/g, ' ');
-  const section = (text) => ({ type: 'section', text: { type: 'mrkdwn', text } });
+  // Verbatim keeps a plain @here, #channel, or address in the text from turning into a mention or a link.
+  const mrkdwn = (text) => ({ type: 'mrkdwn', text, verbatim: true });
+  const section = (text) => ({ type: 'section', text: mrkdwn(text) });
 
   const start = `${MARKS[status]} ${fit(line(name), 60, '…')} · `;
   const more = status === 'attention' && actions.length > 1 ? words.more(actions.length - 1) : '';
@@ -111,9 +114,13 @@ function build({ status, name, headline, summary, actions, links, blocks }) {
   }
 
   if (links.length) {
-    const row = links.map(({ text, url }) => `<${escape(url)}|${escape(line(text))}>`);
-    while (row.join(' · ').length > SECTION) row.pop();
-    out.push({ type: 'context', elements: [{ type: 'mrkdwn', text: row.join(' · ') }] });
+    const row = [];
+    for (const { text, url } of links) {
+      const next = `<${escape(url)}|${escape(line(text))}>`;
+      if ([...row, next, words.dropped].join(' · ').length <= SECTION) row.push(next);
+    }
+    if (row.length < links.length) row.push(words.dropped);
+    out.push({ type: 'context', elements: [mrkdwn(row.join(' · '))] });
   }
   return { text: escape(title), blocks: out };
 }
@@ -131,13 +138,16 @@ if (print) {
   let answer;
   try {
     response = await fetch(address, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message), signal: AbortSignal.timeout(20_000),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message), signal: AbortSignal.timeout(20_000), redirect: 'manual',
     });
     answer = await response.text();
   } catch (error) {
     // The error's own message can hold the address.
     stop(1, `Slack gave no answer (${error.cause?.code ?? error.name}). The message may have arrived, so it was not sent again.`);
   }
-  if (!response.ok) stop(1, `Not sent. Slack answered ${response.status}: ${answer.slice(0, 200).replaceAll(address, '[address]')}`);
+  // Slack says ok in the body too; another page behind a wrong address does not. 400 means it could not read the message.
+  const { pathname } = new URL(address);
+  const said = (pathname === '/' ? answer : answer.replaceAll(pathname, '[address]')).slice(0, 200);
+  if (!response.ok || answer.trim() !== 'ok') stop(response.status === 400 ? 2 : 1, `Not sent. Slack answered ${response.status}: ${said}`);
   console.log('Sent to Slack.');
 }

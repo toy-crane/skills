@@ -64,8 +64,8 @@ node <this skill's folder>/scripts/notify.mjs --status attention \
 The script reads the address from `SCHEDULE_SLACK_WEBHOOK_URL`; never print that
 value. `--print` shows the message without sending it.
 
-When the script says the options are wrong, correct them and run it again. When
-it could not send, keep the finished work, do not send by another route, and say
+When the script exits 2, correct the options it names and run it again. When it
+exits 1, keep the finished work, do not send by another route, and say
 in your final answer that the notification did not go out and why.
 
 ## Write a job file

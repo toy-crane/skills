@@ -33,7 +33,7 @@ async function notify(notice, { args = [], url, reply = [200, 'ok'] } = {}) {
     req.on('end', () => {
       sent.push(JSON.parse(body));
       if (reply === 'hang up') return req.socket.destroy();
-      res.writeHead(reply[0]).end(reply[1]);
+      res.writeHead(reply[0], reply[2]).end(reply[1]);
     });
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -124,6 +124,9 @@ test('text never turns into a mention or a link', async () => {
   const { sent } = await notify({ ...attention, summary: '<!channel> A & B', actions: ['<@U123> <https://evil.example|열기>'] });
   assert.equal(texts(sent[0])[0], '&lt;!channel&gt; A &amp; B');
   assert.match(texts(sent[0])[1], /&lt;@U123&gt; &lt;https:\/\/evil\.example\|열기&gt;/);
+  // Slack reads a plain @here or #general as one too, unless the text is verbatim.
+  const written = sent[0].blocks.slice(1).flatMap((b) => [b.text, ...(b.elements ?? [])]).filter(Boolean);
+  assert.ok(written.every((t) => t.verbatim === true));
 });
 
 test('text over what Slack takes is cut and marked, and no item to check goes missing silently', async () => {
@@ -177,4 +180,30 @@ test('a broken address is not printed', async () => {
   const { code, output } = await notify(quiet, { url: 'hooks.slack.com/services/hidden-token' });
   assert.equal(code, 1);
   assert.doesNotMatch(output, /hidden-token/);
+});
+
+test('an address that is not a webhook does not count as sent', async () => {
+  for (const reply of [[200, '<html>'], [302, '', { Location: 'https://example.com/' }]]) {
+    const { code, output } = await notify(quiet, { reply });
+    assert.equal(code, 1);
+    assert.doesNotMatch(output, /Sent to Slack/);
+  }
+});
+
+test('a message Slack cannot read asks for a correction', async () => {
+  const { code, output } = await notify({ ...quiet, blocks: [null] }, { reply: [400, 'invalid_blocks'] });
+  assert.equal(code, 2);
+  assert.match(output, /invalid_blocks/);
+});
+
+test('a link too long for Slack is left out with a mark, and the others stay', async () => {
+  const { sent } = await notify({ ...quiet, links: [`log=https://example.com/${'a'.repeat(3000)}`, 'PR 1=https://example.com/1'] });
+  assert.deepEqual(texts(sent[0]), ['<https://example.com/1|PR 1> · 일부 내용을 싣지 못했습니다.']);
+  const only = await notify({ ...quiet, links: [`log=https://example.com/${'a'.repeat(3000)}`] });
+  assert.deepEqual(texts(only.sent[0]), ['일부 내용을 싣지 못했습니다.']);
+});
+
+test('an answer that repeats the path of the address does not reveal it', async () => {
+  const { output } = await notify(quiet, { reply: [404, `${'x'.repeat(170)} Cannot POST /services/T0/B0/hidden-token`] });
+  assert.doesNotMatch(output, /services\/T0|hidden/);
 });

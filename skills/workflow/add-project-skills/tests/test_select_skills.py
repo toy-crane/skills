@@ -170,7 +170,7 @@ class SelectSkillsTest(unittest.TestCase):
         )
         self.assertEqual(
             [item["name"] for item in result["excluded"]],
-            ["add-env-key", "audit-evals", "triage-issues"],
+            ["add-env-key", "audit-evals", "run-schedule", "triage-issues"],
         )
 
 
