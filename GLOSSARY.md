@@ -46,6 +46,10 @@ _Avoid_: Prerequisite, manual setup
 An open item a session discovered and left in place, kept in `docs/follow-ups/<slug>.md`: a temporary workaround whose root cause stays open, an out-of-scope defect observed with evidence, or an obstacle the session got past whose cause in the repository would stop the next session under the same conditions. Carries symptom, observed evidence, suspected cause, what was tried, and a proposed next step, so a later session can act without the original conversation. Distinct from a spec's deferred points, which are decisions postponed during shaping.
 _Avoid_: Backlog item, ticket, TODO, learning, lesson
 
+**Job file**:
+The file `docs/schedules/<name>.md` in a repository that says what one scheduled job does: its purpose, its work, what it leaves alone, and that repository's detailed rules. It carries neither the time, which the scheduler holds, nor a webhook address.
+_Avoid_: Routine prompt, schedule config
+
 **Decision index**:
 The router at `docs/decisions/README.md`, one line per durable subject, saying when to read each current decision contract without restating its decision. Readers open the index and only the subjects relevant to their work.
 _Avoid_: Standing-position summary, ADR list

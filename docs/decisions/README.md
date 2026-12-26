@@ -19,3 +19,4 @@ of truth. Read only the subjects relevant to the work.
 - [shape-idea](shape-idea.md) — Read when changing shaping questions, drafts, visuals, authority, or write boundaries.
 - [build-prototype](build-prototype.md) — Read when changing the product prototype, temporary situation-specific comparisons, shells, fidelity, or preserved artifact.
 - [explain-visually](explain-visually.md) — Read when changing visual explanation triggering, rendering, restraint, naming, or the always-on explanation output style.
+- [scheduled-runs](scheduled-runs.md) — Read when changing what a scheduled run follows, how it notifies, or where a schedule's rules and work are kept.
