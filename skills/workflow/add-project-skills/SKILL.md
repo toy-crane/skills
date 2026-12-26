@@ -32,8 +32,9 @@ skills hand new installation here instead of choosing themselves.
    It prints `install`, `present`, `collisions`, and `excluded`. Every
    published skill is selected except those whose context the project lacks:
    `triage-issues` when neither `AGENTS.md` nor `CLAUDE.md`
-   carries an `## Issue tracker` section, and `audit-evals` when the project
-   holds no eval regression suite (`regression/log.md`). A new install also
+   carries an `## Issue tracker` section, `audit-evals` when the project
+   holds no eval regression suite (`regression/log.md`), and `run-schedule` when
+   it holds no job file (`docs/schedules/<name>.md`). A new install also
    leaves out `add-env-key`, because the `secret-env` mod below asks for keys
    in Claude Code; its reason carries the command that installs it by name for
    Codex or a session without the mod. A project that already has it from

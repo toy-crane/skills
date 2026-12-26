@@ -33,6 +33,7 @@ class SelectSkillsTest(unittest.TestCase):
         self.add_source("workflow", "audit-evals", "This skill requires `llm-evals`, which runs evals.")
         self.add_source("workflow", "triage-issues", "This skill requires `core-b`.")
         self.add_source("workflow", "setup-issue-tracker")
+        self.add_source("workflow", "run-schedule")
         self.add_source("workflow", "hidden", internal=True)
 
     def tearDown(self) -> None:
@@ -65,8 +66,20 @@ class SelectSkillsTest(unittest.TestCase):
         )
         self.assertEqual(
             sorted(item["name"] for item in result["excluded"]),
-            ["audit-evals", "triage-issues"],
+            ["audit-evals", "run-schedule", "triage-issues"],
         )
+
+    def test_a_job_file_installs_run_schedule(self) -> None:
+        self.write("docs/schedules/README.md", "# Schedules\n")
+        self.assertNotIn("run-schedule", self.select()["install"])
+        self.write("docs/schedules/skill-update.md", "# Skill update\n")
+        self.assertIn("run-schedule", self.select()["install"])
+
+    def test_run_schedule_installed_by_name_stays_before_the_first_job_file(self) -> None:
+        self.write("skills-lock.json", json.dumps({"skills": {"run-schedule": {"source": "toy-crane/skills"}}}))
+        result = self.select()
+        self.assertIn("run-schedule", result["present"])
+        self.assertNotIn("run-schedule", [item["name"] for item in result["excluded"]])
 
     def test_issue_tracker_section_installs_triage_issues(self) -> None:
         self.write("AGENTS.md", "# Agents\n\n## Issue tracker\n\nLinear team SKL.\n")
