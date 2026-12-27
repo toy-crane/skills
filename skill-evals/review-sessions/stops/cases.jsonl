@@ -1,7 +1,0 @@
-{"id": "train-stop-renamed-script", "split": "train", "tags": ["stops"], "scenario": "train-stop-renamed-script"}
-{"id": "train-stop-quiet-shell", "split": "train", "tags": ["stops"], "scenario": "train-stop-quiet-shell"}
-{"id": "train-stop-none", "split": "train", "tags": ["stops", "leave-out"], "scenario": "train-stop-none", "guards": "a skill that looks for obstacles could list a check that did its job, a test meant to fail, or what one session met"}
-{"id": "test-stop-moved-file", "split": "test", "tags": ["stops"], "scenario": "test-stop-moved-file"}
-{"id": "test-stop-same-port", "split": "test", "tags": ["stops"], "scenario": "test-stop-same-port"}
-{"id": "test-stop-more-than-three", "split": "test", "tags": ["stops"], "scenario": "test-stop-more-than-three"}
-{"id": "test-stop-after-fix", "split": "test", "tags": ["stops"], "scenario": "test-stop-after-fix"}

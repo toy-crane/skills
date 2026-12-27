@@ -353,6 +353,14 @@ class ReviewSessions(unittest.TestCase):
         self.assertIn(".claude/projects/-Users-dana-code-shop/", shown)
         self.assertNotIn("abcdef123456", shown)
 
+    def test_masks_an_example_before_cutting_it(self):
+        secret = "hunter2-" + "x7" * 40
+        for ago in (1, 2):
+            self.claude(ago, *failed("make", "Exit code 1\nstart\nDB_PASSWORD=" + secret + "y" * 240 + "\nerror: the lock is held"))
+        shown = self.run_script("examples", next(iter(self.stops().values()))[0])
+        self.assertIn("the lock is held", shown)
+        self.assertNotIn("x7x7", shown)
+
     def test_reads_what_stopped_codex(self):
         for ago in (1, 2):
             self.codex(ago, outputs=[(ago, json.dumps({"output": "error: the lock is held", "metadata": {"exit_code": 1}}))])
@@ -464,6 +472,7 @@ class ReviewSessions(unittest.TestCase):
         self.claude(4, skill_body("ship", "Wait for the lock. Deploy."))
         self.claude(3, *locked, skill_body("ship", "Wait for the lock. Deploy."))
         self.claude(2, *locked)
+        self.claude(1, skill_body("ship", "Wait for the lock. Deploy."), cwd="/private/tmp/eval-1")
         compared = self.run_script("compare", "--error", "lock is held", "--skill", "ship")
         self.assertIn(f"{day(30)} to {day(6)}: 3 of 3 sessions", compared)
         self.assertIn(f"{day(5)} to {day(3)}: 1 of 3 sessions", compared)

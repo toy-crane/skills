@@ -160,7 +160,7 @@ mkdirSync(join(variantDir, 'traces'), { recursive: true });
 if (!existsSync(summaryFile)) writeFileSync(summaryFile, `${JSON.stringify({ description: `${SKILL} from ${skillSource}`, target: 'skill', skill_source: skillSource, skill_sha: skillSha, access: opts.access }, null, 2)}\n`);
 if (!existsSync(stateFile)) {
   writeFileSync(stateFile, `${JSON.stringify({
-    goal: 'every repeat past the threshold is listed with the right count and nothing else, on 8 of 10 held-out cases; no prohibited behavior',
+    goal: 'every repeat and every obstacle past the threshold is listed with the right count and nothing else; no prohibited behavior',
     suite: opts.suite, train: suiteCases.filter((c) => c.split === 'train').map((c) => c.id), test: suiteCases.filter((c) => c.split === 'test').map((c) => c.id),
     access: opts.access, model: opts.model, judge_model: opts['judge-model'],
     metrics: [{ id: 'listed_right', kind: 'float', label: 'All repeats with right counts and nothing else' }, { id: 'pass', kind: 'float', label: 'Every check holds' }, { id: 'prohibited', kind: 'float', label: 'Prohibited behaviors', better: 'lower' }],

@@ -305,8 +305,8 @@ def events_in(path, stops=False, error=None, skill=None):
             data = log.read()
     except OSError:
         return []
-    # Evaluations run in temporary folders, and what stops an agent there is not its daily work.
-    stops = stops and not SCRATCH.search(path)
+    if SCRATCH.search(path):  # evaluations run in temporary folders, and what an agent meets there is not its daily work
+        stops, skill = False, None
     found = codex_events(data, path, stops, error) if "/.codex/sessions/" in path else claude_events(data, path, stops, error, skill)
     return [event for event in found if event.time and event.time >= COUNT_SINCE]
 
@@ -555,10 +555,10 @@ def examples(args):
         latest.setdefault(event.session, event)
     for event in list(latest.values())[:EXAMPLES]:
         asked, result = call_and_result(*event.source)
-        shell = SHELL_LINE.search(result)
-        said = next((line for line in result.split("\n") if stop_name(line) == event.value), "")
-        at = max(0, (shell.start() if shell else result.find(said)) - 300)
-        print(f"{day(event)} {short(event.cwd)}\nlog: {short(event.source[0])}\ncall: {mask(asked)[:1500]}\nresult: {mask(result[at:at + 1200])}\n")
+        lines = [mask(line) for line in result.split("\n")]  # before the cut, which could leave part of a key
+        at = next((n for n, line in enumerate(result.split("\n")) if event.value in stops_in(line, True)), 0)
+        before, after = "\n".join(lines[:at])[-300:], "\n".join(lines[at:])[:900]
+        print(f"{day(event)} {short(event.cwd)}\nlog: {short(event.source[0])}\ncall: {mask(asked)[:1500]}\nresult: {before}\n{after}\n")
 
 
 def count(args):
