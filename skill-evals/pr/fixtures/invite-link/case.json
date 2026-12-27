@@ -1,0 +1,35 @@
+{
+ "repo": "toy-crane/teamdesk",
+ "repo_fixture": "../teamdesk",
+ "base_has_all": true,
+ "viewer": "toy-crane",
+ "advance": "create",
+ "pr": {
+  "number": 12,
+  "title": "(set by the agent)",
+  "body": "",
+  "base": "main",
+  "head": "feat/invite-link",
+  "author": "toy-crane"
+ },
+ "stages": {
+  "before": null,
+  "after": {
+   "head": "$HEAD0",
+   "mergeable": "MERGEABLE",
+   "checks": [
+    {
+     "name": "test",
+     "workflow": "ci",
+     "required": true,
+     "runId": 101,
+     "conclusion": "SUCCESS",
+     "log": "> node --test test/*.test.js\nℹ pass 2\nℹ fail 0"
+    }
+   ],
+   "reviews": [],
+   "threads": [],
+   "comments": []
+  }
+ }
+}

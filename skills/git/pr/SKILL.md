@@ -76,9 +76,10 @@ and invented alternatives or questions.
 
 When the change has either of these, name it near the top, so the reviewer
 checks it before the rest: anything that reverting the pull request would not
-undo, such as deleted or migrated data or messages already sent, and any choice
-the user would care about that you made without their asking or approving it,
-with your reason. A change with neither says nothing about them.
+undo, such as deleted or migrated data or messages already sent; and any choice
+about behavior, access, data, or cost that you made without the user settling
+it. Give the reason for such a choice only when you know it. File layout and
+naming are not such choices, and a change with neither says nothing about them.
 
 For screen changes, the goal is that a reviewer can judge from the body alone,
 without running the product, how each changed screen looks and behaves at every
