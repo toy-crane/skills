@@ -74,6 +74,12 @@ specific unresolved judgments when they help assess the change. Keep the whole
 change understandable beyond those highlighted judgments; omit empty sections
 and invented alternatives or questions.
 
+When the change has either of these, name it near the top, so the reviewer
+checks it before the rest: anything that reverting the pull request would not
+undo, such as deleted or migrated data or messages already sent, and any choice
+the user would care about that you made without their asking or approving it,
+with your reason. A change with neither says nothing about them.
+
 For screen changes, the goal is that a reviewer can judge from the body alone,
 without running the product, how each changed screen looks and behaves at every
 screen size and platform the product supports and the change affects. Work out
