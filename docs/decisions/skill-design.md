@@ -126,13 +126,22 @@
   what a person typed, called, or entered from everything else in a session
   log, masks secrets, and counts sessions, so that a later list and the count
   after a fix follow the same rules as the first; prompt-driven mining cannot
-  guarantee that. The model decides only which wordings ask for the same thing.
-- `review-sessions` finds repeats and stops there: it proposes no fix and no
-  place to put one, and never asks again about an item the user leaves alone.
-  Its earlier report proposed an owner and a form for every candidate, and no
-  change followed from it. What stops an agent is not on its list, because
-  the session that met the obstacle records it as a follow-up
-  ([document-lifecycles](document-lifecycles.md)).
+  guarantee that. The model decides only which wordings ask for the same thing
+  and which errors share a cause.
+- For what the user repeats, `review-sessions` finds repeats and stops there: it
+  proposes no fix and no place to put one. Its earlier report proposed an owner
+  and a form for every candidate, and no change followed from it. It never asks
+  again about an item the user leaves alone.
+- What stops the agent is on its list too, when it came back in three sessions
+  or more: at most three obstacles, each with its cause and a fix, and nothing
+  is changed before the user answers. The user cannot decide from an error
+  message alone, and the message often names only a symptom. A session still
+  records what it noticed itself as a follow-up
+  ([document-lifecycles](document-lifecycles.md)); the list covers what no
+  single session sees, that a small stop comes back everywhere, and causes
+  outside any repository, such as a machine's shell.
+- How long an agent read before its first edit is not counted as a sign that it
+  was lost.
 - A skill that a scheduled task in the Claude app starts does not set
   `disable-model-invocation`. The app hands over the prompt without expanding
   a slash command in it, so the model has to be able to call the skill.
@@ -263,6 +272,9 @@ permission, so that rule prevents a failure that was seen.
 - A generic verification skill as an `implement` dependency — framework skills
   own their distinct runtime loops, while `implement` already owns selection and
   the completion gate.
+- Listing what stops an agent without its cause and fix, or fixing it without
+  asking — the first leaves the user an error message to research, and the
+  second changes settings that every session on the machine shares.
 - Compressing instructions into aphorisms — short text with floating referents
   can lose executable meaning even when its argument is correct.
 
@@ -300,6 +312,14 @@ permission, so that rule prevents a failure that was seen.
   and still reported the verified work complete. That earlier wording separated
   repair from record but also allowed an unusable review to satisfy completion.
   The 2026-09-07 pipeline decision replaces that completion fallback.
+- On 2026-12-27, 405 session logs of 30 days on one machine held a command the
+  shell refused with "no matches found" in 183 sessions, and 424 of its 493
+  occurrences sat in calls that read as a success. No open follow-up in three
+  repositories named it. "command not found: agent-browser" looked like a
+  missing install, but in 31 of its 41 sessions zsh had taken an unsplit
+  variable for the command's name. Four of the sessions that read longest before
+  an edit were large tasks, questions, or edits made through a script, not an
+  agent that was lost.
 - Compressing that review text from 54 lines to 37 kept every behavior eight
   Sonnet runs checked — counting a declared checkpoint and the final pass as
   two reviews and no more, handing off a user-only reviewer with only the
