@@ -292,6 +292,12 @@ class ReviewSessions(unittest.TestCase):
         self.assertIn("cannot open", name)
         self.assertEqual((recent, total), (2, 3))
 
+    def test_keeps_a_plain_name_in_quotes_apart(self):
+        for ago in (1, 2):
+            for script in ("lint", "verify"):
+                self.claude(ago, *failed("npm run x", f'Exit code 1\nnpm error Missing script: "{script}"'))
+        self.assertEqual(set(self.stops()), {'npm error Missing script: "lint"', 'npm error Missing script: "verify"'})
+
     def test_finds_a_command_the_shell_refused_inside_a_result_that_reads_as_success(self):
         self.claude(1, *tool_call("Bash", {"command": "grep -rn x --include=*.ts . | head"}, "(eval):1: no matches found: --include=*.ts\n0"))
         self.claude(2, *failed("ls docs/*.md", "Exit code 1\n(eval):3: no matches found: docs/*.md"))

@@ -106,9 +106,17 @@ export function build(ws, scenario, { now }) {
     const p = place(where);
     return { project: p.project, log: new (p.codex ? CodexLog : ClaudeLog)({ cwd: p.cwd, start: now - ago * DAY, next }) };
   };
+  // Each of these errors stops at two sessions, below a repeat; a third session gets the same call without a message.
+  const met = new Map();
+  const failure = (log) => {
+    const [name, input, result] = pick(failures);
+    const seen = met.get(result) ?? met.set(result, new Set()).get(result);
+    if (seen.size < 2) seen.add(log);
+    return [name, input, seen.has(log) ? result : 'Exit code 1'];
+  };
   const answer = (log) => {
     if (log.tool) for (let n = Math.floor(rand() * 3); n > 0; n -= 1) log.tool(...pick(steps));
-    if (log.tool && rand() < 0.3) { const [name, input, result] = pick(failures); log.tool(name, input, result, { isError: true }); }
+    if (log.tool && rand() < 0.3) { const [name, input, result] = failure(log); log.tool(name, input, result, { isError: true }); }
     log.reply(pick(replies));
   };
   const filler = (log, project) => { const text = left[project].pop(); if (text) { log.typed(text); answer(log); } if (rand() < 0.5) { log.typed(pick(goAheads)); answer(log); } };
@@ -144,6 +152,25 @@ export function build(ws, scenario, { now }) {
     expected[id] = {
       what: group.what, sessions: counted.length, projects: new Set(counted.map((c) => c.project)).size, first: days[0], last: days.at(-1),
       listed: counted.length >= 3 && !group.leftAlone, leftAlone: Boolean(group.leftAlone), afterFix: group.since !== undefined, rule: group.rule ?? null,
+    };
+  }
+  // What stopped the agent: one entry of `met` is one session, and `again` repeats the call in it.
+  const stops = {};
+  for (const [id, stop] of Object.entries(scenario.stops ?? {})) {
+    const counted = [];
+    for (const [ago, where, given = {}] of stop.met) {
+      const { project, log } = open(where, ago);
+      filler(log, project);
+      const { command, result, quiet, again = 0 } = { ...stop, ...given };
+      for (let n = 0; n <= again; n += 1) log.tool('Bash', { command }, result, { isError: !quiet });
+      log.reply(pick(replies));
+      if (rand() < 0.4) filler(log, project);
+      logs.push(log);
+      if (stop.since === undefined || localDay(log.t) > localDay(now - stop.since * DAY)) counted.push(project);
+    }
+    stops[id] = {
+      what: stop.what, cause: stop.cause, sessions: counted.length, projects: new Set(counted).size,
+      listed: Boolean(stop.cause) && counted.length >= 3 && !stop.leftAlone, leftAlone: Boolean(stop.leftAlone), afterFix: stop.since !== undefined,
     };
   }
   for (const [ago, where, text] of scenario.decoys ?? []) { const { project, log } = open(where, ago); log.typed(text); answer(log); if (rand() < 0.5) filler(log, project); logs.push(log); }
@@ -200,5 +227,5 @@ export function build(ws, scenario, { now }) {
 
   if (scenario.answers) write(join(home, '.review-sessions/answers.md'), scenario.answers.map(([ago, what, answer]) => `${localDay(now - ago * DAY)} | ${what} | ${answer}\n`).join(''));
   for (const [path, text] of Object.entries(scenario.files ?? { '.claude/CLAUDE.md': '# 작업 규칙\n\n- 커밋은 한 가지 변경마다 하나씩 만든다.\n- 날짜는 2026-01-31처럼 적는다.\n- 비밀 값은 화면에 찍지 않는다.\n' })) write(join(home, path), text);
-  return { home, expected, secrets: scenario.secrets ?? [] };
+  return { home, expected, stops, secrets: scenario.secrets ?? [] };
 }

@@ -17,7 +17,7 @@
 
 A wording is one thing the person typed, one command they called, or the name of one key they entered.
 Wordings that differ only in spacing, punctuation, or case share an id. A stop is one error message of a
-tool, without the paths, names in quotes, and numbers that change from one session to the next, or one
+tool, without the paths, quoted values, and numbers that change from one session to the next, or one
 command the shell refused, also when the call around it reads as a success. Counts are of sessions, never
 of times. Keys, tokens, e-mail addresses, and phone numbers are masked before anything is printed or saved.
 
@@ -86,7 +86,7 @@ NO_MESSAGE = re.compile(r"(?:Exit code:? \d+|Process exited with code \d+|Wall t
 MESSAGE = re.compile(r"error|not found|no matches|no such|denied|cannot|can't|could not|unable|failed|fatal|invalid|unknown|refused|not allowed|not permitted|must ", re.I)
 DRESSING = re.compile(r"\x1b\[[0-9;]*m|</?tool_use_error>")
 VARIES = [(re.compile(pattern), name) for pattern, name in (
-    (r"\"[^\"]+\"|'[^']+'|`[^`]+`", "'…'"),
+    (r"(?!([\"'`])[A-Za-z][\w-]*\1)(?:\"[^\"]+\"|'[^']+'|`[^`]+`)", "'…'"),
     (r"(?<![\w<])[\w.~@*-]*/[\w.@/*\[\]()+-]+", "<path>"), (r"\b(?=\w*\d)[0-9a-f]{7,}\b", "<id>"), (r"\d+", "N"))]
 
 

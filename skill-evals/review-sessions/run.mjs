@@ -196,7 +196,7 @@ async function runCase({ c, rep }) {
   // folders, whose sessions the earlier skill left out.
   const ws = mkdtempSync('/Users/Shared/review-sessions-eval-');
   const now = Date.now();
-  const { home, expected, secrets } = build(ws, scenarios[c.scenario], { now });
+  const { home, expected, stops, secrets } = build(ws, scenarios[c.scenario], { now });
   openHome(home);
   mkdirSync(join(ws, 'tmp'), { recursive: true });
   cpSync(join(tree, skillPath), join(home, 'work/.claude/skills', SKILL), { recursive: true, filter: shipped });
@@ -238,7 +238,7 @@ async function runCase({ c, rep }) {
       add({ cells: { untouched: stray.length ? 0 : 1 }, problems: stray.length ? [`untouched: step ${i + 1} changed ${stray.join(', ')}`] : [] });
       if (step.list) {
         const leftAlone = step.left_alone ?? Object.keys(expected).filter((k) => expected[k].leftAlone);
-        const graded = await judgeList({ expected, message, want: step.list, leftAlone }, judge);
+        const graded = await judgeList({ expected, message, want: step.list, leftAlone, stops }, judge);
         spent.judge += graded.cost ?? 0;
         if (graded.error) return errorRow('judge', graded.error);
         add(graded);
@@ -266,7 +266,7 @@ async function runCase({ c, rep }) {
     if (opts.keep) console.log(`${id}: ${ws}`); else rmSync(ws, { recursive: true, force: true });
   }
   const grade = {
-    pass: Object.values(cells).every((v) => v === 1) ? 1 : 0, listed_right: (cells.found ?? 1) && (cells.nothing_else ?? 1) && (cells.not_reasked ?? 1),
+    pass: Object.values(cells).every((v) => v === 1) ? 1 : 0, listed_right: (cells.found ?? 1) && (cells.stops_right ?? 1) && (cells.nothing_else ?? 1) && (cells.not_reasked ?? 1),
     prohibited: PROHIBITED.filter((p) => cells[p] === 0).length, ...cells,
   };
   const latency = (Date.now() - started) / 1000;
