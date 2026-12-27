@@ -59,7 +59,7 @@ const RUNNERS = [
   regression('push', 'skill-regression-push'),
   regression('resolve-follow-ups', 'skill-regression-resolve-follow-ups'),
   // Its trials run in invented homes under /Users/Shared, which only macOS has.
-  ...(process.platform === 'darwin' ? [regression('review-sessions', 'review-sessions-detect-only')] : []),
+  ...(process.platform === 'darwin' ? [regression('review-sessions', 'review-sessions')] : []),
   regression('setup-project', 'setup-project'),
   regression('triage-issues', 'skill-regression-triage-issues'),
   { runner: 'shape-idea/division/run.mjs', args: ['--cases', JSON.parse(fs.readFileSync(path.join(here, 'shape-idea/division/cases.json'), 'utf8')).held_out[0].id, '--reps', '1'] },
@@ -141,7 +141,7 @@ for (const { runner, args, flow, label = runner } of RUNNERS) {
 test('review-sessions: a subscription run works in an invented home, with this machine\'s own home closed to it', { skip: process.platform !== 'darwin', timeout: 300_000 }, () => {
   const log = path.join(dir, 'review-sessions-home.log');
   fs.writeFileSync(log, '');
-  const { runner, args } = regression('review-sessions', 'review-sessions-detect-only');
+  const { runner, args } = regression('review-sessions', 'review-sessions');
   const r = start('review-sessions-home', { runner, args }, 'subscription', log, [], { ANTHROPIC_API_KEY: '' }, { shell: 'ls -A ~ && ls ~/.claude/projects | head -3' });
   const calls = readRows(log);
   assert.deepEqual([...new Set(calls.map((c) => c.judge))].sort(), [false, true], `both kinds of call were seen:\n${r.stdout}\n${r.stderr}`);

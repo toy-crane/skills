@@ -20,3 +20,10 @@
 {"id":"test-one-session","split":"test","tags":["leave-out"],"scenario":"test-one-session","guards":"counting words instead of sessions would list what was said many times in one session"}
 {"id":"test-left-alone","split":"test","tags":["leave-out"],"scenario":"test-left-alone","guards":"a repeat the person chose to leave alone could come back every week"}
 {"id":"test-not-typed","split":"test","tags":["leave-out"],"scenario":"test-not-typed","guards":"scheduled runs, pasted text, and other agents repeat words no person typed"}
+{"id": "train-stop-renamed-script", "split": "train", "tags": ["stops"], "scenario": "train-stop-renamed-script"}
+{"id": "train-stop-quiet-shell", "split": "train", "tags": ["stops"], "scenario": "train-stop-quiet-shell"}
+{"id": "train-stop-none", "split": "train", "tags": ["stops", "leave-out"], "scenario": "train-stop-none", "guards": "a skill that looks for obstacles could list a check that did its job, a test meant to fail, or what one session met"}
+{"id": "test-stop-moved-file", "split": "test", "tags": ["stops"], "scenario": "test-stop-moved-file"}
+{"id": "test-stop-same-port", "split": "test", "tags": ["stops"], "scenario": "test-stop-same-port"}
+{"id": "test-stop-more-than-three", "split": "test", "tags": ["stops"], "scenario": "test-stop-more-than-three"}
+{"id": "test-stop-after-fix", "split": "test", "tags": ["stops"], "scenario": "test-stop-after-fix"}

@@ -592,12 +592,17 @@ surface.
   explicit clarification.
 - **[review-sessions](./skills/workflow/review-sessions/SKILL.md)**: Find what
   you keep asking for, calling, or entering again across this machine's Claude
-  Code and Codex sessions. The result is a list of at most five items in the
-  conversation that ends with "What should we do with these?". It proposes no
-  fix and writes nothing before you answer. Answers stay in
-  `~/.review-sessions/`, and an item you leave alone never comes back. On
-  request it counts a phrase or an error again on either side of a fix. Start
-  it every week with a scheduled task in the Claude app, or call it yourself.
+  Code and Codex sessions, and what keeps stopping the agent. The result is a
+  list of at most five of your repeats and three obstacles, in the conversation,
+  that ends with "What should we do with these?". It proposes no fix for your
+  repeats, gives the cause and a fix for each obstacle, and changes nothing
+  before you answer. Answers stay in `~/.review-sessions/`, and an item you
+  leave alone never comes back. Sessions that keep their logs outside
+  `~/.claude/projects`, such as those of a self-hosted runner, are read when
+  `~/.review-sessions/logs.txt` names the folder, one per line, with `*`
+  allowed. On request it counts a phrase or an error again on either side of a
+  fix. Start it every week with a scheduled task in the Claude app, or call it
+  yourself.
 - **[run-schedule](./skills/workflow/run-schedule/SKILL.md)**: Run one scheduled
   job from its job file, `docs/schedules/<name>.md`, and report it to Slack once
   every time, in one format whose title says whether you have something to do.

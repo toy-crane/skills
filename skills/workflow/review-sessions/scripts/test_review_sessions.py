@@ -35,6 +35,17 @@ def tool_call(name, tool_input, result, error=False, details=None):
     ]
 
 
+def failed(command, result):
+    return tool_call("Bash", {"command": command}, result, error=True)
+
+
+def wake(*messages, reason="mention"):
+    """What the Claude app hands a project thread: the person's message inside a frame the app wrote."""
+    inner = "".join(f'<message trigger="true" from="{who}" trust="{trust}" author="Dana" id="cmsg_1">{text}</message>' for who, trust, text in messages)
+    return typed(f'<wake reason="{reason}" current-time="2026-12-23T01:00:00Z">\n<project id="chan_1" type="project"><thread ts="cmsg_0">{inner}</thread></project>\n'
+                 "<system-note>The user last wrote 0m ago.</system-note>\n</wake>", textNotTyped=True, mayNotBeTyped=True)
+
+
 def skill_body(name, body):
     return {"type": "user", "isMeta": True, "message": {"role": "user", "content": [
         {"type": "text", "text": f"Base directory for this skill: /opt/skills/{name}\n\n{body}"}]}}
@@ -57,7 +68,7 @@ class ReviewSessions(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def claude(self, ago, *records, cwd="/Users/dana/code/shop", session=None):
+    def claude(self, ago, *records, cwd="/Users/dana/code/shop", session=None, projects=".claude/projects"):
         """One Claude Code log. A plain string is something the person typed."""
         session = session or str(uuid.uuid4())
         lines = []
@@ -67,7 +78,7 @@ class ReviewSessions(unittest.TestCase):
             lines.append({"uuid": str(uuid.uuid4()), "sessionId": session, "cwd": cwd,
                           "timestamp": when.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z"), **record})
         text = "".join(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n" for line in lines)
-        self.write(f".claude/projects/{re.sub('[^a-zA-Z0-9]', '-', cwd)}/{session}.jsonl", text)
+        self.write(f"{projects}/{re.sub('[^a-zA-Z0-9]', '-', cwd)}/{session}.jsonl", text)
         return text
 
     def codex(self, ago, *texts, outputs=(), **meta):
@@ -137,6 +148,21 @@ class ReviewSessions(unittest.TestCase):
         self.codex(2, "하위 에이전트 말", thread_source="subagent")
         self.codex(2, "<skill>\n<name>ship</name>\n<path>/opt/skills/ship/SKILL.md</path>\n코덱스 스킬 본문\n</skill>")
         self.assertEqual(set(self.wordings("read")), {"감을 세어줘", "이 글을 고쳐줘", "귤을 세어줘"})
+
+    def test_reads_the_persons_words_out_of_the_frame_of_a_project_thread(self):
+        self.claude(
+            2, wake(("human", "principal", "살구를 세어줘 &#34;두 번&#34; &lt;b&gt;")),
+            wake(("human", "peer", "다른 스레드에 한 말")), wake(("agent", "relay", "다른 에이전트의 보고")),
+            wake(("human", "principal", 'Chose "고치기" on the decision card'), reason="decision-chosen"))
+        self.assertEqual(set(self.wordings("read")), {'살구를 세어줘 "두 번" <b>'})
+
+    def test_reads_the_other_log_folders_the_person_named(self):
+        elsewhere = "runners/one/_sessions/a.claude-config/projects"
+        self.claude(2, "매실을 세어줘", projects=elsewhere)
+        self.claude(3, "매실을 세어줘")
+        self.assertEqual(self.wordings("read")["매실을 세어줘"][1:], (1, 1))
+        self.write(".review-sessions/logs.txt", "# runners\n\n~/runners/*/_sessions/*.claude-config/projects\n")
+        self.assertEqual(self.wordings("read")["매실을 세어줘"][1:], (2, 2))
 
     # ------------------------------------------------ reading and searching
 
@@ -242,6 +268,123 @@ class ReviewSessions(unittest.TestCase):
             self.assertIn(path, counted)
         self.assertNotIn("farm", counted)
 
+    def test_counts_every_clone_of_a_repository_as_one_project(self):
+        for folder, url in (("code/shop", "git@github.com:Dana/shop.git"), ("runners/1/dana/shop", "https://github.com/dana/shop"),
+                            ("runners/2/dana/farm", "https://x:y@github.com/dana/farm.git")):
+            self.write(f"{folder}/.git/config", f'[core]\n\tbare = false\n[remote "origin"]\n\turl = {url}\n')
+        for folder in ("code/shop", "runners/1/dana/shop", "runners/2/dana/farm", "runners/1/_sessions/cse_1/dana-shop", "runners/1/_sessions/cse_2"):
+            self.claude(3, "앵두를 세어줘", cwd=str(self.home / folder))
+        counted = self.run_script("count", self.ids("앵두"))
+        self.assertIn("2 projects (~/code/shop 3, ~/runners/2/dana/farm 1) and 1 outside any project", counted)
+
+    # ------------------------------------------------ what stopped the agent
+
+    def stops(self):
+        """{name: (id, sessions in 14 days, sessions in 90 days)}"""
+        return self.wordings("stops")
+
+    def test_groups_what_stopped_the_agent_by_message_and_counts_sessions(self):
+        for ago, file, lock in ((1, "a.ts", 41), (2, "src/b.ts", 7), (30, "c.ts", 1234)):
+            again = failed("make", f"Exit code 2\nbuilding\nerror: cannot open '{file}' at /Users/dana/code/shop/{file}:{lock}")
+            self.claude(ago, *again, *again)
+        self.claude(3, *tool_call("Bash", {}, "error: cannot open 'z.ts', says the manual"))
+        (name, (_, recent, total)), = self.stops().items()
+        self.assertIn("cannot open", name)
+        self.assertEqual((recent, total), (2, 3))
+
+    def test_keeps_a_plain_name_in_quotes_apart(self):
+        for ago in (1, 2):
+            for script in ("lint", "verify"):
+                self.claude(ago, *failed("npm run x", f'Exit code 1\nnpm error Missing script: "{script}"'))
+        self.assertEqual(set(self.stops()), {'npm error Missing script: "lint"', 'npm error Missing script: "verify"'})
+
+    def test_finds_a_command_the_shell_refused_inside_a_result_that_reads_as_success(self):
+        self.claude(1, *tool_call("Bash", {"command": "grep -rn x --include=*.ts . | head"}, "(eval):1: no matches found: --include=*.ts\n0"))
+        self.claude(2, *failed("ls docs/*.md", "Exit code 1\n(eval):3: no matches found: docs/*.md"))
+        self.claude(1, *tool_call("Bash", {}, "zsh:1: command not found: rig --session one-1 open"))
+        self.claude(2, *tool_call("Bash", {}, "(eval):2: command not found: rig --session two-2 close"))
+        self.claude(1, *tool_call("Bash", {}, "bash: line 1: rig: command not found"))
+        self.claude(2, *tool_call("Bash", {}, "zsh: command not found: rig"))
+        self.claude(3, *tool_call("Read", {}, "12\tzsh: command not found: rig"))
+        self.assertEqual({name: n for name, (_, *n) in self.stops().items()},
+                         {"no matches found": [2, 2], "command not found: rig …": [2, 2], "command not found: rig": [2, 2]})
+
+    def test_leaves_out_what_the_person_refused_what_happened_once_and_what_evaluations_met(self):
+        for ago in (1, 2, 3):
+            self.claude(ago, *failed("rm x", "The user doesn't want to proceed with this tool use. The tool use was rejected"),
+                        *failed("grep x", "Exit code 1"), *failed("make", "Exit code 1\n<tool_use_error></tool_use_error>"))
+            self.claude(ago, *failed("make", "Exit code 1\nerror: only in evaluations"), cwd="/private/tmp/eval-1")
+            self.claude(ago, *failed("cat a; grep x a", "Exit code 1\n12 files"), *failed("make", "<tool_use_error>Error calling tool (Bash): interrupt</tool_use_error>"))
+        self.claude(2, *failed("make", "Exit code 1\nerror: just once"), *failed("make", "Exit code 1\nerror: just once"))
+        for ago in (20, 30, 40):
+            self.claude(ago, *failed("make", "Exit code 1\nerror: long gone"))
+        self.assertEqual(self.stops(), {})
+        self.assertIn("Nothing", self.run_script("stops"))
+        self.claude(1, *failed("", "this page is a draft, so nothing here opens it"))
+        self.claude(2, *failed("", "this page is a draft, so nothing here opens it"))
+        self.assertEqual(set(self.stops()), {"this page is a draft, so nothing here opens it"})
+
+    def test_counts_and_compares_what_stopped_the_agent_by_id(self):
+        for ago in (1, 2, 8, 30):
+            self.claude(ago, *failed("make", "Exit code 1\nerror: the lock is held"))
+        self.claude(3, *failed("make", "Exit code 1\nerror: no lock file"), *failed("make", "Exit code 1\nerror: the lock is held"))
+        self.claude(4, *failed("make", "Exit code 1\nerror: no lock file"))
+        self.claude(5, "다른 부탁")
+        ids = ",".join(key for key, _, _ in self.stops().values())
+        self.assertRegex(self.run_script("count", ids), rf"^1\. 6 sessions, {day(30)} to {day(1)}, 1 project .*5 in the last 14 days")
+        self.assertRegex(self.run_script("count", f"{ids}@{day(4)}"), rf"^1\. 3 sessions after {day(4)}")
+        compared = self.run_script("compare", ids, "--split", day(6))
+        self.assertIn(f"before {day(6)}: 2 of 2 sessions", compared)
+        self.assertIn(f"after {day(6)}: 4 of 5 sessions", compared)
+
+    def test_compares_an_error_the_shell_printed_in_a_result_that_reads_as_success(self):
+        self.claude(3, *tool_call("Bash", {}, "(eval):1: no matches found: *.ts\n0"))
+        self.claude(3, *tool_call("Bash", {}, "ok"))
+        self.assertIn(f"after {day(20)}: 1 of 2 sessions", self.run_script("compare", "--error", "no matches found", "--split", day(20)))
+
+    def test_shows_the_latest_examples_of_a_stop_with_their_calls(self):
+        for ago in (1, 2, 3, 4):
+            self.claude(ago, *failed(f"make step-{ago} --token abcdef123456", f"Exit code 1\nstarting\nerror: the lock is held\nby worker {ago}"))
+        (key, _, _), = self.stops().values()
+        shown = self.run_script("examples", key)
+        self.assertEqual(re.findall(r"make step-(\d)", shown), ["1", "2", "3"])
+        self.assertIn("by worker 1", shown)
+        self.assertIn(day(1), shown)
+        self.assertIn(".claude/projects/-Users-dana-code-shop/", shown)
+        self.assertNotIn("abcdef123456", shown)
+
+    def test_masks_an_example_before_cutting_it(self):
+        secret = "hunter2-" + "x7" * 40
+        for ago in (1, 2):
+            self.claude(ago, *failed("make", "Exit code 1\nstart\nDB_PASSWORD=" + secret + "y" * 240 + "\nerror: the lock is held"))
+        shown = self.run_script("examples", next(iter(self.stops().values()))[0])
+        self.assertIn("the lock is held", shown)
+        self.assertNotIn("x7x7", shown)
+
+    def test_reads_what_stopped_codex(self):
+        for ago in (1, 2):
+            self.codex(ago, outputs=[(ago, json.dumps({"output": "error: the lock is held", "metadata": {"exit_code": 1}}))])
+            self.codex(ago, outputs=[(ago, "Exit code: 2\nWall time: 0.4 seconds\nOutput:\nerror: the lock is held")])
+            self.codex(ago, outputs=[(ago, "Script completed\nWall time 0.1 seconds\nOutput:\n" + json.dumps(
+                {"exit_code": 1, "output": "error: the lock is held\n"}) + "\n" + json.dumps({"exit_code": 0, "output": "error: printed by a page"}))])
+            self.codex(ago, outputs=[(ago, "Exit code: 1\nOutput:\nerror: only in evaluations")], cwd="/private/tmp/eval-1")
+            self.codex(ago, outputs=[(ago, "Exit code: 0\nWall time: 0.4 seconds\nOutput:\nerror: the lock is held")])
+        self.assertEqual([n[1:] for n in self.stops().values()], [(6, 6)])
+
+    def test_reads_a_codex_failure_after_a_header_of_several_lines(self):
+        for ago in (1, 2):
+            self.codex(ago, outputs=[(ago, "Chunk ID: 6e26ea\nWall time: 0.1 seconds\nProcess exited with code 1\nOriginal token count: 9\nFinal output:\nerror: the lock is held")])
+            self.codex(ago, outputs=[(ago, "Chunk ID: 6e26ea\nWall time: 0.1 seconds\nProcess exited with code 0\nFinal output:\nerror: a page\nProcess exited with code 1")])
+        self.assertEqual({name: n for name, (_, *n) in self.stops().items()}, {"error: the lock is held": [2, 2]})
+        self.assertIn(f"after {day(20)}: 2 of 4 sessions", self.run_script("compare", "--error", "lock is held", "--split", day(20)))
+
+    def test_finds_a_command_the_shell_refused_in_a_codex_result_that_reads_as_success(self):
+        refused = json.dumps({"exit_code": 0, "output": "zsh:1: no matches found: *.ts\n0\nerror: printed by a page"})
+        for ago in (1, 2):
+            self.codex(ago, outputs=[(ago, refused)])
+            self.codex(ago, outputs=[(ago, "Script completed\nOutput:\n" + json.dumps({"exit_code": 1, "output": "error: the lock is held"}) + "\n" + refused)])
+        self.assertEqual({name: n for name, (_, *n) in self.stops().items()}, {"no matches found": [4, 4], "error: the lock is held": [2, 2]})
+
     # ------------------------------------------------ what must never show, and what is written
 
     def test_masks_keys_tokens_addresses_and_phone_numbers(self):
@@ -286,7 +429,7 @@ class ReviewSessions(unittest.TestCase):
             self.claude(ago, "망고를 세어줘")
         before = {path: path.stat().st_mtime_ns for path in self.home.rglob("*")}
         key = self.ids("망고")
-        for args in (["read"], ["count", key], ["compare", key, "--split", day(2)]):
+        for args in (["read"], ["stops"], ["count", key], ["compare", key, "--split", day(2)]):
             self.assertTrue(self.run_script(*args))
         self.assertEqual({path: path.stat().st_mtime_ns for path in self.home.rglob("*")}, before)
 
@@ -343,6 +486,7 @@ class ReviewSessions(unittest.TestCase):
         self.claude(4, skill_body("ship", "Wait for the lock. Deploy."))
         self.claude(3, *locked, skill_body("ship", "Wait for the lock. Deploy."))
         self.claude(2, *locked)
+        self.claude(1, skill_body("ship", "Wait for the lock. Deploy."), cwd="/private/tmp/eval-1")
         compared = self.run_script("compare", "--error", "lock is held", "--skill", "ship")
         self.assertIn(f"{day(30)} to {day(6)}: 3 of 3 sessions", compared)
         self.assertIn(f"{day(5)} to {day(3)}: 1 of 3 sessions", compared)

@@ -52,6 +52,8 @@
   repository, in the strongest form that fits: remove the cause, block the
   mistake, say it where the mistake happens, and write prose only when none of
   those can work. An obstacle with no such change to name is not recorded.
+  `review-sessions` counts obstacles across sessions, whoever noticed them
+  ([skill-design](skill-design.md)).
 - Root `DESIGN.md` is the permanent, current entry point for design work, not a
   design authority. Decision contracts stay the source of every UI rule. It
   carries values (semantic color tokens for each shipped theme, text roles,
