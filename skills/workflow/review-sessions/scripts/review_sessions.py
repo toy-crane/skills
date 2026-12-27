@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""Read and count what a person did in this machine's Claude Code and Codex sessions.
+"""Read and count what a person did, and what stopped the agent, in this machine's Claude Code and Codex sessions.
 
     review_sessions.py read                     the saved answers, then every wording of the last 14 days
     review_sessions.py search REGEX... [--not REGEX] [--ids]
                                                 the wordings of the last 90 days that match any of these, or
                                                 only their ids, ready for count
+    review_sessions.py stops                    what stopped the agent in the last 14 days, in two sessions or more
+    review_sessions.py examples IDS             the latest three sessions one of these stops was in: the call and its result
     review_sessions.py count IDS[@DATE]...      each group's sessions, period, and projects, after DATE if given
     review_sessions.py answer WHAT ANSWER...    save what the person decided, one line each
     review_sessions.py compare (IDS | --error REGEX) (--split DATE | --skill NAME)
                                                 sessions with it before and after a day, or by the version of
                                                 a skill each session loaded
 
-`read` and `search` say when more pages follow; `--page N` prints one.
+`read`, `search`, and `stops` say when more pages follow; `--page N` prints one.
 
 A wording is one thing the person typed, one command they called, or the name of one key they entered.
-Wordings that differ only in spacing, punctuation, or case share an id. Counts are of sessions, never of
-times. Keys, tokens, e-mail addresses, and phone numbers are masked before anything is printed or saved.
+Wordings that differ only in spacing, punctuation, or case share an id. A stop is one error message of a
+tool, without the paths, names in quotes, and numbers that change from one session to the next, or one
+command the shell refused, also when the call around it reads as a success. Counts are of sessions, never
+of times. Keys, tokens, e-mail addresses, and phone numbers are masked before anything is printed or saved.
+
+Logs come from ~/.claude/projects and ~/.codex/sessions. When ~/.review-sessions/logs.txt exists, each line
+of it names one more folder like ~/.claude/projects, and may hold * and ~.
 Only `answer` writes, and only to ~/.review-sessions/answers.md. Standard library only.
 """
 import argparse
@@ -25,6 +32,7 @@ import json
 import logging
 logging.getLogger().addHandler(logging.NullHandler())  # a pyenv build without blake2 logs on import hashlib
 import hashlib
+import html
 import operator
 import os
 import re
@@ -35,15 +43,18 @@ from multiprocessing import Pool
 
 HOME = os.path.expanduser("~")
 ANSWERS = os.path.join(HOME, ".review-sessions", "answers.md")
+MORE_LOGS = os.path.join(HOME, ".review-sessions", "logs.txt")
 NOW = dt.datetime.now().astimezone()
 READ_SINCE = NOW - dt.timedelta(days=14)
 COUNT_SINCE = NOW - dt.timedelta(days=90)
 REPEAT = 3     # sessions
+EXAMPLES = 3   # sessions
 PAGE = 28_000  # bytes; past 30,000 Claude Code saves a command's output to a file and shows only its start
 
-# kind: "said" (value: the words), "error", "load" (value: the skill's version), or "active" (a log's first
-# and last moment).
-Event = namedtuple("Event", "uid session time cwd kind value")
+# kind: "said" (value: the words), "stop" (value: the message), "error" (a stop that holds the words asked
+# for), "load" (value: the skill's version), or "active" (a log's first and last moment). source: the log and
+# the call of a stop.
+Event = namedtuple("Event", "uid session time cwd kind value source", defaults=[None])
 
 MASKS = [(re.compile(pattern, re.A), hidden) for pattern, hidden in (
     (r"(://[^/\s:@]{1,64}:)[^@\s]{1,200}@", r"\1<secret>@"),
@@ -62,8 +73,21 @@ HOST_BLOCK = re.compile(r"<([a-z][a-z0-9]*(?:[-_][a-z0-9]+)+)\b[^>]*>.*?</\1\b[^
 CODEX_HOST = ("# AGENTS.md instructions", "<INSTRUCTIONS>", "<permissions", "<skill>")
 LOADED = re.compile(r"Base directory for this skill: [^\n]*/([\w:-]+)\s*\n(.*?)(?:\n+ARGUMENTS: .*)?$", re.S)
 SCRATCH = re.compile(r"/projects/-(?:private|var|tmp)-")
-NO_PROJECT = re.compile(r"/(?:private|var|tmp)/|.*/scratch-workspaces/")  # the Claude app's folder for a chat without one
+# The folders the Claude app and its runner give a session without a project.
+NO_PROJECT = re.compile(r"/(?:private|var|tmp)/|.*/scratch-workspaces/|.*/_sessions/[^/]+/?$")
 NOT_TYPED = ("isMeta", "isSidechain", "isCompactSummary", "textNotTyped", "hostSaysNotTyped", "mayNotBeTyped")
+# A project thread hands over the person's message inside a frame that the app wrote. The app escapes the
+# message, so nothing in it can pass for a frame.
+FRAME = re.compile(r'<wake reason="(?!decision-chosen")[^"]*"')
+FRAMED = re.compile(r'<message (?=[^>]*trigger="true")(?=[^>]*from="human")(?=[^>]*trust="principal")[^>]*>(.*?)</message>', re.S)
+SHELL_LINE = re.compile(r"^(?:\(eval\):\d+: |zsh:(?:\d+:)? |(?:/bin/)?(?:ba)?sh: (?:line \d+: )?)(.+)$", re.M)
+REFUSED = re.compile(r"The user doesn't want to (?:proceed|take this action)|Denied by user|a chat message closed these questions|: interrupt\b")
+NO_MESSAGE = re.compile(r"(?:Exit code:? \d+|Process exited with code \d+|Wall time: .*|Chunk ID: .*|Script completed|Output:)$")
+MESSAGE = re.compile(r"error|not found|no matches|no such|denied|cannot|can't|could not|unable|failed|fatal|invalid|unknown|refused|not allowed|not permitted|must ", re.I)
+DRESSING = re.compile(r"\x1b\[[0-9;]*m|</?tool_use_error>")
+VARIES = [(re.compile(pattern), name) for pattern, name in (
+    (r"\"[^\"]+\"|'[^']+'|`[^`]+`", "'…'"),
+    (r"(?<![\w<])[\w.~@*-]*/[\w.@/*\[\]()+-]+", "<path>"), (r"\b(?=\w*\d)[0-9a-f]{7,}\b", "<id>"), (r"\d+", "N"))]
 
 
 # ---------------------------------------------------------------- reading the logs
@@ -130,6 +154,58 @@ def typed(text):
             yield f"[key] {name}"
 
 
+def framed(text):
+    """The person's own messages in the frame of a project thread."""
+    return [html.unescape(message) for message in FRAMED.findall(text)] if FRAME.search(text) else []
+
+
+def stop_name(text):
+    """The line of a result that says what went wrong, without what changes from one session to the next."""
+    lines = [line.strip() for line in DRESSING.sub("", text).split("\n")]
+    command = any(map(NO_MESSAGE.match, lines[:1]))
+    lines = [line for line in lines if line and not NO_MESSAGE.match(line)]
+    # A command that only ended with an exit code, such as a search without a match, says nothing went wrong.
+    line = next((line for line in lines if MESSAGE.search(line)), "" if command or not lines else lines[0])
+    line = mask(line[:1000])
+    for pattern, name in VARIES:
+        line = pattern.sub(name, line)
+    return line[:120]
+
+
+def shell_name(line):
+    """What the shell refused. It names a whole unsplit variable as the command, so words after it are kept apart."""
+    missing = re.match(r"command not found: *(\S+)(.*)", line) or re.match(r"(\S+): command not found()$", line)
+    if missing:
+        return f"command not found: {mask(missing.group(1))}" + " …" * bool(missing.group(2).strip())
+    return "no matches found" if line.startswith("no matches found") else stop_name(line)
+
+
+def stops_in(text, is_error):
+    """The names of what stopped one call, none when the person refused it."""
+    if is_error and REFUSED.search(text):
+        return []
+    return list(dict.fromkeys(filter(None, map(shell_name, SHELL_LINE.findall(text)) if SHELL_LINE.search(text) else [stop_name(text)] if is_error else [])))
+
+
+def codex_output(payload):
+    """The text of a Codex result, and whether a command in it failed."""
+    output = payload.get("output")
+    text = text_of(output) if isinstance(output, (str, list)) else json.dumps(output, ensure_ascii=False)
+    failed = []
+    for line in [text, *text.split("\n")]:  # a result is one JSON object, or holds one on a line for each command
+        try:
+            result = json.loads(line) if line.startswith("{") else None
+        except ValueError:
+            continue
+        if isinstance(result, dict) and isinstance(result.get("output"), str):
+            if result.get("exit_code", (result.get("metadata") or {}).get("exit_code")):
+                failed.append(result["output"])
+            text = text.replace(line, "")
+    if failed:
+        return "Exit code 1\n" + "\n".join(failed), True
+    return text, bool(re.match(r"(?:.*\n)?(?:Exit code: |Process exited with code )[1-9]", text))
+
+
 def own_answers(record):
     """The answers a person typed to an agent's question instead of picking an offered one."""
     details = record.get("toolUseResult")
@@ -162,24 +238,34 @@ def ends(data):
     return records_with(b"\n".join(dated[:1] + dated[-1:]), b"{")
 
 
-def claude_events(data, error, skill):
-    def event(record, kind, value=""):
-        return Event(record.get("uuid"), record.get("sessionId"), moment(record.get("timestamp")), record.get("cwd") or "", kind, value)
+def claude_events(data, path, stops, error, skill):
+    def event(record, kind, value="", source=None):
+        return Event(record.get("uuid"), record.get("sessionId"), moment(record.get("timestamp")), record.get("cwd") or "", kind, value, source)
 
     for record in records_with(data, b'"kind":"human"', b'"answers":{'):
-        if record.get("type") != "user" or any(record.get(flag) for flag in NOT_TYPED):
-            continue
         origin = record.get("origin")
         human = isinstance(origin, dict) and origin.get("kind") == "human"
-        for text in [text_of(content_of(record))] if human else own_answers(record):
+        if record.get("type") != "user":
+            continue
+        if any(record.get(flag) for flag in NOT_TYPED):
+            texts = framed(text_of(content_of(record))) if human else []
+        else:
+            texts = [text_of(content_of(record))] if human else own_answers(record)
+        for text in texts:
             for words in typed(text):
                 yield event(record, "said", words)
     for record, name in entered_keys(data):
         yield event(record, "said", f"[key] {name}")
-    if error:
-        for record in records_with(data, b'"is_error":true'):
-            if any(block.get("is_error") and error.search(text_of(block.get("content"))) for block in blocks(record)):
-                yield event(record, "error")
+    if stops:
+        for record in records_with(data, b'"is_error":true', b"(eval):", b"zsh:", b"sh: "):
+            for block in blocks(record):
+                if block.get("type") != "tool_result":
+                    continue
+                text, is_error = text_of(block.get("content")), bool(block.get("is_error"))
+                for name in stops_in(text, is_error):
+                    yield event(record, "stop", name, (path, block.get("tool_use_id")))
+                if error and error.search(text if is_error else "\n".join(SHELL_LINE.findall(text))):
+                    yield event(record, "error")
         for record in ends(data):
             yield event(record, "active")
     if skill:
@@ -189,11 +275,11 @@ def claude_events(data, error, skill):
                 yield event(record, "load", hashlib.sha256(loaded.group(2).strip().encode("utf-8", "replace")).hexdigest()[:8])
 
 
-def codex_events(data, error):
+def codex_events(data, path, stops, error):
     meta = next(records_with(data, b'"session_meta"'), {}).get("payload") or {}
 
-    def event(record, kind, value=""):
-        return Event(None, meta.get("id"), moment(record.get("timestamp")), meta.get("cwd") or "", kind, value)
+    def event(record, kind, value="", source=None):
+        return Event(None, meta.get("id"), moment(record.get("timestamp")), meta.get("cwd") or "", kind, value, source)
 
     if meta.get("originator") != "codex_exec" and meta.get("source") != "exec" and meta.get("thread_source") != "subagent":
         for record in records_with(data, b'"role":"user"'):
@@ -201,38 +287,49 @@ def codex_events(data, error):
             text = text_of(payload.get("content")) if record.get("type") == "response_item" and payload.get("role") == "user" else ""
             for words in typed(text) if not text.startswith(CODEX_HOST) else ():
                 yield event(record, "said", words)
-    if error:
+    if stops and not re.match(r"/(?:private|var|tmp)/", str(meta.get("cwd"))):
         for record in ends(data):
             yield event(record, "active")
         for record in records_with(data, b'_call_output"'):
-            output = (record.get("payload") or {}).get("output")
-            text = text_of(output) if isinstance(output, (str, list)) else json.dumps(output, ensure_ascii=False)
-            if re.search(r'(?:"exit_code"\s*:\s*|exit(?:ed with)? code )[1-9]', text[:600] + text[-200:]) and error.search(text):
+            payload = record.get("payload") or {}
+            text, is_error = codex_output(payload)
+            for name in stops_in(text, is_error):
+                yield event(record, "stop", name, (path, payload.get("call_id")))
+            if error and error.search(text if is_error else "\n".join(SHELL_LINE.findall(text))):
                 yield event(record, "error")
 
 
-def events_in(path, error=None, skill=None):
+def events_in(path, stops=False, error=None, skill=None):
     try:
         with open(path, "rb") as log:
             data = log.read()
     except OSError:
         return []
-    found = codex_events(data, error) if "/.codex/sessions/" in path else claude_events(data, error, skill)
+    # Evaluations run in temporary folders, and what stops an agent there is not its daily work.
+    stops = stops and not SCRATCH.search(path)
+    found = codex_events(data, path, stops, error) if "/.codex/sessions/" in path else claude_events(data, path, stops, error, skill)
     return [event for event in found if event.time and event.time >= COUNT_SINCE]
 
 
-def load(error=None, skill=None):
+def log_folders():
+    try:
+        with open(MORE_LOGS, encoding="utf-8") as more:
+            named = [line.strip() for line in more if line.strip() and not line.startswith("#")]
+    except FileNotFoundError:
+        named = []
+    return [os.path.join(HOME, ".claude/projects"), *map(os.path.expanduser, named)]
+
+
+def load(stops=False, error=None, skill=None):
     """Every event of the last 90 days in order of time, and how many logs were read.
 
     A forked session starts with copies of the records it forked from, so a record that sits in several
     logs belongs to one session: the one whose id sorts first. Only skill loads
     stay in every log, for `compare` to know a fork's version.
     """
-    paths = [path for pattern in (".claude/projects/*/*.jsonl", ".codex/sessions/*/*/*/*.jsonl")
-             for path in glob.glob(os.path.join(HOME, pattern)) if os.path.getmtime(path) >= COUNT_SINCE.timestamp()]
-    if error:  # evaluations run in temporary folders, and an agent's errors there are not its daily work
-        paths = [path for path in paths if not SCRATCH.search(path)]
-    read_log, workers = partial(events_in, error=error, skill=skill), min(os.cpu_count() or 1, len(paths) // 20)
+    patterns = [os.path.join(folder, "*/*.jsonl") for folder in log_folders()] + [os.path.join(HOME, ".codex/sessions/*/*/*/*.jsonl")]
+    paths = [path for path in sorted({path for pattern in patterns for path in glob.glob(pattern)}) if os.path.getmtime(path) >= COUNT_SINCE.timestamp()]
+    read_log, workers = partial(events_in, stops=stops, error=error, skill=skill), min(os.cpu_count() or 1, len(paths) // 20)
     if workers > 1:
         with Pool(workers) as pool:
             found = pool.map(read_log, paths, chunksize=8)
@@ -252,19 +349,20 @@ def wording_id(words):
     return hashlib.sha256(plain.encode("utf-8", "replace")).hexdigest()[:8]
 
 
-def wordings(events):
-    said = defaultdict(list)
+def wordings(events, kinds=("said",)):
+    """The events of these kinds by id. The id of a stop never equals that of a wording with the same text."""
+    found = defaultdict(list)
     for event in events:
-        if event.kind == "said":
-            said[wording_id(event.value)].append(event)
-    return said
+        if event.kind in kinds:
+            found[wording_id(event.value if event.kind == "said" else f"[stop] {event.value}")].append(event)
+    return found
 
 
 def uses_of(said, ids):
     keys = [key for key in ids.split(",") if key]
     unknown = [key for key in keys if key not in said]
     if unknown:
-        sys.exit(f"No wording has the id {', '.join(unknown)}.")
+        sys.exit(f"Nothing has the id {', '.join(unknown)}.")
     return [event for key in dict.fromkeys(keys) for event in said[key]]
 
 
@@ -286,6 +384,17 @@ def period(events):
 
 
 @lru_cache(None)
+def repository_of(folder):
+    """owner/name of the remote a clone came from, so that two clones on this machine are one project."""
+    try:
+        with open(os.path.join(folder, ".git/config"), encoding="utf-8", errors="replace") as config:
+            remote = re.search(r'\[remote "origin"\][^\[]*?\burl\s*=\s*\S*?([^/:\s]+/[^/\s]+?)(?:\.git)?/?\s*(?:\n|$)', config.read())
+    except OSError:
+        return None
+    return remote.group(1).lower() if remote else None
+
+
+@lru_cache(None)
 def project_of(folder):
     """The project a folder belongs to: its subfolders and worktrees are the same project."""
     worktree = re.match(r"(.+?)/\.claude/worktrees/", folder)
@@ -301,7 +410,7 @@ def project_of(folder):
                 main = re.match(r"gitdir:\s*(.+?)/\.git/worktrees/", pointer.read())
             return os.path.normpath(os.path.join(at, main.group(1))) if main else at
         at = os.path.dirname(at)
-    gone = re.search(r"/\.codex/worktrees/[^/]+/([^/]+)", folder)  # Codex deletes these; only the name is left
+    gone = re.search(r"/(?:\.codex/worktrees|_sessions)/[^/]+/([^/]+)", folder)  # deleted after the session; only the name is left
     return gone.group(1) if gone else folder
 
 
@@ -312,8 +421,13 @@ def in_project(event):
 def projects(events):
     """Sessions per project, the project with the most first."""
     found = Counter(project for _, project in {(event.session, project_of(event.cwd)) for event in events if in_project(event)})
+    for project in sorted(found, key=lambda project: (len(project), project)):  # the shortest path stands for its clones
+        same = [other for other in found if other != project and len(other) >= len(project)
+                and repository_of(project) and repository_of(other) == repository_of(project)] if project in found else []
+        for other in same:
+            found[project] += found.pop(other)
     for name in [project for project in found if "/" not in project]:
-        for path in [project for project in found if project.endswith("/" + name)][:1]:
+        for path in [project for project in found if project.endswith("/" + name) or (repository_of(project) or "").replace("/", "-") == name][:1]:
             found[path] += found.pop(name)
     return sorted(found.items(), key=lambda project: (-project[1], project[0]))
 
@@ -336,12 +450,12 @@ def instruction_files(folders):
 LINES = "Each line: id, sessions in the last 14 days/in 90 days, words."
 
 
-def listing(said, keys, cut):
-    """One line per wording, the most repeated first."""
+def listing(said, keys, cut, order=True):
+    """One line per wording, the most repeated first unless the keys come in order."""
     def line(key):
         recent = [event for event in said[key] if event.time >= READ_SINCE]
         return f"{key} {len(sessions(recent))}/{len(sessions(said[key]))} {cut(said[key][-1].value)}"
-    return [line(key) for key in sorted(keys, key=lambda key: (-len(sessions(said[key])), said[key][0].time))]
+    return [line(key) for key in (sorted(keys, key=lambda key: (-len(sessions(said[key])), said[key][0].time)) if order else keys)]
 
 
 def show(lines, page):
@@ -402,8 +516,53 @@ def search(args):
     show([f"{len(found)} wordings of the last 90 days match. {LINES}", *listing(said, found, cut)], args.page)
 
 
+def stops(args):
+    found = wordings(load(stops=True)[0], ("stop",))
+    recent = [key for key, uses in found.items() if uses[-1].time >= READ_SINCE and len(sessions(uses)) > 1]
+    recent.sort(key=lambda key: -len(sessions(event for event in found[key] if event.time >= READ_SINCE)))
+    if not recent:
+        print("Nothing stopped the agent in more than one session.")
+        return
+    show([f"What stopped the agent in the last 14 days, in two sessions or more of the last 90, {len(recent)} messages. "
+          "Each line: id, sessions in the last 14 days/in 90 days, message.", *listing(found, recent, str, order=False)], args.page)
+
+
+def call_and_result(path, call):
+    """The call and the result of one stop, read again from its log."""
+    with open(path, "rb") as log:
+        data = log.read()
+    asked, result = "", ""
+    for record in records_with(data, str(call).encode()):
+        payload = record.get("payload") or {}
+        if payload.get("call_id") == call:
+            if "output" in payload:
+                result = codex_output(payload)[0]
+            else:
+                asked = f"{payload.get('name')} {payload.get('arguments') or payload.get('input') or payload.get('action') or ''}"
+        for block in blocks(record):
+            if block.get("type") == "tool_use" and block.get("id") == call:
+                given = block.get("input") or {}
+                asked = f"{block.get('name')} {given.get('command') or json.dumps(given, ensure_ascii=False)}"
+            elif block.get("tool_use_id") == call:
+                result = text_of(block.get("content"))
+    return asked, result
+
+
+def examples(args):
+    uses = uses_of(wordings(load(stops=True)[0], ("stop",)), args.ids)
+    latest = {}
+    for event in sorted(uses, key=lambda event: event.time, reverse=True):
+        latest.setdefault(event.session, event)
+    for event in list(latest.values())[:EXAMPLES]:
+        asked, result = call_and_result(*event.source)
+        shell = SHELL_LINE.search(result)
+        said = next((line for line in result.split("\n") if stop_name(line) == event.value), "")
+        at = max(0, (shell.start() if shell else result.find(said)) - 300)
+        print(f"{day(event)} {short(event.cwd)}\nlog: {short(event.source[0])}\ncall: {mask(asked)[:1500]}\nresult: {mask(result[at:at + 1200])}\n")
+
+
 def count(args):
-    said = wordings(load()[0])
+    said = wordings(load(stops=True)[0], ("said", "stop"))
     folders = set()
     for number, group in enumerate(args.groups, 1):
         ids, _, after = group.partition("@")
@@ -443,11 +602,10 @@ def answer(args):
 
 def compare(args):
     error = re.compile(args.error, re.I) if args.error else None
-    events, _ = load(error, args.skill)
-    if error:
-        hits, active = ([event for event in events if event.kind == kind] for kind in ("error", "active"))
-    else:
-        hits, active = uses_of(wordings(events), args.ids), [event for event in events if event.kind == "said"]
+    events, _ = load(True, error, args.skill)
+    hits = [event for event in events if event.kind == "error"] if error else uses_of(wordings(events, ("said", "stop")), args.ids)
+    words = any(event.kind == "said" for event in hits)
+    active = [event for event in events if event.kind == ("said" if words else "active")]
     if args.split:
         for name, side in (("before", operator.lt), ("on", operator.eq), ("after", operator.gt)):
             had, of = (sessions(event for event in some if side(day(event), args.split)) for some in (hits, active))
@@ -474,12 +632,13 @@ def main():
     sys.stdout.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("read", "search"):
+    for name in ("read", "search", "stops"):
         commands.add_parser(name).add_argument("--page", type=int, default=1)
     searched = commands.choices["search"]
     searched.add_argument("patterns", nargs="+", metavar="REGEX")
     searched.add_argument("--not", dest="without", metavar="REGEX")
     searched.add_argument("--ids", action="store_true")
+    commands.add_parser("examples").add_argument("ids", metavar="IDS")
     commands.add_parser("count").add_argument("groups", nargs="+", metavar="IDS[@DATE]")
     commands.add_parser("answer").add_argument("pairs", nargs="+", metavar="WHAT ANSWER")
     compared = commands.add_parser("compare")
@@ -490,7 +649,7 @@ def main():
     by.add_argument("--split", metavar="DATE", type=date)
     by.add_argument("--skill", metavar="NAME")
     args = parser.parse_args()
-    {"read": read, "search": search, "count": count, "answer": answer, "compare": compare}[args.command](args)
+    {"read": read, "search": search, "stops": stops, "examples": examples, "count": count, "answer": answer, "compare": compare}[args.command](args)
 
 
 if __name__ == "__main__":
