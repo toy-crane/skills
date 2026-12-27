@@ -314,7 +314,9 @@ new session or a closing-message handoff is not required for correctness.
   direction through correctable drafts, project evidence, and rendered UI
   variants. Maintain project terms and write the stable product contract that
   implementation must preserve. Divide a change with several outcomes into
-  linked spec folders after you approve the division.
+  linked spec folders after you approve the division. It starts by itself when a
+  request leaves open what people will see or use, and stays out of one that
+  already says its result.
 - **[build-prototype](./skills/workflow/build-prototype/SKILL.md)**: Build every screen in
   one dummy-data HTML file using the project's design system, or the shell's
   minimal style when none exists. Review the rendered screens and preserve the

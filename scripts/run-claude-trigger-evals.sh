@@ -29,9 +29,14 @@ cleanup_trigger_eval() {
 }
 trap cleanup_trigger_eval EXIT
 
-# The project the agent sees holds nothing but the skills; the cases stay beside it.
+# The project the agent sees holds nothing but the skills and, when TASK_TRIGGER_PROJECT names a folder,
+# a copy of it, for requests that only make sense in an app. The cases stay beside it.
 task_project="$task_eval_root/project"
 mkdir -p "$task_project/.claude/skills"
+if [ -n "${TASK_TRIGGER_PROJECT:-}" ]; then
+  test -d "$TASK_TRIGGER_PROJECT"
+  cp -R "$TASK_TRIGGER_PROJECT/." "$task_project/"
+fi
 git init -q "$task_project"
 
 task_cases="$task_eval_root/cases.jsonl"
