@@ -82,7 +82,7 @@ FRAME = re.compile(r'<wake reason="(?!decision-chosen")[^"]*"')
 FRAMED = re.compile(r'<message (?=[^>]*trigger="true")(?=[^>]*from="human")(?=[^>]*trust="principal")[^>]*>(.*?)</message>', re.S)
 SHELL_LINE = re.compile(r"^(?:\(eval\):\d+: |zsh:(?:\d+:)? |(?:/bin/)?(?:ba)?sh: (?:line \d+: )?)(.+)$", re.M)
 REFUSED = re.compile(r"The user doesn't want to (?:proceed|take this action)|Denied by user|a chat message closed these questions|: interrupt\b")
-NO_MESSAGE = re.compile(r"(?:Exit code:? \d+|Process exited with code \d+|Wall time: .*|Chunk ID: .*|Script completed|Output:)$")
+NO_MESSAGE = re.compile(r"(?:Exit code:? \d+|Process exited with code \d+|Wall time: .*|Chunk ID: .*|Original token count: \d+|Script completed|(?:Final )?[Oo]utput:)$")
 MESSAGE = re.compile(r"error|not found|no matches|no such|denied|cannot|can't|could not|unable|failed|fatal|invalid|unknown|refused|not allowed|not permitted|must ", re.I)
 DRESSING = re.compile(r"\x1b\[[0-9;]*m|</?tool_use_error>")
 VARIES = [(re.compile(pattern), name) for pattern, name in (
@@ -187,23 +187,23 @@ def stops_in(text, is_error):
     return list(dict.fromkeys(filter(None, map(shell_name, SHELL_LINE.findall(text)) if SHELL_LINE.search(text) else [stop_name(text)] if is_error else [])))
 
 
-def codex_output(payload):
-    """The text of a Codex result, and whether a command in it failed."""
+def codex_results(payload):
+    """The text of each command in a Codex result, and whether it failed."""
     output = payload.get("output")
     text = text_of(output) if isinstance(output, (str, list)) else json.dumps(output, ensure_ascii=False)
-    failed = []
-    for line in [text, *text.split("\n")]:  # a result is one JSON object, or holds one on a line for each command
+    results = []
+    for line in dict.fromkeys([text, *text.split("\n")]):  # one JSON object, or one on a line for each command
         try:
             result = json.loads(line) if line.startswith("{") else None
         except ValueError:
             continue
         if isinstance(result, dict) and isinstance(result.get("output"), str):
-            if result.get("exit_code", (result.get("metadata") or {}).get("exit_code")):
-                failed.append(result["output"])
-            text = text.replace(line, "")
-    if failed:
-        return "Exit code 1\n" + "\n".join(failed), True
-    return text, bool(re.match(r"(?:.*\n)?(?:Exit code: |Process exited with code )[1-9]", text))
+            code = result.get("exit_code", (result.get("metadata") or {}).get("exit_code"))
+            results.append((f"Exit code {code or 0}\n{result['output']}", bool(code)))
+    if results:
+        return results
+    header = re.split(r"^(?:Final )?[Oo]utput:", text, maxsplit=1, flags=re.M)[0]
+    return [(text, bool(re.search(r"^(?:Exit code: |Process exited with code )[1-9]", "\n".join(header.split("\n")[:8]), re.M)))]
 
 
 def own_answers(record):
@@ -292,11 +292,11 @@ def codex_events(data, path, stops, error):
             yield event(record, "active")
         for record in records_with(data, b'_call_output"'):
             payload = record.get("payload") or {}
-            text, is_error = codex_output(payload)
-            for name in stops_in(text, is_error):
-                yield event(record, "stop", name, (path, payload.get("call_id")))
-            if error and error.search(text if is_error else "\n".join(SHELL_LINE.findall(text))):
-                yield event(record, "error")
+            for text, is_error in codex_results(payload):
+                for name in stops_in(text, is_error):
+                    yield event(record, "stop", name, (path, payload.get("call_id")))
+                if error and error.search(text if is_error else "\n".join(SHELL_LINE.findall(text))):
+                    yield event(record, "error")
 
 
 def events_in(path, stops=False, error=None, skill=None):
@@ -536,7 +536,7 @@ def call_and_result(path, call):
         payload = record.get("payload") or {}
         if payload.get("call_id") == call:
             if "output" in payload:
-                result = codex_output(payload)[0]
+                result = "\n".join(text for text, _ in codex_results(payload))
             else:
                 asked = f"{payload.get('name')} {payload.get('arguments') or payload.get('input') or payload.get('action') or ''}"
         for block in blocks(record):

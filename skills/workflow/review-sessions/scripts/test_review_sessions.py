@@ -371,6 +371,20 @@ class ReviewSessions(unittest.TestCase):
             self.codex(ago, outputs=[(ago, "Exit code: 0\nWall time: 0.4 seconds\nOutput:\nerror: the lock is held")])
         self.assertEqual([n[1:] for n in self.stops().values()], [(6, 6)])
 
+    def test_reads_a_codex_failure_after_a_header_of_several_lines(self):
+        for ago in (1, 2):
+            self.codex(ago, outputs=[(ago, "Chunk ID: 6e26ea\nWall time: 0.1 seconds\nProcess exited with code 1\nOriginal token count: 9\nFinal output:\nerror: the lock is held")])
+            self.codex(ago, outputs=[(ago, "Chunk ID: 6e26ea\nWall time: 0.1 seconds\nProcess exited with code 0\nFinal output:\nerror: a page\nProcess exited with code 1")])
+        self.assertEqual({name: n for name, (_, *n) in self.stops().items()}, {"error: the lock is held": [2, 2]})
+        self.assertIn(f"after {day(20)}: 2 of 4 sessions", self.run_script("compare", "--error", "lock is held", "--split", day(20)))
+
+    def test_finds_a_command_the_shell_refused_in_a_codex_result_that_reads_as_success(self):
+        refused = json.dumps({"exit_code": 0, "output": "zsh:1: no matches found: *.ts\n0\nerror: printed by a page"})
+        for ago in (1, 2):
+            self.codex(ago, outputs=[(ago, refused)])
+            self.codex(ago, outputs=[(ago, "Script completed\nOutput:\n" + json.dumps({"exit_code": 1, "output": "error: the lock is held"}) + "\n" + refused)])
+        self.assertEqual({name: n for name, (_, *n) in self.stops().items()}, {"no matches found": [4, 4], "error: the lock is held": [2, 2]})
+
     # ------------------------------------------------ what must never show, and what is written
 
     def test_masks_keys_tokens_addresses_and_phone_numbers(self):
