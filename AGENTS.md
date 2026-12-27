@@ -90,6 +90,20 @@ see an update. No changeset or CI automation.
 
 ## Merging into `main`
 
+Claude merges its own pull requests and does not ask about each one, also after
+a skill that leaves the merge to the user. All of these hold first:
+
+1. Both checks below pass, and `babysit-pr` has handled every review comment.
+2. A changed script has unit tests that pass. A changed instruction of a skill
+   has the eval `llm-evals` asks for, and the skill's regression suite has not
+   dropped.
+3. A changed script or skill has had one automated review, from a review bot or
+   `code-review`, and no important finding is left.
+4. Nothing in it is a change [SECURITY.md](SECURITY.md) leaves to the owner. If
+   something is, leave the pull request open and say which row and why.
+
+Merge with `merge`, then tell the owner in one line what was merged.
+
 `.github/workflows/` holds two pull request checks.
 `skill-evals` runs every `node --test` check under `skill-evals/`; none calls a
 model, and scored eval runs stay out of CI.
