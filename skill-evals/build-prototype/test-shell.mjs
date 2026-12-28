@@ -67,6 +67,16 @@ test('the bar is one line at every width, and its controls share one look', asyn
   assert.deepEqual(page.errors, []);
 });
 
+test('long names of alternatives shorten before they push the bar out', async () => {
+  const html = compare(['now', 'a', 'b', 'c'], { body: () => screen('rc', '설정 창 · Remote Control 연결') + screen('b', '계정') }).replace(/data-title="([ABC])"/g, 'data-title="$1 버튼 아래에 안내를 계속 보여주기"');
+  for (const [width, short] of [[1512, false], [720, true], [390, true], [320, true]]) {
+    await page.open(html, width, 760);
+    const got = await run(`const b = [...document.querySelectorAll('.sh-variants button')].filter(on); return { over: bar.scrollWidth - bar.clientWidth, short: b.some((n) => n.scrollWidth > n.clientWidth), least: Math.min(...b.map((n) => n.offsetWidth)) };`);
+    assert.deepEqual([got.over, got.short], [0, short], `at ${width}`);
+    assert.ok(got.least >= 30, `${got.least}px at ${width}`);
+  }
+});
+
 test('screen and state sit together, and each opens its own list', async () => {
   await page.open(prototype(two));
   assert.deepEqual((await see()).pick, ['프로젝트', '상황']);

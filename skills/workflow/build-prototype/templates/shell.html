@@ -129,6 +129,9 @@
     &.sh-small .sh-variants { flex: 1 0 auto }
     &.sh-small:has(.sh-variants:not([hidden])) .sh-gap { display: none }
     &.sh-small .sh-variants > button { padding: 0 8px }
+    &.sh-tight .sh-pick { max-width: 35% }
+    &.sh-tight .sh-variants { flex: 1 1 0; min-width: 0 }
+    &.sh-tight .sh-variants > button { display: block; flex: 1 1 0; min-width: 0; padding: 0 8px; line-height: 30px; text-align: center; overflow: hidden; text-overflow: ellipsis }
     .sh-more { padding: 0 12px }
     .sh-seg > button[aria-pressed=true], .sh-list button[aria-pressed=true] { background: #f3f3f3; color: #161616 }
 
@@ -324,7 +327,8 @@
     choices(menuStates, stateItems, state);
     darkRow.hidden = !hasDark;
 
-    // Move what does not fit into the menu: the layouts first, then the states.
+    // Move what does not fit into the menu: the layouts first, then the states. Then shorten the alternatives.
+    bar.classList.remove('sh-tight');
     for (let level = plan.small ? (variants.length > 1 ? 2 : 1) : 0; level < 3; level++) {
       if (level) menuStates.after(layoutSeg); else moreBtn.before(layoutSeg);
       whenBtn.hidden = states.length < 2 || level === 2;
@@ -335,6 +339,7 @@
       const name = nameBtn.firstChild;
       if (bar.scrollWidth <= bar.clientWidth && (nameBtn.hidden || name.clientWidth >= Math.min(name.scrollWidth, 56))) break;
     }
+    bar.classList.toggle('sh-tight', bar.scrollWidth > bar.clientWidth);
     if (layoutSeg.contains(held)) held.focus({ preventScroll: true });
     bar.hidden = [pick, variantSeg, pairSeg, layoutSeg, moreBtn].every(node => node.hidden);
 
