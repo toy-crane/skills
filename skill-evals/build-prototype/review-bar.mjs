@@ -9,13 +9,18 @@ const READ = `
   const api = window.prototypeShell ?? window.comparisonShell;
   if (!api) return { problems: ['the shell script did not finish'] };
   const slugs = [...new Set([...document.querySelectorAll('.sh-stage [data-screen]')].map((n) => n.dataset.screen))];
-  for (const slug of slugs.length ? slugs : [null]) {
-    if (slug) { api.showScreen(slug); await settle(); }
-    for (const stage of [...document.querySelectorAll('.sh-stage')].filter(on)) if (stage.scrollWidth > stage.clientWidth + 1) problems.push('wider than its frame: ' + (slug ?? stage.closest('[data-variant]')?.dataset.variant));
-  }
   const variants = [...document.querySelectorAll('.sh-workspace > [data-variant]')].map((n) => n.dataset.variant);
-  return { problems, lang: document.documentElement.lang.slice(0, 2), screens: slugs, variants: variants.length, now: variants.includes('now'),
-    layouts: ['phone', 'tablet', 'desktop'].filter((name) => (document.body.dataset.layouts ?? 'desktop,phone').split(',').map((x) => x.trim()).includes(name)).join(',') };`;
+  const layouts = [...bar.querySelectorAll('.sh-layouts [data-pick]')].map((n) => n.dataset.pick);
+  // Every screen of every alternative in every layout, not only what the page opens on.
+  for (const layout of layouts) for (const slug of slugs.length ? slugs : [null]) for (const id of variants.length ? variants : [null]) {
+    bar.querySelector('.sh-layouts [data-pick=' + layout + ']').click();
+    if (slug) api.showScreen(slug);
+    if (id) api.setVariant(id);
+    await settle();
+    for (const stage of [...document.querySelectorAll('.sh-stage')].filter(on)) if (stage.scrollWidth > stage.clientWidth + 1) problems.push(['wider than its frame:', layout, slug, stage.closest('[data-variant]')?.dataset.variant].filter(Boolean).join(' '));
+  }
+  return { problems: [...new Set(problems)], lang: document.documentElement.lang.slice(0, 2), screens: slugs, variants: variants.length, now: variants.includes('now'),
+    layouts: layouts.join(',') };`;
 
 export async function readBar(html) {
   const page = await chrome();

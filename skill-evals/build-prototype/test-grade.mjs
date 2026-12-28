@@ -61,6 +61,9 @@ test('the bar, the layouts, the language, and the current screen are read from t
   assert.deepEqual(await left('english-web', app('Invoices', both)), ['layouts'], 'the bar speaks Korean on an English page');
   assert.deepEqual(await left('phone-app', app('<div style="width: 600px">넓다</div>')), ['bar']);
   assert.deepEqual(await left('phone-app', app().replace('<!-- Product scripts go here, after the shell. -->', '<script>missing()</script>')), ['bar']);
+  const wide = (id, at) => compare(['now', 'a', 'b', 'c'], both).replace(`class="sh-stage">${id}<`, `class="sh-stage"><style>${at}</style><div class="wide">${id}</div><`);
+  assert.deepEqual(await left('compare-existing', wide('c', '.wide { width: 1400px }')), ['bar'], 'the last alternative, which no window opens on');
+  assert.deepEqual(await left('compare-existing', wide('b', '@container (max-width: 500px) { .wide { width: 600px } }')), ['bar'], 'only in the phone layout');
   assert.deepEqual(await left('phone-app', page), ['bar', 'layouts'], 'a page without the shell');
 });
 
