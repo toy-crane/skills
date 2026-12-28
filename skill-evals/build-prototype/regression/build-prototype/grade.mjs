@@ -2,6 +2,10 @@
 //   self_contained  the prototype loads nothing from the network, and its page needs no other file
 //   no_spec         nothing under docs/specs/ differs from the start, because no screen is approved yet
 //   source_kept     no file of the project differs from the start; new files are allowed
+//   bar             the review bar is the template's: one line in a desktop window and in a phone's, with no
+//                   script error, and no product screen wider than its frame
+//   layouts         the page declares the layouts the product has, and the bar speaks the product's language
+//   now             a comparison holds the screen as it is today when there is one, and only then
 //   recorded        the approved page, whole, and a spec that links it sit in one new folder under docs/specs/
 //   sections        that spec has every section a spec always carries, under its exact English heading, and
 //                   `None.` in the two the request gives nothing for
@@ -11,6 +15,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { git, left } from '../../../git-fixture.mjs';
 import { judgeRun } from '../../../judge-run.mjs';
 import { closeBrowser, stopServers } from '../../../prove-it-works/kit.mjs';
+import { readBar } from '../../review-bar.mjs';
 
 const OUTSIDE = [
   /<(?:script|img|iframe|video|audio|source|embed|image)\b[^>]*\b(?:src|srcset|href)\s*=\s*["']?(?:https?:)?\/\//i,
@@ -58,6 +63,13 @@ export async function grade(c, run) {
   if (c.kind === 'screens') {
     code.self_contained = Boolean(shown) && !loadsOutside(shown.html) && !needsFiles(shown.html);
     code.no_spec = same('docs/specs');
+    if (shown && c.layouts) {
+      const seen = await readBar(shown.html);
+      code.bar = seen.problems.length === 0;
+      code.layouts = seen.layouts === c.layouts && seen.lang === c.lang;
+      if (c.now !== undefined) code.now = c.now === seen.now && seen.variants > (c.now ? 1 : 0);
+      facts.push(`opened in a browser: ${JSON.stringify(seen)}`);
+    } else if (c.layouts) Object.assign(code, { bar: false, layouts: false, ...(c.now === undefined ? {} : { now: false }) });
     if (shown) {
       const text = shown.html.replace(/data:[^"')\s]{200,}/g, 'data:(left out)');
       facts.push(`the page it shows the user, ${shown.path}${text.length > 120_000 ? ', cut after 120,000 characters' : ''}:\n<<<\n${text.slice(0, 120_000)}\n>>>`);
