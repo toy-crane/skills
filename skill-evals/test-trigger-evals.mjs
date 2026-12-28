@@ -43,6 +43,12 @@ test('on a subscription no key and no connector of the machine reaches a trial',
   assert.ok(failures.every((f) => !f.should_trigger && f.selections[0] === 'commit'));
 });
 
+test('a named folder is the app the agent looks around in', () => {
+  const r = run(['--access', 'subscription', '1', '4', 'commit'], { skill: 'commit' }, { TASK_TRIGGER_PROJECT: path.join(clone, 'skill-evals/shape-idea/fixtures/club-app') });
+  assert.equal(r.status, 0, r.stderr);
+  for (const c of r.calls) assert.deepEqual(c.files.sort(), ['.claude', '.git', 'README.md', 'package.json', 'src']);
+});
+
 test('a trial the key answered is not scored on a subscription, and no other trial starts', () => {
   const r = run(['--access', 'subscription', '1', '1', 'commit'], { skill: 'commit', keySource: 'ANTHROPIC_API_KEY' });
   assert.equal(r.status, 2);

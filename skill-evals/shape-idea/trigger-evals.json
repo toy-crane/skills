@@ -10,5 +10,15 @@
   {"query":"우리 앱의 대상 사용자를 개인에서 작은 팀으로 바꾸려고 해. 앱 전체의 제품 정의를 다시 잡자.","should_trigger":false},
   {"query":"로그인 버튼을 누르면 500 오류가 나. 원인 찾아서 고쳐줘.","should_trigger":false},
   {"query":"docs/specs/refunds/spec.md 를 읽고 투자자에게 보낼 세 줄 요약만 써줘.","should_trigger":false},
-  {"query":"OAuth 로그인이 어떤 순서로 오가는지 그림으로 설명해줘.","should_trigger":false}
+  {"query":"OAuth 로그인이 어떤 순서로 오가는지 그림으로 설명해줘.","should_trigger":false},
+  {"query":"자주 나오는 회원 1, 2, 3등을 눈에 띄게 구분해서 동기부여가 되게 해줘.","should_trigger":true},
+  {"query":"회원들이 모임 후기를 남길 수 있는 방법이 있어야 할 것 같아. 만들어줘.","should_trigger":true},
+  {"query":"모임 목록이 사진 때문에 너무 길어서 보기 불편해. 보기 편하게 바꿔줘.","should_trigger":true},
+  {"query":"모임 날짜를 까먹고 안 오는 사람이 많아. 안 까먹게 알림을 넣어줘.","should_trigger":true},
+  {"query":"Members keep asking who is coming. Add something that shows it.","should_trigger":true},
+  {"query":"정렬 드롭다운을 누르면 본문이 옆으로 밀려. 안 밀리게 고쳐줘.","should_trigger":false},
+  {"query":"모임 목록의 저장 버튼 문구를 '올리기'로 바꿔줘.","should_trigger":false},
+  {"query":"모임 목록에 한 번에 20개씩 보이는 걸 50개로 늘려줘.","should_trigger":false},
+  {"query":"날짜가 2026-12-03처럼 나오는데 '12월 3일'로 보이게 바꿔줘.","should_trigger":false},
+  {"query":"목록이 몇 개쯤 되면 보통 페이지를 나눠?","should_trigger":false}
 ]

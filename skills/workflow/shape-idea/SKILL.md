@@ -1,6 +1,6 @@
 ---
 name: shape-idea
-description: Turn a chosen problem and broad direction into shared decisions and an implementation-ready spec. Use when the user wants to clarify behavior or scope, stress-test an idea, align before implementation, or produce a spec.
+description: Turn a chosen problem and broad direction into shared decisions and an implementation-ready spec. Use before writing code when a request gives a wish or a problem and leaves the result open, such as "make this easier to read", "add a way to invite friends", or "people keep missing the deadline, fix that", even when it says to build it now. If you would have to pick what people will see or use, the user has not chosen yet, so start here. Also use when the user wants to clarify behavior or scope, stress-test an idea, align before implementation, or produce a spec. Not for a request that already says what the result is, such as a bug with one right behavior, a new label, or a changed number.
 ---
 
 # Shape Idea

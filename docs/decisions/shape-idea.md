@@ -4,6 +4,12 @@
 
 - Start from a concrete problem and broad direction, investigate available
   evidence, and present a concrete draft for the user to correct.
+- Shaping starts by itself, without the user naming it, when what to build is
+  still unclear: more than one result could answer the request, which one it is
+  changes what people see or use, and the user has not chosen. A request that
+  already says its result is built without a spec, however large. The criterion
+  sits in the skill's description, so one text serves every project; a project
+  whose sessions do not list the skill points at that description.
 - Look, tone, and character are the exception to drafting first. A change inside
   a surface that already runs takes them from it. When the work makes something
   new for people to look at, read, or use, or remakes its character, and nothing
@@ -141,6 +147,9 @@ shaping session from sliding into implementation.
 
 - Asking the user every small question — it spends attention on reversible
   defaults that a stated assumption can safely expose.
+- Always shaping before a feature, or a list of kinds of work that need a spec
+  — in 37 shaped sessions of 2026-12 small settled fixes were given a spec too,
+  and size or kind does not tell whether the user has chosen.
 - Treating silence or lack of correction as evidence that a choice settled — a
   well-written draft can hide its wrong part inside mostly correct content.
 - Describing experiential alternatives only in prose — users must imagine the
@@ -163,6 +172,13 @@ shaping session from sliding into implementation.
 
 ## Evidence worth preserving
 
+- On 2026-12-28 the description was fitted to requests that only say to add or
+  change something in a small app (Sonnet 5.6, 2 runs each). Naming the
+  criterion alone, "if what to build is still unclear", left 3 of 5 such
+  requests uncalled in every run, because the agent took its own pick for the
+  user's. Naming what the request looks like, a wish or a problem that leaves
+  the result open, called the skill on all of them, and on 12 of 12 held-out
+  requests against 9 of 12 before.
 - Forward runs on 2026-11-11 (Opus 5.5) checked the `Post-release check`
   section and deferred-point reopening. With the previous text, a caption
   feature whose user set a 14-day edit-rate target wrote that target under a

@@ -1,0 +1,1 @@
+{ "name": "club-app", "private": true, "scripts": { "dev": "vite", "build": "vite build", "test": "vitest run" }, "dependencies": { "react": "^19.2.0" } }
