@@ -37,7 +37,8 @@
   - Responsive: a frame is a container, not the window. Write @container (min-width:
                900px) for @media, cqw and cqh for vw and vh, and put what the
                product sets on body on .sh-stage. Fixed and sticky bars pin to
-               the frame.
+               the frame. Build overlays as positioned elements inside the
+               screen; showModal() and popover would leave the frame.
   - Tokens:   replace the project-tokens block with project tokens copied
                verbatim. Map differing names to --background, --foreground, and
                --font afterwards; replace network fonts with a system stack and
@@ -94,57 +95,59 @@
     overflow: hidden; background: #dcdcdc;
   }
 
-  /* the bar: one line, every control 36px high with the same corner, ground, and text */
-  .sh-bar {
+  /* the bar: one line, every control 36px high with the same corner, ground, and text.
+     Its rules sit under an id, so that a product rule such as button:hover stays out */
+  #sh-bar {
     all: initial; box-sizing: border-box; position: relative; z-index: 999; flex: none;
     display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px;
     background: #1b1c1e; color: #eee; color-scheme: dark;
     font: 15px/1.2 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+    :where(:not(path, rect)) { all: unset; box-sizing: border-box }
+    button { display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer }
+    :focus-visible { outline: 2px solid #7ab8ff; outline-offset: 2px }
+    svg { display: block; flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+    .sh-gap { flex: 1 }
+    .sh-pick, .sh-seg, .sh-more { flex: none; height: 36px; border-radius: 9px; background: #2d2e32 }
+
+    .sh-pick { position: relative; display: flex; flex: 0 1 auto; min-width: 0 }
+    .sh-pick > button { gap: 6px; min-width: 0; padding: 0 11px; border-radius: 9px }
+    .sh-pick > button > span { overflow: hidden; text-overflow: ellipsis }
+    .sh-pick > .sh-name { font-weight: 650; color: #fff }
+    .sh-pick > .sh-when { flex: none; color: #fff }
+    .sh-pick > .sh-when > span { max-width: 220px }
+    &.sh-small .sh-pick > .sh-when > span { max-width: 132px }
+    .sh-pick > .sh-when.sh-rest { color: #a9adb5 }
+    .sh-pick.sh-both > .sh-name { border-radius: 9px 0 0 9px }
+    .sh-pick.sh-both > .sh-when { border-radius: 0 9px 9px 0; box-shadow: inset 1px 0 #55585f }
+    .sh-pick > button[aria-expanded=true] { background: #53565e; color: #fff }
+
+    .sh-seg { display: flex; padding: 3px }
+    .sh-seg > button { flex: 1 0 auto; padding: 0 16px; border-radius: 6px }
+    .sh-pair > button { padding: 0 11px }
+    .sh-pair svg { width: 22px; height: 16px }
+    &.sh-small .sh-variants { flex: 1 0 auto }
+    &.sh-small:has(.sh-variants:not([hidden])) .sh-gap { display: none }
+    &.sh-small .sh-variants > button { padding: 0 8px }
+    .sh-more { padding: 0 12px }
+    .sh-seg > button[aria-pressed=true], .sh-list button[aria-pressed=true] { background: #f3f3f3; color: #161616 }
+
+    .sh-pop {
+      position: absolute; top: 44px; z-index: 1; min-width: 190px; max-width: calc(100vw - 16px);
+      max-height: calc(100dvh - 64px); overflow-y: auto; padding: 6px; border-radius: 12px;
+      background: #2d2e32; box-shadow: 0 10px 30px #0007;
+    }
+    .sh-menu { top: 52px; right: 8px; width: 232px }
+    .sh-list { display: block }
+    .sh-list button { justify-content: flex-start; width: 100%; min-height: 42px; padding: 4px 12px; border-radius: 8px; white-space: normal }
+    .sh-menu .sh-seg { margin: 6px; background: #1b1c1e }
+    .sh-menu .sh-list + *:not([hidden]) { margin-top: 10px }
+    .sh-menu label { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 12px; cursor: pointer }
+    input { display: block; position: relative; width: 46px; height: 28px; border-radius: 14px; background: #55585f }
+    input::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 22px; border-radius: 50%; background: #fff; transition: translate .15s }
+    input:checked { background: #34c759 }
+    input:checked::after { translate: 18px }
   }
-  .sh-bar :where(:not(path, rect)) { all: unset; box-sizing: border-box }
-  .sh-bar button { display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer }
-  .sh-bar :focus-visible { outline: 2px solid #7ab8ff; outline-offset: 2px }
-  .sh-bar svg { display: block; flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8 }
-  .sh-gap { flex: 1 }
-  .sh-pick, .sh-seg, .sh-bar .sh-more { flex: none; height: 36px; border-radius: 9px; background: #2d2e32 }
-
-  .sh-pick { position: relative; display: flex; flex: 0 1 auto; min-width: 0 }
-  .sh-pick > button { gap: 6px; min-width: 0; padding: 0 11px; border-radius: 9px }
-  .sh-pick > button > span { overflow: hidden; text-overflow: ellipsis }
-  .sh-pick > .sh-name { font-weight: 650; color: #fff }
-  .sh-pick > .sh-when { flex: none; color: #fff }
-  .sh-pick > .sh-when > span { max-width: 220px }
-  .sh-small .sh-pick > .sh-when > span { max-width: 132px }
-  .sh-pick > .sh-when.sh-rest { color: #a9adb5 }
-  .sh-pick.sh-both > .sh-name { border-radius: 9px 0 0 9px }
-  .sh-pick.sh-both > .sh-when { border-radius: 0 9px 9px 0; box-shadow: inset 1px 0 #55585f }
-  .sh-pick > button[aria-expanded=true] { background: #53565e; color: #fff }
-
-  .sh-seg { display: flex; padding: 3px }
-  .sh-seg > button { flex: 1 0 auto; padding: 0 16px; border-radius: 6px }
-  .sh-pair > button { padding: 0 11px }
-  .sh-pair svg { width: 22px; height: 16px }
-  .sh-small .sh-variants { flex: 1 0 auto }
-  .sh-small:has(.sh-variants:not([hidden])) .sh-gap { display: none }
-  .sh-small .sh-variants > button { padding: 0 8px }
-  .sh-bar .sh-more { padding: 0 12px }
-  .sh-seg > button[aria-pressed=true], .sh-list button[aria-pressed=true] { background: #f3f3f3; color: #161616 }
-
-  .sh-pop {
-    position: absolute; top: 44px; z-index: 1; min-width: 190px; max-width: calc(100vw - 16px);
-    max-height: calc(100dvh - 64px); overflow-y: auto; padding: 6px; border-radius: 12px;
-    background: #2d2e32; box-shadow: 0 10px 30px #0007;
-  }
-  .sh-menu { top: 52px; right: 8px; width: 232px }
-  .sh-list { display: block }
-  .sh-list button { justify-content: flex-start; width: 100%; min-height: 42px; padding: 4px 12px; border-radius: 8px; white-space: normal }
-  .sh-menu .sh-seg { margin: 6px; background: #1b1c1e }
-  .sh-menu .sh-list + *:not([hidden]) { margin-top: 10px }
-  .sh-menu label { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 12px; cursor: pointer }
-  .sh-bar input { display: block; position: relative; width: 46px; height: 28px; border-radius: 14px; background: #55585f }
-  .sh-bar input::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 22px; border-radius: 50%; background: #fff; transition: translate .15s }
-  .sh-bar input:checked { background: #34c759 }
-  .sh-bar input:checked::after { translate: 18px }
 
   /* the desk: one or two frames, each a product screen at its real width, scaled down to fit */
   .sh-desk { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; gap: 24px; overflow: auto; padding: 12px 0 16px }
@@ -254,7 +257,7 @@
   });
   const down = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
   const pages = rects => `<svg viewBox="0 0 22 16" aria-hidden="true">${rects.map(([x, w]) => `<rect x="${x}" y="1.5" width="${w}" height="13" rx="2"/>`).join('')}</svg>`;
-  const bar = make(`<header class="sh-bar">
+  const bar = make(`<header class="sh-bar" id="sh-bar">
     <div class="sh-pick">
       <button class="sh-name" aria-expanded="false"><span></span>${down}</button>
       <button class="sh-when" aria-expanded="false"><span></span>${down}</button>
@@ -286,18 +289,19 @@
   const statesOf = () => [...new Set(['Default', ...list(workspace?.dataset.states), ...(screens.get(screen)?.states || [])])];
 
   function choices(box, items, current) {
-    const had = box.contains(document.activeElement);
-    box.replaceChildren(...items.map(([id, label]) => {
-      const button = make('<button></button>');
+    // Buttons already there are kept, so a press or the focus on one is not lost.
+    while (box.children.length > items.length) box.lastChild.remove();
+    while (box.children.length < items.length) make('<button></button>', box);
+    items.forEach(([id, label], i) => {
+      const button = box.children[i];
       button.dataset.pick = id;
       button.textContent = label;
       button.setAttribute('aria-pressed', id === current);
-      return button;
-    }));
-    if (had) box.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+    });
   }
 
   function draw() {
+    const held = document.activeElement;
     const states = statesOf(), many = screens.size > 1, stateItems = states.map(name => [name, name === 'Default' ? words.usual : name]);
     const width = document.documentElement.clientWidth;
     const plan = arrange({ width, room: 0, layout, pair: pair && variants.length > 1 });
@@ -331,6 +335,7 @@
       const name = nameBtn.firstChild;
       if (bar.scrollWidth <= bar.clientWidth && (nameBtn.hidden || name.clientWidth >= Math.min(name.scrollWidth, 56))) break;
     }
+    if (layoutSeg.contains(held)) held.focus({ preventScroll: true });
     bar.hidden = [pick, variantSeg, pairSeg, layoutSeg, moreBtn].every(node => node.hidden);
 
     if (open === 'more' && moreBtn.hidden || open === 'when' && whenBtn.hidden) open = null;
@@ -363,7 +368,7 @@
   function align(from) {
     stages.forEach(stage => {
       if (stage === from || !stage.offsetHeight) return;
-      stage.scrollTop = top;
+      stage.scrollTo({ top, behavior: 'instant' });
       moved.set(stage, stage.scrollTop);
     });
   }
@@ -385,12 +390,15 @@
   function showScreen(slug) {
     screen = screens.has(slug) ? slug : screens.keys().next().value ?? null;
     sections.forEach(node => { node.hidden = node.dataset.screen !== screen; });
-    if (!workspace && screen) history.replaceState(null, '', '#' + screen);
+    if (screen) history.replaceState(null, '', '#' + screen);
     top = 0;
     setState('Default');
   }
   function setVariant(id) {
-    chosen = Math.max(0, variants.findIndex(node => node.dataset.variant === id));
+    const index = variants.findIndex(node => node.dataset.variant === id);
+    if (index < 0) return;
+    chosen = index;
+    if (index === 0) pair = false;
     draw();
   }
   function setLayout(name) { layout = name; draw(); }
@@ -446,9 +454,10 @@
     window.comparisonShell = { ...shell, setVariant, getVariant: () => variants[chosen].dataset.variant, getQuestion: () => workspace.dataset.question.trim() };
   } else {
     window.prototypeShell = shell;
-    addEventListener('hashchange', () => showScreen(location.hash.slice(1)));
   }
-  showScreen(workspace ? undefined : location.hash.slice(1));
+  const asked = () => location.hash.slice(1);
+  addEventListener('hashchange', () => { if (screens.has(asked())) showScreen(asked()); });
+  showScreen(asked());
 })();
 </script>
 <!-- Product scripts go here, after the shell. -->

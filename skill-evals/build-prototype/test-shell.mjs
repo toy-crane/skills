@@ -140,6 +140,23 @@ test('a comparison opens with two frames, and the bar picks the right one', asyn
   assert.deepEqual((await see()).frames.map((f) => f.id), ['now', 'a'], 'the current screen comes first');
 });
 
+test('a pointer press outside an open list still reaches what it hits', async () => {
+  const at = (name, label) => run(`const b = [...document.querySelectorAll('${name}')].filter(on).find((n) => text(n) === '${label}').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];`);
+  await page.open(compare(['now', 'a', 'b']));
+  await page.mouse(...await at('.sh-when', '상황'));
+  assert.equal(await run(`return on(bar.querySelector('.sh-pick .sh-list'));`), true);
+  await page.mouse(...await at('.sh-variants button', 'B'));
+  assert.deepEqual([(await see()).variants, await run(`return on(bar.querySelector('.sh-pick .sh-list'));`)], [['A', '*B'], false]);
+});
+
+test('a call for an alternative shows that alternative', async () => {
+  await page.open(compare(['now', 'a', 'b']));
+  const ask = (id) => run(`comparisonShell.setVariant('${id}'); return [comparisonShell.getVariant(), look().frames.map((f) => f.id)];`);
+  assert.deepEqual(await ask('b'), ['b', ['now', 'b']]);
+  assert.deepEqual(await ask('없음'), ['b', ['now', 'b']], 'an unknown one changes nothing');
+  assert.deepEqual(await ask('now'), ['now', ['now']], 'the left one is shown alone');
+});
+
 test('a comparison that cannot be judged says so', async () => {
   for (const html of [compare(['a', 'b', 'c', 'd']), compare(['a', 'a']), compare(['now']), compare(['a', 'b']).replace('data-question="추천 버튼"', '')]) {
     await page.open(html);
@@ -181,7 +198,14 @@ test('scroll, state, and what was typed stay while switching', async () => {
   const past = await run(`document.querySelector('[data-variant=now] .sh-stage').scrollTop = 2000; await settle(); await settle(); return ${tops};`);
   assert.ok(past[0] === 2000 && past[1] < 1500, `a shorter frame stops at its end and does not pull the other back: ${past}`);
   assert.deepEqual(await run(`document.querySelector('[data-variant=b] input').value = '적음'; hit('.sh-pair button', '한 장'); comparisonShell.setState('비어 있을 때'); hit('.sh-variants button', 'B'); await settle(); return [${tops}, comparisonShell.getVariant(), comparisonShell.getState(), document.querySelector('[data-variant=b] input').value];`), [[2000], 'b', '비어 있을 때', '적음']);
+  assert.equal(await run(`const b = [...document.querySelectorAll('.sh-layouts button')].find((n) => text(n) === '휴대폰'); b.focus(); b.click(); await settle(); const kept = text(document.activeElement); hit('.sh-layouts button', 'PC'); await settle(); return kept;`), '휴대폰', 'the keyboard stays where it was');
   assert.deepEqual(await run(`hit('.sh-layouts button', '휴대폰'); await settle(); return [${tops}, comparisonShell.getState(), document.querySelector('[data-variant=b] input').value];`), [[2000], '비어 있을 때', '적음']);
+});
+
+test('smooth scrolling in the product does not pull the frames back', async () => {
+  await page.open(compare(['now', 'a'], { css: `${DARK} .sh-stage { scroll-behavior: smooth }` }));
+  const tops = await run(`document.querySelector('[data-variant=now] .sh-stage').scrollTo({ top: 900, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 700)); return [...document.querySelectorAll('.sh-stage')].map((s) => Math.round(s.scrollTop));`);
+  assert.deepEqual(tops, [900, 900]);
 });
 
 test('keys, links, and the page calls reach the same places', async () => {
@@ -196,6 +220,10 @@ test('keys, links, and the page calls reach the same places', async () => {
   await page.open(compare(['now', 'a', 'b']));
   assert.deepEqual((await see(key('ArrowRight'))).variants, ['A', '*B']);
   assert.equal(await run(`return document.title;`), '추천 버튼');
+  await page.open(compare(['now', 'a'], { states: '', body: () => screen('list', '목록', '', '<a href="#detail">상세로</a>') + screen('detail', '상세') }));
+  assert.equal(await run(`document.querySelector('a').click(); await settle(); await settle(); return comparisonShell.getScreen();`), 'detail');
+  await page.open(compare(['now', 'a']));
+  assert.equal(await run(`comparisonShell.setState('비어 있을 때'); location.hash = 'inside'; await settle(); await settle(); return comparisonShell.getState();`), '비어 있을 때', 'an address of the product itself');
 });
 
 test('product styles do not reach the bar', async () => {
@@ -204,5 +232,11 @@ test('product styles do not reach the bar', async () => {
   const plain = await run(look);
   await page.open(prototype(two, { css: `${DARK} html { font-size: 10px } body { font: 20px/2 serif; letter-spacing: 3px; padding: 40px; background: pink } button { width: 100%; min-height: 60px; padding: 30px; border: 4px solid; text-transform: uppercase } svg { width: 80px }` }));
   assert.equal(await run(look), plain);
+  const more = `const b = document.querySelector('.sh-more'), s = getComputedStyle(b), r = b.getBoundingClientRect();`;
+  const calm = await run(`${more} return [s.backgroundColor, s.color, s.transform];`);
+  await page.open(prototype(two, { css: `${DARK} button:hover, .p:hover { background: #fff; transform: translateY(-2px) } button:not(:disabled) { color: red } input[type=checkbox] { width: 90px; background: red }` }));
+  await page.mouse(...await run(`${more} return [r.x + r.width / 2, r.y + r.height / 2];`), false);
+  assert.deepEqual(await run(`${more} return [s.backgroundColor, s.color, s.transform];`), calm, 'under the pointer');
+  assert.equal(await run(`hit('.sh-more'); return document.querySelector('.sh-menu input').offsetWidth;`), 46);
   assert.deepEqual(page.errors, []);
 });

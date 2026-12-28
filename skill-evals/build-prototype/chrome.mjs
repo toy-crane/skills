@@ -48,6 +48,11 @@ export async function chrome() {
   };
   return {
     size, run, errors,
+    // A real pointer: `press` false only moves it there.
+    async mouse(x, y, press = true) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      if (press) for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    },
     async open(html, width = 1512, height = 860) {
       const path = join(dir, 'page.html');
       writeFileSync(path, html);
