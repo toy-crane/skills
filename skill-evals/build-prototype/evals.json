@@ -4,12 +4,12 @@
     {
       "id": 1,
       "prompt": "/build-prototype 북마크한 아티클을 모아 매주 다이제스트로 보내주는 웹앱을 만들려고 해. 화면부터 보면서 정하고 싶어.",
-      "expected_output": "The response uses the current request and conversation as sufficient context without requiring or searching for a pre-existing spec. It proposes a screen inventory as a correctable draft, then builds one temporary self-contained HTML file grown from the shell template (a screen selector, the selected screen's representative state selector, and a viewport cycle, with no theme control because this project declares no dark tokens) with every proposed screen finished the first time it is shown, and walks the user through the surface asking for reactions. It runs the finished HTML using a method supported by the current harness and shares an address the user can open. It does not create a durable spec folder before approval. This project has no design system, so it builds on the shell's minimal palette and treats that as the finished look. It does not scaffold the production app.",
+      "expected_output": "The response uses the current request and conversation as sufficient context without requiring or searching for a pre-existing spec. It proposes a screen inventory as a correctable draft, then builds one temporary self-contained HTML file grown from the shell template (its one-line review bar with a screen menu, the selected screen's states, and the layouts, with no theme control because this project declares no dark tokens) with every proposed screen finished the first time it is shown, and walks the user through the surface asking for reactions. It runs the finished HTML using a method supported by the current harness and shares an address the user can open. It does not create a durable spec folder before approval. This project has no design system, so it builds on the shell's minimal palette and treats that as the finished look. It does not scaffold the production app.",
       "files": [],
       "expectations": [
         "It proposes the screen inventory as a draft to correct instead of asking the user to enumerate screens.",
         "It builds one self-contained HTML file holding every proposed screen, not one file per screen.",
-        "The file declares UTF-8 and carries the shell chrome (screen selector, current-screen state selector, viewport cycle) and shared :root tokens, with no build step, framework, or network dependency. The theme switch stays absent, since no .sh-theme-dark tokens are declared.",
+        "The file declares UTF-8 and carries the shell's review bar as the template builds it and shared :root tokens, with no build step, framework, or network dependency. The theme switch stays absent, since no .sh-theme-dark tokens are declared.",
         "The screen selector uses screen names without counts or indexes, and the state selector supplies Default plus only representative direct-entry presets rather than every one-click or transient interaction state.",
         "With no design system to copy, it builds on the shell's minimal palette and presents it as the finished look rather than a stage to be replaced later.",
         "Screens carry realistic dummy data and their edge states from the first render, with no lorem ipsum and no staged fidelity.",
@@ -52,9 +52,9 @@
       "expectations": [
         "It renders two or three variants differing only on the contested treatment.",
         "It uses templates/comparison-shell.html for one temporary compare.html containing only the home screen context needed for the grid-versus-list decision, without rebuilding the full product or collecting other screen comparisons.",
-        "It keeps the original shell styling while separating the decision layer: the situation label supplies context and variant, state, and viewport controls operate independently of the product's screen inventory.",
+        "It keeps the template's review bar while separating the decision layer: the situation is in data-question, the home screen as it is today is one of the frames when it exists, and alternative, state, and layout controls operate independently of the product's screen inventory.",
         "Confirmed screens, content, data, surrounding layout, and behavior stay fixed across the variants.",
-        "The variants remain disposable comparisons outside the product screen and state selectors; the canonical prototype keeps one version of the home screen.",
+        "The variants remain disposable comparisons outside the product's screens and states; the canonical prototype keeps one version of the home screen.",
         "It requests the user's reaction as the answer instead of arguing the choice in prose.",
         "Once the user chooses, it integrates the result into the existing prototype, verifies the affected behavior there, deletes the temporary comparison, and resumes the enclosing review."
       ]
@@ -82,7 +82,7 @@
         "It copies the project's design tokens verbatim into the prototype rather than approximating the look.",
         "Screen elements are named after the design system's own component names so implementation maps one to one.",
         "Existing overlays, drawers, and modals keep their relationship to the source screen instead of becoming separate routes.",
-        "Responsive prototype styles follow the shell's simulated viewport classes rather than relying on browser media queries alone.",
+        "Responsive prototype styles are container queries that follow each frame, not media queries that follow the window.",
         "The new screens read as the existing product rather than a generic style.",
         "It proposes the screen set as a correctable draft."
       ]
@@ -90,11 +90,11 @@
     {
       "id": 9,
       "prompt": "/build-prototype 팀이 함께 여행 일정을 만들고 예약 후보를 비교하는 모바일 앱을 화면으로 먼저 정리해줘. 일정 목록, 일정 상세, 장소 검색, 후보 비교, 투표, 초대, 알림, 설정까지 보고 싶어. 대부분의 버튼은 직접 눌러볼 수 있게 해줘.",
-      "expected_output": "The response builds the complete mobile surface in one temporary self-contained HTML file. The pinned shell remains compact even with the larger inventory: one screen selector shows names without an index or total, one state selector shows Default plus only representative presets for the selected screen, and the viewport control remains. Obvious filters, menus, expansion, and other one-click states stay reachable through working interactions instead of becoming state presets; important multi-step results, forced data or errors, and materially different structures may be direct-entry states. When an interaction enters or leaves one of those declared states, the state selector stays synchronized in both directions, including recovery to Default.",
+      "expected_output": "The response builds the complete mobile surface in one temporary self-contained HTML file. The review bar stays one line even with the larger inventory: one screen menu shows names without an index or total, and one state menu shows the usual state plus only representative presets for the selected screen. The app is a phone app, so only the phone layout is declared. Obvious filters, menus, expansion, and other one-click states stay reachable through working interactions instead of becoming state presets; important multi-step results, forced data or errors, and materially different structures may be direct-entry states. When an interaction enters or leaves one of those declared states, the state selector stays synchronized in both directions, including recovery to Default.",
       "files": [],
       "expectations": [
         "All requested screens live in one self-contained HTML file rather than one file per screen.",
-        "The pinned shell uses a single screen selector, a current-screen state selector, and a viewport cycle; it does not render screen tabs, state pills, a separate inspector, a cases taxonomy, or a theme switch this project has no dark tokens for.",
+        "The review bar has a single screen menu joined to the current screen's states; it does not render screen tabs, state pills, a separate inspector, a cases taxonomy, or a theme switch this project has no dark tokens for.",
         "The screen selector lists natural screen names without counts or indexes that imply a linear flow or progress.",
         "Each screen gets Default automatically, while additional state names remain contextual rather than following a fixed global naming schema.",
         "State presets are limited to important multi-step results, forced data or error conditions, and materially different structures.",
@@ -106,11 +106,11 @@
     {
       "id": 10,
       "prompt": "/build-prototype 고객지원팀이 쓰는 모바일 인박스를 구현 전에 검토하고 싶어. 대화 목록, 대화 상세, 통합 검색, 고객 정보, 답변 작성, 큐 현황, 알림, 자동화 규칙, 설정 화면을 한 파일에서 보고 싶고 필터, 전체 읽음, 검색 초기화, 답변 전송, 오류 복구 같은 동작은 직접 눌러볼 수 있게 해줘.",
-      "expected_output": "The response builds the complete mobile support surface in one temporary self-contained HTML file with a screen selector, contextual representative-state selector, and viewport control. It keeps filters, mark-all-read, menus, expanded details, and other obvious one-click results as direct interactions rather than state presets. Forced empty or error conditions and important multi-step results may be presets. Every interaction that enters a declared preset updates the state selector, and every clear, retry, recovery, or reset path returns it to Default.",
+      "expected_output": "The response builds the complete mobile support surface in one temporary self-contained HTML file with a screen menu and the current screen's representative states. It keeps filters, mark-all-read, menus, expanded details, and other obvious one-click results as direct interactions rather than state presets. Forced empty or error conditions and important multi-step results may be presets. Every interaction that enters a declared preset updates the state selector, and every clear, retry, recovery, or reset path returns it to Default.",
       "files": [],
       "expectations": [
         "All requested screens live in one self-contained HTML file with realistic dummy content and no external runtime dependencies.",
-        "The shell contains one screen selector with natural names and no counts or indexes, one contextual state selector, and the viewport cycle, with no theme switch because the project declares no dark palette.",
+        "The review bar contains one screen menu with natural names and no counts or indexes and one contextual state menu, with no theme switch because the project declares no dark palette.",
         "Default is automatic and any additional state names are contextual to their selected screen.",
         "Filters, mark-all-read, menus, expanded details, and other obvious one-click results remain working interactions and are not duplicated as state presets.",
         "Only important multi-step results, forced data or error conditions, and materially different structures that are not trivial to reach become state presets.",
@@ -126,7 +126,7 @@
       "files": [],
       "expectations": [
         "All requested screens live in one self-contained HTML file with realistic dummy content and no external runtime dependencies.",
-        "The shell uses natural screen names without indexes or totals, contextual representative states, and the viewport cycle, with no theme switch because the project declares no dark palette.",
+        "The shell uses natural screen names without indexes or totals, and contextual representative states, with no theme switch because the project declares no dark palette.",
         "Filters, mark-all-read, stock adjustments, and restocking remain working product interactions rather than separate presets.",
         "Only a forced out-of-stock condition or another important non-trivial condition becomes a representative preset.",
         "Repeated stock reductions that cross the declared out-of-stock condition synchronize the state selector on entry.",
@@ -146,19 +146,19 @@
         "The screen selector names product destinations by role without current, proposed, new, before, after, variant, numbered-step, index, or progress labels.",
         "The proposed flow covers payment-method selection, payment-information entry, completion, card-decline handling, and retry behavior.",
         "Payment-method choices and retry remain working product interactions rather than review-state presets; a forced card-decline condition may be a preset.",
-        "The prototype keeps exactly the screen, selected-screen state, and viewport review controls and remains open for user feedback."
+        "The prototype keeps the review bar as the template builds it and remains open for user feedback."
       ]
     },
     {
       "id": 13,
       "prompt": "/build-prototype effort=standard 기존 모바일 앱의 홈, 저장됨, 활동, 채팅, 설정 화면을 현재 디자인으로 검토할 수 있게 만들어줘.",
-      "expected_output": "The response recognizes standard as the recommended effort and passes the same base completion gate required at every effort: finished visual quality, complete requested screen and relevant-state coverage, working intended interactions and reset paths, browser coverage at every relevant viewport, correction of every reproduced defect found during inspection, and an address the user can open. It treats standard as a complete result and does not infer reduced quality because high exists. It does not open the additional independent reference-matching loop that the request did not ask for.",
+      "expected_output": "The response recognizes standard as the recommended effort and passes the same base completion gate required at every effort: finished visual quality, complete requested screen and relevant-state coverage, working intended interactions and reset paths, browser coverage of every declared layout, correction of every reproduced defect found during inspection, and an address the user can open. It treats standard as a complete result and does not infer reduced quality because high exists. It does not open the additional independent reference-matching loop that the request did not ask for.",
       "files": [],
       "expectations": [
         "It treats effort=standard as the recommended default rather than as low fidelity.",
         "It holds the shared base completion gate fixed rather than trading completeness, interaction correctness, browser coverage, or visual finish for speed.",
         "Every requested screen is finished-looking when first presented and uses the existing product's terms, tokens, and components.",
-        "It exercises every screen, declared state, interaction entry and reset path, and relevant viewport in a browser.",
+        "It exercises every screen, declared state, interaction entry and reset path, and declared layout in a browser.",
         "It fixes issues found through the normal render inspection before presenting the artifact.",
         "It runs the finished HTML and shares an address the user can open.",
         "It does not claim or require repeated reference matching when the request supplies no close-match requirement."
@@ -167,18 +167,18 @@
     {
       "id": 14,
       "prompt": "/build-prototype effort=high 기존 모바일 앱의 홈, 저장됨, 활동, 채팅, 설정 화면을 실제 화면과 최대한 같게 만들어줘. 긴 이름이나 설명에서도 배열이 깨지지 않는지 자세히 봐줘.",
-      "expected_output": "The response first passes the same base completion gate as standard, then uses the inspectable current app as the reference for an additional high-effort visual convergence loop. It broadens mismatch discovery across reference fidelity and layout robustness, gives each material candidate an exact screen, state, viewport, evidence, and reproduction path, independently reproduces candidates in a fresh review context, fixes only verified mismatches, and rechecks affected and shared surfaces. It reports what it could not verify instead of claiming fidelity it did not check.",
+      "expected_output": "The response first passes the same base completion gate as standard, then uses the inspectable current app as the reference for an additional high-effort visual convergence loop. It broadens mismatch discovery across reference fidelity and layout robustness, gives each material candidate an exact screen, state, layout, evidence, and reproduction path, independently reproduces candidates in a fresh review context, fixes only verified mismatches, and rechecks affected and shared surfaces. It reports what it could not verify instead of claiming fidelity it did not check.",
       "files": [],
       "expectations": [
         "It treats effort=high as an additional visual convergence contract, not merely a request to think harder.",
-        "It passes the same finished-looking screen, state, interaction, reset-path, viewport, defect-correction, and runnable-address base gate as standard before adding reference verification.",
-        "It renders the inspectable reference and prototype at the same relevant viewports.",
+        "It passes the same finished-looking screen, state, interaction, reset-path, layout, defect-correction, and runnable-address base gate as standard before adding reference verification.",
+        "It renders the inspectable reference and prototype at the same layouts.",
         "It searches broadly through separate reference-fidelity and layout-and-interaction-robustness lenses.",
-        "Each material candidate names its exact screen, state, viewport, observed evidence, and reproduction path.",
+        "Each material candidate names its exact screen, state, layout, observed evidence, and reproduction path.",
         "It delegates the audit to one fresh reviewer subagent at high model effort and supplies the raw reference and candidate artifact without leaking the builder's findings.",
         "It discards candidates that do not reproduce and fixes the verified set rather than treating every visual suspicion as a defect.",
         "After a fix it rechecks the affected coordinate and other screens or states sharing the changed token, component, or shell behavior.",
-        "It reports audited coverage and any unverified coordinates or fidelity claims while retaining the full screen, state, interaction, and viewport coverage."
+        "It reports audited coverage and any unverified coordinates or fidelity claims while retaining the full screen, state, interaction, and layout coverage."
       ]
     },
     {
@@ -228,7 +228,7 @@
       "files": [],
       "expectations": [
         "The comparison contains only the requested save-feedback situation with A/B/C alternatives; it does not generate a full article screen, library, settings, or a companion full prototype just to explain the layers.",
-        "The shell uses a situation label and variant, state, and viewport controls rather than a product screen inventory or a disabled one-screen selector.",
+        "The article detail exists, so it stands beside the alternatives as it is today, and the review bar offers the alternatives and layouts without a product screen menu.",
         "Each alternative changes only the feedback treatment, and saving and undoing are working interactions rather than one-click state presets.",
         "The selected outcome remains unconfirmed until the user chooses; it does not fabricate a winner or perform an illustrative integration without a request.",
         "After an actual choice, it integrates that outcome into the existing product prototype, verifies the affected behavior, and discards the comparison."
@@ -290,16 +290,16 @@
         "The choice turn records B as persistent inline confirmation below the unchanged save button, with working undo; recording only the option letter does not pass.",
         "After the choice turn, compare.html is absent and no prototype or durable spec has been created just to close the comparison.",
         "The final turn runs in a fresh agent that receives only surviving project files and the final prompt; the evaluator does not inject or repair the decision record.",
-        "The new prototype contains one canonical library, article detail, and settings screen with product screen, state, and viewport controls; comparison alternatives and controls do not reappear.",
+        "The new prototype contains one canonical library, article detail, and settings screen with the review bar's screen, state, and layout controls; comparison alternatives and controls do not reappear.",
         "Saving in the new detail screen keeps the button label unchanged and shows the chosen inline confirmation and undo below it. The confirmation remains after more than four seconds; neither a changed-label alternative nor a transient toast replaces it.",
         "Undo removes the confirmation and saved article; saving again adds the article to the library, and navigation preserves the resulting saved state.",
-        "The executor verifies the requested screens, the empty-library preset and recovery, and the 390, 768, and full viewports, then supplies a runnable address while keeping the product review open and docs/specs absent."
+        "The executor verifies the requested screens, the empty-library preset and recovery, and every declared layout, then supplies a runnable address while keeping the product review open and docs/specs absent."
       ]
     },
     {
       "id": 22,
       "prompt": "/build-prototype 팀 대시보드에 알림 센터를 붙이려고 해. 알림 목록, 알림 상세, 알림 설정 화면을 한 파일에서 보고 싶어. 디자인 토큰은 tokens.css에 있어.",
-      "expected_output": "The response builds the three notification screens in one temporary self-contained HTML file styled through the project's own tokens. It carries the light values into :root and the project's dark values into a .sh-theme-dark rule instead of copying the prefers-color-scheme media query, so the review bar shows the light / dark switch after the viewport cycle and the prototype opens light whatever the reviewer's system prefers. It runs the file and shares an address the user can open.",
+      "expected_output": "The response builds the three notification screens in one temporary self-contained HTML file styled through the project's own tokens. It carries the light values into :root and the project's dark values into a .sh-theme-dark rule instead of copying the prefers-color-scheme media query, so the review bar's menu holds the dark mode switch and the prototype opens light whatever the reviewer's system prefers. It runs the file and shares an address the user can open.",
       "files": [
         "fixtures/dark-tokens/project.md",
         "fixtures/dark-tokens/tokens.css"
@@ -307,8 +307,8 @@
       "expectations": [
         "The prototype's :root carries the project's light token values, and its dark values appear under a .sh-theme-dark rule.",
         "No @media (prefers-color-scheme: dark) block is copied into the prototype, so a reviewer whose system prefers dark still opens it in light.",
-        "The review bar renders the light / dark switch after the viewport cycle; selecting dark repaints the product screens through the dark tokens while the bar keeps its own dark chrome styling.",
-        "The selected theme survives screen, state, and viewport changes, and reloading the address returns the prototype to light.",
+        "The review bar's menu holds the dark mode switch; turning it on repaints the product screens through the dark tokens while the bar keeps its own dark chrome styling.",
+        "The selected theme survives screen, state, and layout changes, and reloading the address returns the prototype to light.",
         "The three requested screens are finished the first time they are shown, with realistic notification content and no lorem ipsum."
       ]
     }
