@@ -9,7 +9,7 @@
   recommended default. Hold one base completion gate fixed across both values:
   finished visual quality, complete requested screen and relevant-state
   coverage, working intended interactions and reset paths, browser exercise at
-  every relevant viewport, correction of every reproduced defect found during
+  every declared layout, correction of every reproduced defect found during
   that inspection, and a runnable address for the user. `standard` is complete
   when that gate passes. `high` passes the same gate, then broadens mismatch
   discovery across same-coordinate reference fidelity and layout or interaction
@@ -23,14 +23,24 @@
 - Build every screen of the surface in one self-contained HTML file with shared
   design tokens, realistic dummy data, relevant edge states, and the pinned
   review shell.
-- Keep the canonical prototype's review shell to a screen selector, the selected
-  screen's state selector, the viewport cycle, and a theme toggle. The first two
-  choose what the surface shows; the last two vary how the whole surface
-  renders. Admit a further control only when it varies the whole surface that
-  same way, holds its width as the surface grows, and carries no review
+- Keep one review bar for the prototype and the comparison: one line that never
+  wraps, with fixed places. What to look at is on the left, a screen menu joined
+  to the menu of that screen's states; which alternative is in the middle; how to
+  look is on the right, one or two frames, the layouts, and a "⋯" menu for the
+  rest. Every control has the same height, corner, ground, and text size, and
+  only the chosen one is white. A list that can grow is a menu, two or three
+  fixed choices are a segment, and what is rarely used goes into "⋯". A control
+  with one choice is not shown, and what a narrow window has no room for moves
+  into "⋯" instead of wrapping.
+- The bar carries no explaining words. It speaks the product's language: in
+  Korean a state is "상황" and the usual one is "평소", so a preset reads as a
+  moment, "비어 있을 때". The question a comparison asks stays in the
+  conversation and in the page title.
+- Admit a further control only when it varies the whole surface the way layout
+  and theme do, holds its width as the surface grows, and carries no review
   semantics. Keep product pixels limited to UI an end user could see; review
-  notes, rationale, and change summaries stay in the conversation. Each selector
-  option names one product destination or distinct surface without
+  notes, rationale, and change summaries stay in the conversation. Each screen
+  entry names one product destination or distinct surface without
   current/proposed labels, variants, steps, counts, or indexes; screen order is
   not product progress.
 - When the user settled a direction for the work, check each comparison
@@ -40,17 +50,22 @@
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious
   one-click-entry and transient interaction states in the prototype itself even
-  when they look substantially different. Synchronize the selector both when an
+  when they look substantially different. Synchronize the bar both when an
   interaction enters a declared preset and when it returns to `Default`.
-- Show the theme toggle only when the prototype declares a dark token set beside
-  its light one. Without one the prototype carries no theme control, and the
-  shell's minimal palette ships no dark counterpart. Copying a project's dark
+- Show the dark mode switch only when the prototype declares a dark token set
+  beside its light one. Without one the prototype carries no theme control, and
+  the shell's minimal palette ships no dark counterpart. Copying a project's dark
   tokens is evidence; authoring a dark palette the project never chose is
-  invention. The toggle changes the product surface only, including its
+  invention. The switch changes the product surface only, including its
   placeholders; the review bar keeps its fixed dark styling so it still reads as
   chrome. Load light rather than the reviewer's system preference, and keep the
-  selected theme across screen, state, and viewport changes without encoding it
+  selected theme across screen, state, and layout changes without encoding it
   in the address.
+- A prototype declares the layouts its product really has, phone, tablet, or
+  desktop, and the shell draws each at its real width, scaled down to fit and
+  never up. A frame is a CSS container, so product rules follow the frame and not
+  the window. On a phone, the phone layout fills the screen with no drawn phone
+  around it.
 - Keep the skill independently invokable. Use the current request and
   conversation as its primary context, read project truth directly, and read an
   existing work-unit spec only when the request or a prior handoff identifies
@@ -58,32 +73,33 @@
 - Inspect the existing product first and render in its design system from the
   first screen. Copy its tokens and component names; when no system exists, use
   the shell's minimal palette as the finished style. Treat the existing surface
-  as evidence and include it in the review only when the user is choosing
-  between the baseline and candidate.
+  as evidence. A prototype of a change leaves the old screen out; a comparison
+  that changes an existing screen shows it as it is today beside the
+  alternatives.
 - Treat confirmed component relationships as fixed constraints. An overlay,
   drawer, or modal remains attached to its source screen unless the user is
   explicitly reconsidering that relationship.
 - Propose the screen inventory as a correctable draft and begin building without
   an approval gate. For a contested detail, render variants that change only
-  that detail outside the product screen and state selectors, then fold the
+  that detail outside the product's screens and states, then fold the
   user's choice back into the single canonical prototype.
-- Keep the design and behavior of `templates/shell.html` for the canonical prototype. Use
-  `templates/comparison-shell.html` based on that shell for a temporary
+- Keep the design and behavior of `templates/shell.html` for the canonical
+  prototype. Use `templates/comparison-shell.html` for a temporary
   `compare.html` containing up to three alternatives for the user's current
-  situation and decision. Separate this decision layer from the product layer:
-  its scope can be a component, a screen, or several related views in a short
-  flow. Scope by what the question needs, not by screen count or an obligation
-  to compare every product screen. Whole-product coverage belongs in the
-  prototype.
-  Preserve the existing styling, state selector, viewport cycle, and theme
-  toggle. Replace the product screen selector with the situation label and
-  variant selector. Show exactly one alternative at a time, starting with the
-  first, and switch between them in place with the selector while the
-  selected state, viewport, and theme carry over, so the reviewer
-  sees only the governing difference at the same coordinate. There is no
-  combined view. Any required product navigation stays inside its alternative.
-  Keep explicit viewport widths when horizontal scrolling is needed, and hide
-  the variant selector for a single alternative.
+  situation and decision. The two carry the same bar, styles, and script, which
+  a test compares; only their contracts and stages differ. Separate this decision
+  layer from the product layer: its scope can be a component, a screen, or
+  several related views in a short flow. Scope by what the question needs, not by
+  screen count or an obligation to compare every product screen. Whole-product
+  coverage belongs in the prototype.
+- A comparison opens with two frames side by side in a wide window. The left one
+  is fixed, the current screen or A when the screen is new, and the bar picks the
+  right one. The user can turn this into one frame at its real size. A phone
+  shows one phone frame at a time and switches in place, and frames too wide to
+  sit side by side stack. State, layout, theme, scroll position, and what was
+  typed carry over, so the reviewer sees only the governing difference at the
+  same coordinate. Never show more than two at once. Any required product
+  navigation stays inside its alternative.
 - A local comparison request enters this bounded workflow directly, without a
   whole-product inventory or review. Once the user chooses, integrate the result
   into the affected product UI and flow in the existing prototype, verify it
@@ -114,13 +130,9 @@
 
 ## Boundaries
 
-- Keep the product shell's screen selector, current-screen state selector,
-  viewport cycle, theme toggle, contract comment, and token funnel. The
-  comparison shell selects alternatives for a situation independently of
-  product screens. State names remain contextual rather than following a fixed
-  global taxonomy.
-- Drive simulated narrow-view styles from the shell's viewport classes rather
-  than browser media queries alone.
+- Keep the review bar, contract comment, and token funnel. A comparison gets a
+  screen menu only when its decision spans several screens. State names remain
+  contextual rather than following a fixed global taxonomy.
 - Web, mobile web, and native app mockups in a phone frame are in scope.
 - Keep the working prototype temporary while review remains open. Do not create
   or populate the durable work-unit folder until every screen is approved or
@@ -138,24 +150,35 @@ user's ability to open the prototype.
 
 Product navigation and decision alternatives serve different roles. Keeping
 those layers separate lets a comparison follow the user's actual question,
-while the familiar shell styling and state and viewport controls remain useful.
-Limiting each comparison to the context that decision needs makes it quick to
-build and finish. Because a comparison holds everything fixed except the
-governing choice, the alternatives are near-identical, and switching them in
-place at one coordinate shows that difference directly; placing them side by
-side asked the reviewer to hunt for it across copies squeezed below product
-width, and in the narrow preview panes where reviews actually happen it
-degenerated into horizontal scrolling. Integrating only the chosen outcome keeps one authoritative
-prototype without accumulating the comparison process in its screen inventory.
+while the same bar serves both. Limiting each comparison to the context that
+decision needs makes it quick to build and finish. Integrating only the chosen
+outcome keeps one authoritative prototype without accumulating the comparison
+process in its screen inventory.
 
-Theme joins the shell because it varies the whole product surface the way the
-viewport cycle does, not because the bar had room. The chrome rejected before
-it — notes, badges, change tracking, screen tabs, state pills — either carried
-review semantics or grew wider as the surface grew. Naming that criterion lets
-the next proposal be judged without reopening this one. Gating the toggle on a
-declared dark token set keeps the shell reporting what the project decided
-instead of inventing a second palette on its behalf, and a fixed light start
-keeps one address producing one rendering for every reviewer.
+One alternative at a time made the user hold the other in memory. The owner asked
+for before and after next to each other, because that is quicker to understand,
+and chose a fixed left frame over a plain toggle button and a swipe divider. The
+earlier objections to a combined view were horizontal scrolling and copies
+squeezed below their product width. Drawing each frame at its real width and
+scaling the whole frame answers both, and two frames at most keep the difference
+easy to find. A phone has no room for two readable phone screens, so it keeps
+switching in place.
+
+The earlier bar wrapped to three lines on a phone, where it covered the product
+and drew a phone inside the phone, and in a reading of 58 conversations its
+controls had to be explained in about 25. Fixed places, one shape, and names a
+user already knows remove the explaining. Screens and their states are joined
+because a state belongs to its screen: two equal menus side by side looked like
+two unrelated choices.
+
+Theme joins the bar because it varies the whole product surface the way the
+layout does, not because the bar had room. The chrome rejected before it —
+notes, badges, change tracking, screen tabs, state pills — either carried review
+semantics or grew wider as the surface grew. Naming that criterion lets the next
+proposal be judged without reopening this one. Gating the switch on a declared
+dark token set keeps the shell reporting what the project decided instead of
+inventing a second palette on its behalf, and a fixed light start keeps one
+address producing one rendering for every reviewer.
 
 A full surface exposes missing screens and cross-screen inconsistencies that no
 one knew to mention in prose. One portable file keeps the review cheap and the
@@ -184,9 +207,9 @@ states that evidence boundary directly.
 - A closed rendering surface can no longer run the self-contained shell.
 - Real production wiring becomes necessary to settle an interaction that dummy
   state cannot represent.
-- Reviewers of a multi-view flow comparison repeatedly report that switching
-  alternatives in place hides a structural difference they needed to see at
-  once; a wide-pane-only combined view would be the first candidate.
+- Users still ask what happens after a tap when they look at a prototype. Opening
+  on one sheet that lays the scenes out in order, each with its before and after,
+  is the first candidate; it was drawn once and left out of this change.
 - A skill can load another skill's text at run time, so the project-knowledge
   rules this skill restates could be read from their owner instead.
 
@@ -224,13 +247,17 @@ states that evidence boundary directly.
   invents colors the project never decided.
 - Following the reviewer's system color-scheme preference on load, or persisting
   the choice across reloads — the same address would render differently for two
-  reviewers, breaking the shared screen, state, and viewport coordinate the
+  reviewers, breaking the shared screen, state, and layout coordinate the
   review depends on.
-- A combined "All" view showing every alternative side by side, whether as the
-  default or as an opt-in — it needed a width no review pane provides, showed
-  alternatives below their real viewport width, and duplicated what in-place
-  switching already shows; stacking them vertically was rejected with it
-  because it only trades horizontal scrolling for vertical.
+- A combined "All" view showing every alternative side by side — three or four
+  frames shrink past reading, and the reviewer has to hunt for the pair that
+  matters.
+- A swipe divider between two versions — it compares the same spot, but when the
+  layout itself changes the halves do not meet, and dragging fights scrolling on
+  a phone.
+- A label in front of each menu, or one menu that lists screens with their states
+  under them — labels add words the names already carry, and one menu grows to
+  dozens of rows on a real product.
 - In-prototype notes, baseline or variant screens, review badges, stamps, and
   change tracking — they mix product and review semantics, duplicate the
   reviewing medium, and create chrome that needs explanation.

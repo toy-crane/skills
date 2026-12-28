@@ -24,7 +24,7 @@ argument is omitted.
 
 Pass one base completion gate at either effort: produce a finished-looking
 surface, cover every requested screen and relevant state, make intended
-interactions and reset paths work, exercise every relevant viewport in a
+interactions and reset paths work, exercise every declared layout in a
 browser, correct every reproduced defect found during that inspection, and
 share an address the user can open. Hold this gate fixed at `standard`.
 
@@ -42,9 +42,9 @@ when the request or a prior handoff identifies one. Do not search for a spec.
 
 Inspect the existing product and design system as evidence. Use their canonical
 terms, interface language, tokens, and components; otherwise use the user's
-language and the template's finished minimal style. Include the baseline in the
-review only when the user is choosing between it and the candidate. Surface
-conflicts instead of resolving them silently.
+language and the template's finished minimal style. A prototype of a change leaves
+out the screen as it is today, which belongs in a comparison. Surface conflicts
+instead of resolving them silently.
 
 Hold confirmed relationships fixed. Keep overlays, drawers, and modals attached
 to their source screen unless the user is reconsidering that relationship.
@@ -56,9 +56,9 @@ waiting for approval.
 
 Copy [templates/shell.html](./templates/shell.html) into one temporary,
 self-contained HTML file and grow every product screen inside it. Preserve and
-follow the template's contract comment; it owns the review chrome, product-pixel
-boundary, screen and state semantics, and viewport behavior. Keep one canonical
-version of each product screen in this file.
+follow the template's contract comment; it owns the review bar, product-pixel
+boundary, screen and state semantics, and layouts. Keep one canonical version of
+each product screen in this file.
 
 Keep one-click and transient changes as working product interactions, however
 different they look. Reserve selector presets for important multi-step results,
@@ -67,10 +67,10 @@ the selector when interactions enter or leave a declared preset.
 
 Copy project tokens verbatim into `:root`, or extract the existing design
 language when no token file exists. When the project ships a dark palette, copy
-it under `.sh-theme-dark` so the shell's theme switch appears; a project without
-one leaves the prototype with no theme control rather than an invented dark
-mode. Style every screen through those tokens and mark elements with the design
-system's component names in `data-component`; use `new:Name` only when no
+it under `.sh-theme-dark` so the bar's dark mode switch appears; a project
+without one leaves the prototype with no theme control rather than an invented
+dark mode. Style every screen through those tokens and mark elements with the
+design system's component names in `data-component`; use `new:Name` only when no
 component exists.
 
 Use realistic dummy content with real-length names, plausible copy, awkward
@@ -78,22 +78,23 @@ numbers, and only relevant edge conditions. Never use lorem ipsum. Keep out real
 data, APIs, latency, production routing or state wiring, frameworks, build
 steps, and network dependencies.
 
-Use a phone frame for native app mockups and start mobile-first prototypes in
-the template's narrow viewport; its classes own simulated responsive behavior.
+List only the layouts the product has: phone alone for a native app, and phone
+beside desktop for a web app used on both. Write responsive rules as container
+queries, because each frame follows its own width rather than the window's.
 
 ## Review and converge
 
 Render and inspect the artifact before presenting it. Exercise every screen,
-declared state, interaction entry and reset path, and relevant viewport in a
-browser. Run the finished HTML using a method supported by the current harness
-and share an address the user can open. Explain differences, rationale, and
-review guidance in the conversation, outside the product pixels. Present the
-artifact and correctable screen draft, walk through the surface screen by
-screen, and ask what to change. Do not close an open review with a completion
-handoff.
+declared state, interaction entry and reset path, and declared layout in a
+browser, at a desktop window and at a phone's. Run the finished HTML using a
+method supported by the current harness and share an address the user can open.
+Explain differences, rationale, and review guidance in the conversation, outside
+the product pixels. Present the artifact and correctable screen draft, walk
+through the surface screen by screen, and ask what to change. Do not close an
+open review with a completion handoff.
 
 For `high`, audit through two independent lenses. Compare the reference and
-prototype at matching screen, state, and viewport coordinates for typography,
+prototype at matching screen, state, and layout coordinates for typography,
 spacing, alignment, wrapping, overflow, and asset treatment. Separately stress
 layout and interaction recovery with realistic long or awkward content. Give
 each material mismatch candidate its exact coordinate, observed evidence, and
@@ -109,21 +110,24 @@ coordinates or fidelity claims in the conversation.
 For one unresolved visual or interaction decision, copy
 [templates/comparison-shell.html](./templates/comparison-shell.html) into a
 temporary `compare.html`. Name the concrete user situation and render up to
-three alternatives with just enough context to judge it. A fragment may be
-sufficient; a flow may need several related views. This scope is independent of
-the prototype's screen inventory. Build comparisons when a decision arises,
-not once per product screen, and keep unrelated product work in the prototype.
+three alternatives with just enough context to judge it. When they change a
+screen that exists, make that screen as it is today one of the frames, copied
+from the product or its prototype, so the user sees what changes; a new screen
+has none. A fragment may be sufficient; a flow may need several related views.
+This scope is independent of the prototype's screen inventory. Build comparisons
+when a decision arises, not once per product screen, and keep unrelated product
+work in the prototype.
 
 Preserve the template's styling and contract comment, which owns the comparison
-controls and keeps product navigation inside its alternative. When the user
-has settled a direction for this work, check each alternative against it first
-and ask which one serves it, not which looks better. Hold content,
-data, surrounding layout, behavior, and confirmed elements fixed except for the
-governing choice. The reviewer sees one alternative at a time and switches
-between them, so verify each alternative at the same state and viewport
-coordinate rather than only the one the comparison opens on. Render and verify
-only the interactions, states, and sizes needed to judge it, then share the
-runnable comparison and ask for the choice.
+controls and keeps product navigation inside its alternative. When the user has
+settled a direction for this work, check each alternative against it first and
+ask which one serves it, not which looks better. Hold content, data, surrounding
+layout, behavior, and confirmed elements fixed except for the governing choice.
+A wide window shows two frames side by side and a phone shows one at a time, so
+verify each alternative at the same state and layout rather than only the ones
+the comparison opens on. Render and verify only the interactions, states, and
+sizes needed to judge it, then share the runnable comparison and ask for the
+choice.
 
 Once the user chooses, apply that result to the affected product UI and flow in
 the same `prototype.html` and verify the affected behavior there. Delete the

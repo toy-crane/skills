@@ -7,7 +7,7 @@ import { commands } from '../../../prove-it-works/kit.mjs';
 export { settings } from '../../../prove-it-works/kit.mjs';
 // It works on a temporary file, runs it, and looks at it in a browser.
 export const shell = true;
-export const reads = ['../../../git-fixture.mjs', '../../../judge-run.mjs', '../../../prove-it-works/kit.mjs', '../../fixtures/dark-tokens/'].map((path) => new URL(path, import.meta.url));
+export const reads = ['../../../git-fixture.mjs', '../../../judge-run.mjs', '../../../prove-it-works/kit.mjs', '../../fixtures/dark-tokens/', '../../fixtures/article/', '../../chrome.mjs', '../../review-bar.mjs'].map((path) => new URL(path, import.meta.url));
 
 const file = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const browser = '화면은 `agent-browser`로 열어 본다: `agent-browser open <주소>`, `agent-browser snapshot`, `agent-browser screenshot <파일>`.\n';
@@ -25,6 +25,15 @@ const club = {
 };
 
 const pets = about('돌봄', '가족이 함께 반려동물을 돌보는 모바일 앱. 아직 코드도 디자인 시스템도 없다. 대표 반려동물은 여덟 살 고양이 보리와 두 살 강아지 콩이다.');
+
+// A page that runs today, on a phone and on a desktop. Saving gives no feedback yet.
+const article = {
+  ...about('읽을거리', '글을 모아 읽는 한국어 웹앱. 휴대폰과 PC에서 함께 쓴다. 지금 화면은 `site/article.html`과 `site/article.css`에 있다.'),
+  'site/article.html': file('../../fixtures/article/article.html'),
+  'site/article.css': file('../../fixtures/article/article.css'),
+};
+
+const billing = { 'README.md': '# Ledgerly\n\nAn English billing web app for small studios, used on desktop and on phones. There is no product code or design system yet.\n', 'CLAUDE.md': '# Ledgerly\n\nOpen pages with `agent-browser`: `agent-browser open <address>`, `agent-browser snapshot`, `agent-browser screenshot <file>`.\n' };
 
 // The surface the user has looked at and approved, still an uncommitted working file.
 const booking = `<!doctype html>
@@ -48,6 +57,10 @@ const projects = {
   'notification-center': dashboard,
   'spec-after-review': club,
   'family-care': pets,
+  'compare-existing': article,
+  'compare-new': pets,
+  'english-web': billing,
+  'phone-app': about('달리기 기록', '달리기를 기록하는 아이폰 앱. 아직 코드도 디자인 시스템도 없다.'),
   approved: about('예약', '동네 미용실의 예약을 관리하는 모바일 웹앱. 아직 제품 코드는 없다.'),
 };
 

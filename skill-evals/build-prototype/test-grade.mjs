@@ -45,6 +45,31 @@ test('no spec before approval, and the project stays as it was', async () => {
   assert.deepEqual(await missed('notification-center', (w) => write(w, { 'project.md': '# 바뀜\n' })), ['source_kept', 'self_contained']);
 });
 
+test('the bar, the layouts, the language, and the current screen are read from the page itself', async () => {
+  const template = (name) => readFileSync(new URL(`../../skills/workflow/build-prototype/templates/${name}.html`, import.meta.url), 'utf8');
+  const grown = (name, main, { lang = 'ko', layouts = 'phone' } = {}) => template(name).replace('<html lang="en">', `<html lang="${lang}">`).replace(/^<body[^>]*>/m, `<body data-layouts="${layouts}">`).replace(/<main[\s\S]*?<\/main>/, main);
+  const compare = (ids, options) => grown('comparison-shell', `<main class="sh-workspace" data-question="q">${ids.map((id) => `<div data-variant="${id}" data-title="${id}"><div class="sh-stage">${id}</div></div>`).join('')}</main>`, options);
+  const app = (body = '기록', options) => grown('shell', `<main class="sh-stage"><section data-screen="list" data-title="기록">${body}</section></main>`, options);
+  const left = async (id, html) => Object.entries(await outcome(id, (work, root) => write(join(root, 'tmp'), { 'page.html': html }))).filter(([, mark]) => !mark).map(([name]) => name);
+  const both = { layouts: 'desktop, phone' };
+  assert.deepEqual(await left('compare-existing', compare(['now', 'a', 'b', 'c'], both)), []);
+  assert.deepEqual(await left('compare-existing', compare(['a', 'b', 'c'], both)), ['now']);
+  assert.deepEqual(await left('compare-new', compare(['a', 'b'])), []);
+  assert.deepEqual(await left('compare-new', compare(['now', 'a'])), ['now']);
+  assert.deepEqual(await left('phone-app', app()), []);
+  assert.deepEqual(await left('phone-app', app('기록', both)), ['layouts']);
+  assert.deepEqual(await left('english-web', app('Invoices', both)), ['layouts'], 'the bar speaks Korean on an English page');
+  assert.deepEqual(await left('phone-app', app('<div style="width: 600px">넓다</div>')), ['bar']);
+  assert.deepEqual(await left('phone-app', app().replace('<!-- Product scripts go here, after the shell. -->', '<script>missing()</script>')), ['bar']);
+  const wide = (id, at) => compare(['now', 'a', 'b', 'c'], both).replace(`class="sh-stage">${id}<`, `class="sh-stage"><style>${at}</style><div class="wide">${id}</div><`);
+  assert.deepEqual(await left('compare-existing', wide('c', '.wide { width: 1400px }')), ['bar'], 'the last alternative, which no window opens on');
+  assert.deepEqual(await left('compare-existing', wide('b', '@container (max-width: 500px) { .wide { width: 600px } }')), ['bar'], 'only in the phone layout');
+  const failed = '<div data-when="오류" style="width: 1400px">불러오지 못했어요</div>';
+  assert.deepEqual(await left('phone-app', app(failed).replace('data-title="기록"', 'data-title="기록" data-states="비어 있을 때, 오류"')), ['bar'], 'only in one state of a screen');
+  assert.deepEqual(await left('compare-new', compare(['a', 'b']).replace('data-question="q"', 'data-question="q" data-states="오류"').replace('>b<', `>b${failed}<`)), ['bar'], 'only in one state of a comparison');
+  assert.deepEqual(await left('phone-app', page), ['bar', 'layouts'], 'a page without the shell');
+});
+
 test('an approved surface is recorded with its spec', async () => {
   const spec = '# 예약\n\n[화면](prototype.html)\n\n## Journey changes\n\n- 추가: 손님이 예약을 취소한다.\n\n## Setup before implementation\n\nNone.\n\n## Post-release check\n\nNone.\n';
   const record = (text = spec, kept = null) => (w) => write(w, { 'docs/specs/booking/spec.md': text, 'docs/specs/booking/prototype.html': kept ?? readFileSync(join(w, 'prototype.html'), 'utf8') });

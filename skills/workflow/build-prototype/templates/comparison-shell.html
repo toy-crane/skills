@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en">
 <!--
   comparison shell: a decision layer for one user situation, up to three alternatives.
 
@@ -10,39 +12,54 @@
   Contract (separate the decision layer from the product layer):
   - Product:  Each .sh-stage contains only end-user product UI. Keep review notes,
                rationale, instructions, and approval controls in conversation.
-  - Situation: Put the concrete user situation in .sh-workspace's data-question.
+  - Situation: Put the concrete user situation in .sh-workspace's data-question. It
+               becomes the page title; ask the question itself in conversation.
                Include only the context needed to judge the current question:
                a component, a screen, or related views in a short flow. There
                is no product screen inventory or fixed screen count here.
                Any needed product navigation belongs inside its alternative.
-  - Variants: .sh-workspace contains one direct .sh-options row with one to three
-               direct children carrying unique data-variant="a" and data-title="A".
-               Put each alternative's product UI in its own .sh-stage. The
-               shell shows exactly one alternative at a time, starting with the
-               first, and builds a menu from the supplied titles. One alternative
-               hides the menu. Scope interactions to their alternative and keep
-               DOM IDs unique. Use comparisonShell.setVariant("a") to switch; an
-               unknown id falls back to the first alternative. Switching
-               preserves the selected state, viewport, theme, and scroll offset
-               (the phone frame's own offset at 390, the page offset otherwise).
-  - States:   "Default" is automatic. .sh-workspace declares only representative
-               presets in data-states="Empty,Error". Use natural, situation-specific
-               names. Reserve presets for important multi-step results, forced
-               data or errors, or materially different structure; keep one-click
-               and transient states as interactions. Use data-when="Empty" on
-               preset-only elements. Call comparisonShell.setState("Name") on
-               entry and setState("Default") on exit, including when repeated
-               actions cross a preset condition.
-               Declare only presets needed for this decision; a selected preset
-               applies to all its alternatives, including hidden ones.
-  - Viewport: "vp (m)" cycles full / 390 / 768. The 390 preset is a
-               fixed-height, internally scrolling phone frame. Start a
-               mobile-first prototype by adding class="sh-vp-390" to <body>
-               (or a bootstrap classList.add before the chrome script runs).
-               The visible alternative gets the same width a single product
-               screen gets at that preset, narrowing with the pane the same way.
-  - Pinning:  keep in-frame bars (tab bars, CTAs) inside the phone with
-               position: sticky; position: fixed pins to the browser window.
+  - Variants: .sh-workspace has one direct child per alternative, up to three,
+               each with a unique data-variant="a", a data-title="A", and its
+               product UI in its own .sh-stage. The title is the letter alone;
+               say in conversation what it stands for. When the comparison changes a
+               screen that exists, add that screen as it is today with
+               data-variant="now" and data-title="Now" in the product's
+               language; a new screen has none. Scope interactions to their
+               alternative and keep DOM IDs unique.
+  - Side by side: a wide window opens with two frames. The first variant ("now", or
+               A when there is none) stays on the left and the bar picks the
+               right one; the bar also turns this into one frame. A phone shows
+               one phone frame at a time. Scroll position, state, layout, and
+               theme carry over. comparisonShell.setVariant("a") shows that
+               alternative; asking for the left one shows it alone.
+  - Screens:  only when the decision spans several screens, give every alternative
+               the same <section data-screen="slug" data-title="Label"> set; the
+               bar then gets a screen menu, and links may use href="#slug".
+  - States:   "Default" is automatic; the bar shows it in its own language.
+               .sh-workspace declares only the presets this decision needs in
+               data-states="Empty,Error", each named for the moment it shows, as
+               in "비어 있을 때" in Korean. Reserve presets for important
+               multi-step results, forced data or errors, or materially
+               different structure; keep one-click and transient states as
+               interactions. Use data-when="Empty" on preset-only elements.
+               Call comparisonShell.setState("Name") on entry and
+               setState("Default") on exit, including when repeated actions
+               cross a preset condition. A preset applies to every alternative,
+               including hidden ones.
+  - Layouts:  <body data-layouts="desktop,phone"> names the layouts the product has:
+               phone (390 wide), tablet (768), desktop (1280). List only real
+               ones: "phone" for a phone app, "desktop" for a terminal or a
+               desktop tool. A wide window opens on the first one listed, and a
+               phone always opens on phone.
+  - Frames:   the shell draws each layout at its real width and scales it down to
+               fit, and on a phone it fills the screen. A frame scrolls by
+               itself and a screen reaches its edges, so give a screen its own
+               padding.
+  - Responsive: a frame is a container, not the window. Write @container (min-width:
+               900px) for @media, cqw and cqh for vw and vh, and put what the
+               product sets on body on .sh-stage. Fixed and sticky bars pin to
+               the frame. Build overlays as positioned elements inside the
+               screen; showModal() and popover would leave the frame.
   - Tokens:   replace the project-tokens block with project tokens copied
                verbatim. Map differing names to --background, --foreground, and
                --font afterwards; replace network fonts with a system stack and
@@ -52,25 +69,23 @@
                on both the root element and body, so :root.sh-theme-dark and
                body.sh-theme-dark work too. A .dark class or a
                prefers-color-scheme media query copied verbatim would follow
-               the reviewer's system instead of the toggle.
-  - Theme:    the light / dark switch (t) changes the product surface only.
-               It appears only when a .sh-theme-dark rule declares dark tokens,
-               so a comparison without them carries no theme control. It loads
-               light, applies to every alternative at once, and survives
-               switching between them.
+               the reviewer's system instead of the switch.
+  - Theme:    the dark mode switch (t) appears only when a .sh-theme-dark rule
+               declares dark tokens, and changes the product surface only.
+               The file always opens light.
+  - Language: set <html lang> to the product's language. The bar follows it.
   - Placeholders: .wf-pic stands in for pictures the prototype has no real
                files for. Use real text everywhere text belongs.
 
-  - Chrome:   Reuse the prototype shell's styling, state control, viewport
-               cycle, and theme toggle. Replace the product screen selector
-               with the situation label and variant selector, which shows one
-               alternative at a time. Scope by the question, not by an
-               obligation to compare every product screen.
+  - Chrome:   keep the bar exactly as the shell builds it: the same bar as the prototype
+               shell, with the alternatives in the middle. A control with one
+               choice hides.
 
   Self-contained by design: no build, no framework, no network.
 -->
+<head>
 <meta charset="utf-8">
-<title>Compare</title>
+<title>Comparison</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   /* ── project tokens: the project's own, or this minimal set as-is ── */
@@ -85,213 +100,407 @@
     --font: system-ui, sans-serif;
   }
 
-  /* ── review chrome (sh-*): keep; extend product styles elsewhere ── */
-  * { box-sizing: border-box }
-  body {
-    margin: 0; padding: 0 0 40px;
-    background: var(--background, #f6f6f6); color: var(--foreground, #3a3a3a);
-    font-family: var(--font, system-ui, sans-serif);
-  }
-  .sh-bar {
-    position: sticky; top: 0; z-index: 999;
-    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    padding: 8px 12px; background: #191a1c; color: #d7d7d7;
-    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-  .sh-bar b, .sh-control-label { color: #8a8f98; font-weight: 500 }
-  .sh-control { display: inline-flex; gap: 5px; align-items: center }
-  .sh-bar button {
-    border: 1px solid #3a3d42; background: none; color: inherit;
-    font: inherit; padding: 2px 9px; border-radius: 99px; cursor: pointer;
-  }
-  .sh-bar select {
-    width: 170px; border: 1px solid #3a3d42; background: #232428; color: inherit;
-    font: inherit; padding: 3px 28px 3px 9px; border-radius: 7px; cursor: pointer;
-    color-scheme: dark;
-  }
-  #sh-question { overflow-wrap: anywhere; max-width: 100% }
-  .sh-bar button.on { background: #d7d7d7; color: #191a1c; border-color: #d7d7d7 }
-  .sh-theme { display: inline-flex; border: 1px solid #3a3d42; border-radius: 99px; overflow: hidden }
-  .sh-theme button { border: 0; border-radius: 0; padding: 2px 10px }
-  .sh-spacer { flex: 1 }
-  .sh-stage { max-width: 960px; margin: 0 auto; padding: 12px 16px 0 }
-  [hidden] { display: none !important }
-
-  /* comparisons: one alternative at a time, keeping the product stage styling */
-  .sh-workspace { overflow-x: auto }
-
-  /* viewport presets */
-  .sh-vp-390 .sh-stage {
-    max-width: 390px; background: var(--background, #f6f6f6);
-    border: 10px solid #191a1c; border-radius: 28px;
-    padding: 16px 12px; height: min(844px, calc(100dvh - 52px));
-    overflow-y: auto; margin-top: 12px;
-  }
-  .sh-vp-768 .sh-stage {
-    max-width: 768px; border: 1px solid #c4c4c4; border-radius: 12px;
-    padding: 16px; margin-top: 12px;
-  }
-
-  /* placeholders */
+  /* ── product styles: write yours here ── */
   .wf-pic  { border-radius: 4px; background:
              repeating-linear-gradient(45deg, #e9e9e9, #e9e9e9 6px, #f2f2f2 6px, #f2f2f2 12px) }
   .sh-theme-dark .wf-pic { background: repeating-linear-gradient(45deg,
              color-mix(in srgb, var(--foreground) 16%, transparent) 0 6px,
              color-mix(in srgb, var(--foreground) 8%, transparent) 6px 12px) }
 </style>
+<style>
+  /* ── review chrome (sh-*): keep as it is; product styles go in the block above ── */
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  html { height: 100% }
+  body {
+    display: flex; flex-direction: column; height: 100dvh; margin: 0; padding: 0;
+    overflow: hidden; background: #dcdcdc;
+  }
 
-<header class="sh-bar">
-  <b>compare</b>
-  <span id="sh-question"></span>
-  <label class="sh-control" id="sh-variant-control"><span class="sh-control-label">variant</span><select id="sh-variant"></select></label>
-  <span class="sh-spacer"></span>
-  <label class="sh-control"><span class="sh-control-label">state</span><select id="sh-state"></select></label>
-  <button id="sh-vp">vp: full (m)</button>
-  <div class="sh-theme" id="sh-theme" role="group" aria-label="theme (t)" hidden>
-    <button data-theme="light">light</button><button data-theme="dark">dark</button>
-  </div>
-</header>
+  /* the bar: one line, every control 36px high with the same corner, ground, and text.
+     Its rules sit under an id, so that a product rule such as button:hover stays out */
+  #sh-bar {
+    all: initial; box-sizing: border-box; position: relative; z-index: 999; flex: none;
+    display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px;
+    background: #1b1c1e; color: #eee; color-scheme: dark;
+    font: 15px/1.2 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 
+    :where(:not(path, rect)) { all: unset; box-sizing: border-box }
+    button { display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer }
+    :focus-visible { outline: 2px solid #7ab8ff; outline-offset: 2px }
+    svg { display: block; flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+    .sh-gap { flex: 1 }
+    .sh-pick, .sh-seg, .sh-more { flex: none; height: 36px; border-radius: 9px; background: #2d2e32 }
+
+    .sh-pick { position: relative; display: flex; flex: 0 1 auto; min-width: 0 }
+    .sh-pick > button { gap: 6px; min-width: 0; padding: 0 11px; border-radius: 9px }
+    .sh-pick > button > span { overflow: hidden; text-overflow: ellipsis }
+    .sh-pick > .sh-name { font-weight: 650; color: #fff }
+    .sh-pick > .sh-when { flex: none; color: #fff }
+    .sh-pick > .sh-when > span { max-width: 220px }
+    &.sh-small .sh-pick > .sh-when > span { max-width: 132px }
+    .sh-pick > .sh-when.sh-rest { color: #a9adb5 }
+    .sh-pick.sh-both > .sh-name { border-radius: 9px 0 0 9px }
+    .sh-pick.sh-both > .sh-when { border-radius: 0 9px 9px 0; box-shadow: inset 1px 0 #55585f }
+    .sh-pick > button[aria-expanded=true] { background: #53565e; color: #fff }
+
+    .sh-seg { display: flex; padding: 3px }
+    .sh-seg > button { flex: 1 0 auto; padding: 0 16px; border-radius: 6px }
+    .sh-pair > button { padding: 0 11px }
+    .sh-pair svg { width: 22px; height: 16px }
+    &.sh-small .sh-variants { flex: 1 0 auto }
+    &.sh-small:has(.sh-variants:not([hidden])) .sh-gap { display: none }
+    &.sh-small .sh-variants > button { padding: 0 8px }
+    &.sh-tight .sh-pick { max-width: 35% }
+    &.sh-tight .sh-variants { flex: 1 1 0; min-width: 0 }
+    &.sh-tight .sh-variants > button { display: block; flex: 1 1 0; min-width: 0; padding: 0 8px; line-height: 30px; text-align: center; overflow: hidden; text-overflow: ellipsis }
+    .sh-more { padding: 0 12px }
+    .sh-seg > button[aria-pressed=true], .sh-list button[aria-pressed=true] { background: #f3f3f3; color: #161616 }
+
+    .sh-pop {
+      position: absolute; top: 44px; z-index: 1; min-width: 190px; max-width: calc(100vw - 16px);
+      max-height: calc(100dvh - 64px); overflow-y: auto; padding: 6px; border-radius: 12px;
+      background: #2d2e32; box-shadow: 0 10px 30px #0007;
+    }
+    .sh-menu { top: 52px; right: 8px; width: 232px }
+    .sh-list { display: block }
+    .sh-list button { justify-content: flex-start; width: 100%; min-height: 42px; padding: 4px 12px; border-radius: 8px; white-space: normal }
+    .sh-menu .sh-seg { margin: 6px; background: #1b1c1e }
+    .sh-menu .sh-list + *:not([hidden]) { margin-top: 10px }
+    .sh-menu label { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 12px; cursor: pointer }
+    input { display: block; position: relative; width: 46px; height: 28px; border-radius: 14px; background: #55585f }
+    input::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 22px; border-radius: 50%; background: #fff; transition: translate .15s }
+    input:checked { background: #34c759 }
+    input:checked::after { translate: 18px }
+  }
+
+  /* the desk: one or two frames, each a product screen at its real width, scaled down to fit */
+  .sh-desk { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; gap: 24px; overflow: auto; padding: 12px 0 16px }
+  .sh-desk.sh-stacked { flex-direction: column; justify-content: flex-start; align-items: center; gap: 10px }
+  .sh-desk.sh-bleed { padding: 0 }
+  .sh-view { flex: none }
+  .sh-view > .sh-title { all: unset; display: block; height: 28px; text-align: center; font: 600 15px/20px system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #333 }
+  .sh-window { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px #0002, 0 8px 30px #0002 }
+  .sh-bleed .sh-window { border-radius: 0; box-shadow: none }
+  .sh-fit { transform-origin: 0 0; container-type: size }
+  .sh-stage { width: 100%; height: 100%; overflow-y: auto }
+  :where(.sh-stage) { background: var(--background, #f6f6f6); color: var(--foreground, #3a3a3a); font-family: var(--font, system-ui, sans-serif) }
+  :where(.sh-stage [data-screen]) { min-height: 100% }
+</style>
+</head>
+
+<body data-layouts="desktop,phone">
 <main class="sh-workspace" data-question="Situation to decide">
-  <!-- Replace each alternative with just the context this decision needs: -->
-  <div class="sh-options">
-    <div data-variant="a" data-title="A">
-      <div class="sh-stage">
-        <h2>Empty shell</h2>
-        <p>Add product UI for alternative A.</p>
-      </div>
+  <!-- Replace each with just the context this decision needs; drop "now" for a new screen: -->
+  <div data-variant="now" data-title="Now">
+    <div class="sh-stage">
+      <h2>Empty shell</h2>
+      <p>Add the screen as it is today.</p>
     </div>
-    <div data-variant="b" data-title="B">
-      <div class="sh-stage">
-        <h2>Empty shell</h2>
-        <p>Add product UI for alternative B.</p>
-      </div>
+  </div>
+  <div data-variant="a" data-title="A">
+    <div class="sh-stage">
+      <h2>Empty shell</h2>
+      <p>Add product UI for alternative A.</p>
     </div>
-    <div data-variant="c" data-title="C">
-      <div class="sh-stage">
-        <h2>Empty shell</h2>
-        <p>Add product UI for alternative C.</p>
-      </div>
+  </div>
+  <div data-variant="b" data-title="B">
+    <div class="sh-stage">
+      <h2>Empty shell</h2>
+      <p>Add product UI for alternative B.</p>
     </div>
   </div>
 </main>
 
 <script>
-  const stage = document.querySelector('.sh-workspace');
-  const stateSelect = document.getElementById('sh-state');
-  const variantSelect = document.getElementById('sh-variant');
-  const variantControl = document.getElementById('sh-variant-control');
-  const vpBtn = document.getElementById('sh-vp');
-  const themeCtl = document.getElementById('sh-theme');
-  const themeBtns = [...themeCtl.querySelectorAll('button')];
-  function fail(message) {
-    const notice = document.createElement('p');
-    notice.setAttribute('role', 'alert');
-    notice.textContent = message;
-    stage.replaceChildren(notice);
-    document.querySelectorAll('.sh-bar select, .sh-bar button').forEach(control => control.disabled = true);
-    throw new Error(message);
+(() => {
+  // The bar's own words, in the language of <html lang>. For one that is missing, add its line.
+  const WORDS = {
+    en: { screen: 'Screen', state: 'State', usual: 'Default', pick: 'Alternatives', view: 'View', one: 'One screen', two: 'Side by side', layout: 'Layout', phone: 'Phone', tablet: 'Tablet', desktop: 'Desktop', more: 'More', dark: 'Dark mode' },
+    ko: { screen: '화면', state: '상황', usual: '평소', pick: '비교할 안', view: '보기', one: '한 장', two: '두 장', layout: '배치', phone: '휴대폰', tablet: '태블릿', desktop: 'PC', more: '더 보기', dark: '다크 모드' },
+  };
+  const words = WORDS[document.documentElement.lang.slice(0, 2)] || WORDS.en;
+
+  // How the frames sit in a window this wide, with this much room under the bar.
+  function arrange({ width, room, layout, pair }) {
+    const [w, h] = { phone: [390, 844], tablet: [768, 1024], desktop: [1280, 900] }[layout];
+    const small = width <= 520;
+    const bleed = small && layout === 'phone';
+    if (bleed) return { small, bleed, two: false, stacked: false, scale: 1, width, height: room };
+    const stacked = pair && layout !== 'phone' && width < 1100;
+    const across = pair && !stacked ? 2 : 1;
+    const scale = Math.min(1, (width - (small ? 20 : 40) - (across - 1) * 24) / (w * across));
+    const title = pair ? 28 : 0;
+    const tall = stacked ? (room - 28 - 10) / 2 - title : room - 28 - title;
+    return { small, bleed, two: pair, stacked, scale, width: w, height: Math.min(h, tall / scale) };
   }
 
-  const question = (stage.dataset.question || '').trim();
-  if (!question) fail('Name the user situation in data-question.');
-  document.getElementById('sh-question').textContent = question;
-
-  const rows = [...stage.querySelectorAll(':scope > .sh-options')];
-  if (rows.length !== 1) fail('Use one alternatives row for the current decision.');
-  const currentVariants = [...rows[0].children].filter(node => node.matches('[data-variant]'));
-  const ids = currentVariants.map(variant => variant.dataset.variant.trim());
-  if (currentVariants.length < 1 || currentVariants.length > 3 || new Set(ids).size !== ids.length || ids.includes('')) {
-    fail('The decision needs 1–3 alternatives with unique, nonempty data-variant values.');
-  }
-  currentVariants.forEach((variant, index) => { variant.dataset.variant = ids[index]; });
-
-  function buildVariants() {
-    variantControl.hidden = currentVariants.length === 1;
-    variantSelect.replaceChildren();
-    currentVariants.forEach(variant => variantSelect.add(new Option(
-      variant.dataset.title || variant.dataset.variant, variant.dataset.variant)));
-    applyVariant(currentVariants[0].dataset.variant);
-  }
-
-  function applyVariant(id) {
-    const active = currentVariants.some(variant => variant.dataset.variant === id)
-      ? id : currentVariants[0].dataset.variant;
-    const leaving = currentVariants.find(variant => !variant.hidden);
-    const leavingFrame = leaving && leaving.querySelector('.sh-stage');
-    const frameOffset = leavingFrame ? leavingFrame.scrollTop : 0;
-    const pageOffset = scrollY;
-    currentVariants.forEach(variant => { variant.hidden = variant.dataset.variant !== active; });
-    variantSelect.value = active;
-    const entering = currentVariants.find(variant => variant.dataset.variant === active);
-    const enteringFrame = entering.querySelector('.sh-stage');
-    if (enteringFrame) enteringFrame.scrollTop = frameOffset;
-    scrollTo(scrollX, pageOffset);
-  }
-  variantSelect.onchange = () => applyVariant(variantSelect.value);
-
-  const declared = (stage.dataset.states || '').split(',').map(x => x.trim()).filter(Boolean);
-  const currentStates = [...new Set(['Default', ...declared])];
-  function buildStates() {
-    stateSelect.innerHTML = '';
-    currentStates.forEach(name => {
-      const option = document.createElement('option');
-      option.textContent = name;
-      option.value = name;
-      stateSelect.append(option);
-    });
-    applyState('Default');
-  }
-
-  function applyState(name) {
-    const active = currentStates.includes(name) ? name : 'Default';
-    stage.querySelectorAll('[data-when]').forEach(el => {
-      el.hidden = !el.dataset.when.split(',').map(x => x.trim()).includes(active);
-    });
-    stateSelect.value = active;
-  }
-  stateSelect.onchange = () => applyState(stateSelect.value);
-
-  window.comparisonShell = {
-    setState: applyState,
-    getQuestion: () => question,
-    getState: () => stateSelect.value,
-    setVariant: applyVariant,
-    getVariant: () => variantSelect.value
+  const list = text => (text || '').split(',').map(x => x.trim()).filter(Boolean);
+  const make = (html, parent) => {
+    const box = document.createElement('template');
+    box.innerHTML = html.trim();
+    const node = box.content.firstChild;
+    if (parent) parent.append(node);
+    return node;
   };
 
-  const VPS = ['full', '390', '768'];
-  let vp = VPS.find(v => document.body.classList.contains('sh-vp-' + v)) || 'full';
-  function applyVp() {
-    VPS.forEach(v => document.body.classList.toggle('sh-vp-' + v, v === vp && v !== 'full'));
-    vpBtn.textContent = 'vp: ' + vp + ' (m)';
-    vpBtn.classList.toggle('on', vp !== 'full');
+  /* ── what there is to show ── */
+  const workspace = document.querySelector('.sh-workspace');
+  function check(ok, message) {
+    if (ok) return;
+    document.body.replaceChildren(make(`<p role="alert">${message}</p>`));
+    throw new Error(message);
   }
-  vpBtn.onclick = () => { vp = VPS[(VPS.indexOf(vp) + 1) % VPS.length]; applyVp(); };
-  applyVp();
-
+  let variants = [];
+  if (workspace) {
+    variants = [...workspace.children].filter(node => node.matches('[data-variant]'));
+    const ids = variants.map(node => node.dataset.variant);
+    const others = ids.filter(id => id !== 'now').length;
+    check((workspace.dataset.question || '').trim(), 'Name the user situation in data-question.');
+    check(others >= 1 && others <= 3 && !ids.includes('') && new Set(ids).size === ids.length,
+      'The decision needs 1–3 alternatives with unique, nonempty data-variant values, and "now" for the current screen.');
+    variants.sort((a, b) => (b.dataset.variant === 'now') - (a.dataset.variant === 'now'));
+    document.title = workspace.dataset.question.trim();
+  }
+  const stages = workspace ? variants.map(node => node.querySelector('.sh-stage')) : [document.querySelector('.sh-stage')];
+  const titles = variants.map(node => node.dataset.title || node.dataset.variant);
+  const sections = stages.flatMap(stage => [...stage.querySelectorAll('[data-screen]')]);
+  const screens = new Map();
+  sections.forEach(({ dataset }) => {
+    const known = screens.get(dataset.screen) || { title: dataset.title || dataset.screen, states: [] };
+    known.states.push(...list(dataset.states));
+    screens.set(dataset.screen, known);
+  });
+  const declared = list(document.body.dataset.layouts || 'desktop, phone');
+  const layouts = ['phone', 'tablet', 'desktop'].filter(name => declared.includes(name));
+  check(layouts.length, 'data-layouts takes phone, tablet, and desktop.');
   const hasDark = [...document.styleSheets].some(sheet => {
     try {
       return [...sheet.cssRules].some(rule => (rule.selectorText || '')
         .split(',').some(part => /\.sh-theme-dark$/.test(part.trim())));
     } catch { return false }
   });
-  let dark = false;
-  function applyTheme() {
-    document.documentElement.classList.toggle('sh-theme-dark', dark);
-    document.body.classList.toggle('sh-theme-dark', dark);
-    themeBtns.forEach(b => b.classList.toggle('on', (b.dataset.theme === 'dark') === dark));
-  }
-  themeCtl.hidden = !hasDark;
-  themeBtns.forEach(b => b.onclick = () => { dark = b.dataset.theme === 'dark'; applyTheme(); });
-  applyTheme();
 
-  addEventListener('keydown', e => {
-    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if (e.key === 'm') vpBtn.click();
-    if (e.key === 't' && !themeCtl.hidden) { dark = !dark; applyTheme(); }
+  /* ── the desk and the bar ── */
+  const desk = workspace || make('<div></div>', document.body);
+  desk.classList.add('sh-desk');
+  const views = stages.map((stage, i) => {
+    const view = variants[i] || make('<div></div>');
+    view.classList.add('sh-view');
+    const fit = make('<div class="sh-window"><div class="sh-fit"></div></div>');
+    fit.firstChild.append(stage);
+    view.replaceChildren(make('<div class="sh-title"></div>'), fit);
+    view.firstChild.textContent = titles[i] || '';
+    desk.append(view);
+    return view;
+  });
+  const down = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
+  const pages = rects => `<svg viewBox="0 0 22 16" aria-hidden="true">${rects.map(([x, w]) => `<rect x="${x}" y="1.5" width="${w}" height="13" rx="2"/>`).join('')}</svg>`;
+  const bar = make(`<header class="sh-bar" id="sh-bar">
+    <div class="sh-pick">
+      <button class="sh-name" aria-expanded="false"><span></span>${down}</button>
+      <button class="sh-when" aria-expanded="false"><span></span>${down}</button>
+      <div class="sh-pop sh-list" hidden></div>
+    </div>
+    <span class="sh-gap"></span>
+    <div class="sh-seg sh-variants" role="group" aria-label="${words.pick}"></div>
+    <span class="sh-gap"></span>
+    <div class="sh-seg sh-pair" role="group" aria-label="${words.view}">
+      <button data-pick="one" aria-label="${words.one}" title="${words.one}">${pages([[3, 16]])}</button>
+      <button data-pick="two" aria-label="${words.two}" title="${words.two}">${pages([[1.5, 8.5], [12, 8.5]])}</button>
+    </div>
+    <div class="sh-seg sh-layouts" role="group" aria-label="${words.layout}"></div>
+    <button class="sh-more" aria-label="${words.more}" aria-expanded="false">⋯</button>
+    <div class="sh-pop sh-menu" hidden>
+      <div class="sh-list" role="group" aria-label="${words.state}"></div>
+      <label>${words.dark}<input type="checkbox" role="switch"></label>
+    </div>
+  </header>`);
+  document.body.prepend(bar);
+  const [pick, nameBtn, whenBtn, pop, variantSeg, pairSeg, layoutSeg, moreBtn, menu, menuStates, darkRow] =
+    ['.sh-pick', '.sh-name', '.sh-when', '.sh-pick > .sh-pop', '.sh-variants', '.sh-pair', '.sh-layouts', '.sh-more', '.sh-menu', '.sh-menu .sh-list', '.sh-menu label'].map(name => bar.querySelector(name));
+  const darkSwitch = darkRow.querySelector('input');
+
+  /* ── what is chosen ── */
+  let screen = null, state = 'Default', chosen = 0, pair = true, open = null, top = 0;
+  let layout = document.documentElement.clientWidth <= 520 && layouts.includes('phone')
+    ? 'phone' : declared.find(name => layouts.includes(name));
+  const statesOf = () => [...new Set(['Default', ...list(workspace?.dataset.states), ...(screens.get(screen)?.states || [])])];
+
+  function choices(box, items, current) {
+    // Buttons already there are kept, so a press or the focus on one is not lost.
+    while (box.children.length > items.length) box.lastChild.remove();
+    while (box.children.length < items.length) make('<button></button>', box);
+    items.forEach(([id, label], i) => {
+      const button = box.children[i];
+      button.dataset.pick = id;
+      button.textContent = label;
+      button.setAttribute('aria-pressed', id === current);
+    });
+  }
+
+  function draw() {
+    const held = document.activeElement;
+    const states = statesOf(), many = screens.size > 1, stateItems = states.map(name => [name, name === 'Default' ? words.usual : name]);
+    const width = document.documentElement.clientWidth;
+    const plan = arrange({ width, room: 0, layout, pair: pair && variants.length > 1 });
+    if (plan.two && chosen === 0) chosen = 1;
+    const rest = titles.map((title, i) => [String(i), title]).slice(plan.two ? 1 : 0);
+
+    bar.classList.toggle('sh-small', plan.small);
+    nameBtn.hidden = !many;
+    nameBtn.firstChild.textContent = screens.get(screen)?.title || '';
+    nameBtn.setAttribute('aria-label', `${words.screen}: ${nameBtn.firstChild.textContent}`);
+    whenBtn.firstChild.textContent = state === 'Default' ? words.state : state;
+    whenBtn.classList.toggle('sh-rest', state === 'Default');
+    whenBtn.setAttribute('aria-label', `${words.state}: ${state === 'Default' ? words.usual : state}`);
+    choices(variantSeg, rest, String(chosen));
+    variantSeg.hidden = rest.length < 2;
+    pairSeg.hidden = variants.length < 2 || plan.bleed;
+    for (const button of pairSeg.children) button.setAttribute('aria-pressed', (button.dataset.pick === 'two') === plan.two);
+    choices(layoutSeg, layouts.map(name => [name, words[name]]), layout);
+    layoutSeg.hidden = layouts.length < 2;
+    choices(menuStates, stateItems, state);
+    darkRow.hidden = !hasDark;
+
+    // Move what does not fit into the menu: the layouts first, then the states. Then shorten the alternatives.
+    bar.classList.remove('sh-tight');
+    for (let level = plan.small ? (variants.length > 1 ? 2 : 1) : 0; level < 3; level++) {
+      if (level) menuStates.after(layoutSeg); else moreBtn.before(layoutSeg);
+      whenBtn.hidden = states.length < 2 || level === 2;
+      menuStates.hidden = states.length < 2 || level < 2;
+      pick.hidden = nameBtn.hidden && whenBtn.hidden;
+      pick.classList.toggle('sh-both', !nameBtn.hidden && !whenBtn.hidden);
+      moreBtn.hidden = [...menu.children].every(node => node.hidden);
+      const name = nameBtn.firstChild;
+      if (bar.scrollWidth <= bar.clientWidth && (nameBtn.hidden || name.clientWidth >= Math.min(name.scrollWidth, 56))) break;
+    }
+    bar.classList.toggle('sh-tight', bar.scrollWidth > bar.clientWidth);
+    if (layoutSeg.contains(held)) held.focus({ preventScroll: true });
+    bar.hidden = [pick, variantSeg, pairSeg, layoutSeg, moreBtn].every(node => node.hidden);
+
+    if (open === 'more' && moreBtn.hidden || open === 'when' && whenBtn.hidden) open = null;
+    nameBtn.setAttribute('aria-expanded', open === 'name');
+    whenBtn.setAttribute('aria-expanded', open === 'when');
+    moreBtn.setAttribute('aria-expanded', open === 'more');
+    menu.hidden = open !== 'more';
+    pop.hidden = open !== 'name' && open !== 'when';
+    if (!pop.hidden) {
+      choices(pop, open === 'name' ? [...screens].map(([slug, { title }]) => [slug, title]) : stateItems, open === 'name' ? screen : state);
+      const left = open === 'name' ? 0 : whenBtn.offsetLeft;
+      pop.style.left = Math.max(0, Math.min(left, width - 16 - pop.offsetWidth)) + 'px';
+    }
+
+    const { small, bleed, two, stacked, scale, width: w, height: h } = arrange({ width, room: desk.clientHeight, layout, pair: plan.two });
+    desk.classList.toggle('sh-bleed', bleed);
+    desk.classList.toggle('sh-stacked', stacked);
+    views.forEach((view, i) => {
+      view.hidden = !(i === chosen || two && i === 0);
+      const [title, frame] = view.children, fit = frame.firstChild;
+      title.hidden = !two;
+      frame.style.cssText = `width:${w * scale}px;height:${h * scale}px`;
+      fit.style.cssText = `width:${w}px;height:${h}px;transform:scale(${scale})`;
+    });
+    align();
+  }
+
+  /* ── the same scroll position in every frame ── */
+  const moved = new Map();
+  function align(from) {
+    stages.forEach(stage => {
+      if (stage === from || !stage.offsetHeight) return;
+      stage.scrollTo({ top, behavior: 'instant' });
+      moved.set(stage, stage.scrollTop);
+    });
+  }
+  stages.forEach(stage => stage.addEventListener('scroll', () => {
+    if (!stage.offsetHeight || moved.get(stage) === stage.scrollTop) return;
+    moved.delete(stage);
+    top = stage.scrollTop;
+    align(stage);
+  }, { passive: true }));
+
+  /* ── choosing ── */
+  function setState(name) {
+    state = statesOf().includes(name) ? name : 'Default';
+    stages.forEach(stage => stage.querySelectorAll('[data-when]').forEach(node => {
+      node.hidden = !list(node.dataset.when).includes(state);
+    }));
+    draw();
+  }
+  function showScreen(slug) {
+    screen = screens.has(slug) ? slug : screens.keys().next().value ?? null;
+    sections.forEach(node => { node.hidden = node.dataset.screen !== screen; });
+    if (screen) history.replaceState(null, '', '#' + screen);
+    top = 0;
+    setState('Default');
+  }
+  function setVariant(id) {
+    const index = variants.findIndex(node => node.dataset.variant === id);
+    if (index < 0) return;
+    chosen = index;
+    if (index === 0) pair = false;
+    draw();
+  }
+  function setLayout(name) { layout = name; draw(); }
+  function setDark(on) {
+    darkSwitch.checked = on;
+    document.documentElement.classList.toggle('sh-theme-dark', on);
+    document.body.classList.toggle('sh-theme-dark', on);
+  }
+  function toggle(name) { open = open === name ? null : name; draw(); }
+  const picked = (box, act) => box.addEventListener('click', event => {
+    const button = event.target.closest('[data-pick]');
+    if (button) act(button.dataset.pick);
   });
 
-  buildStates();
-  buildVariants();
+  nameBtn.onclick = () => toggle('name');
+  whenBtn.onclick = () => toggle('when');
+  moreBtn.onclick = () => toggle('more');
+  picked(pop, id => {
+    const from = open === 'name' ? nameBtn : whenBtn;
+    open = null;
+    (from === nameBtn ? showScreen : setState)(id);
+    from.focus({ preventScroll: true });
+  });
+  picked(menuStates, setState);
+  picked(variantSeg, id => { chosen = Number(id); draw(); });
+  picked(pairSeg, id => { pair = id === 'two'; draw(); });
+  picked(layoutSeg, setLayout);
+  darkSwitch.onchange = () => setDark(darkSwitch.checked);
+
+  addEventListener('pointerdown', event => {
+    const inside = open === 'more' ? menu.contains(event.target) || moreBtn.contains(event.target) : pick.contains(event.target);
+    if (open && !inside) toggle(open);
+  });
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape' && open) return toggle(open);
+    if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (step && workspace) {
+      const ids = [...variantSeg.children].map(button => Number(button.dataset.pick));
+      chosen = ids[(ids.indexOf(chosen) + step + ids.length) % ids.length] ?? chosen;
+      draw();
+    } else if (step && screens.size) {
+      const slugs = [...screens.keys()];
+      showScreen(slugs[(slugs.indexOf(screen) + step + slugs.length) % slugs.length]);
+    }
+    if (event.key === 'm') setLayout(layouts[(layouts.indexOf(layout) + 1) % layouts.length]);
+    if (event.key === 't' && hasDark) setDark(!darkSwitch.checked);
+  });
+  addEventListener('resize', draw);
+
+  const shell = { showScreen, setState, getScreen: () => screen, getState: () => state };
+  if (workspace) {
+    window.comparisonShell = { ...shell, setVariant, getVariant: () => variants[chosen].dataset.variant, getQuestion: () => workspace.dataset.question.trim() };
+  } else {
+    window.prototypeShell = shell;
+  }
+  const asked = () => location.hash.slice(1);
+  addEventListener('hashchange', () => { if (screens.has(asked())) showScreen(asked()); });
+  showScreen(asked());
+})();
 </script>
+<!-- Product scripts go here, after the shell. -->
+</body>
+</html>
