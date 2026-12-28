@@ -64,6 +64,9 @@ test('the bar, the layouts, the language, and the current screen are read from t
   const wide = (id, at) => compare(['now', 'a', 'b', 'c'], both).replace(`class="sh-stage">${id}<`, `class="sh-stage"><style>${at}</style><div class="wide">${id}</div><`);
   assert.deepEqual(await left('compare-existing', wide('c', '.wide { width: 1400px }')), ['bar'], 'the last alternative, which no window opens on');
   assert.deepEqual(await left('compare-existing', wide('b', '@container (max-width: 500px) { .wide { width: 600px } }')), ['bar'], 'only in the phone layout');
+  const failed = '<div data-when="오류" style="width: 1400px">불러오지 못했어요</div>';
+  assert.deepEqual(await left('phone-app', app(failed).replace('data-title="기록"', 'data-title="기록" data-states="비어 있을 때, 오류"')), ['bar'], 'only in one state of a screen');
+  assert.deepEqual(await left('compare-new', compare(['a', 'b']).replace('data-question="q"', 'data-question="q" data-states="오류"').replace('>b<', `>b${failed}<`)), ['bar'], 'only in one state of a comparison');
   assert.deepEqual(await left('phone-app', page), ['bar', 'layouts'], 'a page without the shell');
 });
 

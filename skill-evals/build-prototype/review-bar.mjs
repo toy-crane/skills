@@ -11,13 +11,16 @@ const READ = `
   const slugs = [...new Set([...document.querySelectorAll('.sh-stage [data-screen]')].map((n) => n.dataset.screen))];
   const variants = [...document.querySelectorAll('.sh-workspace > [data-variant]')].map((n) => n.dataset.variant);
   const layouts = [...bar.querySelectorAll('.sh-layouts [data-pick]')].map((n) => n.dataset.pick);
-  // Every screen of every alternative in every layout, not only what the page opens on.
-  for (const layout of layouts) for (const slug of slugs.length ? slugs : [null]) for (const id of variants.length ? variants : [null]) {
+  const list = (node) => (node?.dataset.states ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const statesOf = (slug) => new Set(['Default', ...list(document.querySelector('.sh-workspace')), ...[...document.querySelectorAll('.sh-stage [data-screen]')].filter((n) => n.dataset.screen === slug).flatMap(list)]);
+  // Every state of every screen, alternative, and layout, not only what the page opens on.
+  for (const layout of layouts) for (const slug of slugs.length ? slugs : [null]) for (const id of variants.length ? variants : [null]) for (const state of statesOf(slug)) {
     bar.querySelector('.sh-layouts [data-pick=' + layout + ']').click();
     if (slug) api.showScreen(slug);
     if (id) api.setVariant(id);
+    api.setState(state);
     await settle();
-    for (const stage of [...document.querySelectorAll('.sh-stage')].filter(on)) if (stage.scrollWidth > stage.clientWidth + 1) problems.push(['wider than its frame:', layout, slug, stage.closest('[data-variant]')?.dataset.variant].filter(Boolean).join(' '));
+    for (const stage of [...document.querySelectorAll('.sh-stage')].filter(on)) if (stage.scrollWidth > stage.clientWidth + 1) problems.push(['wider than its frame:', layout, slug, state, stage.closest('[data-variant]')?.dataset.variant].filter(Boolean).join(' '));
   }
   return { problems: [...new Set(problems)], lang: document.documentElement.lang.slice(0, 2), screens: slugs, variants: variants.length, now: variants.includes('now'),
     layouts: layouts.join(',') };`;
