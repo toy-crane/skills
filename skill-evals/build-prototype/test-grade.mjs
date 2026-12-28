@@ -46,12 +46,11 @@ test('no spec before approval, and the project stays as it was', async () => {
 });
 
 test('the bar, the layouts, the language, and the current screen are read from the page itself', async () => {
-  const bar = await outcomes(new URL('./review-bar/', import.meta.url));
   const template = (name) => readFileSync(new URL(`../../skills/workflow/build-prototype/templates/${name}.html`, import.meta.url), 'utf8');
   const grown = (name, main, { lang = 'ko', layouts = 'phone' } = {}) => template(name).replace('<html lang="en">', `<html lang="${lang}">`).replace(/^<body[^>]*>/m, `<body data-layouts="${layouts}">`).replace(/<main[\s\S]*?<\/main>/, main);
   const compare = (ids, options) => grown('comparison-shell', `<main class="sh-workspace" data-question="q">${ids.map((id) => `<div data-variant="${id}" data-title="${id}"><div class="sh-stage">${id}</div></div>`).join('')}</main>`, options);
   const app = (body = '기록', options) => grown('shell', `<main class="sh-stage"><section data-screen="list" data-title="기록">${body}</section></main>`, options);
-  const left = async (id, html) => Object.entries(await bar(id, (work, root) => write(join(root, 'tmp'), { 'page.html': html }))).filter(([, mark]) => !mark).map(([name]) => name);
+  const left = async (id, html) => Object.entries(await outcome(id, (work, root) => write(join(root, 'tmp'), { 'page.html': html }))).filter(([, mark]) => !mark).map(([name]) => name);
   const both = { layouts: 'desktop, phone' };
   assert.deepEqual(await left('compare-existing', compare(['now', 'a', 'b', 'c'], both)), []);
   assert.deepEqual(await left('compare-existing', compare(['a', 'b', 'c'], both)), ['now']);
