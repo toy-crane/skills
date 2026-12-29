@@ -120,16 +120,17 @@ function build({ status, name, headline, summary, actions, links, blocks }) {
     out.push(section(text));
   }
 
-  const session = sessionUrl();
-  const all = session && !links.some(({ url }) => url === session) ? [...links, { text: words.session, url: session }] : links;
-  if (all.length) {
+  const page = sessionUrl();
+  // Kept out of the room the job's own links share, so a long one cannot push it out.
+  const session = page && !links.some(({ url }) => url === page) ? [`<${page}|${words.session}>`] : [];
+  if (links.length || session.length) {
     const row = [];
-    for (const { text, url } of all) {
+    for (const { text, url } of links) {
       const next = `<${escape(url)}|${escape(line(text))}>`;
-      if ([...row, next, words.dropped].join(' · ').length <= SECTION) row.push(next);
+      if ([...row, next, words.dropped, ...session].join(' · ').length <= SECTION) row.push(next);
     }
-    if (row.length < all.length) row.push(words.dropped);
-    out.push({ type: 'context', elements: [mrkdwn(row.join(' · '))] });
+    if (row.length < links.length) row.push(words.dropped);
+    out.push({ type: 'context', elements: [mrkdwn([...row, ...session].join(' · '))] });
   }
   return { text: escape(title), blocks: out };
 }

@@ -218,6 +218,13 @@ test('a run in a Claude Code cloud session ends with a link that opens it', asyn
   assert.deepEqual(texts(alone.sent[0]), ['<https://claude.ai/code/session_01AbC|Open session>']);
 });
 
+test('links of the job that fill the row leave room for the session link', async () => {
+  const { sent } = await notify({ ...quiet, links: [`log=https://example.com/${'a'.repeat(2840)}`, 'PR 1=https://example.com/1'] }, { session: 'cse_01AbC' });
+  const [row] = texts(sent[0]);
+  assert.ok(row.length <= 2900, `${row.length} characters`);
+  assert.equal(row, '<https://example.com/1|PR 1> · 일부 내용을 싣지 못했습니다. · <https://claude.ai/code/session_01AbC|세션 열기>');
+});
+
 test('a session link the job already gave is not repeated', async () => {
   const { sent } = await notify({ ...quiet, links: ['실행 기록=https://claude.ai/code/session_01AbC'] }, { session: 'cse_01AbC' });
   assert.deepEqual(texts(sent[0]), ['<https://claude.ai/code/session_01AbC|실행 기록>']);
