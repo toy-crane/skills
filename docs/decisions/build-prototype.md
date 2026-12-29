@@ -388,6 +388,7 @@ badges that a rule about sentences does not.
   everything the owner had asked for was there, 21 of 21. Four of the sixteen
   were not looked at while the wording was changed: 1 of 5 against 4 of 5. A
   judge model graded, the baseline ran once, and only some of the pages were
-  looked at by eye, so small differences between wordings mean nothing. What
-  still came back was mostly one product's own ruling, which its decision record
-  has to carry.
+  looked at by eye, so small differences between wordings mean nothing. On
+  Sonnet 5.6 the effect is weaker: one request that invites explanation passed
+  in one of two runs, against none before. What still came back was mostly one
+  product's own ruling, which its decision record has to carry.
