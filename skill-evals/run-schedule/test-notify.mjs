@@ -25,7 +25,7 @@ function toArgs({ actions = [], links = [], blocks, ...plain }) {
   return args;
 }
 
-async function notify(notice, { args = [], url, reply = [200, 'ok'] } = {}) {
+async function notify(notice, { args = [], url, session, reply = [200, 'ok'] } = {}) {
   const sent = [];
   const server = createServer((req, res) => {
     let body = '';
@@ -40,6 +40,9 @@ async function notify(notice, { args = [], url, reply = [200, 'ok'] } = {}) {
   const address = url === undefined ? `http://127.0.0.1:${server.address().port}/services/T0/B0/hidden-token` : url;
   const env = { ...process.env, SCHEDULE_SLACK_WEBHOOK_URL: address };
   if (address === null) delete env.SCHEDULE_SLACK_WEBHOOK_URL;
+  // These tests may themselves run in a cloud session.
+  delete env.CLAUDE_CODE_REMOTE_SESSION_ID;
+  if (session !== undefined) env.CLAUDE_CODE_REMOTE_SESSION_ID = session;
   const child = spawn(process.execPath, [script, ...toArgs(notice), ...args], { env });
   let output = '';
   child.stdout.on('data', (chunk) => { output += chunk; });
@@ -206,4 +209,24 @@ test('a link too long for Slack is left out with a mark, and the others stay', a
 test('an answer that repeats the path of the address does not reveal it', async () => {
   const { output } = await notify(quiet, { reply: [404, `${'x'.repeat(170)} Cannot POST /services/T0/B0/hidden-token`] });
   assert.doesNotMatch(output, /services\/T0|hidden/);
+});
+
+test('a run in a Claude Code cloud session ends with a link that opens it', async () => {
+  const { sent } = await notify(attention, { session: 'cse_01AbC' });
+  assert.equal(texts(sent[0]).at(-1), '<https://example.com/pull/11|PR 11> · <https://example.com/run?a=1&amp;b=2|실행 기록> · <https://claude.ai/code/session_01AbC|세션 열기>');
+  const alone = await notify({ status: 'ok', name: 'Skill update', headline: 'Nothing changed' }, { session: 'cse_01AbC' });
+  assert.deepEqual(texts(alone.sent[0]), ['<https://claude.ai/code/session_01AbC|Open session>']);
+});
+
+test('a session link the job already gave is not repeated', async () => {
+  const { sent } = await notify({ ...quiet, links: ['실행 기록=https://claude.ai/code/session_01AbC'] }, { session: 'cse_01AbC' });
+  assert.deepEqual(texts(sent[0]), ['<https://claude.ai/code/session_01AbC|실행 기록>']);
+});
+
+test('without a session id it can use, there is no session link', async () => {
+  for (const session of [undefined, '', 'cse_', 'cse_01/../x', '01AbC']) {
+    const { code, sent } = await notify(quiet, { session });
+    assert.equal(code, 0);
+    assert.equal(sent[0].blocks.length, 1);
+  }
 });

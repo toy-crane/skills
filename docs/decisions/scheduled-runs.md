@@ -15,6 +15,10 @@
   matters: the result, what to decide, or where it stopped. It leaves out the
   date, which Slack shows. The script writes every fixed part and refuses a
   status its content contradicts.
+- A notification sent from a Claude Code cloud session, self-hosted runners
+  included, ends with a link that opens that session, so the person can answer
+  where the work was done. The script adds it, not the agent. A job that runs as
+  plain code has no session, so its notification has no such link.
 - The shared skill covers a run, not creating or registering a schedule.
 
 ## Boundaries
