@@ -49,6 +49,21 @@ instead of resolving them silently.
 Hold confirmed relationships fixed. Keep overlays, drawers, and modals attached
 to their source screen unless the user is reconsidering that relationship.
 
+## Make the screen speak for itself
+
+People open a screen to get something done, not to read about it. A screen is
+finished when they know what to do next without an explanation. Ask these of
+every screen before presenting it:
+
+- **Clear on its own**: would a better name, default, or structure make this
+  explanation unnecessary?
+- **Everything shown earns its place**: does this sentence, value, or badge help
+  someone decide, act, or feel safe at this moment?
+- **Rules live in behavior**: does the product act on what was settled instead
+  of reciting it?
+- **What can't be seen gets said**: would someone regret not knowing who sees
+  this, what is lost, or what it costs?
+
 ## Build one canonical product surface
 
 Present the screen inventory as a correctable draft and begin building without
