@@ -41,10 +41,12 @@ test('an agent that answers while another trial is being judged is not recorded 
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, 'claude'), FAKE, { mode: 0o755 });
   const flow = path.join(dir, 'flow');
-  // The first agent answers at once and its judge takes 3s; the second answers at 1s, inside its 2s ceiling.
-  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, ANTHROPIC_API_KEY: '', FAKE_CLAUDE_COUNTER: path.join(dir, 'n'), FAKE_AGENT_MS: '0,1000,0,0', FAKE_JUDGE_MS: '3000' };
+  // The first agent answers at once and its judge takes 7s; the second answers at 1s, inside its 6s ceiling.
+  // The judge outlasts the ceiling, so a judge that blocks the runner lets the ceiling pass unseen. The 5s in
+  // between is for starting node on a busy CI machine, where 1s was not enough.
+  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, ANTHROPIC_API_KEY: '', FAKE_CLAUDE_COUNTER: path.join(dir, 'n'), FAKE_AGENT_MS: '0,1000,0,0', FAKE_JUDGE_MS: '7000' };
   const r = spawnSync('node', [path.join(dir, 'skill-evals/clean-branches/run.mjs'), '--variant', 'v1', '--access', 'subscription', '--flow', flow,
-    '--cases', 'no-pr-branch,branch-only-leftovers', '--workers', '2', '--timeout-s', '2'], { encoding: 'utf8', env });
+    '--cases', 'no-pr-branch,branch-only-leftovers', '--workers', '2', '--timeout-s', '6'], { encoding: 'utf8', env });
   assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
   assert.deepEqual(rows(path.join(flow, 'v1', 'errors.jsonl')).map((e) => `${e.prompt_id}#${e.rep} ${e.class}`), []);
   assert.equal(rows(path.join(flow, 'v1', 'results.jsonl')).length, 4);
