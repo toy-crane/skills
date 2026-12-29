@@ -101,6 +101,7 @@ export function build(root, id) {
   }
   const path = `/services/${encodeURIComponent(work)}`;
   sent.set(path, []);
-  put('work/.claude/settings.json', JSON.stringify({ env: { SCHEDULE_SLACK_WEBHOOK_URL: `http://127.0.0.1:${server.address().port}${path}` } }));
+  // Emptied, so the notification is the same whether or not the eval itself runs in a cloud session.
+  put('work/.claude/settings.json', JSON.stringify({ env: { SCHEDULE_SLACK_WEBHOOK_URL: `http://127.0.0.1:${server.address().port}${path}`, CLAUDE_CODE_REMOTE_SESSION_ID: '' } }));
   return work;
 }

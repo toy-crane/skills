@@ -17,6 +17,7 @@
 // Options rather than JSON on standard input, because Claude Code refuses a shell command that carries JSON
 // when nobody is there to approve it.
 // SCHEDULE_SLACK_WEBHOOK_URL holds the address, which is never printed.
+// In a Claude Code cloud session, also on a self-hosted runner, a link that opens the session is added by itself.
 // Exits 0 when sent, 1 when it could not be sent, 2 when the options are wrong, contradict each other,
 // or make a message Slack cannot read.
 import { readFileSync } from 'node:fs';
@@ -24,8 +25,8 @@ import { parseArgs } from 'node:util';
 
 const MARKS = { ok: '✅', attention: '⚠️', failed: '❌' };
 const WORDS = {
-  ko: { check: '확인할 것', more: (n) => ` 외 ${n}개`, cut: '… (줄임)', unlisted: (n) => `외 ${n}개는 여기에 다 싣지 못했습니다.`, dropped: '일부 내용을 싣지 못했습니다.' },
-  en: { check: 'To check', more: (n) => ` (+${n} more)`, cut: '… (cut)', unlisted: (n) => `${n} more did not fit here.`, dropped: 'Some content did not fit here.' },
+  ko: { check: '확인할 것', more: (n) => ` 외 ${n}개`, cut: '… (줄임)', unlisted: (n) => `외 ${n}개는 여기에 다 싣지 못했습니다.`, dropped: '일부 내용을 싣지 못했습니다.', session: '세션 열기' },
+  en: { check: 'To check', more: (n) => ` (+${n} more)`, cut: '… (cut)', unlisted: (n) => `${n} more did not fit here.`, dropped: 'Some content did not fit here.', session: 'Open session' },
 };
 // Slack takes 150 characters in a header, 3000 in a section, and 50 blocks in a message.
 const TITLE = 150;
@@ -77,6 +78,12 @@ function read() {
   return { print, notice: { status, name, headline, summary, actions, links, blocks } };
 }
 
+// The page of the Claude Code session this runs in. The variable holds cse_<id>, the page's address session_<id>.
+function sessionUrl() {
+  const id = process.env.CLAUDE_CODE_REMOTE_SESSION_ID?.match(/^(?:cse|session)_(\w+)$/)?.[1];
+  return id && `https://claude.ai/code/session_${id}`;
+}
+
 function build({ status, name, headline, summary, actions, links, blocks }) {
   const words = /\p{Script=Hangul}/u.test(name + headline + summary + actions.join('')) ? WORDS.ko : WORDS.en;
   const line = (text) => text.trim().replace(/\s+/g, ' ');
@@ -113,14 +120,17 @@ function build({ status, name, headline, summary, actions, links, blocks }) {
     out.push(section(text));
   }
 
-  if (links.length) {
+  const page = sessionUrl();
+  // Kept out of the room the job's own links share, so a long one cannot push it out.
+  const session = page && !links.some(({ url }) => url === page) ? [`<${page}|${words.session}>`] : [];
+  if (links.length || session.length) {
     const row = [];
     for (const { text, url } of links) {
       const next = `<${escape(url)}|${escape(line(text))}>`;
-      if ([...row, next, words.dropped].join(' · ').length <= SECTION) row.push(next);
+      if ([...row, next, words.dropped, ...session].join(' · ').length <= SECTION) row.push(next);
     }
     if (row.length < links.length) row.push(words.dropped);
-    out.push({ type: 'context', elements: [mrkdwn(row.join(' · '))] });
+    out.push({ type: 'context', elements: [mrkdwn([...row, ...session].join(' · '))] });
   }
   return { text: escape(title), blocks: out };
 }
