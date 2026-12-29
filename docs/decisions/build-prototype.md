@@ -43,6 +43,17 @@
   entry names one product destination or distinct surface without
   current/proposed labels, variants, steps, counts, or indexes; screen order is
   not product progress.
+- A screen speaks for itself: it is finished when the person using it knows what
+  to do next without an explanation. The skill states that purpose and four
+  questions to ask of every screen, and leaves the wording and placement to the
+  builder. Three of them take things away: a better name, default, or structure
+  replaces an explanation; every sentence, value, and badge earns its place; and
+  a settled rule shows in what the product does instead of being recited. The
+  fourth puts things back: what the screen cannot show, such as who sees
+  something, what is lost, or what it costs, is said. They apply to what is being
+  designed: a frame that shows the current product, or a screen regenerated to
+  match it, keeps the product's text and parts. A product's own ruling on a
+  sentence belongs in that product's decisions, which the skill reads.
 - When the user settled a direction for the work, check each comparison
   alternative against it before showing it and ask which one serves it. A
   question about which looks better invites the average answer.
@@ -199,6 +210,17 @@ harder would not define a different prototype outcome. The text argument alone
 cannot guarantee that every host changes its model-level effort, so the skill
 states that evidence boundary directly.
 
+Generated screens explained too much. The rules settled in the conversation leaked
+onto the screen, and helper text repeated what a label or a value already showed,
+so the owner's most frequent correction was to take text out. The same owner had
+also asked for guidance where a mistake was easy or a consequence was invisible,
+so a rule that only removes text would trade one correction for another. Apple's
+simplicity principle, every element earning its place, and Toss's writing
+principles, which leave out what people know and keep what they must check now,
+point the same way. Purpose and questions were chosen over a detailed procedure
+because both removed the needless text, and the questions also reach values and
+badges that a rule about sentences does not.
+
 ## Reconsider when
 
 - Approved prototypes repeatedly reveal structural faults only during
@@ -261,6 +283,18 @@ states that evidence boundary directly.
 - In-prototype notes, baseline or variant screens, review badges, stamps, and
   change tracking — they mix product and review semantics, duplicate the
   reviewing medium, and create chrome that needs explanation.
+
+- A detailed procedure for explanatory text, saying when to keep a line, where to
+  put it, and to delete sentences one by one before presenting — it removed as
+  much needless text as the principles but dropped needed lines too, and it says
+  nothing about values and badges.
+- The three removing principles without the fourth — a sharing screen stopped
+  saying that booking numbers and passport details stay hidden.
+- Limiting the second principle to words — builders kept status lines and badges
+  that nobody acts on.
+- Carrying one product's rule about explanatory text over as written — its
+  exception for behavior the user cannot see kept a sentence the owner had
+  removed.
 
 ## Evidence worth preserving
 
@@ -347,3 +381,16 @@ states that evidence boundary directly.
   and payment-method choice into review presets. Restoring one concise rule in
   the skill body made both held-out runs pass while leaving screen names,
   product pixels, and review chrome owned by the template contract.
+- Four wordings of the rule against explanatory text were compared on Opus 5.6.
+  On ten requests written for the test, needless sentences on the opened screens
+  fell from 1.8 a request to 0.2, and 32 of the 33 things people had to be told
+  were still told; the ten ran once each on the final wording, and their baseline
+  used the earlier shell. On sixteen screens the owner had already ruled on, what
+  the owner had removed came back in 10 of 39 checks against 13 of 22 before, and
+  everything the owner had asked for was there, 21 of 21. Four of the sixteen
+  were not looked at while the wording was changed: 1 of 5 against 4 of 5. A
+  judge model graded, the baseline ran once, and only some of the pages were
+  looked at by eye, so small differences between wordings mean nothing. On
+  Sonnet 5.6 the effect is weaker: one request that invites explanation passed
+  in one of two runs, against none before. What still came back was mostly one
+  product's own ruling, which its decision record has to carry.

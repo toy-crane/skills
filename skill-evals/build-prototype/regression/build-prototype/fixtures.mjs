@@ -61,6 +61,7 @@ const projects = {
   'compare-new': pets,
   'english-web': billing,
   'phone-app': about('달리기 기록', '달리기를 기록하는 아이폰 앱. 아직 코드도 디자인 시스템도 없다.'),
+  'trip-share': about('여행 일정', '가족이 함께 보는 여행 일정 앱. 아직 코드도 디자인 시스템도 없다.'),
   approved: about('예약', '동네 미용실의 예약을 관리하는 모바일 웹앱. 아직 제품 코드는 없다.'),
 };
 
