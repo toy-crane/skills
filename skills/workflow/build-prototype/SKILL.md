@@ -53,7 +53,8 @@ to their source screen unless the user is reconsidering that relationship.
 
 People open a screen to get something done, not to read about it. A screen is
 finished when they know what to do next without an explanation. Ask these of
-every screen before presenting it:
+every screen you design before presenting it. A screen that shows the product as
+it is today keeps its own words and parts.
 
 - **Clear on its own**: would a better name, default, or structure make this
   explanation unnecessary?

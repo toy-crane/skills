@@ -50,7 +50,9 @@
   replaces an explanation; every sentence, value, and badge earns its place; and
   a settled rule shows in what the product does instead of being recited. The
   fourth puts things back: what the screen cannot show, such as who sees
-  something, what is lost, or what it costs, is said. A product's own ruling on a
+  something, what is lost, or what it costs, is said. They apply to what is being
+  designed: a frame that shows the current product, or a screen regenerated to
+  match it, keeps the product's text and parts. A product's own ruling on a
   sentence belongs in that product's decisions, which the skill reads.
 - When the user settled a direction for the work, check each comparison
   alternative against it before showing it and ask which one serves it. A
