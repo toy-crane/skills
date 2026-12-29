@@ -51,9 +51,9 @@
      "self_contained": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_spec": {
       "tier": "lower",
@@ -74,37 +74,37 @@
      "source_kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "self_contained": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_spec": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "family-care": {
@@ -118,9 +118,9 @@
      "self_contained": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_spec": {
       "tier": "lower",
@@ -132,250 +132,301 @@
      "e0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "approved": {
      "source_kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "recorded": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "sections": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 3,
-      "recent": "ppfp"
+      "trials": 6,
+      "passes": 5,
+      "recent": "ppfppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "compare-new": {
      "source_kept": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "self_contained": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "no_spec": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "bar": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "layouts": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "now": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      }
     },
     "compare-existing": {
      "source_kept": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "self_contained": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "no_spec": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "bar": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "layouts": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "now": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "english-web": {
      "source_kept": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "self_contained": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "no_spec": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "bar": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "layouts": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      }
     },
     "phone-app": {
      "source_kept": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "self_contained": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "no_spec": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "bar": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "layouts": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": null,
-      "trials": 3,
-      "passes": 3,
-      "recent": "ppp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
+     }
+    },
+    "trip-share": {
+     "source_kept": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "self_contained": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "no_spec": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "bar": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "layouts": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
      }
     }
    }
