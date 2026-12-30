@@ -54,6 +54,11 @@
   designed: a frame that shows the current product, or a screen regenerated to
   match it, keeps the product's text and parts. A product's own ruling on a
   sentence belongs in that product's decisions, which the skill reads.
+- A prototype is built without waiting for a look. When nobody chose the look it
+  is built in, whether a UI tool generated it, it is the template's, or the
+  agent made it, the list of what the agent decided opens with that and offers
+  to compare looks. [shape-idea](shape-idea.md) says when a look counts as
+  chosen.
 - When the user settled a direction for the work, check each comparison
   alternative against it before showing it and ask which one serves it. A
   question about which looks better invites the average answer.

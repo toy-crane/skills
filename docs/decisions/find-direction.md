@@ -35,6 +35,9 @@
 
 - It makes nothing. Candidates, prototypes, and specs belong to the skill that
   asked for the direction, or to a separate request.
+- A direction for the whole product is kept in the product's `DESIGN.md`, written
+  by `project-knowledge`, which `shape-idea` or a run of this skill on its own
+  hands it to ([document-lifecycles](document-lifecycles.md)). It is not a taste record.
 - A direction is not an acceptance criterion. `shape-idea` still settles how
   each criterion is checked.
 

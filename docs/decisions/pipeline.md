@@ -32,7 +32,8 @@
 - `find-direction` comes before candidates, not before shaping. `shape-idea`
   calls it when the character of the work is unsettled and writes the sentence
   it returns into the spec, so `implement` reads it like any other settled
-  constraint ([find-direction](find-direction.md)).
+  constraint ([find-direction](find-direction.md)). A direction for the whole
+  product also goes to `DESIGN.md`, so the next work unit does not ask again.
 - `shape-idea` closes by summarizing the complete product contract and making
   the approved change judgeable from the user's point of view. It chooses the
   explanation and approved visual evidence that best reveal the intended

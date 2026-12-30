@@ -37,15 +37,24 @@ share an address the user can open. Hold this gate fixed at `standard`.
 ## Ground the prototype
 
 Use the request and conversation as scope. When present, read `GLOSSARY.md`,
-`docs/design-choices.md` for what the user already picked on these screens,
-relevant subjects from `docs/decisions/README.md`, and a work-unit spec only
-when the request or a prior handoff identifies one. Do not search for a spec.
+`DESIGN.md`, `docs/design-choices.md` for what the user already picked on these
+screens, relevant subjects from `docs/decisions/README.md`, and a work-unit spec
+only when the request or a prior handoff identifies one. Do not search for a
+spec.
 
 Inspect the existing product and design system as evidence. Use their canonical
 terms, interface language, tokens, and components; otherwise use the user's
 language and the template's finished minimal style. A prototype of a change leaves
 out the screen as it is today, which belongs in a comparison. Surface conflicts
 instead of resolving them silently.
+
+Know whether somebody chose the look you build in. It is chosen when the user,
+`DESIGN.md`, `docs/design-choices.md`, or a decision says so, when the project's
+theme differs from what its UI tool generates, or when its screens already share
+one look. The look a tool generates was chosen by nobody, and neither was the
+template's, and a direction in words picks no colors, type, or corners. Build
+without waiting: keep what is chosen, even when it is only one color, and take
+the rest as a provisional look.
 
 Hold confirmed relationships fixed. Keep overlays, drawers, and modals attached
 to their source screen unless the user is reconsidering that relationship.
@@ -111,9 +120,12 @@ through the surface screen by screen, and ask what to change.
 
 While building, keep a list of the choices of look and behavior you made that
 the user never mentioned. Below the walkthrough, show the few they are most
-likely to want otherwise, each with the alternative you passed over. What they
-change or reject gets a line in `docs/design-choices.md`, in the form
-**Compare one decision** gives. What they leave alone stays your assumption.
+likely to want otherwise, each with the alternative you passed over. A
+provisional look comes first on it: say which of the colors, type, and corners
+nobody has chosen yet, what the page uses for now, and that you can compare two
+or three looks on this screen. What they change or reject gets a line in
+`docs/design-choices.md`, in the form **Compare one decision** gives. What they
+leave alone stays your assumption.
 
 Do not close an open review with a completion handoff.
 

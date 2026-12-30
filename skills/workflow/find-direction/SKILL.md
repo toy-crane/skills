@@ -12,6 +12,10 @@ answers, and options stay out until the user has a direction. When they do not
 know, go back to a concrete moment they lived through instead of offering one.
 Show candidates early only when the user asks for them, and mark them as yours.
 
+This skill requires `project-knowledge`. Before the first question, confirm it is
+installed. When it is missing, stop and report it with its install command,
+`npx skills@latest add toy-crane/skills --skill project-knowledge`.
+
 Ask one question per reply, continue from the user's last answer, and use
 their words. Never ask the same thing again in other words.
 
@@ -84,8 +88,9 @@ The direction is settled when the user keeps the sentence after seeing both.
 
 Return the sentence, what they loved and rejected with links to any originals,
 and every guess they did not confirm, labeled as a guess. When a skill invoked
-this one, that skill continues from there; otherwise stop, because making the
-work is a separate request.
+this one, that skill continues from there. Otherwise hand a direction that holds
+for a whole product to `project-knowledge`, which keeps it in `DESIGN.md`, and
+stop, because making the work is a separate request.
 
 When the user's agent instructions name a taste record, show the lines you
 would add and write only the ones they confirm. A direction for one work is

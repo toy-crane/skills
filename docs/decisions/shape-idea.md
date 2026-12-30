@@ -16,6 +16,18 @@
   the user confirmed settles that character, hand over to `find-direction` before showing any candidate, unless the
   user passes, and check later candidates against the direction sentence it
   returns ([find-direction](find-direction.md)).
+- What decides whether to ask is who chose the look, never which UI tool is
+  installed, so one text serves a project with shadcn, Tailwind, plain CSS, or
+  nothing. A look is chosen when the user, `DESIGN.md`,
+  `docs/design-choices.md`, or a decision says so, the theme differs from what
+  its tool generates, or the screens of the same kind already share one. The look a tool
+  generates was chosen by nobody. A chosen look is followed and named in one
+  line, a partly chosen one keeps its part, and only the rest is asked about.
+- A direction settles the character, not the colors, type, and corners, and
+  passing settles neither. Until the user picks those, candidates say theirs are
+  provisional, and a comparison of two or three looks follows once the structure
+  is chosen. A user who leaves the look to the agent gets it as an assumption,
+  without that comparison.
 - Close with `spec.md` as the stable product contract for implementation:
   user-visible outcomes, approved scope, observable acceptance criteria,
   settled constraints and rationale, assumptions, off-limits areas and
@@ -89,8 +101,8 @@
   substitute. Verify only the states needed for a trustworthy comparison before
   the user judges one unresolved experiential decision.
 - Writes are limited to the spec folder, glossary, current decision contracts,
-  `docs/design-choices.md`, the root `DESIGN.md` and its read route that recording a screen decision
-  updates, and current vendor agent context. Product source, configuration, and
+  `docs/design-choices.md`, the root `DESIGN.md` and its read route that recording a direction or a
+  screen decision updates, and current vendor agent context. Product source, configuration, and
   dependencies do not change during shaping, including edits meant to be
   reverted. Experiments, benchmarks, dependency checks, and previews run in a
   scratch directory outside the working tree; when none can answer a question,
@@ -149,6 +161,10 @@ shaping session from sliding into implementation.
 
 - Asking the user every small question — it spends attention on reversible
   defaults that a stated assumption can safely expose.
+- Settling every product's look at its start, by picking among three screens —
+  it adds a step for someone who already chose a theme or has running screens.
+- A branch per UI tool — the tool does not say whether anyone chose its look,
+  and each new tool would need another branch.
 - Always shaping before a feature, or a list of kinds of work that need a spec
   — in 37 shaped sessions of 2026-12 small settled fixes were given a spec too,
   and size or kind does not tell whether the user has chosen.
@@ -174,6 +190,16 @@ shaping session from sliding into implementation.
 
 ## Evidence worth preserving
 
+- 2026-12-30, `skill-evals/shape-idea/regression/design-starts`, two runs per
+  case on `claude-sonnet-5-6`, judge `claude-opus-5-5`: the same request against
+  products whose look is settled to different degrees, on shadcn, Tailwind,
+  plain CSS, and nothing. 9 of 17 cases failed with the earlier text and none
+  with the new one. The earlier text asked about taste over a theme the user had
+  chosen, and after a pass it compared layouts only, so an installed default
+  became the product's look without anyone being told. An automated review then
+  found that the first new wording let a direction sentence settle the colors,
+  and that an app's look settled its first landing page; both have cases now.
+  Every case is a single turn.
 - On 2026-12-28 the description was fitted to requests that only say to add or
   change something in a small app (Sonnet 5.6, 2 runs each). Naming the
   criterion alone, "if what to build is still unclear", left 3 of 5 such

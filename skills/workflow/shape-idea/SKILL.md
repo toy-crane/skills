@@ -19,10 +19,10 @@ changed line mixes alignment with delivery and leaves unreviewed code behind.
 
 Write only to spec folders, the glossary, decision contracts,
 `docs/design-choices.md`, the root `DESIGN.md` and its read route that
-recording a screen decision updates, and vendor agent context. Run every
-experiment, benchmark, and preview in a scratch directory outside the working
-tree. If no experiment can answer a question, record an
-assumption and its risk. If code contradicts the user or a decision, surface the
+recording a direction or a screen decision updates, and vendor agent context.
+Run every experiment, benchmark, and preview in a scratch directory outside the
+working tree. If no experiment can answer a question, record an assumption and
+its risk. If code contradicts the user or a decision, surface the
 conflict; do not fix the code.
 
 Check the working tree when you start and again before writing `spec.md`.
@@ -62,18 +62,39 @@ accounting outcome together with the paths of the skills it installed and the
 agent-instruction lines it added or changed; shaping resumes once that is in
 hand and records the outcome in the spec.
 
-## Settle the direction before showing candidates
+## Ask only for the look nobody has chosen
 
 A change inside a surface that already runs takes its look, tone, and character
 from that surface, so shape it as usual. When the work makes something new for
-people to look at, read, or use, or remakes its character, and nothing the user
-confirmed settles that character, invoke `find-direction` with the task and
-what they already said about it, before showing any candidate for these. Open
-the first reply with one line saying that this is worth choosing by hand and
-that they can pass. It hands back one direction sentence: what the work is for,
-what it gives up for that, and who it does not have to satisfy. Write the
-sentence in the spec as a settled constraint, and check later candidates
-against it before showing them. When they pass, go on with candidates.
+people to look at, read, or use, or remakes its character, find out before
+showing any candidate how much of that character somebody chose. An installed UI
+tool does not tell you: the look it generates was chosen by nobody.
+
+- **Chosen**: the user, `DESIGN.md`, `docs/design-choices.md`, or a decision
+  says so, the project's theme differs from what its tool generates, or its
+  screens of this kind already share one look. Follow it and go on with candidates for what is
+  open, such as the layout. Name the look you took as chosen in the message that
+  shows the first of them, because the user may never have meant it.
+- **Partly chosen**, such as a logo and one color, or an app's look when the work
+  is its first landing page: keep that part, and settle the rest as not chosen.
+- **Not chosen**: invoke `find-direction` with the task, what the user already
+  said about it, and any part that is chosen. Open the first reply with one line
+  saying that this is worth choosing by hand and that they can pass. It hands
+  back one direction sentence: what the work is for, what it gives up for that,
+  and who it does not have to satisfy. Write the sentence in the spec as a
+  settled constraint, and check later candidates against it before showing them.
+
+A direction picks no colors, type, or corners, and neither does passing. Until
+the user picks those, say that the ones in your candidates are provisional, and
+once the structure is chosen, have `build-prototype` compare two or three looks
+on it before you write the spec. A tool's own look counts as chosen once the
+user picks it or says it is fine. When they leave the look to you, choose it and
+record it as an assumption instead of comparing.
+
+A spec folder is deleted when its work ships. So when a direction or look holds
+for the whole product, hand it to `project-knowledge`, a look with its colors,
+type, and corners. It keeps both in `DESIGN.md`, and the next work follows them
+without asking again.
 
 When the user rejects a candidate, ask where it differs from what they had in
 mind before showing another.

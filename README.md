@@ -189,12 +189,17 @@ are already known. It reads `PRODUCT.md` when present but remains independently
 usable when the file is absent, and it neither creates nor edits app-level
 product context.
 
-When the work makes something new for people to look at, read, or use, and
-nothing you confirmed settles its look, tone, or character, `shape-idea` says
-so and hands over to `find-direction` before it shows a candidate. That skill asks first, brings
+When the work makes something new for people to look at, read, or use,
+`shape-idea` asks only for the look nobody has chosen. A theme you changed,
+screens that already share one look, or a direction in `DESIGN.md` is followed
+as it is, whatever UI tool you use or none. The look a tool such as shadcn
+installs counts as not chosen yet. Then `shape-idea` says so and hands over to
+`find-direction` before it shows a candidate. That skill asks first, brings
 originals made by people when the field is new to you, presses until something
 good is given up, and returns one sentence you kept after seeing the average
-answer beside it. You can pass, and it also runs on its own.
+answer beside it. A direction for the whole product stays in `DESIGN.md` for the
+next work. You can pass and pick among looks on the screen instead, and
+`find-direction` also runs on its own.
 
 `shape-idea` records one stable product contract in
 `docs/specs/<slug>/spec.md`: user-visible outcomes, scope, observable acceptance
@@ -319,7 +324,8 @@ new session or a closing-message handoff is not required for correctness.
   already says its result.
 - **[build-prototype](./skills/workflow/build-prototype/SKILL.md)**: Build every screen in
   one dummy-data HTML file using the project's design system, or the shell's
-  minimal style when none exists. Review the rendered screens and preserve the
+  minimal style when none exists, and say so when nobody has chosen that look
+  yet. Review the rendered screens and preserve the
   approved prototype beside the same product contract used by shaping.
 - **[babysit-specs](./skills/workflow/babysit-specs/SKILL.md)**: Bring queued spec
   folders back in line with what shipped since their last commit. Fix the
@@ -569,8 +575,8 @@ surface.
 - **[project-knowledge](./skills/workflow/project-knowledge/SKILL.md)**: Maintain project
   terms and settled decisions that future work should reuse whenever they are
   taking shape, including while a plan weighs alternatives. Keeps root
-  `DESIGN.md`, the entry point for design work, mapped to the contracts that
-  own each on-screen element. Records what a session leaves in place as
+  `DESIGN.md`, the entry point for design work, with the direction you settled
+  for the product and a map to the contracts that own each on-screen element. Records what a session leaves in place as
   follow-ups, including an obstacle it got past whose cause would stop the next
   session. Does not run for lookup, routine implementation details, or
   execution of settled decisions.

@@ -61,17 +61,19 @@
   ([skill-design](skill-design.md)).
 - Root `DESIGN.md` is the permanent, current entry point for design work, not a
   design authority. Decision contracts stay the source of every UI rule. It
-  carries values (semantic color tokens for each shipped theme, text roles,
+  carries the direction or look the user settled for the whole product, in
+  their words and with the look's colors, type, and corners, because a spec folder that alone held it is deleted when its work
+  ships. It also carries values (semantic color tokens for each shipped theme, text roles,
   radius and spacing), the shared components in use, rejected patterns, and a
   map from each visible element to the contract that owns it. A rejected
   pattern and a map entry are each one line plus a link to the owning contract;
   no rule text is copied in. A rejected pattern is something an agent would
   otherwise produce in UI code, not every alternative a contract rejected.
-  `project-knowledge` creates the file when it first records, or changes the
-  scope or rejected UI patterns of, a contract that decides how something looks
-  or behaves on screen,
-  maps every existing such contract, copies values and components once from
-  the project's token and component sources with their paths. Whenever it
+  `project-knowledge` creates the file when it first writes that direction, or
+  first records, or changes the scope or rejected UI patterns of, a contract
+  that decides how something looks or behaves on screen. It then maps every existing such contract, copies values and components once from
+  the project's token and component sources with their paths, leaving out a
+  source that still holds only what a tool generated. Whenever it
   updates the file it keeps a read route in `AGENTS.md`, and in `CLAUDE.md`
   when that file does not load `AGENTS.md`, so both agent clients find it.
   After creation it maintains only the map and rejected patterns; work that
