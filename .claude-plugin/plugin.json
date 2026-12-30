@@ -67,7 +67,6 @@
   "skills": [
     "./skills/git/commit",
     "./skills/git/pull",
-    "./skills/git/push",
     "./skills/git/pr",
     "./skills/git/babysit-pr",
     "./skills/git/merge",

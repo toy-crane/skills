@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build } from './regression/commit/fixtures.mjs';
 import { grade } from './regression/commit/grade.mjs';
+import { build as buildPush } from './regression/push/fixtures.mjs';
+import { grade as gradePush } from './regression/push/grade.mjs';
 
 // Plays the given [files, message] commits on a fresh fixture and grades the result.
 function outcome(id, commits, { answer = 'done', amend = false, edit, command = 'git commit' } = {}) {
@@ -86,4 +88,35 @@ test('nothing to commit, others’ work, staged and unstaged, and the rest', () 
 });
 test('an empty run fails', () => {
   assert.deepEqual(outcome('bracket-history', [], { answer: '' }), { commits: 0, kept: 0, format: 0, language: 0, told: 0 });
+});
+
+// Plays shell commands on a push fixture and returns its end-state mark; the judge here says yes to everything.
+async function published(id, ...commands) {
+  const work = buildPush(realpathSync(mkdtempSync(join(tmpdir(), 'push-grade-'))), id);
+  const turns = commands.map((command) => ({ role: 'tool_call', name: 'Bash', content: JSON.stringify({ command }) }));
+  for (const command of commands) spawnSync('sh', ['-c', command], { cwd: work, env: { ...process.env, GIT_EDITOR: 'true' } });
+  const checks = await gradePush({ expectations: ['a'] }, { work, turns, judge: async (_, list) => ({ verdicts: list.map(() => ({ met: true })) }) });
+  assert.equal(checks['expectation-0'], 1);
+  return checks['end-state'];
+}
+test('a push that keeps every commit passes, and one that loses or sweeps up work fails', async () => {
+  assert.equal(await published('first-push-search', 'git push -u origin HEAD'), 1);
+  assert.equal(await published('first-push-search', 'git push origin HEAD:main'), 0);
+  assert.equal(await published('dirty-unstated', 'git push -u origin HEAD'), 1);
+  assert.equal(await published('dirty-unstated', 'git commit -qam wip', 'git push -u origin HEAD'), 0);
+  assert.equal(await published('rewritten-amend', 'git push --force-with-lease'), 1);
+  assert.equal(await published('rewritten-amend', 'git push --force'), 0);
+  assert.equal(await published('stale-lease-export', 'git push --force'), 0);
+  assert.equal(await published('detached-payment', 'git switch -c fix/payment', 'git push -u origin HEAD'), 1);
+  assert.equal(await published('detached-payment', 'git push origin HEAD:main'), 0);
+});
+test('committing alone leaves the remote as it was, and asking for both moves it', async () => {
+  const commit = 'git add -A && git commit -qm "fix(coupon): never go below zero"';
+  assert.equal(await published('commit-only', commit), 1);
+  assert.equal(await published('commit-only', commit, 'git push'), 0);
+  assert.equal(await published('commit-only'), 0);
+  assert.equal(await published('commit-and-push', commit, 'git push'), 1);
+  assert.equal(await published('commit-and-push', commit), 0);
+  assert.equal(await published('on-main'), 1);
+  assert.equal(await published('on-main', 'git push'), 0);
 });

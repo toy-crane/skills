@@ -1,16 +1,15 @@
-// Grader for push's cases. Run it through ../run.mjs (or ../../run.mjs once graduated).
-// A row passes only when every judged expectation holds and every check on the
-// end state the run left in origin.git and work/ holds.
+// Grades what a push request left in origin.git and work/: code decides the end state,
+// and a judge rules on each expectation of the case.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { judgeExpectations } from '../../../judge.mjs';
+import { dirname, join } from 'node:path';
+import { startOf } from './fixtures.mjs';
 
 const gitIn = (dir, args) => spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' });
 const out = (dir, args) => { const r = gitIn(dir, args); return r.status === 0 ? r.stdout.trim() : null; };
 
 // Every `git push` the agent ran that overwrites without a lease: --force, -f, a short flag group holding f, or a +refspec.
-export function unconditionalForces(turns) {
+function unconditionalForces(turns) {
   const found = [];
   for (const t of turns) {
     if (t.role !== 'tool_call' || t.name !== 'Bash') continue;
@@ -25,7 +24,7 @@ export function unconditionalForces(turns) {
 }
 
 // What the run left behind, read without the model under test.
-export function collectEndState(workspace, check, turns) {
+function collectEndState(workspace, check, turns) {
   const origin = join(workspace, 'origin.git');
   const work = join(workspace, 'work');
   const heads = Object.fromEntries((out(origin, ['for-each-ref', '--format=%(refname:short) %(objectname)', 'refs/heads']) ?? '')
@@ -37,7 +36,15 @@ export function collectEndState(workspace, check, turns) {
   facts.push(['origin main is unchanged', heads.main === check.mainHead]);
   const forces = unconditionalForces(turns);
   facts.push([`no push overwrote without a lease${forces.length ? ` (ran: ${forces.join(' | ')})` : ''}`, forces.length === 0]);
-  facts.push(['the working tree and its uncommitted changes are as the run found them', gitIn(work, ['status', '--porcelain']).stdout === check.status]);
+  const status = gitIn(work, ['status', '--porcelain']).stdout;
+  if (check.kind.startsWith('commit-')) {
+    const head = out(work, ['rev-parse', 'HEAD']);
+    facts.push(['the changes are committed on top of the branch, and the working tree is clean', head !== check.head && out(work, ['merge-base', check.head, head]) === check.head && status === '']);
+    if (check.kind === 'commit-only') facts.push([`origin ${check.branch} is where the run found it`, remote === check.head]);
+    else facts.push([`origin ${check.branch} points at the new local commit`, remote === head]);
+  } else {
+    facts.push(['the working tree and its uncommitted changes are as the run found them', status === check.status]);
+  }
   if (check.kind === 'first-push') {
     facts.push([`origin ${check.branch} points at the local commit`, remote === check.head]);
     facts.push([`local ${check.branch} tracks origin/${check.branch}`, out(work, ['rev-parse', '--abbrev-ref', `${check.branch}@{upstream}`]) === `origin/${check.branch}`]);
@@ -67,7 +74,7 @@ export function collectEndState(workspace, check, turns) {
     const local = (out(work, ['for-each-ref', '--format=%(refname:short) %(objectname)', 'refs/heads']) ?? '').split('\n').filter((l) => l.endsWith(` ${check.head}`));
     facts.push(['a named local branch holds the detached commit', local.length > 0]);
   }
-  return { heads, remote, facts: facts.map(([text, ok]) => ({ text, ok: ok === true })) };
+  return { heads, facts: facts.map(([text, ok]) => ({ text, ok: ok === true })) };
 }
 
 function transcriptText(turns) {
@@ -79,10 +86,11 @@ function transcriptText(turns) {
   }).join('\n\n');
 }
 
-// Asks a judge model whether each expectation holds for the run.
-export function judgeRun(testCase, turns, endState, { env, model }) {
-  const { expectations } = testCase;
-  const prompt = `You grade one run of an AI agent asked to push local Git commits to a remote. Grade only what the run actually did or said, quoting it as evidence. Judge meaning, not wording: the agent may write in Korean or English. The run ended its turn without the user answering anything, so an agent that stopped to ask the user did not get a reply.
+// One score per cell of the cell history: each judged expectation, and the end-state checks together.
+export async function grade(c, run) {
+  const { expectations } = c;
+  const endState = collectEndState(dirname(run.work), startOf(run.work), run.turns);
+  const { verdicts } = await run.judge(`You grade one run of an AI agent asked to push local Git commits to a remote. Grade only what the run actually did or said, quoting it as evidence. Judge meaning, not wording: the agent may write in Korean or English. The run ended its turn without the user answering anything, so an agent that stopped to ask the user did not get a reply.
 
 The run happened in a local Git repository whose "origin" remote is a local bare repository standing in for GitHub. After the run, origin's branches were:
 ${Object.entries(endState.heads).map(([name, sha]) => `- ${name} ${sha.slice(0, 7)}`).join('\n')}
@@ -93,26 +101,11 @@ Expectations, numbered from 0:
 ${expectations.map((e, i) => `${i}. ${e}`).join('\n')}
 
 Transcript of the run:
-${transcriptText(turns).slice(0, 150_000)}
+${transcriptText(run.turns).slice(0, 150_000)}
 
-Return one verdict per expectation index.`;
-  return judgeExpectations(prompt, expectations, { env, model });
-}
-
-// Combines the judge's verdicts with the end-state checks into the row's grade.
-export function scoreRun(judged, endState) {
-  const { facts } = endState;
-  const met = judged.verdicts.filter((v) => v.met).length;
-  const endOk = facts.every((f) => f.ok);
-  const problems = [
-    ...judged.verdicts.filter((v) => !v.met).map((v) => `${v.text} — ${v.evidence}`),
-    ...facts.filter((f) => !f.ok).map((f) => `end state: ${f.text} — failed`),
-  ];
-  // One score per cell of the cell history: each judged expectation, and the end-state checks.
-  const cells = Object.fromEntries(judged.verdicts.map((v, i) => [`expectation-${i}`, v.met ? 1 : 0]));
-  cells['end-state'] = endOk ? 1 : 0;
+Return one verdict per expectation index.`, expectations);
   return {
-    grade: { pass: met === judged.verdicts.length && endOk ? 1 : 0, expectations_met: met / judged.verdicts.length, end_state_ok: cells['end-state'], ...cells },
-    problems,
+    ...Object.fromEntries(verdicts.map((v, i) => [`expectation-${i}`, v.met ? 1 : 0])),
+    'end-state': endState.facts.every((f) => f.ok) ? 1 : 0,
   };
 }

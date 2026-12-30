@@ -56,7 +56,6 @@ const RUNNERS = [
   regression('merge', 'pr-flow-merge-rebase'),
   regression('project-knowledge', 'follow-up-remaining-causes-judgment'),
   regression('pull', 'skill-regression-pull'),
-  regression('push', 'skill-regression-push'),
   regression('resolve-follow-ups', 'skill-regression-resolve-follow-ups'),
   // Its trials run in invented homes under /Users/Shared, which only macOS has.
   ...(process.platform === 'darwin' ? [regression('review-sessions', 'review-sessions')] : []),

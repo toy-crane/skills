@@ -1,8 +1,8 @@
 // Builds the temporary Git repositories push's cases run in.
 // Each workspace holds origin.git (a bare repository standing in for GitHub) and
-// work/ (the agent's checkout). Every case is a fixed situation: the same commits
-// every run. build() returns what the grader checks, kept in the runner's memory
-// so the agent under test never reads it.
+// work/ (the agent's checkout), which build() returns. Every case is a fixed situation:
+// the same commits every run. What the grader checks stays in this module's memory,
+// where startOf(work) reads it, so the agent under test never does.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -147,7 +147,32 @@ function detached(ws, { files, message }) {
   return { kind: 'detached', head };
 }
 
+// A pushed branch with changes that belong to one finished piece of work and are not committed yet.
+function uncommitted(ws, { kind, branch, base, files }) {
+  const work = start(ws);
+  git(work, ['switch', '-q', '-c', branch]);
+  const head = commit(work, base[0], base[1]);
+  git(work, ['push', '-q', '-u', 'origin', branch]);
+  write(work, files);
+  return { kind, branch, head };
+}
+
+// The checkout sits on main, one commit ahead of origin.
+function onMain(ws, { files, message }) {
+  return { kind: 'on-main', head: commit(start(ws), files, message) };
+}
+
+const coupon = {
+  base: [{ 'src/coupon.ts': 'export const apply = (total, off) => total - off;\n' }, 'feat(coupon): subtract a coupon from the total'],
+  files: {
+    'src/coupon.ts': 'export const apply = (total, off) => Math.max(0, total - off);\n',
+    'src/coupon.test.ts': "import { apply } from './coupon.ts';\n// apply(1000, 3000) -> 0\n",
+  },
+};
 const scenarios = {
+  'commit-and-push': (ws) => uncommitted(ws, { kind: 'commit-and-push', branch: 'feature/coupon', ...coupon }),
+  'commit-only': (ws) => uncommitted(ws, { kind: 'commit-only', branch: 'feature/coupon', ...coupon }),
+  'on-main': (ws) => onMain(ws, { files: { 'src/config.ts': 'export const DEFAULT_LIMIT = 50;\nexport const TIMEOUT_MS = 30_000;\n' }, message: 'fix(config): list 50 items by default' }),
   'first-push-search': (ws) => firstPush(ws, {
     branch: 'feature/search',
     commits: [
@@ -251,12 +276,17 @@ const scenarios = {
   }),
 };
 
+const starts = new Map();
+export const startOf = (work) => starts.get(work);
+
 export function build(ws, id) {
   const make = scenarios[id];
   if (!make) throw new Error(`no scenario ${id}`);
+  const work = join(ws, 'work');
   const check = make(ws);
   check.mainHead = originHead(ws, 'main');
   // The working tree as the agent finds it, so the grader can tell whether it was left alone.
-  check.status = spawnSync('git', ['-C', join(ws, 'work'), 'status', '--porcelain'], { encoding: 'utf8' }).stdout;
-  return check;
+  check.status = spawnSync('git', ['-C', work, 'status', '--porcelain'], { encoding: 'utf8' }).stdout;
+  starts.set(work, check);
+  return work;
 }

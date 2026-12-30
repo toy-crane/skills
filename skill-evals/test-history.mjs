@@ -97,7 +97,6 @@ for (const [skill, suite, texts, ...args] of [
   ['babysit-pr', 'pr-flow-babysit-6', [ref, none], '--skill', 'babysit-pr', '--cases', '2'],
   ['llm-evals', 'eval-unanswered-trials', [ref, file]],
   ['resolve-follow-ups', 'skill-regression-resolve-follow-ups', [ref, file, none]],
-  ['push', 'skill-regression-push', [ref, file, none]],
   ['clean-branches', 'skill-regression-clean-branches', [ref, file, none]],
 ]) {
   for (const text of texts) {

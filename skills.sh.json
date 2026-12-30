@@ -23,7 +23,6 @@
       "skills": [
         "commit",
         "pull",
-        "push",
         "pr",
         "merge",
         "clean-branches"

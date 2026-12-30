@@ -1,4 +1,4 @@
 interface:
-  display_name: "Commit Changes"
-  short_description: "Commit in-scope changes as logical units"
-  default_prompt: "Use $commit to commit the current request's in-scope changes as logical commits in the repository's own message format."
+  display_name: "Commit and Push Changes"
+  short_description: "Commit in-scope changes, and push them when asked"
+  default_prompt: "Use $commit to commit the current request's in-scope changes as logical commits in the repository's own message format, and to push them to a named branch if I ask for that, without losing local or remote work."

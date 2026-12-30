@@ -20,7 +20,7 @@ shift $(( $# >= 2 ? 2 : $# ))
 if [ "$#" -gt 0 ]; then
   task_skills=("$@")
 else
-  task_skills=(commit pull push pr merge)
+  task_skills=(commit pull pr merge)
 fi
 
 task_eval_root=$(mktemp -d)
