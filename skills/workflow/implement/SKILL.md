@@ -168,8 +168,9 @@ same way:
 
 After the repairs, read the whole diff of the work against the spec again, not
 only the repairs, remove code that no criterion or named reason needs, whoever
-added it, and rerun the checks these changes affect. Do not send the diff through the reviewer again, even for the
-repairs: repeated reviews kept raising settled points and never reached zero.
+added it, and rerun the checks these changes affect. Do not send the diff
+through the reviewer again, even for the repairs: repeated reviews kept raising
+settled points and never reached zero.
 
 ## Prove the revision you hand over
 
@@ -221,8 +222,8 @@ for none, or when the repository has no GitHub remote, and say which it was.
 When the repository can serve the result locally, run it, check the changed
 routes, and leave it running without disturbing the servers of other checkouts.
 The final message leads with the evidence and what needs the user's judgment,
-then gives the pull request with its state, and the address only as an optional
-way to click through.
+then gives the pull request with its state and the address as an optional way
+to click through, and ends with the two points above.
 
 ## When no person is present
 
