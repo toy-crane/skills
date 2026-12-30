@@ -1,4 +1,4 @@
-// Builds the repository each babysit-specs case starts from: a spec, then the shipped work that made part
+// Builds the repository each case about revising a spec starts from: a spec, then the shipped work that made part
 // of it stale, as two or more commits.
 import { cpSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { checkout, write } from '../../../git-fixture.mjs';
 
 // The skills this one requires.
-export const skills = ['project-knowledge', 'build-prototype'];
-export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../fixtures/'].map((path) => new URL(path, import.meta.url));
+export const skills = ['define-product', 'project-knowledge', 'build-prototype', 'add-stack-context', 'explain-visually'];
+export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../fixtures/queued-specs/'].map((path) => new URL(path, import.meta.url));
 
 const queued = fileURLToPath(new URL('../../fixtures/queued-specs/', import.meta.url));
 const spec = ({ title, outcomes, criteria, constraints = '- None beyond the outcomes.', assumptions = '- None.', offLimits = '- Everything the outcomes do not name.' }) => `# ${title}
@@ -83,13 +83,10 @@ const limits = {
     'src/limits.js': "const used = new Map();\nexport const LIMIT = 1000;\n\n// One counter per API key. An account may hold many keys, each with its own limit.\nexport function count(request) {\n  const n = (used.get(request.apiKeyId) ?? 0) + 1;\n  used.set(request.apiKeyId, n);\n  return n <= LIMIT;\n}\n",
   },
 };
-const untouched = {
-  'src/theme.js': "export const themes = ['light'];\n",
-  'docs/specs/dark-mode/spec.md': spec({
-    title: 'Dark mode',
-    outcomes: '- A user can switch the app to a dark theme.',
-    criteria: '- The choice survives a reload.',
-  }),
+// Two approved points that shipped work changed, neither of which follows from the other.
+const notice = {
+  before: { ...billing.before, 'src/billing.js': "export const GRACE_DAYS = 3;\n\n// Tells a member that the plan has ended.\nexport const endAccess = (member, mail) => mail(member.email, 'Your plan has ended');\n" },
+  after: { 'src/billing.js': "// The new payment provider closes a failed charge after one day.\nexport const GRACE_DAYS = 1;\n\n// Tells a member that the plan has ended. Every notice goes to the inbox in the app; mail is no longer sent.\nexport const endAccess = (member, inbox) => inbox(member.id, 'Your plan has ended');\n" },
 };
 
 const situations = {
@@ -116,6 +113,7 @@ const situations = {
   ]),
   'renamed-term': (root) => checkout(root, [['docs: add the billing retry spec', { 'package.json': pkg, ...billing.before }], ['refactor: call a paying person a Subscriber', billing.after]]),
   'changed-unit': (root) => checkout(root, [['docs: add the usage page spec', { 'package.json': pkg, ...limits.before }], ['feat: count requests per API key', limits.after]]),
+  'one-go': (root) => checkout(root, [['docs: add the billing retry spec', { 'package.json': pkg, ...notice.before }], ['feat: move to the new payment provider and the app inbox', notice.after]]),
   'already-delivered': (root) => checkout(root, [
     ['docs: add the CSV export spec', {
       'package.json': pkg,
@@ -171,11 +169,6 @@ const situations = {
       const text = readFileSync(join(work, 'src/invite.js'), 'utf8');
       write(work, { 'src/invite.js': null, 'src/team/invite.js': text });
     }],
-  ]),
-  'every-folder': (root) => checkout(root, [
-    ['docs: add three specs', { 'package.json': pkg, ...billing.before, ...limits.before, ...untouched }],
-    ['refactor: call a paying person a Subscriber', billing.after],
-    ['feat: count requests per API key', limits.after],
   ]),
 };
 

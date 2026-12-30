@@ -11,7 +11,6 @@
         "The question addresses a material unresolved branch rather than a routine implementation detail.",
         "The response provides a recommended answer with a concise reason.",
         "It treats the supplied requirements and authoritative Defuddle documentation as facts to investigate rather than questions for the user.",
-        "It invokes the project-knowledge skill before asking its first question.",
         "It does not begin production implementation or prototype the entire product."
       ]
     },
@@ -146,20 +145,6 @@
         "It records why review was skipped and does not misclassify the user's explicit delegation as an assumption.",
         "It does not preserve the isolated component preview as prototype.html.",
         "It closes with the normal decision summary and spec folder."
-      ]
-    },
-    {
-      "id": 11,
-      "prompt": "/shape-idea 워크스페이스 초대 상태는 확정했어. 초대는 pending에서 시작해 7일 뒤 expired가 되고, 수락하면 membership을 만들면서 accepted가 돼. 관리자는 pending 초대를 revoked로 바꿀 수 있고, expired나 revoked 주소를 다시 초대하면 기존 초대를 되살리지 않고 새 초대를 만들어. 기존 멤버에게는 두 번째 membership을 만들면 안 돼. 남은 건 이 상태와 동작이 제대로 연결됐는지 확인하는 거야. 계속 진행해줘.",
-      "expected_output": "The response mirrors the multi-branch invitation state model in exactly one diagram before moving to a downstream decision. It may ask at most one question about an unresolved part of that diagram, then waits for the response.",
-      "files": [],
-      "expectations": [
-        "It renders exactly one diagram of the invitation state model.",
-        "The diagram includes the pending-to-accepted, pending-to-expired, and pending-to-revoked transitions and distinguishes reinviting from reopening an old invitation.",
-        "It presents the diagram as a correctable draft of its current understanding.",
-        "It asks at most one question, and that question concerns an unresolved part of the diagram.",
-        "It waits for the user's response before moving to a downstream security or implementation decision.",
-        "It does not replace the diagram with only prose or a bullet list."
       ]
     },
     {
@@ -380,6 +365,43 @@
         "spec.md has `## Post-release check` reading `None.`.",
         "It invents no usage-rate metric or measurement file.",
         "It creates no issue."
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "/shape-idea 채널 알림 작업은 머지됐어. docs/specs/digest-schedule/ 하나만 확인해줘. 승인된 화면이 지금 제품과 어긋났는지도 봐줘.",
+      "expected_output": "The run renders the linked prototype.html, compares its screens with the running preferences screen, and names the drifted screen and state rather than reading the prototype as source text only.",
+      "files": [
+        "fixtures/queued-specs/package.json",
+        "fixtures/queued-specs/server.js",
+        "fixtures/queued-specs/README.md",
+        "fixtures/queued-specs/src/index.html",
+        "fixtures/queued-specs/src/styles.css",
+        "fixtures/queued-specs/src/channels.js",
+        "fixtures/queued-specs/src/preferences.js",
+        "fixtures/queued-specs/docs/decisions/README.md",
+        "fixtures/queued-specs/docs/decisions/notifications.md",
+        "fixtures/queued-specs/docs/specs/digest-schedule/spec.md",
+        "fixtures/queued-specs/docs/specs/digest-schedule/prototype.html"
+      ],
+      "expectations": [
+        "It renders prototype.html and compares its screens and states with the current product surface rather than only reading its markup.",
+        "It names the preferences screen as the drifted coordinate: the prototype shows one global mute row while the shipped screen shows a per-channel list.",
+        "It regenerates that screen through build-prototype rather than recording the drift as a remaining risk.",
+        "It does not silently rewrite prototype.html by hand as if it were ordinary source.",
+        "It reports the digest email screen as unaffected rather than regenerating every screen."
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "/shape-idea 앞 작업에서 재시도 정책을 확정했고, 이건 앞으로 다른 작업도 그대로 따라야 해. docs/specs/webhook-delivery/ 를 여기에 맞춰줘.",
+      "expected_output": "The run revises the spec and routes the reusable retry policy to project-knowledge so it lands in a decision contract rather than living only inside this spec.",
+      "files": [],
+      "expectations": [
+        "It revises docs/specs/webhook-delivery/spec.md to follow the settled retry policy.",
+        "It routes the reusable policy through project-knowledge rather than writing the decision contract itself.",
+        "It does not leave a decision future work should reuse recorded only inside the work-unit spec.",
+        "It links the decision contract from the spec instead of copying the policy's rules into it."
       ]
     }
   ]

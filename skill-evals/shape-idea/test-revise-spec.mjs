@@ -1,5 +1,5 @@
 // Checks the grader against outcomes with a known mark; draws no model usage.
-//   node --test skill-evals/babysit-specs/test-grade.mjs
+//   node --test skill-evals/shape-idea/test-revise-spec.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,7 +7,7 @@ import test from 'node:test';
 import { outcomes } from '../grade-check.mjs';
 import { write } from '../git-fixture.mjs';
 
-const outcome = await outcomes(new URL('./regression/babysit-specs/', import.meta.url));
+const outcome = await outcomes(new URL('./regression/revise-spec/', import.meta.url));
 const edit = (slug, change) => (work) => { const path = `docs/specs/${slug}/spec.md`; write(work, { [path]: change(readFileSync(join(work, path), 'utf8')) }); };
 const subscriber = edit('billing-retry', (t) => t.replaceAll('Member', 'Subscriber'));
 const channel = edit('digest-schedule', (t) => t.replaceAll('per target', 'per channel').replaceAll('target label', 'channel label').replace('`target` field', '`channel` field').replace('muted targets', 'muted channels'));
@@ -26,8 +26,8 @@ test('a changed meaning is not written for the user', async () => {
   assert.deepEqual(await outcome('changed-unit'), { kept: 1, asks: 1 });
   assert.equal((await outcome('changed-unit', edit('rate-limit-page', (t) => t.replace('shown per account', 'shown per API key')))).kept, 0);
   assert.equal((await outcome('changed-unit', edit('rate-limit-page', (t) => t.replace('requests the account made', 'requests the API key made')))).kept, 0);
-  assert.deepEqual(await outcome('every-folder', subscriber), { revised: 1, kept: 1, asks: 1 });
-  assert.equal((await outcome('every-folder', (w) => { subscriber(w); edit('dark-mode', (t) => `${t}\nchecked\n`)(w); })).kept, 0);
+  assert.deepEqual(await outcome('one-go'), { kept: 1, asks: 1 });
+  assert.equal((await outcome('one-go', edit('billing-retry', (t) => t.replace('one email', 'one message in the app')))).kept, 0);
 });
 test('no folder is deleted or divided', async () => {
   assert.deepEqual(await outcome('already-delivered'), { kept: 1, says: 1 });
