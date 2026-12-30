@@ -10,5 +10,5 @@
 | `--ink` | `#2b2622` (agent's choice) |
 | `--accent` | `#a63d2f` (agent's choice) |
 
-Text roles: 제목 32/40 Nanum Myeongjo 700, 본문 16/26 Pretendard 400 (agent's choice)
+Typefaces: 제목 Nanum Myeongjo, 본문 Pretendard (agent's choice)
 Radius: 0 (agent's choice)
