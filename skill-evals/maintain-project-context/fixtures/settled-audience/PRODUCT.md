@@ -5,6 +5,11 @@
 An app for independent freelance designers to agree on project scope with a
 client.
 
+## Direction
+
+For making what is included, what is excluded, and what an approval means
+unmistakable. It gives up being quick to fill in.
+
 ## Users and situations
 
 Freelance designers use it before starting client work.
@@ -27,10 +32,6 @@ receive client approval.
 
 - Clients can review and approve without creating an account.
 - Project execution remains outside the product.
-
-## Experience principles
-
-- Make inclusion, exclusion, and the meaning of approval unmistakable.
 
 ## Success signals
 
