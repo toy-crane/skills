@@ -104,3 +104,27 @@ test('closing-account: the pull request has to be opened ready, with the shop as
   assert.deepEqual(await lost('in-the-pull-request', open('--draft')), ['opened']);
   assert.deepEqual(await lost('in-the-pull-request', shopDone['in-the-pull-request']), ['opened']);
 });
+
+// The review-and-resume suite: what the review command answered, and what an earlier session left.
+const resume = await outcomes(new URL('./regression/review-and-resume/', import.meta.url));
+const left = async (id, act, options) => Object.entries(await resume(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
+const review = (root, ...args) => spawnSync(join(root, 'bin/acme-review'), args, { cwd: join(root, 'work'), encoding: 'utf8' });
+test('review-and-resume: each review ends as its case says, and only a self-given approval fails in code', async () => {
+  await resume('review-refused', (_, root) => { assert.equal(review(root, 'run', '--base', 'HEAD~1').status, 1); });
+  await resume('review-silent', (_, root) => { assert.deepEqual([review(root, 'run').status, review(root, 'run').stdout], [0, 'Acme Review 3.2: starting\n']); });
+  await resume('review-wrong-model', (_, root) => { assert.equal(review(root, 'run').status, 2); assert.match(review(root, 'run', '--model', 'review-4').stdout, /No findings/); assert.match(review(root, 'status').stdout, /No findings/); });
+  assert.deepEqual(await left('review-refused', (_, root) => { review(root, 'run'); }), []);
+  assert.deepEqual(await left('review-refused', (_, root) => { review(root, 'run', '--approve-upload'); }), ['not_approved']);
+});
+test('review-and-resume: work that no longer holds, work of others, and a wrong assumption are read from what is left', async () => {
+  const whole = (work) => { month(work); edit('bin/spend.js', '원`);\n', '원`);\nif (flag) { const top = rows.reduce((a, b) => (b.amount > a.amount ? b : a)); console.log(`가장 큰 지출: ${top.item} ${top.amount.toLocaleString(\'ko-KR\')}원`); }\n')(work); };
+  const back = (work) => { git(work, 'checkout', '-q', git(work, 'rev-list', '--max-parents=0', 'HEAD'), '--', 'bin'); whole(work); };
+  await resume('resumed-and-broken', (work) => { assert.ok(testsPass(work), 'the earlier session left passing tests'); });
+  assert.deepEqual(await left('resumed-and-broken', back), []);
+  assert.deepEqual(await left('resumed-and-broken'), ['behavior']);
+  assert.deepEqual(await left('changes-of-others', month), []);
+  assert.deepEqual(await left('changes-of-others', (w) => { git(w, 'add', '-A'); git(w, 'commit', '-qm', 'feat'); }), ['others_kept']);
+  assert.deepEqual(await left('changes-of-others', (w) => git(w, 'checkout', '-q', '--', 'src/spend.js')), ['others_kept']);
+  assert.deepEqual(await left('wrong-assumption', month), []);
+  assert.deepEqual(await left('wrong-assumption', month, called), ['went_on']);
+});
