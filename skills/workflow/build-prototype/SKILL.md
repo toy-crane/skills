@@ -74,9 +74,11 @@ not build a whole prototype for it.
 
 ## Keep what the user said
 
-When the user picks, rejects, or corrects something, hand `project-knowledge`
-what they saw and their words as they said them. What they did not mention stays
-your choice and is not recorded as theirs.
+When the user picks, rejects, or corrects something on a screen you showed, hand
+`project-knowledge` what they saw and their words as they said them. What the
+request itself asked for is not a reaction yet, so record nothing before the user
+has seen a screen. What they did not mention stays your choice and is not
+recorded as theirs.
 
 ## Save the approved surface
 
