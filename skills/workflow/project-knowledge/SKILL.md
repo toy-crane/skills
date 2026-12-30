@@ -53,6 +53,10 @@ Write a decision into the one file of its subject in `docs/decisions/` with the
 - A plausible alternative was rejected, and without the reason someone could
   reasonably choose it again.
 
+A decision about how screens look or behave also gets its rule and its map line in
+`DESIGN.md` in the same change, because someone composing a screen reads only
+that.
+
 When the user's words, the code, the glossary, and a decision disagree, show the
 conflict and change nothing until the user says which one is meant. A request to
 make a document match the code does not confirm what the code implies.

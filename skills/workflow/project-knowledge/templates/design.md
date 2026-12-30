@@ -1,14 +1,15 @@
 # Design Format
 
-`DESIGN.md` lives at the repository root. Leave out a section that has nothing
-in it, and never repeat `PRODUCT.md`.
+`DESIGN.md` lives at the repository root. Write it in the user's language and keep
+the headings below. Leave out a section that has nothing in it, and never repeat
+`PRODUCT.md`.
 
 ## Template
 
 ````md
 # Design
 
-{One phrase that names the whole look, such as "A quiet terminal".}
+{A name of a few words for the whole look, such as "A quiet terminal".}
 
 ## Rules
 
@@ -56,6 +57,11 @@ Source: `{shared component directory}`. Update this section when it changes.
 Write the rules and map lines of every decision contract about screens that
 already exists, and copy values and components once from their sources. After
 that, the work that changes a source updates its section.
+
+## Whenever you write the file
+
+What the user settled under a heading this format does not have stays until it
+stands as a rule, a reaction, or a value.
 
 Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`, so both have to carry
 the line below, unless they already say so. Create `AGENTS.md` when only
