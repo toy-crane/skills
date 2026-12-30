@@ -138,5 +138,25 @@
   {
     "query": "아까 테스트가 안 돌았던 건 내가 명령을 잘못 쳐서였어. 제대로 치니까 다 통과해. README에 새 옵션 설명 한 줄만 적어 줘.",
     "should_trigger": false
+  },
+  {
+    "query": "방금 만든 목록 화면 열어 봤는데 칸마다 카드로 나눈 거, 이건 아니다.",
+    "should_trigger": true
+  },
+  {
+    "query": "오 이 화면 제목 글씨 큼직한 거 마음에 드네. 이런 게 좋아.",
+    "should_trigger": true
+  },
+  {
+    "query": "ran the build and looked at the empty state. that cartoon mascot, ugh, not for me.",
+    "should_trigger": true
+  },
+  {
+    "query": "저장 버튼 색이 토큰으로는 파란색인데 화면에는 회색으로 나와. 고쳐 줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "프로필 화면에 가입한 날짜 한 줄 넣어 줘. 이름 바로 밑에 작은 글씨로.",
+    "should_trigger": false
   }
 ]
