@@ -78,7 +78,8 @@ either.
 
 For an obstacle, the next step names one change to this repository after which
 no later session stops there. Take the first of these that can work: remove the
-cause, block the mistake, say it where the mistake happens, write guidance. Name
+cause, block the mistake, say it where the mistake happens, write guidance.
+Guidance is enough only when the item can say why none of the others works. Name
 one change even when someone else owns the files, because they decide when they
 review its pull request, and even when the cause is in a library or nobody has
 looked into it yet. When no change here could help, as after an outage
