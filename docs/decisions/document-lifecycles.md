@@ -34,6 +34,10 @@
   stays. `maintain-project-context` retires what that leaves: a folder merged
   another way, one kept for its check or an approval, and folders from before
   this rule.
+- `docs/design-choices.md` holds one line for each choice the user made between
+  screen alternatives, in their words. It is material, not authority: nothing
+  has to follow it, and only a rule the user confirmed from it enters a decision
+  contract. `build-prototype` creates and extends it.
 - `docs/follow-ups/<slug>.md` carries one open item a session discovered and left
   in place: a temporary workaround whose root cause stays open, an out-of-scope
   defect observed with evidence, or an obstacle the session got past whose

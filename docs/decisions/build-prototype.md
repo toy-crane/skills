@@ -57,6 +57,15 @@
 - When the user settled a direction for the work, check each comparison
   alternative against it before showing it and ask which one serves it. A
   question about which looks better invites the average answer.
+- A comparison is shown without the agent's own pick, unless the user asks for
+  it. After the choice the agent asks once what drew them, takes any answer or
+  none, and only then says what it would have picked.
+- Each choice leaves one line in the product's `docs/design-choices.md`: what was
+  picked, what was passed over, and the user's own words; a reason they did not
+  give is left out. About three lines pointing the same way become a question,
+  and only the user's yes makes a rule, which goes into a decision contract.
+  The record stays in the product, because the same person may judge two
+  products by different eyes, and the skill names nobody's taste.
 - Treat states as representative direct-entry presets. Supply `Default`
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious
@@ -221,8 +230,18 @@ point the same way. Purpose and questions were chosen over a detailed procedure
 because both removed the needless text, and the questions also reach values and
 badges that a rule about sentences does not.
 
+In a review of the owner's sessions on 2026-12-30, about 38 of 44 choices between
+screen options were the recommended one, and one of them was undone the next
+day on sight. A pick made after a
+recommendation says little about the person, and a pattern drawn from such
+picks would be the agent's taste. The owner chose to have the recommendation
+come after the choice, to be asked what drew them rather than why, and to have
+repeated choices offered back as a rule.
+
 ## Reconsider when
 
+- The user passes on the question after a choice most of the time, or keeps
+  asking for the recommendation before choosing.
 - Approved prototypes repeatedly reveal structural faults only during
   implementation; a greenfield-only low-fidelity pass is the first guard to
   test.

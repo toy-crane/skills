@@ -17,10 +17,11 @@ Shaping settles decisions; implementation applies them. Do not change product
 source, configuration, or dependencies, even for an edit you plan to revert. A
 changed line mixes alignment with delivery and leaves unreviewed code behind.
 
-Write only to spec folders, the glossary, decision contracts, the root
-`DESIGN.md` and its read route that recording a screen decision updates, and
-vendor agent context. Run every experiment, benchmark, and preview in a scratch directory
-outside the working tree. If no experiment can answer a question, record an
+Write only to spec folders, the glossary, decision contracts,
+`docs/design-choices.md`, the root `DESIGN.md` and its read route that
+recording a screen decision updates, and vendor agent context. Run every
+experiment, benchmark, and preview in a scratch directory outside the working
+tree. If no experiment can answer a question, record an
 assumption and its risk. If code contradicts the user or a decision, surface the
 conflict; do not fix the code.
 
@@ -71,8 +72,8 @@ what they already said about it, before showing any candidate for these. Open
 the first reply with one line saying that this is worth choosing by hand and
 that they can pass. It hands back one direction sentence: what the work is for,
 what it gives up for that, and who it does not have to satisfy. Write the
-sentence in the spec as a settled constraint, and recommend later candidates by
-how they serve it. When they pass, go on with candidates.
+sentence in the spec as a settled constraint, and check later candidates
+against it before showing them. When they pass, go on with candidates.
 
 When the user rejects a candidate, ask where it differs from what they had in
 mind before showing another.
@@ -93,8 +94,9 @@ that makes the decision judgeable.
 - For a choice judged by looking or trying, inspect the current surface as
   evidence and show it only when the decision requires a baseline comparison.
   Render a candidate or two or three controlled variants, verify the relevant
-  states, and wait for the user's reaction. Invoke `build-prototype` for a
-  whole-surface review or a temporary comparison for the user's specific
+  states, and wait for the user's reaction. Between variants, say which one you
+  would pick only after the user has chosen, unless they ask. Invoke
+  `build-prototype` for a whole-surface review or a temporary comparison for the user's specific
   situation. Scope that decision layer independently of product screen count:
   pass only the question and context needed to judge it, integrate
   the chosen result into the existing prototype when present, discard the

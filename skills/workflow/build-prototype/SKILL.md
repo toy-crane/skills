@@ -145,6 +145,22 @@ the comparison opens on. Render and verify only the interactions, states, and
 sizes needed to judge it, then share the runnable comparison and ask for the
 choice.
 
+Ask without saying which alternative you would pick, in the message, the
+options, or the page, unless the user asks. People tend to take the
+recommendation they see first, and then the choice says nothing about what they
+like.
+
+In the reply that takes the choice, ask once what drew them to it, unless they
+already said. "I just like it" is a full answer, and so is none. Say which one
+you would have picked only after that.
+
+Add one line for the choice to `docs/design-choices.md`, creating the file when
+it is missing: the date, what was being decided, what they picked, what they
+passed over, and their words as they said them, with no reason when they gave
+none. When they answer later, put those words on that line. When about three lines point the same way, say what they share and ask
+whether it is a rule for this product. Only their yes makes it one, and then it
+goes into a project decision contract.
+
 Once the user chooses, apply that result to the affected product UI and flow in
 the same `prototype.html` and verify the affected behavior there. Delete the
 temporary comparison after integration, then resume the prototype review or

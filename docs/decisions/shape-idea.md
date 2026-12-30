@@ -14,8 +14,8 @@
   a surface that already runs takes them from it. When the work makes something
   new for people to look at, read, or use, or remakes its character, and nothing
   the user confirmed settles that character, hand over to `find-direction` before showing any candidate, unless the
-  user passes, and recommend later candidates by how they serve the direction
-  sentence it returns ([find-direction](find-direction.md)).
+  user passes, and check later candidates against the direction sentence it
+  returns ([find-direction](find-direction.md)).
 - Close with `spec.md` as the stable product contract for implementation:
   user-visible outcomes, approved scope, observable acceptance criteria,
   settled constraints and rationale, assumptions, off-limits areas and
@@ -65,8 +65,9 @@
 - Ask one consequential question at a time with a recommended answer and concise
   reason when a branch is expensive to get wrong.
 - Settle experiential questions through two or three rendered variants that
-  differ only on the governing choice. Invoke `build-prototype` for a whole
-  surface or a temporary comparison for the user's specific situation. Keep
+  differ only on the governing choice, and say which one the agent would pick
+  only after the user has chosen ([build-prototype](build-prototype.md)).
+  Invoke `build-prototype` for a whole surface or a temporary comparison for the user's specific situation. Keep
   this decision layer separate from product screens: use only the component,
   screen, or related views needed to judge the question, integrate the user's
   choice into the existing prototype when present, discard the comparison, and resume
@@ -87,7 +88,7 @@
   substitute. Verify only the states needed for a trustworthy comparison before
   the user judges one unresolved experiential decision.
 - Writes are limited to the spec folder, glossary, current decision contracts,
-  the root `DESIGN.md` and its read route that recording a screen decision
+  `docs/design-choices.md`, the root `DESIGN.md` and its read route that recording a screen decision
   updates, and current vendor agent context. Product source, configuration, and
   dependencies do not change during shaping, including edits meant to be
   reverted. Experiments, benchmarks, dependency checks, and previews run in a
