@@ -10,19 +10,18 @@
   alternatives reflect a real trade-off.
 - `docs/decisions/README.md` indexes subjects without duplicating their
   decisions. Consumers read the index and only the relevant subject files.
-- `define-product` creates root `PRODUCT.md` and owns deliberate changes to its
-  product meaning for a from-scratch application. The document is permanent and
+- `define-product` alone writes root `PRODUCT.md`. The document is permanent and
   current across work units so later shaping does not restart from a blank
-  product premise. `shape-idea` reads it when present but neither requires,
-  creates, nor edits it. Its product-only content contract lives in
+  product premise. `shape-idea` reads it and hands `define-product` a direction
+  that is missing. Its product-only content contract lives in
   [app-context](app-context.md).
 - `docs/specs/<slug>/` carries one unit of work: `spec.md` as the anchor and
   `prototype.html` when a surface was approved. A change with several
   separately deliverable outcomes becomes several folders, not task files
   inside one ([pipeline](pipeline.md)).
-  `shape-idea` and `build-prototype` write the contract; `babysit-specs`
-  revises an active one in place when later work ships and makes it stale,
-  keeping the same slug and adding no change log because Git is the archive.
+  `shape-idea` alone writes `spec.md`, and revises a stale one in place, keeping
+  the same slug and adding no change log because Git is the archive.
+  `build-prototype` writes `prototype.html`.
   Preserve any qualifying project decision, then delete the folder when the
   work ships. A folder whose `## Post-release check` holds a check stays until
   that check is done (its check issue closed, or the user confirms), because
@@ -54,23 +53,35 @@
   those can work. An obstacle with no such change to name is not recorded.
   `review-sessions` counts obstacles across sessions, whoever noticed them
   ([skill-design](skill-design.md)).
-- Root `DESIGN.md` is the permanent, current entry point for design work, not a
-  design authority. Decision contracts stay the source of every UI rule. It
-  carries values (semantic color tokens for each shipped theme, text roles,
-  radius and spacing), the shared components in use, rejected patterns, and a
-  map from each visible element to the contract that owns it. A rejected
-  pattern and a map entry are each one line plus a link to the owning contract;
-  no rule text is copied in. A rejected pattern is something an agent would
-  otherwise produce in UI code, not every alternative a contract rejected.
-  `project-knowledge` creates the file when it first records, or changes the
-  scope or rejected UI patterns of, a contract that decides how something looks
-  or behaves on screen,
-  maps every existing such contract, copies values and components once from
-  the project's token and component sources with their paths. Whenever it
-  updates the file it keeps a read route in `AGENTS.md`, and in `CLAUDE.md`
-  when that file does not load `AGENTS.md`, so both agent clients find it.
-  After creation it maintains only the map and rejected patterns; work that
-  changes a named value or component source updates that section by hand. Projects without UI never get the file.
+- Root `DESIGN.md` holds the maker's taste and is permanent and current. Read
+  with `PRODUCT.md`, it is enough to compose a screen that does not exist yet,
+  and it repeats nothing from `PRODUCT.md`. In order, it carries one phrase that
+  names the whole look, named rules of one sentence each, reactions, values
+  (semantic color tokens for each shipped theme, text roles, radius and
+  spacing), the shared components in use, and a map from each visible element to
+  the decision contract that owns it. A section with nothing in it is left out.
+- A rule's sentence stands in `DESIGN.md` itself. When there was a real
+  trade-off, a decision contract holds the reason, the detail, and the rejected
+  alternatives, and the rule links it. A rejected pattern is said by the rule it
+  breaks, so it has no section of its own.
+- A reaction is one line: the date, what the user saw, and their words. It
+  carries no reason the user did not give and holds only for what they saw. When
+  about three point the same way, the agent says what they share and asks once
+  whether that is a rule. A yes becomes a named rule and the reactions it came
+  from leave; a no is kept among the reactions, so that nobody asks again.
+- A look the user chose is written with its colors, type, and corners, because
+  the prototype that showed it is deleted with its spec folder. What an agent
+  chose is written in the same places with `(agent's choice)` at the end of the
+  line, in `PRODUCT.md` too, until the user confirms or replaces it. Nothing
+  marked is settled.
+- `project-knowledge` alone writes `DESIGN.md`. It creates the file with the
+  first reaction, look, or decision about how screens look or behave, writes the
+  rule and the map line of every contract about screens that already exists, and
+  copies values and components once from the project's sources with their paths.
+  Work that changes a named source updates that section by hand. Whenever it
+  updates the file it keeps a read route in `AGENTS.md`, and in `CLAUDE.md` when
+  that file does not load `AGENTS.md`, so both agent clients find it. Projects
+  without UI never get the file.
 - `AGENTS.md` or `CLAUDE.md` carries repository mechanics, the route to the
   decision index, the route to `DESIGN.md` when one exists, compact
   task-time routes to current official vendor context, and the shared section
@@ -94,7 +105,10 @@ intentional.
 
 ## Boundaries
 
-- Unsettled proposals do not enter the glossary or decision contracts.
+- Unsettled proposals do not enter the glossary or decision contracts. In
+  `PRODUCT.md` and `DESIGN.md` they stand only under the mark of an agent's
+  choice.
+- A defect the user reports, such as a wrong total, is not a reaction.
 - A request to align documentation with code does not by itself confirm the
   decision the code implies.
 - Feature-local decisions remain in the work-unit spec. Promote only decisions
@@ -127,12 +141,18 @@ present from history. Before this model, 27 records plus their index occupied
 subject contracts keep the authority and anti-repetition payload in the normal
 read path; Git retains recoverability without spending context on chronology.
 
-UI rules spread across many contracts, so design work needs one place that
-routes a visible element to its owner and holds the values it applies. Moving
-the rules into that place would split their source, because `project-knowledge`
-keeps writing new rules to contracts. Updating the map at the moment a contract
-is written, in the skill that writes it, keeps it current without another
-skill or a per-project instruction.
+`DESIGN.md` used to hold only links to the contracts, so that a rule had one
+source. Its reader then had to open every contract to learn a single rule, and
+could not compose a new screen from `PRODUCT.md` and `DESIGN.md` alone. Only the
+rule's one sentence now stands in both places. One skill writes both in the same
+change, so they do not drift apart, and the reason and the detail keep their one
+place in the contract.
+
+Taste had no place at all. A decision contract takes only a settled choice with
+a rejected alternative, so "this is not it" was turned away, and the next session
+made the same thing again. A reaction is recorded as it was said, because a
+reason or a wider rule that the agent adds would be read later as the user's
+own. A rule comes from the user's answer, not from a count.
 
 Deleting a shipped folder was a rule without an owner, so folders stayed. The
 session that merges is the last one that knows what the pull request delivered,
@@ -229,11 +249,14 @@ without turning it into feature scope or implementation prediction.
 - `DESIGN.md` as the single design authority, as in
   [Vercel's design.md](https://vercel.com/design.md) or the
   [Google Labs DESIGN.md format](https://github.com/google-labs-code/design.md)
-  (YAML tokens plus rationale, alpha in 2026) — rules would then live in two
-  places while new decisions keep landing in contracts.
-- A separate skill that maintains `DESIGN.md` — the map changes only when a
-  screen contract does, which is one write step inside `project-knowledge`;
-  a second skill would add a required dependency for that single step.
+  (YAML tokens plus rationale, alpha in 2026) — it would also carry the reasons
+  and rejected alternatives, which a person composing a screen does not need and
+  which keep landing in contracts.
+- `DESIGN.md` that only links the contracts, without a rule's sentence — see
+  Why.
+- A separate skill that maintains `DESIGN.md` — a rule and its contract are
+  written in one step inside `project-knowledge`; a second skill would add a
+  required dependency for that single step.
 - Editing each reading skill to open `DESIGN.md` — one route line in the
   project's agent instructions reaches every reader without widening them.
 - Harness task chips or session to-do state — they do not survive an
