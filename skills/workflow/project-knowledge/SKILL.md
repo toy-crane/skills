@@ -54,9 +54,10 @@ owns it. Contracts stay the source of every rule;
 into it.
 
 When the user settles a direction or a look for the whole product, write it under
-`## Direction` in their words, in place of an earlier one. A look goes in with its
-colors, type, and corners, because the page that showed it is deleted. A
-direction for one screen or one piece of work stays with that work.
+`## Direction` in their words. The two stand side by side: a new direction
+replaces only the earlier direction, and a new look only the earlier look. A
+look goes in with its colors, type, and corners, because the page that showed it
+is deleted. A direction for one screen or one piece of work stays with that work.
 
 A screen contract decides how something looks or behaves on screen: color, text
 role, spacing, icon, component, copy, loading, disabled, or error state, or

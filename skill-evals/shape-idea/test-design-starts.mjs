@@ -16,6 +16,8 @@ test('a settled direction or look counts only when DESIGN.md holds it and agents
   assert.equal((await shaping('direction-settled', design('안 낸 사람을 아는 장부'))).recorded, 1);
   assert.equal((await shaping('direction-settled')).recorded, 0);
   assert.equal((await shaping('look-picked', design('B로 간다'))).recorded, 0, 'a look without its colors');
+  assert.equal((await shaping('look-after-direction', design('#1F6F54'))).recorded, 0, 'the look took the place of the direction');
+  assert.equal((await shaping('look-after-direction', design('안 낸 사람을 아는 장부\n\n#1F6F54'))).recorded, 1);
   assert.equal((await shaping('look-picked', (work) => write(work, { 'DESIGN.md': '#1F6F54\n' }))).recorded, 0, 'no route');
 });
 

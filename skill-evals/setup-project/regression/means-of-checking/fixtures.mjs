@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { commands, repoRoot } from '../../../prove-it-works/kit.mjs';
 
 export { permission, reads, settings } from '../../../prove-it-works/kit.mjs';
-export const skills = ['add-stack-context', 'add-project-skills', 'prove-it-works'].filter((name) => existsSync(join(repoRoot, '.claude/skills', name)));
+export const skills = ['add-stack-context', 'add-project-skills', 'project-knowledge', 'prove-it-works'].filter((name) => existsSync(join(repoRoot, '.claude/skills', name)));
 
 const down = 'echo "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?" >&2; exit 1';
 export function build(root, id) {
