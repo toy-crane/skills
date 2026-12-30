@@ -6,13 +6,14 @@
   from-scratch application and making deliberate changes to its product meaning
   with the user. It is the greenfield entry point before work-unit shaping and
   does not produce a work-unit spec. Its input includes at least a rough app
-  direction or problem the user already wants to pursue. That seed starts an
-  interview; it does not authorize the AI to complete missing product meaning.
-  The skill draws out the user's actual use situation, current behavior, and
-  desired change, shows candidates marked as proposals once that situation is
-  known, confirms the complete direction, and only then writes
-  `PRODUCT.md`. It converges the chosen seed rather than discovering
-  opportunities from a blank page.
+  direction or problem the user already wants to pursue, and it converges that
+  seed rather than discovering opportunities from a blank page. It asks for a
+  scene of real use, then puts two things the user said that cannot both hold in
+  front of them and asks which one goes; the answer becomes `## Direction` in
+  `PRODUCT.md`. A user who does not know, or hands the rest over, is not stopped:
+  the skill chooses one specific direction that gives something up, marks each
+  such line `(agent's choice)`, and says so. Nothing marked is reported as
+  settled ([point-of-view](point-of-view.md)).
 - When `define-product` finishes and the repository shows no working pass
   through the core loop, its completion report names one next work-unit
   candidate: the thinnest outcome that runs the `PRODUCT.md` core loop once
@@ -20,38 +21,37 @@
   candidate is an AI proposal the user may correct or ignore. It is not written
   to `PRODUCT.md` and starts no shaping. Once the loop runs, `define-product`
   proposes nothing, and choosing each later work unit stays with the user.
+- `setup-project` chooses no look. It keeps what the UI tool generates, says in
+  its report that nobody has chosen it yet, and hands a look the user names to
+  `project-knowledge`, which records it in `DESIGN.md`. A generated look and a
+  chosen one leave the same files, so without the record a later session cannot
+  tell which one it has ([point-of-view](point-of-view.md)).
 - `discover-opportunity` is not part of the pipeline. The greenfield entry point
   leaves a durable current artifact instead of handing a chosen direction to
   shaping through conversation alone.
-- `shape-idea` remains independent. It starts from a concrete problem and broad
-  direction, reads app-level context when one exists, closes or defers material
-  work-unit decisions, and writes the implementation-ready spec. Missing
-  app-level context neither blocks shaping nor makes `shape-idea` create it. It
-  owns new specs only; revising an existing one against later work belongs to
-  `babysit-specs`.
-- `find-direction` comes before candidates, not before shaping. `shape-idea`
-  calls it when the character of the work is unsettled and writes the sentence
-  it returns into the spec, so `implement` reads it like any other settled
-  constraint ([find-direction](find-direction.md)).
+- `shape-idea` starts from a concrete problem and broad direction, reads
+  app-level context when it exists, closes or defers material work-unit
+  decisions, and alone writes `spec.md`. With a direction in `PRODUCT.md` it asks
+  nothing about direction or taste and draws from it what a person comes to this
+  screen to do. Without one, new work asks the one question about what to give
+  up, and the answer reaches `PRODUCT.md` through `define-product`; a repository
+  that is not a product keeps it in the spec. A missing `PRODUCT.md` never blocks
+  shaping.
 - `shape-idea` closes by summarizing the complete product contract and making
   the approved change judgeable from the user's point of view. It chooses the
   explanation and approved visual evidence that best reveal the intended
   experience and important downstream consequences, while distinguishing
   intended behavior from implemented evidence.
-- `babysit-specs` owns cross-work-unit spec revision. It takes one or more
-  spec folders, or every folder under `docs/specs/` when none is named, takes
-  each spec's last commit as its baseline, and compares the contract with the
-  Git history since it plus the current behavior of the surfaces the spec
-  names, including its linked prototype rendered against the current surface.
-  It triages by meaning rather than by cost: a correction that preserves the
+- `shape-idea` also revises an existing spec that later work left stale, one
+  folder per request. `implement` hands it the folder, the stale point, and its
+  evidence and gets back the revised `spec.md`; `self-ship` hands it the folder
+  and says that this run asks everything in one go; a user names the folder. It
+  triages by meaning rather than by cost: a correction that preserves the
   approved meaning is applied in place as an overridable assumption, while one
-  that would change an approved outcome, criterion, constraint, off-limits
-  area, or deferred point is settled by one question with a recommendation. It
-  rewrites `spec.md` in place with no change log, never edits product source,
-  names a folder whose revised outcomes no longer fit the folder-division rule
-  for `shape-idea` to re-divide, routes prototype drift to
-  `build-prototype` or records it as a risk, and reports a fully delivered spec
-  as a retirement candidate instead of deleting it.
+  that would change what the user approved is settled by a question with a
+  recommendation. It rewrites `spec.md` in place with no change log, has
+  `build-prototype` redo a linked screen that drifted, and reports a fully
+  delivered spec as a retirement candidate instead of deleting it.
 - `maintain-project-context` periodically reconciles the durable context left by
   the workflow, including `PRODUCT.md`. It can reflect already-settled meaning
   and remove stale or duplicated wording without becoming a pipeline gate or a
@@ -61,15 +61,14 @@
   product authority.
   A material ambiguity is returned to the user or `define-product` rather than
   inferred from implementation.
-- Every spec-producing path writes the same stable product contract:
+- A spec is one stable product contract:
   user-visible outcomes, approved scope, observable acceptance criteria,
   settled constraints and rationale, assumptions, off-limits areas and
   reasons, deferred points, remaining risks, setup before implementation, and
   the post-release check. It records behavior and decisions rather than
-  predicted implementation.
-  `build-prototype` creates or updates this contract when its approved surface
-  closes without a prior shaping handoff and consequential behavior outside
-  that surface is settled or explicitly deferred.
+  predicted implementation. `build-prototype` writes no spec: it saves an
+  approved surface as `docs/specs/<slug>/prototype.html` and leaves the contract
+  around it to `shape-idea`, so a spec has one writer.
 - Implementation planning is just-in-time against current code. There is no
   separate plan-writing skill or durable `plan.md` lifecycle.
 - A shaped change with several outcomes is divided into spec folders by
@@ -110,11 +109,11 @@
   run did not make. A mismatch that would
   change an approved outcome, acceptance criterion, off-limits area, or product
   constraint stops that outcome before any source change, names the stale point
-  and its evidence, and routes it to `babysit-specs` for that folder alone.
+  and its evidence, and routes it to `shape-idea` for that folder alone.
   The check reads the selected spec
   against the repository, so `implement` still never reads sibling spec
   folders.
-- The spec-writing skills own the producer side of that loading rule. A spec
+- `shape-idea` owns the producer side of that loading rule. A spec
   links the approved prototype and the decision contracts its work unit depends
   on. Linked sources are pointed at
   rather than restated, and a link names a complementary source beside the
@@ -294,6 +293,9 @@
   lives ([pr-descriptions](pr-descriptions.md)), and into the conversation too
   when the session can send files; a local path or `localhost` address is not
   evidence the user can see from another device.
+- The report and the pull request body also say where the result departs from the
+  direction and which look, wording, and states `implement` chose itself. The
+  spec never settles all of them, and an unnamed choice reads as an approved one.
 - Review execution reuses applicable user authorization without asking again.
   A service-backed request identifies the actual destination and diff, spec,
   and related source context, and carries that authorization accurately.
@@ -332,7 +334,7 @@
   invocation is disabled in both Claude Code and Codex; no other skill invokes
   it, and no separate rule tells scheduled runs apart. It requires a spec
   folder, because the spec is the gate a person settles before unattended work.
-  It asks at the start, while the user is still present: `babysit-specs` on the
+  It asks at the start, while the user is still present: `shape-idea` on the
   folder, setup items left for a person, and the tracker claim. Later it
   continues through a correction that preserves the approved meaning and stops
   to ask about one that changes it. It asks through the harness's question
@@ -354,18 +356,16 @@
   and entry into an unchecked project.
 - Setup that lives outside the repository and that implementation needs, such
   as a vendor account, an issued key, or a console or DNS setting, is listed
-  by `shape-idea`, or `build-prototype` when it writes the spec, in the spec's
-  `## Setup before implementation` section: one line per item naming what is
-  needed, which outcome it serves, and the observable condition that shows it
-  is done. The section reads `None.` when nothing is needed and never holds a
+  by `shape-idea` in the spec's `## Setup before implementation` section: one
+  line per item naming what is needed, which outcome it serves, and the
+  observable condition that shows it is done. The section reads `None.` when nothing is needed and never holds a
   secret value. Each done condition must be observable without the work the
   spec delivers. After claiming the folder and before its first source change,
   `implement` does what it can of each item itself, then checks every done
   condition. If any item remains, it reports all remaining items at once and
   stops before changing source; it resumes when the user says they are done
   and the conditions pass, never asking for or printing a secret value.
-  `babysit-specs` keeps the section when it rewrites a spec. A spec without
-  the section proceeds as before.
+  A revision keeps the section. A spec without it proceeds as before.
 - Before building on or working around a third-party package or tool,
   `shape-idea` grounds its conclusion in evidence of how that dependency
   actually behaves and confirms it in the project. The spec records what was
@@ -532,11 +532,9 @@
 - A user with no app direction is outside the greenfield skill's input
   contract. The pipeline does not mine personal traces or invent candidate
   opportunities to manufacture that missing seed.
-- A partial direction is valid input to the interview but not a complete
-  product definition. Missing central meaning blocks the `PRODUCT.md` handoff
-  until the user supplies it or delegates the exact choice. A less central gap
-  crosses the handoff only when the user accepts it as an assumption or chooses
-  to leave it unknown.
+- A partial direction is valid input to the interview. What the user leaves open
+  is chosen for them and marked, or recorded as an unknown, so a gap never stops
+  the handoff and never passes as the user's own answer.
 - `implement` follows only the selected folder's formal handoff and material it
   explicitly links or current repository evidence implicates; it does not read
   every sibling file merely because it is present. Verified discoveries never
@@ -630,10 +628,10 @@ not: it makes observed implementation facts update unfinished work before stale
 assumptions compound downstream, while preserving user authority over product
 outcomes and acceptance.
 
-Cross-work-unit revision triages by meaning because the cheap-and-reversible
-rule governs new choices during shaping. Applied to revising approved text it
-would raise a question on almost every touch, which removes the reason to
-invoke `babysit-specs` at all.
+Revising a spec triages by meaning because the cheap-and-reversible rule governs
+new choices during shaping. Applied to approved text it would raise a question on
+almost every touch, and then a stale spec costs as much to repair as to shape
+again.
 
 The spec folder is the stable implementation address, so `implement` needs one
 input contract. Keeping one folder per run leaves the order of dependent folders
@@ -740,10 +738,9 @@ cost.
   asked again, although the item records it.
 - Merges made by a sweep are reverted repeatedly in a repository that allows
   them.
-- Users repeatedly forget to invoke `babysit-specs` and `implement`'s load-time
-  check keeps catching stale specs only at the next implementation, justifying
-  a closing mention of remaining spec folders despite `implement`'s
-  sibling-unaware boundary.
+- `implement`'s load-time check keeps catching stale specs only when their own
+  implementation starts, and several queued folders are stale at once, justifying
+  a pass over all of them.
 - `implement`'s load-time staleness check repeatedly stops an outcome on Git
   history that does not touch the spec's meaning, justifying a narrower scope
   for it.
@@ -793,11 +790,13 @@ cost.
   from a user-chosen direction.
 - Making `shape-idea` create or own app-level context — it couples a permanent
   app artifact to a work-unit shaping lifecycle and makes independent use
-  ambiguous.
-- Folding spec revision into `shape-idea` as a second entry point — it reuses
-  the shaping rules without restating them, but grows a skill whose text
-  already competes with the user's task for context. The user chose the
-  separate skill on that ground.
+  ambiguous. It hands the one answer it draws out to `define-product`.
+- A separate skill for revising specs, `babysit-specs` until 2026-12-30 — it
+  restated the shaping rules and was one more skill for `implement` and
+  `self-ship` to require. The folder whose staleness costs something is the one
+  about to be implemented, and `implement` checks that one itself. The ground
+  for separating it, that `shape-idea` was already long, went when `shape-idea`
+  was cut.
 - Having `implement` scan sibling spec folders at its close-out — it would
   cross the boundary that keeps `implement` on one selected folder, and the
   scan is speculative because a sibling may be reshaped before it is built.
@@ -845,11 +844,9 @@ cost.
 - A separately invoked reconciliation skill for alignment inside one work unit
   — that alignment is part of outcome completion, so it stays in `implement`
   rather than becoming one more required skill, or a user invocation, that
-  every ordinary implementation would wait on. Revision across work units is
-  different: it happens
-  between implementations rather than inside one, and `implement`'s load-time
-  staleness check keeps correctness from depending on anyone remembering to
-  invoke `babysit-specs`.
+  every ordinary implementation would wait on. A spec that work outside the
+  folder made stale is different: `implement` finds it before its first source
+  change and returns it to `shape-idea`.
 - Session duration as a work boundary — predicted limits fragment coherent
   outcomes prematurely.
 - A `run-server` pipeline skill — it exposes a technical mechanism rather than
