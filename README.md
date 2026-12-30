@@ -141,9 +141,9 @@ flowchart LR
     D --> BP
 ```
 
-1. `define-product` asks for a scene of real use, puts two things you said that
-   cannot both hold in front of you, and asks which one goes. The answer is the
-   direction in `PRODUCT.md`.
+1. `define-product` asks for a scene of real use, shows candidates for the change
+   the product promises, and asks which of two things you said goes when both
+   cannot hold. The answer is the direction in `PRODUCT.md`.
 2. `shape-idea` draws the purpose of one piece of work from that direction and
    writes `docs/specs/<slug>/spec.md`. It asks about the direction only when
    there is none, and it brings a spec back in line when later work left it

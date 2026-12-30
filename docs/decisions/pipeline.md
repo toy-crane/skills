@@ -6,14 +6,12 @@
   from-scratch application and making deliberate changes to its product meaning
   with the user. It is the greenfield entry point before work-unit shaping and
   does not produce a work-unit spec. Its input includes at least a rough app
-  direction or problem the user already wants to pursue, and it converges that
-  seed rather than discovering opportunities from a blank page. It asks for a
-  scene of real use, then puts two things the user said that cannot both hold in
-  front of them and asks which one goes; the answer becomes `## Direction` in
-  `PRODUCT.md`. A user who does not know, or hands the rest over, is not stopped:
-  the skill chooses one specific direction that gives something up, marks each
-  such line `(agent's choice)`, and says so. Nothing marked is reported as
-  settled ([point-of-view](point-of-view.md)).
+  direction or problem the user already wants to pursue. That seed starts three
+  questions: a real use scene, candidates for the promised change, and which of
+  two things the user said goes. When the user does not know, it chooses, marks
+  each such line `(agent's choice)`, and writes `PRODUCT.md`
+  ([point-of-view](point-of-view.md)). It converges the chosen seed rather than
+  discovering opportunities from a blank page.
 - When `define-product` finishes and the repository shows no working pass
   through the core loop, its completion report names one next work-unit
   candidate: the thinnest outcome that runs the `PRODUCT.md` core loop once
