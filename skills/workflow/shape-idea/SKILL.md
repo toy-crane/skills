@@ -35,12 +35,12 @@ a decision that later work should reuse, hand it to `project-knowledge`; it
 writes the file and hands back its path. A choice about this work alone stays in
 the spec.
 
-When `PRODUCT.md` holds `## Direction`, ask nothing about direction. Draw from
-it what a person comes to this screen or piece of work to do: decide, get
+When `## Direction` in `PRODUCT.md` says what the product gives up, ask nothing
+about direction. Draw from it what a person comes to this screen or piece of work to do: decide, get
 something done, understand, or enjoy. Say it in the spec, and ask only when you
 cannot draw it.
 
-Without a direction, a change inside a surface that already runs, or work the
+Without one, as when the section says `Not covered yet.`, a change inside a surface that already runs, or work the
 user says is settled, takes its purpose from that surface and their words. When
 other work makes something new for people to look at, read, or use, ask one
 question before anything else: put two things the user wants from it that cannot
@@ -102,8 +102,10 @@ approved, its wording and form included, and is not a question.
   moved path, or a criterion other work already delivered: correct it in place,
   record it as an assumption, and report it with its reason.
 - **The correction would change what the user approved**, such as an outcome that
-  shipped work made impossible or a constraint the code now breaks: leave the
-  approved text as it is and ask one question with the answer you recommend.
+  shipped work made impossible, a constraint the code now breaks, or a person
+  who now gets something else, or gets it another way, than the spec promises:
+  leave the approved text as it is and ask one question with the answer you
+  recommend. That the code already does it does not mean the user agreed.
   When the calling skill says it asks everything in one go, hand it all the
   questions together instead.
 
