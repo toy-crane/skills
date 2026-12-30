@@ -6,7 +6,7 @@
   {"query":"배치 동기화를 이벤트 기반으로 바꾸기로 했어. 실패한 이벤트를 어떻게 다룰지 같이 정하고 나서 구현에 넘기고 싶어.","should_trigger":true},
   {"query":"Let's pin down how team invites should behave before anyone writes code, then leave a spec the next session can build from.","should_trigger":true},
   {"query":"docs/specs/team-invites/ 스펙대로 구현하고 검증까지 해줘.","should_trigger":false},
-  {"query":"앞 작업이 머지됐어. docs/specs/billing-retry/ 스펙이 아직 지금 코드랑 맞는지 보고 고쳐줘.","should_trigger":false},
+  {"query":"앞 작업이 머지됐어. docs/specs/billing-retry/ 스펙이 아직 지금 코드랑 맞는지 보고 고쳐줘.","should_trigger":true},
   {"query":"우리 앱의 대상 사용자를 개인에서 작은 팀으로 바꾸려고 해. 앱 전체의 제품 정의를 다시 잡자.","should_trigger":false},
   {"query":"로그인 버튼을 누르면 500 오류가 나. 원인 찾아서 고쳐줘.","should_trigger":false},
   {"query":"docs/specs/refunds/spec.md 를 읽고 투자자에게 보낼 세 줄 요약만 써줘.","should_trigger":false},
@@ -20,5 +20,13 @@
   {"query":"모임 목록의 저장 버튼 문구를 '올리기'로 바꿔줘.","should_trigger":false},
   {"query":"모임 목록에 한 번에 20개씩 보이는 걸 50개로 늘려줘.","should_trigger":false},
   {"query":"날짜가 2026-12-03처럼 나오는데 '12월 3일'로 보이게 바꿔줘.","should_trigger":false},
-  {"query":"목록이 몇 개쯤 되면 보통 페이지를 나눠?","should_trigger":false}
+  {"query":"목록이 몇 개쯤 되면 보통 페이지를 나눠?","should_trigger":false},
+  {"query":"앞 spec을 구현해서 머지했어. docs/specs/invite-links/ 스펙이 지금 코드랑 안 맞을 것 같은데 확인하고 고쳐줘.","should_trigger":true},
+  {"query":"docs/specs/digest-schedule/spec.md가 낡았어. 지난 주에 나간 채널 작업 기준으로 이 spec을 지금 상태에 맞춰줘.","should_trigger":true},
+  {"query":"구현하려고 보니 spec이 이미 나간 작업이랑 충돌해서 멈췄어. spec 쪽을 먼저 정리해줘.","should_trigger":true},
+  {"query":"docs/specs/billing-retry/에 링크된 승인 prototype이 지금 화면이랑 달라졌어. 이 spec을 현재 제품에 맞게 갱신해줘.","should_trigger":true},
+  {"query":"docs/specs/checkout/를 독립적으로 배포 가능한 여러 spec 폴더로 나눠줘.","should_trigger":true},
+  {"query":"PRODUCT.md와 GLOSSARY.md, docs/decisions가 서로 겹치고 오래됐어. durable 맥락 전체를 정리해줘.","should_trigger":false},
+  {"query":"이미 배포까지 끝난 spec 폴더들을 확인해서 정리하고 삭제해줘.","should_trigger":false},
+  {"query":"docs/specs/billing/ 폴더를 구현해줘. spec에 적힌 결과를 끝까지 실행하고 검증해.","should_trigger":false}
 ]

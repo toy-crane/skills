@@ -10,19 +10,24 @@
   already says its result is built without a spec, however large. The criterion
   sits in the skill's description, so one text serves every project; a project
   whose sessions do not list the skill points at that description.
-- Look, tone, and character are the exception to drafting first. A change inside
-  a surface that already runs takes them from it. When the work makes something
-  new for people to look at, read, or use, or remakes its character, and nothing
-  the user confirmed settles that character, hand over to `find-direction` before showing any candidate, unless the
-  user passes, and recommend later candidates by how they serve the direction
-  sentence it returns ([find-direction](find-direction.md)).
-- Close with `spec.md` as the stable product contract for implementation:
-  user-visible outcomes, approved scope, observable acceptance criteria,
-  settled constraints and rationale, assumptions, off-limits areas and
-  reasons, deferred points, remaining risks, setup before implementation, and
-  the post-release check.
-  Record behavior rather than predicted files, functions, code structure,
-  technical layers, or implementation steps.
+- Every spec says what a person comes to this screen or piece of work to do:
+  decide, get something done, understand, or enjoy. `shape-idea` draws it from
+  the direction in `PRODUCT.md` and asks only when it cannot. Without a
+  direction it asks what to give up, when the work makes something new for people
+  to look at, read, or use, and hands the answer to `define-product`. It never
+  asks about look, tone, or taste ([point-of-view](point-of-view.md)).
+- `shape-idea` alone writes `spec.md`, both a new one and the revision of one
+  that later work made stale. The form is in the skill's `templates/spec.md`,
+  read when a spec is written or revised. It holds behavior and decisions, not
+  predicted files, functions, code structure, or steps, and keeps the headings
+  and lines that scripts and other skills read in exact English.
+- A revision takes one folder, named by the user or handed over by `implement`
+  or `self-ship`, and compares it with what changed since its last commit. What
+  decides is whether the approved meaning survives, not how cheap the edit is: a
+  correction that keeps it is made in place as an assumption the user can
+  override, and one that would change it is left as approved and asked about.
+  A caller that asks everything in one go gets all the questions together.
+  Product source stays as it is even when the same request asks to change it.
 - `spec.md` always carries a `## Post-release check` section under that exact
   English heading, `None.` when nothing waits on real use. Each check names the
   metric, the pass criterion, the period in days after release, a measurement
@@ -36,24 +41,19 @@
   falling short lives in that check's miss action instead. An issue the user
   has not given an ID for is listed at close-out as an issue to file, never
   created while shaping.
-- Summarize that complete contract at close-out and make the approved change
-  understandable and judgeable from the user's point of view. Choose the
-  explanation and approved visual evidence that best reveal the intended
-  experience and important downstream consequences, while keeping intended
-  behavior distinct from implemented evidence. The presentation follows the
-  shaped change rather than a fixed screen or report checklist.
+- Close by telling the user what will change for the people who use it, as
+  something decided and not yet built, with the setup items, the post-release
+  checks, and the deferred points that need an issue.
 - Link from `spec.md` the approved `prototype.html` when one exists and each
   decision contract the work depends on, because `implement` loads what the
   handoff explicitly links and does not read a sibling file merely because it is
-  present. Preserve a link `build-prototype` wrote at its own close-out. Linked
-  sources are pointed at rather than restated, and a link sits beside the
-  product contract's fields rather than becoming one of them, so the enumeration
-  above is unchanged.
+  present. `build-prototype` saves the approved file and writes no spec. Linked
+  sources are pointed at rather than restated.
 - When the work depends on another spec folder finishing first, write a
   `Blocked by: docs/specs/<other>/` line beside those links, one per folder,
-  with that exact English label in a spec of any language. It sits with the
-  links, not in the contract's field list, and is repository information that
-  `merge` mirrors into tracker blocking edges when a tracker is set up.
+  with that exact English label in a spec of any language. It is repository
+  information that `merge` mirrors into tracker blocking edges when a tracker is
+  set up.
 - When a tracker is set up and the user names the existing issue the work
   comes from, write an `Issue: <tracker>:<id>` line beside the same links in
   the convention's ID form. Shaping never searches the tracker by title and
@@ -64,38 +64,15 @@
   gate enters a decision contract; feature-local choices remain in the spec.
 - Ask one consequential question at a time with a recommended answer and concise
   reason when a branch is expensive to get wrong.
-- Settle experiential questions through two or three rendered variants that
-  differ only on the governing choice. Invoke `build-prototype` for a whole
-  surface or a temporary comparison for the user's specific situation. Keep
-  this decision layer separate from product screens: use only the component,
-  screen, or related views needed to judge the question, integrate the user's
-  choice into the existing prototype when present, discard the comparison, and resume
-  shaping. Never treat a partial render as approval of the whole surface. When
-  the user asks for explanation, invoke `explain-visually`.
-- Mirror flows, state models, and relationships with one diagram when they have
-  multiple branches, transitions, or links before moving to a downstream
-  decision. Ask at most one question about an unresolved part of the diagram and
-  wait for the response. Keep a linear structure that fits in one sentence in
-  prose.
-- When a proposed decision depends on information only the user can know, state
-  that information and ask whether it applies. Check conditions the agent can
-  verify instead of pushing them back to the user.
-- Ground visible and interactive decisions in the current surface, treating it
-  as evidence rather than an automatic comparison option. Show the baseline
-  only when the unresolved choice depends on comparing it with the candidate.
-  Use a runnable candidate when available; otherwise render a sufficient
-  substitute. Verify only the states needed for a trustworthy comparison before
-  the user judges one unresolved experiential decision.
-- Writes are limited to the spec folder, glossary, current decision contracts,
-  the root `DESIGN.md` and its read route that recording a screen decision
-  updates, and current vendor agent context. Product source, configuration, and
-  dependencies do not change during shaping, including edits meant to be
-  reverted. Experiments, benchmarks, dependency checks, and previews run in a
-  scratch directory outside the working tree; when none can answer a question,
-  the choice is recorded as an assumption with its risk. The working tree is
-  checked at the start and again before `spec.md` is written; only changes the
-  session made outside the allowed paths are reverted, and uncommitted work
-  that predates the session is left alone.
+- Settle a choice the user has to see or try through `build-prototype`, which
+  renders the alternatives and hands back what the user chose. Between screen
+  alternatives the recommended answer waits until the user has chosen or asks.
+  Never treat a partial render as approval of the whole surface. When the user
+  asks for an explanation, invoke `explain-visually`.
+- The skill itself writes only spec folders; the skills it invokes write the
+  files they own. Product source, configuration, and dependencies do not change
+  during shaping, including edits meant to be reverted. Experiments, dependency
+  checks, and previews run in a scratch directory outside the working tree.
 - When a framework or hosted service settles during shaping, establish its
   current agent context through `add-stack-context`, which owns discovery,
   source acceptance, live routes to vendor guidance, and the accounting for
@@ -126,7 +103,7 @@
 
 People correct concrete drafts more reliably than they answer blank questions.
 A draft also pulls the user toward itself, which is wanted for behavior and
-scope but not for the character of a work.
+scope but not for what the work gives up or how it should look.
 The settlement boundary prevents the same mechanism from silently turning an AI
 default into a reusable project decision. Visual reactions expose experiential
 misalignment that prose cannot settle, while the write boundary prevents a
@@ -136,8 +113,6 @@ shaping session from sliding into implementation.
 
 - Explicitly delegated decision classes repeatedly produce project decisions
   the user later overturns.
-- Forward tests show models consistently surface human-known overturning
-  conditions without the instruction.
 - Product-code edits during shaping stop recurring, allowing the explicit write
   boundary to be pruned.
 - Deferred branches stop appearing in approved scope and acceptance criteria
@@ -172,6 +147,14 @@ shaping session from sliding into implementation.
 
 ## Evidence worth preserving
 
+- 2026-12-30, the text cut from 2,951 to 1,403 words while it took over revising
+  a stale spec (Sonnet 5.6, 2 runs per case). Cutting too far showed in three
+  places, and each got its sentence back. Without a line that keeps the
+  untouched parts of a revised spec closed, runs reworded an approved criterion
+  and raised a second question about an old ambiguity. Without a line that says
+  what setup is not, a spec listed the app and a device as setup. Without the
+  exception for work the user calls settled, one run chose a direction and
+  created `PRODUCT.md` for a CSV export whose every decision was given.
 - On 2026-12-28 the description was fitted to requests that only say to add or
   change something in a small app (Sonnet 5.6, 2 runs each). Naming the
   criterion alone, "if what to build is still unclear", left 3 of 5 such
