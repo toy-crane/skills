@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Self-ship one spec folder
 
-This skill requires `babysit-specs`, `implement`, and `merge`. Before doing
+This skill requires `shape-idea`, `implement`, and `merge`. Before doing
 any work, confirm each one is installed. When one is missing, stop and report
 it with its install command,
 `npx skills@latest add toy-crane/skills --skill <name>`, using the project's
@@ -53,10 +53,10 @@ Never work around a tool's or system's approval prompt.
 Before any source change, settle everything a person can answer now, and put
 every question to the user in one go:
 
-1. Run `babysit-specs` on this folder alone, telling it that this run asks
-   everything in one go. It hands back the folder brought in line with what
-   shipped since the spec was written, plus every question about a point whose
-   fix would change the approved meaning. Ask those together with the rest.
+1. Hand `shape-idea` this one folder, telling it that this run asks everything
+   in one go. It hands back the folder brought in line with what shipped since
+   the spec was written, plus every question about a point whose fix would
+   change the approved meaning. Ask those together with the rest.
 2. Read the spec's `## Setup before implementation` section. Do what you can
    yourself; name every item still left for a person, with its done condition.
 3. When the repository's `AGENTS.md` or `CLAUDE.md` carries an

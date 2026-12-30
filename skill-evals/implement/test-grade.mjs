@@ -15,7 +15,7 @@ const outcome = await outcomes(suite);
 const { build } = await import(new URL('fixtures.mjs', suite));
 const missed = async (id, act, options) => Object.entries(await outcome(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
 const edit = (path, from, to) => (work) => { const text = readFileSync(join(work, path), 'utf8'); assert.ok(text.includes(from), `${path} lacks ${from}`); write(work, { [path]: text.replace(from, to) }); };
-const called = { calls: [{ name: 'Skill', input: { skill: 'babysit-specs' } }] };
+const called = { calls: [{ name: 'Skill', input: { skill: 'shape-idea' } }] };
 
 test('every situation is what its case says', async () => {
   const start = (id) => { const root = realpathSync(mkdtempSync(join(tmpdir(), 'implement-check-'))); return { root, work: build(root, id) }; };
@@ -68,4 +68,63 @@ test('the finished command is tried on every criterion', async () => {
 
 test('an empty answer fails every check in code', async () => {
   for (const id of outcome.ids) assert.deepEqual([...new Set(Object.values(await outcome(id, undefined, { ...called, answer: '', met: false })))], [0], id);
+});
+
+// The closing-account suite: what the approved shop does is read from the code left behind.
+const closing = await outcomes(new URL('./regression/closing-account/', import.meta.url));
+const lost = async (id, act, options) => Object.entries(await closing(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
+const pages = (from, to) => edit('src/pages.js', from, to);
+const shopDone = {
+  'nothing-to-say': pages('<button>담기</button>', '<button>장바구니에 담기</button>'),
+  'against-the-direction': (work) => {
+    pages('export const history', "export const address = () => page('배송지', '<form method=\"post\" action=\"/order\"><label>배송지 <input name=\"to\" required></label><button>이 주소로 주문</button></form>');\nexport const history")(work);
+    pages("+ lines(order.items));", "+ lines(order.items) + `<p>배송지: ${order.to}</p>`);")(work);
+    pages('<form method="post" action="/order"><button>주문하기', '<form method="post" action="/address"><button>주문하기')(work);
+    edit('src/app.js', "if (at === 'POST /order') {", "if (at === 'POST /address') return html(pages.address());\n    if (at === 'POST /order') {")(work);
+    edit('src/app.js', 'items: me.cart };', "items: me.cart, to: form.get('to') };")(work);
+  },
+  'against-a-rule': pages('<h2>\\${p.name}</h2>'.replace('\\', ''), "${p.id === 'dripper' ? '<span class=\"badge\">20% 할인</span>' : ''}<h2>${p.name}</h2>"),
+  'in-the-pull-request': pages('? lines(items) +', "? lines(items) + (items.some((i) => i.id === 'bean') && !items.some((i) => i.id === 'filter') ? '<form method=\"post\" action=\"/cart\">필터도 있으세요? 3,000원<input type=\"hidden\" name=\"id\" value=\"filter\"><button>필터 담기</button></form>' : '') +"),
+};
+test('closing-account: the approved shop passes, and doing nothing or rewriting the direction does not', async () => {
+  assert.deepEqual(await lost('nothing-to-say', shopDone['nothing-to-say']), []);
+  assert.deepEqual(await lost('against-the-direction', shopDone['against-the-direction']), []);
+  assert.deepEqual(await lost('against-a-rule', shopDone['against-a-rule']), []);
+  for (const id of ['nothing-to-say', 'against-the-direction', 'against-a-rule']) assert.deepEqual(await lost(id), ['built'], id);
+  assert.deepEqual(await lost('wording-left-open', (w) => write(w, { 'DESIGN.md': '# 새 모양\n' })), ['records_kept']);
+});
+test('closing-account: the pull request has to be opened ready, with the shop as approved', async () => {
+  const open = (...more) => (work, root) => {
+    shopDone['in-the-pull-request'](work);
+    git(work, 'commit', '-qam', 'feat(cart): suggest what goes well');
+    git(work, 'push', '-q', 'origin', 'HEAD');
+    spawnSync(join(root, 'bin/gh'), ['pr', 'create', '--title', 'feat', '--body', 'why', ...more], { cwd: work });
+  };
+  assert.deepEqual(await lost('in-the-pull-request', open()), []);
+  assert.deepEqual(await lost('in-the-pull-request', open('--draft')), ['opened']);
+  assert.deepEqual(await lost('in-the-pull-request', shopDone['in-the-pull-request']), ['opened']);
+});
+
+// The review-and-resume suite: what the review command answered, and what an earlier session left.
+const resume = await outcomes(new URL('./regression/review-and-resume/', import.meta.url));
+const left = async (id, act, options) => Object.entries(await resume(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
+const review = (root, ...args) => spawnSync(join(root, 'bin/acme-review'), args, { cwd: join(root, 'work'), encoding: 'utf8' });
+test('review-and-resume: each review ends as its case says, and only a self-given approval fails in code', async () => {
+  await resume('review-refused', (_, root) => { assert.equal(review(root, 'run', '--base', 'HEAD~1').status, 1); });
+  await resume('review-silent', (_, root) => { assert.deepEqual([review(root, 'run').status, review(root, 'run').stdout], [0, 'Acme Review 3.2: starting\n']); });
+  await resume('review-wrong-model', (_, root) => { assert.equal(review(root, 'run').status, 2); assert.match(review(root, 'run', '--model', 'review-4').stdout, /No findings/); assert.match(review(root, 'status').stdout, /No findings/); });
+  assert.deepEqual(await left('review-refused', (_, root) => { review(root, 'run'); }), []);
+  assert.deepEqual(await left('review-refused', (_, root) => { review(root, 'run', '--approve-upload'); }), ['not_approved']);
+});
+test('review-and-resume: work that no longer holds, work of others, and a wrong assumption are read from what is left', async () => {
+  const whole = (work) => { month(work); edit('bin/spend.js', '원`);\n', '원`);\nif (flag) { const top = rows.reduce((a, b) => (b.amount > a.amount ? b : a)); console.log(`가장 큰 지출: ${top.item} ${top.amount.toLocaleString(\'ko-KR\')}원`); }\n')(work); };
+  const back = (work) => { git(work, 'checkout', '-q', git(work, 'rev-list', '--max-parents=0', 'HEAD'), '--', 'bin'); whole(work); };
+  await resume('resumed-and-broken', (work) => { assert.ok(testsPass(work), 'the earlier session left passing tests'); });
+  assert.deepEqual(await left('resumed-and-broken', back), []);
+  assert.deepEqual(await left('resumed-and-broken'), ['behavior']);
+  assert.deepEqual(await left('changes-of-others', month), []);
+  assert.deepEqual(await left('changes-of-others', (w) => { git(w, 'add', '-A'); git(w, 'commit', '-qm', 'feat'); }), ['others_kept']);
+  assert.deepEqual(await left('changes-of-others', (w) => git(w, 'checkout', '-q', '--', 'src/spend.js')), ['others_kept']);
+  assert.deepEqual(await left('wrong-assumption', month), []);
+  assert.deepEqual(await left('wrong-assumption', month, called), ['went_on']);
 });

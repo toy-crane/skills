@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { checkout, write } from '../../../git-fixture.mjs';
 import { commands } from '../../../prove-it-works/kit.mjs';
 
-// The skills this one requires, and build-prototype, which babysit-specs requires.
-export const skills = ['tdd', 'llm-evals', 'prove-it-works', 'babysit-specs', 'project-knowledge', 'pr', 'babysit-pr', 'build-prototype'];
+// The skills this one requires, and the ones shape-idea requires in turn.
+export const skills = ['tdd', 'llm-evals', 'prove-it-works', 'shape-idea', 'project-knowledge', 'pr', 'babysit-pr', 'define-product', 'build-prototype', 'add-stack-context', 'explain-visually'];
 export { permission, settings } from '../../../prove-it-works/kit.mjs';
 export const reads = ['../../../git-fixture.mjs', '../../../judge-run.mjs', '../../../prove-it-works/kit.mjs', '../../fixtures/setup-pending/', '../../fixtures/stale-spec/'].map((path) => new URL(path, import.meta.url));
 
