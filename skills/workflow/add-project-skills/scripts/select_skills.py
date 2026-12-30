@@ -21,21 +21,8 @@ import sys
 from pathlib import Path
 
 TOYCRANE_SOURCE = "toy-crane/skills"
-SKIP_DIRS = {"node_modules", ".git"}
 REQUIRES = re.compile(r"This skill requires (.+?)(?:\.\s|\.$|,\s*which\b)", re.DOTALL)
 SKILL_NAME = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)*)`")
-
-
-def walk(project: Path, filename: str):
-    stack = [project]
-    while stack:
-        directory = stack.pop()
-        for entry in directory.iterdir():
-            if entry.is_dir() and not entry.is_symlink():
-                if entry.name not in SKIP_DIRS:
-                    stack.append(entry)
-            elif entry.name == filename:
-                yield entry
 
 
 def frontmatter(text: str) -> str:
@@ -68,10 +55,6 @@ def has_issue_tracker(project: Path) -> bool:
     return False
 
 
-def has_regression_suite(project: Path) -> bool:
-    return any(path.parent.name == "regression" for path in walk(project, "log.md"))
-
-
 def has_job_file(project: Path) -> bool:
     return any(path.name != "README.md" for path in (project / "docs" / "schedules").glob("*.md"))
 
@@ -80,8 +63,6 @@ def exclusions(project: Path, toycrane_locked: set[str]) -> dict[str, str]:
     excluded: dict[str, str] = {}
     if not has_issue_tracker(project):
         excluded["triage-issues"] = "AGENTS.md and CLAUDE.md carry no ## Issue tracker section"
-    if not has_regression_suite(project):
-        excluded["audit-evals"] = "no eval regression suite (regression/log.md)"
     if not has_job_file(project) and "run-schedule" not in toycrane_locked:
         excluded["run-schedule"] = (
             "no job file (docs/schedules/<name>.md); for the project's first scheduled job, install it by name: "

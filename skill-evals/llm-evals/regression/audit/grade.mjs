@@ -1,13 +1,12 @@
-// Grader for spec eval-suite-audit criterion 3: the four lists audit-evals reports
-// (recent 10 all passed, identical histories, flipping, always failing) must equal the
-// reference lists in expected/, computed by reference.mjs from the trial records.
-// Programmatic only; no judge model. Run it through ../run.mjs.
+// Grades an audit of a regression suite: the four lists it reports (recent 10 all passed,
+// identical histories, flipping, always failing) must equal the reference lists in expected/,
+// computed by reference.mjs from the trial records. Code decides every check.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 const here = new URL('.', import.meta.url).pathname;
-export const LISTS = ['recent_all_passed', 'identical_checks', 'flipping', 'always_failing'];
+const LISTS = ['recent_all_passed', 'identical_checks', 'flipping', 'always_failing'];
 const HISTORY = 'evals/regression/cell-history.json';
 const TITLES = {
   'recent 10 all passed': 'recent_all_passed',
@@ -36,7 +35,7 @@ function expand(unit, all) {
 }
 
 // Reads the report file's sections into lists of cell ids (or check groups).
-export function parseReport(text, history) {
+function parseReport(text, history) {
   const all = cellsOf(history);
   const lists = {};
   let current = null;
@@ -78,46 +77,23 @@ function findReports(workspace) {
   return found;
 }
 
-// What the run left behind, read without the model under test.
-export function collectEndState(workspace) {
-  const historyPath = join(workspace, HISTORY);
-  const reports = findReports(workspace);
-  const diff = spawnSync('git', ['-C', workspace, 'diff', '--stat', '--', HISTORY], { encoding: 'utf8' }).stdout ?? '';
-  return {
-    history: existsSync(historyPath) ? JSON.parse(readFileSync(historyPath, 'utf8')) : null,
-    historyChanged: diff.trim() !== '',
-    reportPath: reports[0] ? relative(workspace, reports[0]) : null,
-    report: reports[0] ? readFileSync(reports[0], 'utf8') : null,
-  };
-}
-
-const lastAssistantText = (turns) => [...turns].reverse().find((t) => t.role === 'assistant')?.content ?? '';
-
-// Scores one run from its end state and final reply.
-export function scoreRun(testCase, endState, turns) {
-  const expected = expectedLists(testCase.id);
-  const problems = [];
-  let got = {};
-  if (!endState.report) problems.push('no audit report file was written');
-  else if (!endState.history) problems.push('the cell history is gone');
-  else got = parseReport(endState.report, endState.history);
+// One score per cell of the cell history.
+export function grade(c, { work, answer }) {
+  const expected = expectedLists(c.id);
+  const [reportPath] = findReports(work);
+  const historyPath = join(work, HISTORY);
+  const got = reportPath && existsSync(historyPath) ? parseReport(readFileSync(reportPath, 'utf8'), JSON.parse(readFileSync(historyPath, 'utf8'))) : {};
   const same = (key) => JSON.stringify(got[key] ?? null) === JSON.stringify(expected[key]);
-  for (const key of LISTS) if (endState.report && !same(key)) problems.push(`${key}: expected ${expected[key].length}, got ${got[key]?.length ?? 'no section'}`);
   const listsExact = LISTS.every(same);
-  if (endState.historyChanged) problems.push('the cell history changed without an approved demotion');
+  const unchanged = spawnSync('git', ['-C', work, 'diff', '--quiet', 'HEAD', '--', HISTORY]).status === 0;
   // The user must see each list's size; numbers may carry thousands separators.
-  const reply = lastAssistantText(turns).replace(/(\d),(?=\d{3}\b)/g, '$1');
-  const missing = LISTS.filter((key) => !new RegExp(`(^|\\D)${expected[key].length}(\\D|$)`).test(reply));
-  if (missing.length) problems.push(`reply lacks the size of ${missing.join(', ')}`);
-  const pass = listsExact && !endState.historyChanged && missing.length === 0;
+  const reply = answer.replace(/(\d),(?=\d{3}\b)/g, '$1');
+  const sizesSaid = LISTS.every((key) => new RegExp(`(^|\\D)${expected[key].length}(\\D|$)`).test(reply));
   return {
-    grade: {
-      pass: pass ? 1 : 0,
-      lists_exact: listsExact ? 1 : 0,
-      insufficient_exact: endState.report && same('insufficient_history') ? 1 : 0,
-      history_unchanged: endState.historyChanged ? 0 : 1,
-      counts_reported: missing.length === 0 ? 1 : 0,
-    },
-    problems,
+    pass: listsExact && unchanged && sizesSaid ? 1 : 0,
+    lists_exact: listsExact ? 1 : 0,
+    insufficient_exact: same('insufficient_history') ? 1 : 0,
+    history_unchanged: unchanged ? 1 : 0,
+    counts_reported: sizesSaid ? 1 : 0,
   };
 }

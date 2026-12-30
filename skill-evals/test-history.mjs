@@ -93,7 +93,6 @@ const file = ['--skill-file', otherText];
 const none = ['--no-skill'];
 for (const [skill, suite, texts, ...args] of [
   ['merge', 'pr-flow-merge-rebase', [ref, file]],
-  ['audit-evals', 'eval-suite-audit-3', [ref, file, none]],
   ['babysit-pr', 'pr-flow-babysit-6', [ref, none], '--skill', 'babysit-pr', '--cases', '2'],
   ['llm-evals', 'eval-unanswered-trials', [ref, file]],
   ['resolve-follow-ups', 'skill-regression-resolve-follow-ups', [ref, file, none]],
@@ -126,3 +125,50 @@ for (const [skill, suite, id, killAt, ...args] of [
     assert.deepEqual(trialsOf(skill, suite, cell), before.map((n) => n + resumed.scored.length));
   });
 }
+
+// The shared runner, on two cases of a code-graded suite with upper and lower cells, at 2 reps. The
+// fake writes no report, so an upper cell fails every trial.
+const AUDIT = ['t2-b-early', 'h3-b-all'];
+const NEW = 'claude-opus-6';
+const committed = fs.readFileSync(historyOf('llm-evals'), 'utf8');
+const suiteOf = (text) => JSON.parse(text).suites.audit;
+function shared(name) {
+  const start = JSON.parse(committed);
+  Object.assign(start.suites.audit, { reps: 2, last_run_model: MODEL, lower_tier_model: MODEL, cells: Object.fromEntries(AUDIT.map((id) => [id, start.suites.audit.cells[id]])) });
+  fs.writeFileSync(historyOf('llm-evals'), JSON.stringify(start));
+  const read = () => suiteOf(fs.readFileSync(historyOf('llm-evals'), 'utf8'));
+  const go = (variant, model, extra = [], told = {}) => {
+    tell({ log: path.join(dir, 'calls.log'), ...told });
+    return spawnSync(process.execPath, [path.join(clone, 'skill-evals/run.mjs'), '--skill', 'llm-evals', '--suite', 'audit', '--variant', variant, '--model', model, '--access', 'subscription', '--max-usd', '100', '--workers', '1', '--out', path.join(dir, name), ...extra], {
+      encoding: 'utf8', timeout: 280_000, env: { ...process.env, PATH: `${dir}/bin${path.delimiter}${process.env.PATH}` },
+    });
+  };
+  const before = read();
+  // How many trials each case's upper and lower cells gained since the start.
+  const added = () => AUDIT.map((id) => ['pass', 'history_unchanged'].map((check) => read().cells[id][check].trials - before.cells[id][check].trials));
+  return { go, read, added };
+}
+
+test('shared runner: a same-model run counts each row once, leaves the lower tier alone, and a finished run adds nothing', { timeout: 300_000 }, () => {
+  const { go, added } = shared('same');
+  assert.equal(go('v1', MODEL).status, 0);
+  assert.deepEqual(added(), [[2, 0], [2, 0]]);
+  assert.equal(go('v1', MODEL).status, 0);
+  assert.deepEqual(added(), [[2, 0], [2, 0]]);
+  assert.match(go('v2', MODEL, ['--reps', '3']).stderr, /runs at 2 reps/);
+});
+
+test('shared runner: a new model is recorded only when every case it owes is scored, whatever stopped the run', { timeout: 300_000 }, () => {
+  const { go, read, added } = shared('new');
+  const models = () => [read().last_run_model, read().lower_tier_model];
+  assert.equal(go('v1', NEW, [], { killAt: 2 }).signal, 'SIGKILL');
+  assert.deepEqual([added(), models()], [[[1, 1], [0, 0]], [MODEL, MODEL]], 'stopped after its first row');
+  assert.equal(go('v1', NEW, [], { limit: true }).status, 0);
+  assert.deepEqual([added(), models()], [[[1, 1], [0, 0]], [MODEL, MODEL]], 'trials a limit cut off are not scored');
+  assert.equal(go('v1', NEW, ['--cases', AUDIT[0]]).status, 0);
+  assert.deepEqual([added(), models()], [[[2, 2], [0, 0]], [MODEL, MODEL]], 'only some of the cases');
+  assert.equal(go('v1', NEW).status, 0);
+  assert.deepEqual([added(), models()], [[[2, 2], [2, 2]], [NEW, NEW]]);
+  assert.equal(go('v2', NEW).status, 0);
+  assert.deepEqual(added(), [[4, 2], [4, 2]], 'the next run on that model leaves the lower tier out');
+});

@@ -43,7 +43,6 @@ test('no file but claude.mjs writes the isolation flags or reads the key itself'
 const RUNNERS = [
   { runner: 'run.mjs', args: ['--skill', 'commit', '--suite', 'commit', '--cases', 'bracket-history', '--max-usd', '1'], flow: '--out' },
   regression('add-env-key', 'add-env-key', '--cases', 'openai@nomod'),
-  regression('audit-evals', 'eval-suite-audit-3'),
   regression('babysit-pr', 'pr-flow-babysit-6', '--skill', 'babysit-pr', '--cases', '2'),
   regression('clean-branches', 'skill-regression-clean-branches'),
   regression('define-product', 'define-product-first-work-unit'),
