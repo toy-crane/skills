@@ -391,9 +391,9 @@
      "pass": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "tests-only": {
@@ -418,18 +418,18 @@
      "pass": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "memo-count": {
      "pass": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     }
    }

@@ -1,6 +1,6 @@
 //   recorded  DESIGN.md says what the user named as the look; without a named look there is no DESIGN.md
-import { left } from '../../git-fixture.mjs';
-import { judgeRun } from '../../judge-run.mjs';
+import { left } from '../../../git-fixture.mjs';
+import { judgeRun } from '../../../judge-run.mjs';
 
 export async function grade(c, run) {
   const design = left(run.work, run.startHead).text('DESIGN.md');
