@@ -27,8 +27,9 @@ sentence stands in `DESIGN.md` itself. Follow the
 - **Rules.** When about three reactions point the same way, say what they share
   and ask once whether that is a rule. After a yes, write it as a named rule and
   delete the reactions it came from. After a no, add the question and their
-  answer to the reactions, so that nobody asks again. A settled decision about
-  how screens look or behave is a rule too.
+  answer to the reactions, so that nobody asks again. When the user settles
+  outright how later screens look or behave, that is a rule too. How one finished
+  screen came out is not.
 - **The look.** When the user chooses a look, write the phrase that names it and
   its colors, type, and corners, because the page that showed it is deleted
   later. Write a look that an agent chose the same way, and end each of its
@@ -67,19 +68,21 @@ soon as:
   session stops at the same place.
 
 While the work that met an obstacle is still open and its scope covers the
-cause, remove the cause and record nothing. Otherwise change nothing but the
+cause, as when it already edits that file, remove the cause and record nothing,
+even when the cause is older than this work. Otherwise change nothing but the
 record, because a fix slipped in here reaches no review. Once the change has
 corrected what stopped the session, nothing is left to record, even when a later
-change could make a similar mistake unnoticed. A slip such as a mistyped command
-and a guess without evidence leave nothing either.
+change could make a similar mistake unnoticed. A slip such as a mistyped command,
+a guess, and a trouble that left no evidence and does not come back leave nothing
+either.
 
 For an obstacle, the next step names one change to this repository after which
-no later session stops there: remove the cause, block the mistake, or say it
-where the mistake happens. Written guidance is the last choice. Name one change
-even when someone else owns the files, because they decide when they review its
-pull request, and even when the cause is in a library or nobody has looked into
-it yet. When no change here could help, as after an outage elsewhere, only
-mention the obstacle in your report.
+no later session stops there. Take the first of these that can work: remove the
+cause, block the mistake, say it where the mistake happens, write guidance. Name
+one change even when someone else owns the files, because they decide when they
+review its pull request, and even when the cause is in a library or nobody has
+looked into it yet. When no change here could help, as after an outage
+elsewhere, only mention the obstacle in your report.
 
 Where the item goes depends on who acts next:
 
