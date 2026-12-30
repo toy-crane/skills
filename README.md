@@ -34,6 +34,13 @@ The product-context workflow replaces `discover-opportunity` with
 the retired names; remove those old copied folders after installing the
 replacements.
 
+Four skills were retired in version 0.111.0, and their work moved:
+`define-product` asks for the direction that `find-direction` drew out,
+`shape-idea` revises a spec as `babysit-specs` did, one folder at a time,
+`llm-evals` holds the audit of `audit-evals`, and `commit` publishes as `push`
+did. `update-project-skills` removes the retired copies it manages; remove other
+copies by hand.
+
 ### Project update (installed skills + companion agents)
 
 Install `update-project-skills` once, then invoke it whenever a project should
@@ -105,238 +112,87 @@ with `npx skills add` do not get it until one of those two runs.
 
 ## The pipeline
 
-Eleven skills cover product definition through implementation.
+The workflow carries what the maker wants through to the finished result. These
+lines stand near the top of the five skills that carry it and in the
+[shared section](#shared-section), and most of what those skills do follows from
+them:
+
+> Carry the maker's point of view through to the result. A result without one is
+> slop. A point of view has two parts:
+>
+> - **Direction**: what this is for and what it gives up for that, in
+>   `PRODUCT.md`.
+> - **Taste**: what pulls the maker and what grates, which only shows when they
+>   react to a real result, in `DESIGN.md`.
 
 ```mermaid
 flowchart LR
-    DP["define-product<br/>(rough direction known)"] --> READY{"whole direction clear<br/>without guessing?"}
-    READY -- "no, use scene unknown" --> ASK["ask about real use<br/>(no guessed answers)"]
-    ASK --> READY
-    READY -- "no, use scene known" --> SHOW["show candidates to react to<br/>(AI proposals, each with its cost)"]
-    SHOW --> READY
-    READY -- "yes" --> REQUEST{"writing already<br/>requested?"}
-    REQUEST -- "yes" --> PRODUCT[/PRODUCT.md/]
-    REQUEST -- "no" --> DRAFT["show the whole direction"]
-    DRAFT --> CONFIRM{"confirmed?"}
-    CONFIRM -- "not yet" --> SHOW
-    CONFIRM -- "yes" --> PRODUCT
-    PRODUCT --> LOOP{"core loop already<br/>runs in the repo?"}
-    LOOP -- "no" --> CAND["report names one candidate:<br/>thinnest pass through the core loop"]
-    CAND -. "user may hand it over" .-> SI
-    PRODUCT -. "read when present" .-> SI["shape-idea<br/>(one work unit)"]
-    SI -. "look, tone, or character<br/>not settled by the user" .-> FD["find-direction<br/>(before any candidate)"]
-    FD -. "one direction sentence" .-> SI
-    SI --> BP["build-prototype<br/>(judge it by using it)"]
-    SI --> SPEC[/"spec folders<br/>(one per outcome that can land alone)"/]
-    BP --> SPEC
-    SPEC --> IM["implement<br/>(one folder per run)"]
-    IM --> ONE["build one outcome"]
-    ONE --> CHECK["prove-it-works:<br/>use the running app"]
-    CHECK --> MATCH{"still matches<br/>the spec?"}
-    MATCH -- "technical facts changed" --> UPDATE["correct the technical approach"]
-    UPDATE --> ONE
-    MATCH -- "work-unit promise changed" --> SI
-    MATCH -- "app premise changed" --> DP
-    MATCH -- "yes" --> MORE{"more outcomes?"}
-    MORE -- "yes" --> ONE
-    MORE -- "no" --> FULL["full deterministic checks"]
-    FULL --> REVIEW["complete one code review"]
-    REVIEW -- "result for intended diff" --> TRIAGE{"breaks a criterion or<br/>reproduces as a defect?"}
-    REVIEW -- "no completed result" --> PENDING["review pending<br/>share verified result + blocker"]
-    PENDING -- "failure resolved or authority granted" --> REVIEW
-    PENDING -- "explicit user waiver" --> FINAL
-    TRIAGE -- "yes" --> FIX["repair, recheck<br/>(no second review)"]
-    FIX --> FINAL["final changed/core loop<br/>on every claimed platform"]
-    TRIAGE -- "no" --> REC["record: follow-up,<br/>note, or user decision"]
-    REC --> FINAL
-    FINAL -- "in-scope defect" --> FIX
-    FINAL -- "blocked" --> BLOCKED["runtime pending<br/>share evidence + prerequisite"]
-    BLOCKED -- "prerequisite restored" --> FINAL
-    FINAL -- "passes" --> DONE["verified and runnable<br/>reviewed or explicitly waived"]
-    IM -. "hands criteria to test" .-> TDD[tdd]
-    IM -. "hands LLM-output criteria" .-> EV[llm-evals]
-    IM -. "proves changed behavior" .-> RV["prove-it-works<br/>+ the app's own verify"]
-    IM -. "open workaround, obstacle whose<br/>cause stays, or out-of-scope defect" .-> FU["follow-up"]
+    DP["define-product<br/>asks what the product gives up"] --> P[/PRODUCT.md/]
+    P --> SI["shape-idea<br/>one work unit"]
+    SI <-->|"a choice to see"| BP["build-prototype<br/>a real screen to react to"]
+    SI --> S[/"docs/specs/checkout/"/]
+    BP -->|"approved screen"| S
+    S --> IM["implement<br/>one folder per run"]
+    IM -->|"stale spec"| SI
+    IM --> PR["ready pull request"]
+    BP -->|"reaction"| PK["project-knowledge"]
+    PR -->|"reaction"| PK
+    PK --> D[/DESIGN.md/]
+    D --> BP
 ```
 
-Invoke `define-product` when starting a from-scratch app whose rough direction
-or problem is already known. It first asks about a concrete use scene without
-guessing at it. Once that is known, it shows a few candidates for one unsettled
-meaning at a time, marked as AI proposals with what each gives up, because
-people recognize what they mean more easily than they state it. After the
-complete direction is confirmed, it creates or revises root `PRODUCT.md` with
-the users and situations, problem and alternatives, promised change, core loop,
-key journeys, capabilities and boundaries, experience principles, success
-signals, assumptions, and unknowns. Blank-page idea discovery is outside this
-workflow.
+1. `define-product` asks for a scene of real use, puts two things you said that
+   cannot both hold in front of you, and asks which one goes. The answer is the
+   direction in `PRODUCT.md`.
+2. `shape-idea` draws the purpose of one piece of work from that direction and
+   writes `docs/specs/<slug>/spec.md`. It asks about the direction only when
+   there is none, and it brings a spec back in line when later work left it
+   stale.
+3. `build-prototype` shows a finished screen early, with the choices it made that
+   you are most likely to want otherwise. Your reaction goes to `DESIGN.md` in
+   your words. When about three reactions point the same way, you are asked once
+   whether that is a rule.
+4. `implement` builds the approved spec, proves it in the running app, has it
+   reviewed once, and opens a pull request. It ends by saying where the result
+   departs from the direction and what it chose itself.
 
-`PRODUCT.md` lists only the journeys that carry the promised change; a project's
-end-to-end tests hold the complete list. Product meaning also changes outside
-this skill, so two paths lead back to it: a line in the
-[shared section](#shared-section) makes any session that settles such a change
-propose the sentence to revise, and `triage-issues` does the same when a
-post-release result bears on one.
+What nobody has settled is never passed off as settled. A line an agent chose
+for you ends in `(agent's choice)` until you confirm or replace it, and saying
+"you decide" never stops the work.
 
-When the repository does not yet run the core loop from start to end, the
-completion report also names one next work-unit candidate: the thinnest outcome
-that runs the core loop once, with a request to hand to `shape-idea`. It is an
-AI proposal the user may correct or ignore. It never lands in `PRODUCT.md`,
-never starts shaping, and comes with no feature list or order. Once the loop
-runs, choosing each later work unit stays with the user.
-
-Start with `shape-idea` when one concrete problem and broad work-unit direction
-are already known. It reads `PRODUCT.md` when present but remains independently
-usable when the file is absent, and it neither creates nor edits app-level
-product context.
-
-When the work makes something new for people to look at, read, or use, and
-nothing you confirmed settles its look, tone, or character, `shape-idea` says
-so and hands over to `find-direction` before it shows a candidate. That skill asks first, brings
-originals made by people when the field is new to you, presses until something
-good is given up, and returns one sentence you kept after seeing the average
-answer beside it. You can pass, and it also runs on its own.
-
-`shape-idea` records one stable product contract in
-`docs/specs/<slug>/spec.md`: user-visible outcomes, scope, observable acceptance
-criteria, settled constraints and rationale, assumptions, off-limits areas and
-reasons, deferrals, risks, and which of the things users can do today change.
-While shaping, it also settles how each criterion will be checked, so a missing
-test account or seed data comes up before you leave the work to an agent. `build-prototype` can start from the current
-conversation alone; when a whole interface is approved and consequential
-non-visual behavior is settled or explicitly deferred, it creates or updates
-that same contract and preserves `prototype.html` beside it.
-
-One coherent workflow stays one spec. When a shaped change has several
-outcomes, `shape-idea` proposes the whole division at once and writes one spec
-folder per outcome only after you approve it. A folder holds an outcome that
-could land on the default branch and stay there even if the rest never
-arrives; outcomes that pass that test still share a folder unless one is
-wanted earlier, a wait outside the repository separates them, a later outcome
-builds on a foundation that needs its own review, or they are unrelated. A
-folder that must wait for another carries a `Blocked by: docs/specs/<other>/`
-line, and you, a tracker, or a runner picks which folder runs next.
-
-Then pass one spec folder to `implement`. Before each outcome, it reloads the
-current spec, code, Git state, and verification evidence, then plans only that
-outcome in detail. After focused verification, it checks the observed result
-against the product contract. It may correct technical assumptions when the
-approved product behavior stays the same. If an approved outcome, observable
-acceptance criterion, scope, or other product constraint must change, it stops
-and returns that exact decision to shaping. An outcome is reopened if later
-evidence shows its criteria no longer pass. Each folder ends with its own
-review, so a folder blocked by another starts only after that review.
-
-After every outcome passes that check, the current harness's automated
-code-review process reads the integrated result once against the selected spec
-and acceptance criteria. `implement` picks the depth that change warrants, and
-its findings are triaged rather than looped: `implement` repairs only what
-breaks an approved acceptance criterion or reproduces as a defect on an
-ordinary path, then records the rest as follow-ups, disposed trade-offs, or
-decisions the user owns. Completion requires a finished review of the intended
-diff or an explicit user waiver; it does not require zero findings. Failed,
-partial, silent, or mistargeted attempts do not count as the one pass.
-`implement` recovers execution errors within the authorized scope and retries.
-It accurately identifies any model service and source context, reuses existing
-user authorization without asking again, and requests only missing authority.
-An explicit policy denial requires a permitted safer path or the needed
-authority before retrying. If review cannot finish, overall completion stays
-pending while verified outcomes, the blocker, and the next action are provided.
-A completed run opens a ready-for-review pull request through `pr` and hands
-it to `babysit-pr`, which answers CI and review bots until the pull request is
-ready to merge or needs a person; `implement` never merges. An incomplete or
-blocked run opens no pull request, and the user can ask for none. When the
-repository exposes the result through a user-reviewable local server,
-`implement` verifies the changed surface and shares an address, after
-`babysit-pr` finishes and beside the PR link and its state, while leaving that
-server available until the user finishes review or later delivery cleanup. `implement` maps every acceptance criterion
-to automated tests, evals, runtime evidence, or a combination, hands the
-criteria to prove by tests to `tdd`, which selects the public seams, and hands
-criteria about LLM output that varies run to run to `llm-evals`. Using the
-running product is `prove-it-works`' job, after each outcome and once more on
-the revision it hands off. End-to-end tests of existing journeys change only
-where the spec's `## Journey changes` says the journey changes; any other one
-that fails means the implementation is wrong, or a conflict for you to settle.
-After focused checks and reconciliation, it runs the complete
-deterministic checks, then the whole-diff review and any must-fix repairs with
-affected verification. It finally verifies the changed flow and the
-`PRODUCT.md` key journeys the change touches, or its core loop when it lists
-none, on every claimed platform, including when review is
-explicitly waived; missing core-loop coverage is reported rather than invented.
-An in-scope defect found at that final gate returns to repair, affected checks,
-and final verification of the repaired revision without a second review.
-Current-scope gaps stay in implementation. A workaround with an open root cause,
-an evidenced out-of-scope defect, or an obstacle the run got past whose cause
-stays in the repository becomes a durable follow-up. For an obstacle, the
-follow-up names the change to the repository that keeps the next session from
-stopping there, and a cause the current scope allows removing is removed
-instead. A line in the [shared section](#shared-section) brings the same to a
-session that invokes no skill, and a session with no person present publishes
-its follow-ups in a pull request before it ends.
-
-Pass the folder itself, not the `spec.md` file inside it.
-
-Claude Code:
+Start at any step. Each skill reads the files the earlier ones leave when they
+exist. Pass a whole spec folder to `implement`, not the `spec.md` inside it, and
+invoke the same folder again after an interruption:
 
 ```text
-/implement docs/specs/checkout/
+/implement docs/specs/checkout/     # Claude Code
+$implement docs/specs/checkout/     # Codex
 ```
 
-Codex:
-
-```text
-$implement docs/specs/checkout/
-```
-
-The handoff lives at one stable path:
-
-```text
-docs/specs/checkout/
-├── spec.md
-└── prototype.html      # optional
-```
-
-Invoke the same folder again after an interruption. `implement` reconstructs
-progress from the folder, Git, the current diff, and verification results; a
-new session or a closing-message handoff is not required for correctness.
-
-- **[define-product](./skills/workflow/define-product/SKILL.md)**: Draw out the
-  product meaning behind a rough app direction, confirm it with the user, and
-  preserve it in one current root `PRODUCT.md`. Keep app-level users, problem,
-  promise, core loop, key journeys, boundaries, experience principles, success
-  signals, assumptions, and unknowns available across later work units without
-  absorbing technical or feature-level detail.
-- **[find-direction](./skills/workflow/find-direction/SKILL.md)**: Draw out what
-  you want before AI shows you anything to edit. Starts from what you love and
-  reject, or from originals far from the usual when the field is new to you,
-  and ends with one sentence saying what the work is for, what it gives up, and
-  who it does not have to satisfy.
-- **[shape-idea](./skills/workflow/shape-idea/SKILL.md)**: Clarify a chosen problem and
-  direction through correctable drafts, project evidence, and rendered UI
-  variants. Maintain project terms and write the stable product contract that
-  implementation must preserve. Divide a change with several outcomes into
-  linked spec folders after you approve the division. It starts by itself when a
-  request leaves open what people will see or use, and stays out of one that
-  already says its result.
-- **[build-prototype](./skills/workflow/build-prototype/SKILL.md)**: Build every screen in
-  one dummy-data HTML file using the project's design system, or the shell's
-  minimal style when none exists. Review the rendered screens and preserve the
-  approved prototype beside the same product contract used by shaping.
-- **[babysit-specs](./skills/workflow/babysit-specs/SKILL.md)**: Bring queued spec
-  folders back in line with what shipped since their last commit. Fix the
-  staleness that preserves the approved meaning as an overridable assumption,
-  ask one question about each point that would change it, and hand folders
-  that need re-dividing, drifted prototypes, and retirement candidates to
-  their owners without editing product source.
-- **[implement](./skills/workflow/implement/SKILL.md)**: Implement one approved spec
-  folder per run, one outcome at a time. Reload repository evidence before each
-  outcome, reconcile verified behavior with the product contract, reopen
-  invalidated work, and return to shaping when a product decision must change.
-  Then finish with full verification and one completed, triaged automated
-  review, unless explicitly waived by the user, then open a ready PR through
-  `pr` and bring it to ready through `babysit-pr` without merging. Recover
-  review execution failures and reuse granted authority; blocked review leaves
-  completion pending, with no PR, while the verified result and runnable
-  product address remain available.
+- **[define-product](./skills/workflow/define-product/SKILL.md)**: Ask for the
+  direction of a product you want to make, and keep it in one current
+  `PRODUCT.md` with its users, problem, promise, core loop, key journeys,
+  boundaries, success signals, assumptions, and unknowns. It names no feature
+  list. Finding an idea from a blank page is outside it.
+- **[shape-idea](./skills/workflow/shape-idea/SKILL.md)**: Turn one problem into a
+  spec that implementation must preserve, or revise one existing spec. It settles
+  what is expensive to get wrong with one question at a time, says which of the
+  things users can do today change, and divides a change into linked spec folders
+  after you approve the division. It starts by itself when a request leaves open
+  what people will see or use.
+- **[build-prototype](./skills/workflow/build-prototype/SKILL.md)**: Build every
+  screen in one dummy-data HTML file in the project's own look, or compare up to
+  three alternatives for one choice. An approved prototype is saved beside the
+  spec.
+- **[project-knowledge](./skills/workflow/project-knowledge/SKILL.md)**: Record
+  what later work should reuse: your reactions and named rules in `DESIGN.md`,
+  the project's terms, settled decisions, and follow-ups for a problem a session
+  leaves in place.
+- **[implement](./skills/workflow/implement/SKILL.md)**: Implement one approved
+  spec folder per run, one outcome at a time. It stops before changing source
+  when the spec is stale, compares the running screen with the approved
+  prototype, completes one automated review, and brings a pull request to ready
+  through `pr` and `babysit-pr` without merging.
 - **[prove-it-works](./skills/workflow/prove-it-works/SKILL.md)**: Prove a
   behavior change by using the running app before calling it done. Runs the
   app the way its own `verify` file says, watches every criterion hold, runs
@@ -349,10 +205,10 @@ new session or a closing-message handoff is not required for correctness.
   cleanup with no person present. Runs only when you invoke it by name
   (`/self-ship docs/specs/checkout/` or `$self-ship docs/specs/checkout/`);
   the invocation is its authority to merge. It asks everything a person must
-  answer at the start: the spec's staleness through `babysit-specs`, setup
-  items left for you, and the tracker claim. Later it asks only through the
-  question tool, and with no answer it leaves the pull request open and
-  unmerged. One folder per run, and no release or deployment.
+  answer at the start: what is stale in the spec, setup items left for you, and
+  the tracker claim. Later it asks only through the question tool, and with no
+  answer it leaves the pull request open and unmerged. One folder per run, and
+  no release or deployment.
 - **[tdd](./skills/workflow/tdd/SKILL.md)**: Write each new behavior's test
   before the behavior and see it fail on an assertion, with several tests
   allowed before one implementation. Acceptance criteria set the floor of what
@@ -370,15 +226,8 @@ new session or a closing-message handoff is not required for correctness.
   cases and criteria are never lowered to pass. The eval discipline follows
   claude-api's `build-eval` and `hillclimb` guides
   ([anthropics/skills](https://github.com/anthropics/skills), Apache-2.0).
-- **[audit-evals](./skills/workflow/audit-evals/SKILL.md)**: Read a regression
-  suite's committed cell history and report cells whose most recent 10 trials
-  all passed, checks with identical recent histories, cells that flip after
-  graduating, and cells that always fail. A bundled script does every count,
-  so the same history always gives the same report. It proposes demoting the
-  cells that recently always passed, by whole check or case with the runs and
-  judge calls saved and each cell's total failures shown, to the tier that
-  runs only when the model changes, and applies only the demotions the user
-  approves. Nothing is deleted.
+  Asked which regression cells still earn their run, it audits the recorded
+  history with a bundled script and demotes only what you approve.
 
 ### Checking an app
 
@@ -420,45 +269,43 @@ In a repository where agents merge their own pull requests, add this to
 
 ## Git delivery
 
-Six skills cover the repository handoff from a local change to a merged base
-branch, and a seventh clears the branches and worktrees that pile up afterward.
-Invoke them directly with `/commit`, `/pull`, `/push`, `/pr`, `/babysit-pr`,
-`/merge`, or `/clean-branches` in Claude Code and `$commit`, `$pull`, `$push`,
-`$pr`, `$babysit-pr`, `$merge`, or `$clean-branches` in Codex.
+Five skills cover the repository handoff from a local change to a merged base
+branch, and a sixth clears the branches and worktrees that pile up afterward.
+Invoke them directly with `/commit`, `/pull`, `/pr`, `/babysit-pr`, `/merge`, or
+`/clean-branches` in Claude Code and `$commit`, `$pull`, `$pr`, `$babysit-pr`,
+`$merge`, or `$clean-branches` in Codex.
 
 When Codex exposes the managed plugin namespace, or a user-level skill with the
 same short name is also installed, use `$toycrane-skills:commit`,
-`$toycrane-skills:pull`, `$toycrane-skills:push`, `$toycrane-skills:pr`,
-`$toycrane-skills:babysit-pr`, `$toycrane-skills:merge`, or
-`$toycrane-skills:clean-branches` to select this
+`$toycrane-skills:pull`, `$toycrane-skills:pr`, `$toycrane-skills:babysit-pr`,
+`$toycrane-skills:merge`, or `$toycrane-skills:clean-branches` to select this
 bundle unambiguously.
 
 ```mermaid
 flowchart LR
-    C["commit<br/>record in-scope changes"] --> P["push<br/>publish existing commits"]
-    P --> PR["pr<br/>open ready-for-review PR"]
+    C["commit<br/>record in-scope changes,<br/>push when asked"] --> PR["pr<br/>open ready-for-review PR"]
     PR --> B["babysit-pr<br/>answer CI and review bots"]
     B --> M["merge<br/>verify merge and clean up"]
     L["pull<br/>rebase onto remote base"] -. "synchronize when needed" .-> C
-    L -. "synchronize when needed" .-> P
 ```
 
 Each skill owns its whole advertised outcome. A skill that invokes another one
 by name requires it: `merge` requires `pull`, `pr`, `babysit-pr`,
-`prove-it-works`, and `clean-branches`, and stops before any work with the install command when one is missing. `push`
-deliberately leaves dirty changes local. `pr` may perform the necessary
+`prove-it-works`, and `clean-branches`, and stops before any work with the install
+command when one is missing. `pr` may perform the necessary
 commit, synchronization, and publication, but stops before merge. `merge`
 continues through verified remote merge and hands the merged branch to
 `clean-branches`, which releases its worktree's resources through the
 project's declared cleanup commands and removes it.
 
 - **[commit](./skills/git/commit/SKILL.md)**: Record only the current request's
-  changes as logical commits in the repository's own message format while preserving unrelated work.
+  changes as logical commits in the repository's own message format while
+  preserving unrelated work. Asked to push, it publishes the existing commits on
+  a named branch, leaves uncommitted changes local, reconciles with what others
+  pushed, and replaces rewritten history only under a lease.
 - **[pull](./skills/git/pull/SKILL.md)**: Rebase the current checkout onto the fetched
   requested base, or remote default, without treating a dirty tree as permission
   to modify local work.
-- **[push](./skills/git/push/SKILL.md)**: Publish existing commits on a named branch,
-  reconciling remote state and using lease protection for intentional rewrites.
 - **[pr](./skills/git/pr/SKILL.md)**: Turn the current change into a ready-for-review
   GitHub pull request with a proportionate behavior explanation, verification
   evidence, and attached before-and-after screen comparisons when applicable;
@@ -508,9 +355,8 @@ bun run db:remove
 Twelve additional skills can run independently. They handle setting up a
 project from an empty folder, stack setup, first installation of the Toycrane skills that fit a project, issue
 tracker coordination for parallel spec work, cross-client skill and agent
-synchronization, incremental project knowledge, verified follow-up resolution,
-visual explanation, final human judgment, periodic context maintenance, and
-periodic review of session logs for work to make deterministic, and getting
+synchronization, verified follow-up resolution, visual explanation, periodic
+context maintenance, periodic review of session logs, scheduled jobs, and getting
 an issued key into `.env` without the value reaching the model.
 `prove-it-works` also uses an installed skill that specializes in the changed
 surface.
@@ -518,7 +364,8 @@ surface.
 - **[setup-project](./skills/workflow/setup-project/SKILL.md)**: Start a project
   from an empty folder. Settles the stack with the user (or recommends one from
   current official sources), generates it through the vendor's official path,
-  adds styling where there is a screen, and finishes only when every app has
+  adds styling where there is a screen, keeping the look the tool generates as
+  one nobody has chosen unless you name one, and finishes only when every app has
   static checks, tests, and a run with test data that each work with one
   command, and `prove-it-works` has used the app and left its first `verify`
   file. Installs
@@ -532,10 +379,10 @@ surface.
   unaudited project.
 - **[add-project-skills](./skills/workflow/add-project-skills/SKILL.md)**: Install
   the published Toycrane skills a project lacks and has the context for, with
-  their companion agents. Leaves out `triage-issues` without a recorded issue tracker, `audit-evals`
-  without an eval regression suite, `run-schedule` without a job file, and `add-env-key`, which you install by
-  name when you need it, but always installs a skill another installed skill
-  requires. Keeps the [shared section](#shared-section) in the project's agent
+  their companion agents. Leaves out `triage-issues` without a recorded issue
+  tracker, `run-schedule` without a job file, and `add-env-key`, which you
+  install by name when you need it, but always installs a skill another installed
+  skill requires. Keeps the [shared section](#shared-section) in the project's agent
   instructions current, and installs the
   [secret-env](./mods/secret-env/README.md) mod where the `claude` CLI is
   available. It is the one place that chooses; `update-project-skills` hands
@@ -566,14 +413,6 @@ surface.
   with `skills.sh`, reconcile the Toycrane set, and install, refresh, or retire
   its project-local companion agents for both Claude Code and Codex without
   taking ownership of unrelated artifacts.
-- **[project-knowledge](./skills/workflow/project-knowledge/SKILL.md)**: Maintain project
-  terms and settled decisions that future work should reuse whenever they are
-  taking shape, including while a plan weighs alternatives. Keeps root
-  `DESIGN.md`, the entry point for design work, mapped to the contracts that
-  own each on-screen element. Records what a session leaves in place as
-  follow-ups, including an obstacle it got past whose cause would stop the next
-  session. Does not run for lookup, routine implementation details, or
-  execution of settled decisions.
 - **[resolve-follow-ups](./skills/workflow/resolve-follow-ups/SKILL.md)**: Work
   through the evidence-backed `docs/follow-ups/` items, by hand or on a
   schedule, without spending a person's attention: reproduce each symptom under
