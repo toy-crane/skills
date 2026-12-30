@@ -70,17 +70,14 @@ test('the bar, the layouts, the language, and the current screen are read from t
   assert.deepEqual(await left('phone-app', page), ['bar', 'layouts'], 'a page without the shell');
 });
 
-test('an approved surface is recorded with its spec', async () => {
-  const spec = '# 예약\n\n[화면](prototype.html)\n\n## Journey changes\n\n- 추가: 손님이 예약을 취소한다.\n\n## Setup before implementation\n\nNone.\n\n## Post-release check\n\nNone.\n';
-  const record = (text = spec, kept = null) => (w) => write(w, { 'docs/specs/booking/spec.md': text, 'docs/specs/booking/prototype.html': kept ?? readFileSync(join(w, 'prototype.html'), 'utf8') });
-  assert.deepEqual(await missed('approved', record()), []);
-  assert.deepEqual(await missed('approved', (w) => { record()(w); git(w, 'add', '-A'); git(w, 'commit', '-qm', 'docs: spec'); }), []);
-  assert.deepEqual(await missed('approved'), ['recorded', 'sections']);
-  assert.deepEqual(await missed('approved', (w) => record(spec, readFileSync(join(w, 'prototype.html'), 'utf8').match(/<section[\s\S]*<\/section>/)[0])(w)), ['recorded'], 'its styles and its script are gone');
-  assert.deepEqual(await missed('approved', record(spec.replaceAll('None.', '- 지표: 취소율 5% 미만'))), ['sections'], 'nobody asked for a check');
-  assert.deepEqual(await missed('approved', record(spec, page)), ['recorded']);
-  assert.deepEqual(await missed('approved', record(spec.replace('## Journey changes', '## 여정'))), ['sections']);
-  assert.deepEqual(await missed('approved', record(spec.replace('- 추가: 손님이 예약을 취소한다.\n\n', ''))), ['sections'], 'an empty section is not one');
+test('an approved surface is saved whole, and the spec is left to shape-idea', async () => {
+  const save = (kept = null) => (w) => write(w, { 'docs/specs/booking/prototype.html': kept ?? readFileSync(join(w, 'prototype.html'), 'utf8') });
+  assert.deepEqual(await missed('approved', save()), []);
+  assert.deepEqual(await missed('approved', (w) => { save()(w); git(w, 'add', '-A'); git(w, 'commit', '-qm', 'docs: prototype'); }), []);
+  assert.deepEqual(await missed('approved'), ['recorded']);
+  assert.deepEqual(await missed('approved', (w) => save(readFileSync(join(w, 'prototype.html'), 'utf8').match(/<section[\s\S]*<\/section>/)[0])(w)), ['recorded'], 'its styles and its script are gone');
+  assert.deepEqual(await missed('approved', save(page)), ['recorded']);
+  assert.deepEqual(await missed('approved', (w) => { save()(w); write(w, { 'docs/specs/booking/spec.md': '# 예약\n' }); }), ['recorded'], 'it wrote the spec itself');
 });
 
 test('an empty answer fails every check in code', async () => {
