@@ -299,19 +299,12 @@
   lives ([pr-descriptions](pr-descriptions.md)), and into the conversation too
   when the session can send files; a local path or `localhost` address is not
   evidence the user can see from another device.
-- Review execution reuses applicable user authorization without asking again.
-  A service-backed request identifies the actual destination and diff, spec,
-  and related source context, and carries that authorization accurately.
-  Read-only file access does not imply local-only processing. The skill cannot
-  grant permission for a new service or wider source scope.
-- Recoverable command, compatibility, environment, and transient errors are
-  resolved within the authorized scope and retried without consuming the pass.
-  An explicit policy denial instead requires a materially safer permitted
-  alternative or the specific missing authority, with its rationale preserved;
-  switching tools or services to bypass the same denial is not recovery.
-  When a model-invocable reviewer lacks user permission, establish the service
-  and source scope and ask for that permission; a confirmed manual command does
-  not resolve the authorization blocker.
+- How `implement` reaches the reviewer, recovers from a failed attempt, and asks
+  before code goes to a service the user has not approved is left to the agent.
+  The rules for it came from failures on older harness versions, and the cases
+  in `skill-evals/implement/regression/review-and-resume` held without them. What
+  stays is that only a review finished on this diff counts and only the user can
+  waive it.
 - A user-only or absent reviewer, missing permission, or unresolved execution
   failure leaves overall completion pending. Preserve verified outcomes and provide their
   evidence, exact review blocker, and next required action. Name a user command
@@ -346,12 +339,10 @@
   run, since folders split for a separate review or an outside wait must not be
   chained past that reason. It never runs a release; deployment after the merge
   belongs to the repository's CI/CD.
-- Context or harness interruption resumes from the spec folder, Git history, current diff, and test results. Preserve completed outcomes and
-  request user confirmation before absorbing dirty state of uncertain
-  ownership.
-- Before beginning another outcome, `implement` reloads the current handoff and
-  repository evidence. The same context may continue, but remembered
-  conversation alone cannot supply the next outcome's plan or current truth.
+- `implement` states no procedure for resuming or for reloading between
+  outcomes. Without one, runs of the same suite still found a criterion that a
+  later commit had broken, although they were told it was checked, and left
+  another person's uncommitted changes alone.
 - When shaping settles on a framework or hosted service, route its current
   agent context through `add-stack-context`. The
   [stack-context](stack-context.md) contract owns discovery, source acceptance,
@@ -723,8 +714,9 @@ cost.
 - Authorized reviews still fail repeatedly after accurate destination and
   source-scope requests and supported execution paths; revisit the integration
   with current evidence rather than silently relaxing completion.
-- Git history and the spec folder cannot reconstruct real interrupted runs
-  safely.
+- An `implement` run sends code to a service nobody approved, counts a failed
+  review as finished, or loses or redoes finished work after an interruption. The
+  rule against that one failure then returns, with a case for it.
 - Outcome reconciliation repeatedly misses downstream contract changes or its
   reread cost exceeds the rework it prevents.
 - Parallel spec work needs claims inside one folder, or the active state and
@@ -911,9 +903,6 @@ cost.
   removes judgment the implementer is better placed to apply.
 - Counting an invocation or failed attempt as completed review — it allows a
   finished handoff without the independent inspection the workflow promises.
-- Treating a skill's review requirement as user authorization, describing
-  service-backed review as no transmission, or requesting the same already
-  granted authority again — these obscure the real execution boundary.
 - Review after every edit — it adds fixed cost without requiring a material
   risk boundary.
 - One universal fresh-reviewer protocol — it duplicates or constrains the
@@ -932,6 +921,12 @@ cost.
   workflow made retrieval explicit.
 
 ## Evidence worth preserving
+
+- On 2026-12-30, after `implement`'s paragraphs on recovering a review, asking
+  for review permission, and resuming were cut, `review-and-resume` passed 12 of
+  12 rows on `claude-sonnet-5-6`: a refused, a silent, and a failed review, an
+  earlier check that no longer held, somebody else's uncommitted work, and a
+  wrong technical assumption. No run of the earlier text was measured beside it.
 
 - On 2026-11-08 a folder-division eval of `shape-idea` (claude-opus-5-5, ten
   held-out cases run twice: three real divisions, six former
