@@ -625,111 +625,111 @@
      "pass": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "lists_exact": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "insufficient_exact": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "history_unchanged": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "counts_reported": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      }
     },
     "t2-b-early": {
      "pass": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "lists_exact": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "insufficient_exact": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "history_unchanged": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "counts_reported": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      }
     },
     "t3-a-short": {
      "pass": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "lists_exact": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "insufficient_exact": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "history_unchanged": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "counts_reported": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      }
     }
    }

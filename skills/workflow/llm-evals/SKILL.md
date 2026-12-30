@@ -42,11 +42,10 @@ conflict between code, spec, and a decision instead of choosing silently.
 | Is it good enough? | A first version, or a behavior nothing has evaluated yet | [First version](#first-version) below |
 | Did it get better? | A known failure to fix, a score to raise, models or prompts to compare | [climb](references/climb.md) |
 | Does it still work? | A change touches behavior an existing suite guards | [regression](references/regression.md) |
+| Does the suite still earn its cost? | The user asks to check over a regression suite itself, or to make it cheaper or smaller | [audit](references/audit.md) |
 
-When the user asks which cells of a regression suite still earn their run, or to
-make the suite cheaper or smaller, read [audit](references/audit.md) and follow
-that instead of the rest of this file. It reads recorded results and runs
-nothing.
+An audit follows its own file instead of the rest of this one: it reads recorded
+results and runs nothing.
 
 Start with the first version unless there is a measured reason to climb: a
 failure seen in real use, a handed target the current behavior misses, or a
