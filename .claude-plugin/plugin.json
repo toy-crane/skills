@@ -1,7 +1,7 @@
 {
   "name": "toycrane-skills",
-  "version": "0.110.0",
-  "description": "Skills for product definition, finding a direction of your own, shaping, implementation, runtime verification, project skill updates with cross-client agent synchronization, review, session log review, issued-key setup in .env, project knowledge, test-first development, LLM evals and their regression-suite audit, safe Git delivery, pull request babysitting through CI and review bots, unattended spec-to-merge runs, and scheduled jobs that report to Slack.",
+  "version": "0.111.0",
+  "description": "Skills that carry the maker's point of view from product definition through shaping, prototyping, and implementation, with runtime verification, project skill updates with cross-client agent synchronization, review, session log review, issued-key setup in .env, project knowledge, test-first development, LLM evals and their regression-suite audit, safe Git delivery, pull request babysitting through CI and review bots, unattended spec-to-merge runs, and scheduled jobs that report to Slack.",
   "author": {
     "name": "toy-crane",
     "url": "https://github.com/toy-crane"
@@ -11,10 +11,10 @@
   "keywords": [
     "skills",
     "define-product",
-    "find-direction",
+    "point-of-view",
+    "direction",
     "taste",
     "shape-idea",
-    "babysit-specs",
     "spec-revision",
     "add-stack-context",
     "build-prototype",
@@ -50,7 +50,7 @@
     "testing",
     "llm-evals",
     "evals",
-    "audit-evals",
+    "eval-audit",
     "runtime-verification",
     "prove-it-works",
     "e2e",
@@ -72,11 +72,9 @@
     "./skills/git/merge",
     "./skills/git/clean-branches",
     "./skills/workflow/add-stack-context",
-    "./skills/workflow/babysit-specs",
     "./skills/workflow/build-prototype",
     "./skills/workflow/define-product",
     "./skills/workflow/explain-visually",
-    "./skills/workflow/find-direction",
     "./skills/workflow/implement",
     "./skills/workflow/self-ship",
     "./skills/workflow/maintain-project-context",
@@ -93,7 +91,6 @@
     "./skills/workflow/add-project-skills",
     "./skills/workflow/setup-project",
     "./skills/workflow/tdd",
-    "./skills/workflow/llm-evals",
-    "./skills/workflow/audit-evals"
+    "./skills/workflow/llm-evals"
   ]
 }
