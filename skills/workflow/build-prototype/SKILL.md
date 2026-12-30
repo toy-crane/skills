@@ -25,9 +25,10 @@ project's package manager runner where it pins one.
 
 Follow the direction in `PRODUCT.md`, the look, rules, and reactions in
 `DESIGN.md`, the terms in `GLOSSARY.md`, and the decisions that
-`docs/decisions/README.md` sends you to. When the product already has tokens or
-screens, build in their look. Where all of these leave something open, choose,
-keep going, and remember what you chose and what you passed over.
+`docs/decisions/README.md` sends you to. When the README, tokens, or existing
+screens settle any part of the look, such as one brand color, use that part.
+Where all of these leave something open, choose, keep going, and remember what
+you chose and what you passed over.
 
 Copy [templates/shell.html](./templates/shell.html) into one temporary HTML file
 and build every screen in it, with working controls and realistic content. The
@@ -36,7 +37,8 @@ follow it and leave it in the file.
 
 Two things hold on every screen:
 
-- A person knows what to do next without an explanation.
+- A person knows what to do next without an explanation. Where one seems needed,
+  change the name, the default, or the layout instead of adding a sentence.
 - What the screen cannot show, such as who sees something, what is lost, or what
   it costs, is said.
 
@@ -49,8 +51,9 @@ Walk through the screens in the conversation. Below that, list the few choices
 of look and behavior you made that the user is most likely to want otherwise,
 each with the alternative you passed over. A look that nobody chose, because
 there was none or a UI tool generated it, is provisional. Put it first on the
-list, say what the page uses for now, and offer to compare two or three looks on
-this screen. End by asking what to change.
+list, say what the page uses for now, name one other look it could have, and
+offer to compare two or three looks on this screen. End by asking what to
+change.
 
 ## Compare alternatives
 
@@ -65,8 +68,9 @@ message, the options, or the page. People tend to take the recommendation they
 see first, and then the choice says nothing about their taste. Do not ask why
 they chose.
 
-Then build the choice into `prototype.html` if there is one, and delete the
-comparison.
+Once the user has chosen, build the choice into `prototype.html` and delete the
+comparison. When there is no prototype yet, the recorded choice is enough: do
+not build a whole prototype for it.
 
 ## Keep what the user said
 

@@ -37,7 +37,8 @@
   current/proposed labels, variants, steps, counts, or indexes; screen order is
   not product progress.
 - Two basics hold on every screen, and no others: a person knows what to do next
-  without an explanation, and what the screen cannot show, such as who sees
+  without an explanation, which a better name, default, or layout achieves and a
+  sentence does not, and what the screen cannot show, such as who sees
   something, what is lost, or what it costs, is said. Everything else about how
   much a screen says is the maker's taste and lives in that product's
   `DESIGN.md`.
@@ -189,7 +190,9 @@ questions about this stood in the skill until 2026-12-30. Three of them, on
 explanations, on whether each element earns its place, and on reciting rules,
 were one maker's taste written into a skill that other makers use. They left,
 and that taste now belongs in the maker's own `DESIGN.md`. The two basics that
-stayed are about whether a person can use the screen at all.
+stayed are about whether a person can use the screen at all. The clause about a
+better name, default, or layout came back after a sharing screen again repeated
+its own labels and recited the request's rules without it (`trip-share`).
 
 About 38 of 44 choices between screen options in one review of sessions were
 the recommended one, and one of them was undone the next day on sight. A pick
@@ -293,6 +296,9 @@ finished state it protected is now the only one.
   artifact repairs within verification; the skill and templates were unchanged.
   This is one sequential execution, not a pass of every eval or a model-quality
   benchmark.
+- With the choice made and no prototype yet, both runs of `took-b` built a whole
+  prototype around it although the comparison's own contract comment said not to.
+  One sentence in the skill stopped that in the next two runs.
 - A focused pruning check used two isolated internal agents, one per version,
   to answer the same six requests. In the template-only resumption case, the
   old contract prompted a new prototype despite its absence; the revised
