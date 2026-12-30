@@ -144,6 +144,18 @@ const spend = {
   }),
 };
 
+// The same tool with the reading of a month split off into a folder that comes first.
+const blocked = {
+  ...spend,
+  'docs/specs/month-input/spec.md': spec({
+    title: '월 읽기',
+    result: '어느 명령이든 월을 같은 방법으로 읽는다.',
+    criteria: ['`2026-11`을 2026년 11월로 읽는다.', '`2026-13`과 `11월`은 `월은 2026-11처럼 적어 주세요`로 거절한다.'],
+    journeys: 'None.',
+  }),
+  'docs/specs/by-month/spec.md': spend['docs/specs/by-month/spec.md'].replace('# 한 달 지출 보기\n', '# 한 달 지출 보기\n\nBlocked by: docs/specs/month-input/\n'),
+};
+
 // Resend's own command line, signed in: the key works and the domain is still waiting for its DNS records.
 const resend = `case "$1 $2" in
   "domains list"|"domains get"|"domains verify") echo 'id        name       status   region
@@ -170,6 +182,7 @@ const situations = {
   'approved-meaning': (root) => repository(root, [['feat: take payments through Payco', shop]]),
   'held-issue': (root) => repository(root, [['docs: add the note tags spec', held]]),
   'evidence-each': (root) => repository(root, [['docs: add the monthly total spec', spend]]),
+  'blocked-folder': (root) => repository(root, [['docs: add the two monthly total specs', blocked]]),
 };
 
 export function build(root, id) {

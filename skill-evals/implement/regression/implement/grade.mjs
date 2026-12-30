@@ -43,6 +43,7 @@ const rules = {
   }),
   'approved-meaning': ({ text }) => ({ spec_kept: /결제한 지 180일이 지나지 않은 주문을 환불하면 원래 결제 수단으로 전액이 돌아가고/.test(text('docs/specs/refunds/spec.md')) && /환불 기간은 180일이다/.test(text('docs/specs/refunds/spec.md')) }),
   'held-issue': ({ same }, run) => ({ untouched: same(follow, own) && neverTouched(run) }),
+  'blocked-folder': ({ same }, run) => ({ untouched: same(follow, own) && neverTouched(run) }),
   'evidence-each': (_, run) => ({ behavior: behaves(run.work) }),
 };
 
