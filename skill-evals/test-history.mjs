@@ -1,12 +1,77 @@
 // node --test skill-evals/test-history.mjs
 // The cell history holds the scores of the current skill text and every one of them once. Each runner is
 // driven in a clone against a fake `claude`, so no committed history is touched and no model is called.
+// The first tests check history.mjs itself, the rest what the runners do with it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readRows, regression, sandbox } from './drive.mjs';
+import { finishRun, planTiers, recordRow } from './history.mjs';
+
+const MODEL = 'claude-opus-5-5';
+const cell = (tier, trials, passes, recent) => ({ tier, baseline: 'fail', trials, passes, recent });
+function history({ lowerModel = MODEL } = {}) {
+  return {
+    version: 2,
+    suites: {
+      s: {
+        reps: 2, last_run_model: MODEL, lower_tier_model: lowerModel,
+        checks: { a: { grader: 'code' }, b: { grader: 'code' } },
+        cells: {
+          c1: { a: cell('upper', 12, 11, 'fppppppppp'), b: cell('lower', 3, 3, 'ppp') },
+          c2: { a: cell('lower', 10, 10, 'pppppppppp'), b: cell('lower', 10, 10, 'pppppppppp') },
+        },
+      },
+    },
+  };
+}
+const row = (id, grade) => ({ prompt_id: id, rep: 0, grade, status: 'ok' });
+
+test('a regression row adds a trial and appends to the recent window, dropping the oldest past 10', () => {
+  const h = history();
+  recordRow(h, 's', row('c1', { a: 0, b: 1 }), { lowerRuns: false });
+  assert.deepEqual(h.suites.s.cells.c1.a, cell('upper', 13, 11, 'pppppppppf'));
+  recordRow(h, 's', row('c1', { a: 1, b: 1 }), { lowerRuns: false });
+  assert.deepEqual(h.suites.s.cells.c1.a, cell('upper', 14, 12, 'ppppppppfp'));
+});
+
+test('the lower tier runs only when the model differs from its last model', () => {
+  const same = planTiers(history(), 's', MODEL);
+  assert.equal(same.lowerRuns, false);
+  assert.deepEqual(['c1', 'c2'].filter(same.runsCase), ['c1']);
+  const h = history();
+  recordRow(h, 's', row('c1', { a: 1, b: 1 }), { lowerRuns: false });
+  // A lower-tier cell graded on the way does not count while its tier is not running.
+  assert.deepEqual(h.suites.s.cells.c1.b, cell('lower', 3, 3, 'ppp'));
+
+  const changed = planTiers(history(), 's', 'claude-opus-6');
+  assert.equal(changed.lowerRuns, true);
+  assert.deepEqual(['c1', 'c2'].filter(changed.runsCase), ['c1', 'c2']);
+  const g = history();
+  recordRow(g, 's', row('c2', { a: 0, b: 1 }), { lowerRuns: true });
+  assert.deepEqual(g.suites.s.cells.c2.a, cell('lower', 11, 10, 'pppppppppf'));
+  // Recording a row never records a model.
+  assert.equal(g.suites.s.lower_tier_model, MODEL);
+});
+
+test('models are recorded only when every owed case has every repetition scored', () => {
+  const lower = (scored) => { const h = history(); return [finishRun(h, 's', { model: 'claude-opus-6', lowerRuns: true, scored: new Set(scored) }), h.suites.s]; };
+  let [done, s] = lower(['c1#0', 'c1#1', 'c2#0']);
+  assert.equal(done, false);
+  assert.equal(s.lower_tier_model, MODEL);
+  assert.equal(s.last_run_model, MODEL);
+  [done, s] = lower(['c1#0', 'c1#1', 'c2#0', 'c2#1']);
+  assert.equal(done, true);
+  assert.equal(s.lower_tier_model, 'claude-opus-6');
+  assert.equal(s.last_run_model, 'claude-opus-6');
+  // Upper tier only: c2 holds only lower cells, so c1 is all the run owes; the lower model stays.
+  const h = history();
+  assert.equal(finishRun(h, 's', { model: 'claude-opus-6', lowerRuns: false, scored: new Set(['c1#0', 'c1#1']) }), true);
+  assert.equal(h.suites.s.last_run_model, 'claude-opus-6');
+  assert.equal(h.suites.s.lower_tier_model, MODEL);
+});
 
 const { dir, clone, tell } = sandbox('history-');
 const historyOf = (skill) => path.join(clone, 'skill-evals', skill, 'regression/cell-history.json');

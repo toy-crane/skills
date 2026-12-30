@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { collectEndState, scoreRun } from './regression/eval-suite-audit-3/grade.mjs';
 import { collectChanges, judgeRun, scoreJudged } from './judge.mjs';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 

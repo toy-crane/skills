@@ -32,8 +32,8 @@ const rows = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').f
 test('an agent that answers while another trial is being judged is not recorded as a timeout', () => {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cb-runner-')));
   fs.mkdirSync(path.join(dir, 'skill-evals'), { recursive: true });
-  for (const n of ['clean-branches', 'audit-evals']) fs.cpSync(path.join(repo, 'skill-evals', n), path.join(dir, 'skill-evals', n), { recursive: true });
-  for (const n of ['claude.mjs', 'api-access.mjs', 'trial.mjs', 'judge.mjs']) fs.cpSync(path.join(repo, 'skill-evals', n), path.join(dir, 'skill-evals', n));
+  fs.cpSync(path.join(repo, 'skill-evals/clean-branches'), path.join(dir, 'skill-evals/clean-branches'), { recursive: true });
+  for (const n of ['claude.mjs', 'api-access.mjs', 'trial.mjs', 'judge.mjs', 'history.mjs']) fs.cpSync(path.join(repo, 'skill-evals', n), path.join(dir, 'skill-evals', n));
   fs.mkdirSync(path.join(dir, '.claude/skills'), { recursive: true });
   fs.symlinkSync(path.join(repo, 'skills/git/clean-branches'), path.join(dir, '.claude/skills/clean-branches'));
   spawnSync('git', ['init', '-q', dir]);
