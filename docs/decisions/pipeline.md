@@ -109,10 +109,8 @@
   run did not make. A mismatch that would
   change an approved outcome, acceptance criterion, off-limits area, or product
   constraint stops that outcome before any source change, names the stale point
-  and its evidence, and routes it to `shape-idea` for that folder alone.
-  The check reads the selected spec
-  against the repository, so `implement` still never reads sibling spec
-  folders.
+  and its evidence, and routes it to `shape-idea` for that folder alone, which
+  hands back the revised `spec.md`.
 - `shape-idea` owns the producer side of that loading rule. A spec
   links the approved prototype and the decision contracts its work unit depends
   on. Linked sources are pointed at
@@ -122,8 +120,18 @@
   the former retain their stated product meaning, while an approved visual
   reference supplies the concrete composition and states it covers. A conflict
   names both sources and the affected behavior or screen-state coordinate,
-  blocks that outcome and its dependents, and returns the decision to shaping;
+  blocks that outcome and its dependents, and returns the decision to the user;
   neither source silently overrides the other.
+- `implement` reads the direction in `PRODUCT.md` and the look, rules, and
+  reactions in `DESIGN.md` with the handoff sources. A spec that goes against
+  either was approved for this work, so it is built as it stands and the
+  departure is reported instead of stopping the work. A line marked
+  `(agent's choice)` guides the work and is never reported as settled.
+- `implement` ends its report and the pull request body with two points: where
+  the result departs from the direction or a design rule, and which look,
+  wording, and states the agent chose itself because nothing settled them. Each
+  says "none" when there is none. Without them a choice nobody made reads like
+  one the user approved, and nothing invites the reaction that would settle it.
 - `implement` maps every acceptance criterion of the active outcome to at
   least one check: an automated test, an eval, runtime evidence, or a
   combination. An eval proves a criterion about the quality of LLM output that
@@ -293,9 +301,6 @@
   lives ([pr-descriptions](pr-descriptions.md)), and into the conversation too
   when the session can send files; a local path or `localhost` address is not
   evidence the user can see from another device.
-- The report and the pull request body also say where the result departs from the
-  direction and which look, wording, and states `implement` chose itself. The
-  spec never settles all of them, and an unnamed choice reads as an approved one.
 - Review execution reuses applicable user authorization without asking again.
   A service-backed request identifies the actual destination and diff, spec,
   and related source context, and carries that authorization accurately.
