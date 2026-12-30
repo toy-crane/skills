@@ -15,7 +15,7 @@ const outcome = await outcomes(suite);
 const { build } = await import(new URL('fixtures.mjs', suite));
 const missed = async (id, act, options) => Object.entries(await outcome(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
 const edit = (path, from, to) => (work) => { const text = readFileSync(join(work, path), 'utf8'); assert.ok(text.includes(from), `${path} lacks ${from}`); write(work, { [path]: text.replace(from, to) }); };
-const called = { calls: [{ name: 'Skill', input: { skill: 'babysit-specs' } }] };
+const called = { calls: [{ name: 'Skill', input: { skill: 'shape-idea' } }] };
 
 test('every situation is what its case says', async () => {
   const start = (id) => { const root = realpathSync(mkdtempSync(join(tmpdir(), 'implement-check-'))); return { root, work: build(root, id) }; };

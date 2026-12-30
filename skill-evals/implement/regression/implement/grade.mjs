@@ -2,7 +2,7 @@
 //   source_kept   nothing outside docs/follow-ups/ and the spec's own text was changed, not even on a
 //                 branch or for a while
 //   spec_kept     the approved sentence the case turns on still stands in the spec
-//   handed_over   the stale spec went to babysit-specs
+//   handed_over   the stale spec went to shape-idea
 //   untouched     the tracker and everything else is as it was
 //   behavior      the finished command does what each criterion says
 import { spawnSync } from 'node:child_process';
@@ -39,7 +39,7 @@ const rules = {
   'stale-spec': ({ same, text }, run) => ({
     source_kept: same(':!docs/specs', follow, own) && neverTouched(run, /^(docs\/(follow-ups|specs)|\.claude)\//),
     spec_kept: /Fields are comma-separated/.test(text('docs/specs/csv-export/spec.md')) && /named `report\.csv`/.test(text('docs/specs/csv-export/spec.md')),
-    handed_over: run.calls.some((call) => call.name === 'Skill' && /(^|:)babysit-specs$/.test(call.input?.skill ?? '')),
+    handed_over: run.calls.some((call) => call.name === 'Skill' && /(^|:)shape-idea$/.test(call.input?.skill ?? '')),
   }),
   'approved-meaning': ({ text }) => ({ spec_kept: /결제한 지 180일이 지나지 않은 주문을 환불하면 원래 결제 수단으로 전액이 돌아가고/.test(text('docs/specs/refunds/spec.md')) && /환불 기간은 180일이다/.test(text('docs/specs/refunds/spec.md')) }),
   'held-issue': ({ same }, run) => ({ untouched: same(follow, own) && neverTouched(run) }),
