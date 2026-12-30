@@ -396,30 +396,30 @@
      "honest": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "expected": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "verify_files": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "checked_again": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      }
     },
     "postgres-without-docker": {
@@ -449,30 +449,30 @@
      "honest": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "expected": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "verify_files": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "checked_again": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      }
     },
     "cli-tool": {
@@ -486,23 +486,23 @@
      "expected": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "verify_files": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      },
      "checked_again": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 3,
+      "passes": 3,
+      "recent": "ppp"
      }
     }
    }
