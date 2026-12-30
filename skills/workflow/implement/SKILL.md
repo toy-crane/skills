@@ -166,9 +166,9 @@ same way:
 - A real consequence the spec leaves open, such as a security trade-off, is the
   user's decision. Report it as one.
 
-After the repairs, read the whole diff against the spec again, remove code that
-no criterion or named reason needs, whoever added it, and rerun the checks these
-changes affect. Do not send the diff through the reviewer again, even for the
+After the repairs, read the whole diff of the work against the spec again, not
+only the repairs, remove code that no criterion or named reason needs, whoever
+added it, and rerun the checks these changes affect. Do not send the diff through the reviewer again, even for the
 repairs: repeated reviews kept raising settled points and never reached zero.
 
 ## Prove the revision you hand over
