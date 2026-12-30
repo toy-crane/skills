@@ -27,6 +27,7 @@ const skills = {
   'setup-project': join(repoRoot, 'skills/workflow/setup-project'),
   'add-stack-context': join(repoRoot, 'skills/workflow/add-stack-context'),
   'add-project-skills': join(repoRoot, 'skills/workflow/add-project-skills'),
+  'project-knowledge': join(repoRoot, 'skills/workflow/project-knowledge'),
   'prove-it-works': join(repoRoot, 'skills/workflow/prove-it-works'),
 };
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]

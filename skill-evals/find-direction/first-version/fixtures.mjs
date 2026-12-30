@@ -1,6 +1,7 @@
 // Each case is a conversation already under way, so the folder only holds what the project settled.
 import { checkout } from '../../git-fixture.mjs';
 
+export const skills = ['project-knowledge'];
 export const shell = true; // the random draw and the check that an original opens both run in the shell
 export const reads = ['../../git-fixture.mjs', '../../judge-run.mjs'].map((path) => new URL(path, import.meta.url));
 
