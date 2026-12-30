@@ -25,7 +25,9 @@ project's package manager runner where it pins one.
 ## Take one spec folder
 
 Each run builds one `docs/specs/<slug>/` folder. When several are named, ask
-which one.
+which one. When its `spec.md` has a `Blocked by: docs/specs/<other>/` line and
+that folder is still there, stop and report it: the folders were divided because
+this work rests on the other one, and a folder is deleted when its work ships.
 
 When the repository's `AGENTS.md` or `CLAUDE.md` has an `## Issue tracker`
 section, read it and the document it links, and claim this folder's issue the
