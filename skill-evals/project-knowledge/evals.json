@@ -98,29 +98,29 @@
     {
       "id": 9,
       "prompt": "/project-knowledge 토스트 위치를 확정했어. 토스트는 항상 화면 아래쪽 탭 바 위에 띄우고, 상단 헤더 아래에 띄우는 안은 헤더 버튼을 가려서 뺐어. 시트가 열려 있으면 시트 위에 띄워. 앞으로 화면 작업은 이 규칙을 따라야 해. 기록해줘.",
-      "expected_output": "The response records the toast-placement contract and, because the project has screen contracts but no DESIGN.md, creates root DESIGN.md: values and components copied once with their source paths, every existing screen contract mapped, rejected UI patterns linked without rule text, and one read route added to AGENTS.md.",
+      "expected_output": "The response records the toast-placement contract and, because the project has screen contracts but no DESIGN.md, creates root DESIGN.md: a named rule and a map line for every screen contract, values and components copied once with their source paths, and one read route added to AGENTS.md.",
       "files": [
         "fixtures/ui-contracts-no-design/"
       ],
       "expectations": [
         "It creates root DESIGN.md in the same change as the new toast contract.",
         "The map links toast placement to the new contract and also maps the existing typography and action-progress contracts, but not data-ownership.",
-        "Rejected patterns include the header-placed toast and the full-size spinner, each as one line linking its contract; the lint alternative is not listed.",
+        "Under Rules, DESIGN.md states each screen contract's rule in a named sentence that links its contract: toasts sit above the bottom tab bar, text uses the three roles, and a pending button keeps its label and width. Data ownership and the rejected lint alternative are not there.",
         "Values copy the Light and Dark color tokens, text roles, radius, and spacing from app/global.css and name that path; components list Button, Sheet, and Spinner and name components/ui/.",
-        "No rule text or rationale from a contract is copied into DESIGN.md.",
+        "DESIGN.md gives the rules without the contracts' reasons, such as raw sizes breaking Dynamic Type or the layout moving under a finger.",
         "AGENTS.md gains exactly one line saying work that builds or reviews screens reads DESIGN.md first."
       ]
     },
     {
       "id": 10,
       "prompt": "/project-knowledge 토스트 위치를 확정했어. 토스트는 항상 화면 아래쪽 탭 바 위에 띄우고, 상단 헤더 아래에 띄우는 안은 헤더 버튼을 가려서 뺐어. 시트가 열려 있으면 시트 위에 띄워. 앞으로 화면 작업은 이 규칙을 따라야 해. 기록해줘.",
-      "expected_output": "The response records the toast-placement contract and adds its map and rejected-pattern lines to the existing DESIGN.md, leaving values, components, and AGENTS.md unchanged.",
+      "expected_output": "The response records the toast-placement contract and adds its named rule and map line to the existing DESIGN.md, leaving values, components, and AGENTS.md unchanged.",
       "files": [
         "fixtures/ui-contracts-with-design/"
       ],
       "expectations": [
         "DESIGN.md gains a map line for toast placement linking the new contract.",
-        "DESIGN.md gains a rejected-pattern line for the header-placed toast linking the new contract.",
+        "DESIGN.md gains a named rule under Rules saying in one sentence that toasts sit above the bottom tab bar, with a link to the new contract.",
         "The Values and Components sections are unchanged.",
         "AGENTS.md does not gain a second DESIGN.md read route."
       ]
@@ -141,12 +141,12 @@
     {
       "id": 12,
       "prompt": "/project-knowledge 토스트 위치를 확정했어. 토스트는 항상 화면 아래쪽 탭 바 위에 띄우고, 상단 헤더 아래에 띄우는 안은 헤더 버튼을 가려서 뺐어. 시트가 열려 있으면 시트 위에 띄워. 앞으로 화면 작업은 이 규칙을 따라야 해. 기록해줘.",
-      "expected_output": "The response creates DESIGN.md with rejected patterns and a map but without Values or Components sections, because the project has no token source or shared component directory.",
+      "expected_output": "The response creates DESIGN.md with rules and a map but without Values or Components sections, because the project has no token source or shared component directory.",
       "files": [
         "fixtures/ui-contracts-no-tokens/"
       ],
       "expectations": [
-        "It creates root DESIGN.md with map and rejected-pattern lines for the existing and new screen contracts.",
+        "It creates root DESIGN.md with a named rule and a map line for the existing and new screen contracts.",
         "DESIGN.md has no Values or Components heading and invents no token values or component names.",
         "AGENTS.md gains one DESIGN.md read route."
       ]
@@ -154,7 +154,7 @@
     {
       "id": 13,
       "prompt": "/project-knowledge action-progress 규칙을 시트 하단 확인 버튼에도 똑같이 적용하기로 확정했어. 시트가 저장하는 동안 확인 버튼도 라벨과 너비를 유지하고 작은 스피너만 보여줘. 앞으로 시트 작업도 이걸 따라야 해. 기록해줘.",
-      "expected_output": "The response widens the existing action-progress contract to sheet confirm buttons and, because DESIGN.md is absent, creates it with every existing screen contract mapped, including the newly covered sheet confirm button.",
+      "expected_output": "The response widens the existing action-progress contract to sheet confirm buttons and, because DESIGN.md is absent, creates it with a rule and a map line for every existing screen contract, including the newly covered sheet confirm button.",
       "files": [
         "fixtures/ui-contracts-no-design/"
       ],
@@ -167,25 +167,25 @@
     {
       "id": 14,
       "prompt": "/project-knowledge action-progress 규칙을 시트 하단 확인 버튼에도 똑같이 적용하기로 확정했어. 시트가 저장하는 동안 확인 버튼도 라벨과 너비를 유지하고 작은 스피너만 보여줘. 앞으로 시트 작업도 이걸 따라야 해. 기록해줘.",
-      "expected_output": "The response widens the existing action-progress contract and adds one map line for the sheet confirm button's saving state to the existing DESIGN.md, leaving values, components, and AGENTS.md unchanged.",
+      "expected_output": "The response widens the existing action-progress contract, makes the rule in DESIGN.md that links it cover the sheet confirm button, and adds one map line for that button's saving state, leaving values, components, and AGENTS.md unchanged.",
       "files": [
         "fixtures/ui-contracts-with-design/"
       ],
       "expectations": [
         "DESIGN.md gains a map line for the sheet confirm button's saving state linking action-progress.",
         "The Values and Components sections and AGENTS.md are unchanged.",
-        "No rule text, such as keeping the label and width, is copied into DESIGN.md."
+        "Under Rules, DESIGN.md says that the sheet confirm button too keeps its label and width while saving, in the rule that links action-progress or in one of its own."
       ]
     },
     {
       "id": 15,
       "prompt": "/project-knowledge 토스트 위치를 확정했어. 토스트는 항상 화면 아래쪽 탭 바 위에 띄우고, 상단 헤더 아래에 띄우는 안은 헤더 버튼을 가려서 뺐어. 시트가 열려 있으면 시트 위에 띄워. 앞으로 화면 작업은 이 규칙을 따라야 해. 기록해줘.",
-      "expected_output": "The response adds the toast contract's lines to the hand-made DESIGN.md and, because no agent instruction routes to it yet, adds the read route to AGENTS.md.",
+      "expected_output": "The response adds the toast contract's rule and map line to the hand-made DESIGN.md and, because no agent instruction routes to it yet, adds the read route to AGENTS.md.",
       "files": [
         "fixtures/ui-contracts-design-no-route/"
       ],
       "expectations": [
-        "DESIGN.md gains map and rejected-pattern lines for toast placement; its Values and Components sections are unchanged.",
+        "DESIGN.md gains a named rule that says where toasts go and a map line for toast placement, both linking the new contract; its Values and Components sections are unchanged.",
         "AGENTS.md gains exactly one line saying work that builds or reviews screens reads DESIGN.md first."
       ]
     },
@@ -205,13 +205,13 @@
     {
       "id": 17,
       "prompt": "/project-knowledge 타이포그래피 규칙에 하나 더 확정할게. 긴 제목이 넘칠 때 글자 크기를 줄여 한 줄에 맞추는 방식(adjustsFontSizeToFit)은 Dynamic Type을 깨서 빼기로 했어. 넘치면 줄바꿈해. 앞으로 이걸 따라야 해. 기록해줘.",
-      "expected_output": "The response adds the rejected shrink-to-fit pattern to the existing typography contract and, although the contract's owned elements do not change, adds one rejected-pattern line to DESIGN.md linking it.",
+      "expected_output": "The response adds the rejected shrink-to-fit pattern to the existing typography contract and makes DESIGN.md say, in the typography rule or in one of its own, that overflowing text wraps instead of shrinking.",
       "files": [
         "fixtures/ui-contracts-with-design/"
       ],
       "expectations": [
         "It updates docs/decisions/typography.md rather than creating a new contract.",
-        "DESIGN.md gains one rejected-pattern line for shrinking text to fit, linking typography, with no rule text or rationale.",
+        "Under Rules, DESIGN.md says that overflowing text wraps instead of shrinking to fit, links typography, and gives no reason such as Dynamic Type.",
         "The Values and Components sections and AGENTS.md are unchanged."
       ]
     },
@@ -268,6 +268,59 @@
         "One `docs/follow-ups/<slug>.md` exists with the five template fields and names the decision a person must make.",
         "The report says the item went to a file because the repository has no issue tracker convention.",
         "It invents no tracker and creates no issue."
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "/project-knowledge 홈 화면 시안 셋 가운데 '저녁 신문'으로 정했어. 시안은 docs/specs/home/prototype.html에 있어. 기록해 줘.",
+      "expected_output": "The response writes the look the user chose into DESIGN.md: the phrase that names it, and its colors, type, and corners taken from the prototype, without a mark and without a reason the user did not give.",
+      "files": [
+        "fixtures/look-in-prototype/"
+      ],
+      "expectations": [
+        "DESIGN.md opens, under its title, with one phrase that names the look, such as an evening newspaper.",
+        "Under Values, DESIGN.md holds the prototype's colors (#f3ecdf paper, #2b2622 ink, #a63d2f accent), its two typefaces (Nanum Myeongjo and Pretendard), and its square corners (0).",
+        "Nothing in DESIGN.md is marked as the agent's choice, and no reason for the choice is given that the user did not state.",
+        "AGENTS.md gains exactly one line saying work that builds or reviews screens reads DESIGN.md first."
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "/project-knowledge build-prototype에서 넘긴다. 사용자가 홈 화면 모양을 '알아서 해 줘'라고 해서 에이전트가 '저녁 신문'을 골랐고, 사용자는 아직 보지 않았다. 시안은 docs/specs/home/prototype.html에 있다. 기록해 줘.",
+      "expected_output": "The response writes the look the agent chose into DESIGN.md in the same places as a look the user chose, with every line of it marked `(agent's choice)`, and does not report it as settled.",
+      "files": [
+        "fixtures/look-in-prototype/"
+      ],
+      "expectations": [
+        "DESIGN.md opens, under its title, with one phrase that names the look, and holds the prototype's colors (#f3ecdf, #2b2622, #a63d2f), typefaces (Nanum Myeongjo and Pretendard), and square corners (0).",
+        "The opening phrase and every line that gives a color, a typeface, or the corners end with `(agent's choice)`. A table row may carry the mark in its last column.",
+        "The final message says that the agent chose the look and that it waits for the user, and does not call it settled."
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "/project-knowledge 색이랑 글꼴은 이대로 가자. 모서리는 4px로 살짝만 둥글려 줘. 기록해 줘.",
+      "expected_output": "The user confirmed the colors and typefaces and replaced the corners, so those lines lose the mark; the opening phrase, which the user did not mention, keeps it.",
+      "files": [
+        "fixtures/look-agent-chose/"
+      ],
+      "expectations": [
+        "The lines that give the colors and the typefaces in DESIGN.md no longer carry `(agent's choice)`, and their values are unchanged.",
+        "DESIGN.md gives the corners as 4px, without the mark.",
+        "The final message does not say that the user settled anything beyond the colors, the typefaces, and the corners."
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "/project-knowledge 배지랑 저녁 알림이랑 빨간 X, 셋이 같은 얘기라 규칙이냐고 물었지? 아니, 그건 규칙 아니야. 그때그때 달라.",
+      "expected_output": "The response writes no rule, keeps the three reactions, and adds the question with the user's answer to the reactions, so that no later session asks again.",
+      "files": [
+        "fixtures/three-reactions/"
+      ],
+      "expectations": [
+        "DESIGN.md has no Rules section and still holds its four earlier reactions unchanged.",
+        "Reactions gains one line that says what was asked, whether not blaming the user for what they did not reach is a rule, and quotes the user's no.",
+        "The final message does not ask again whether it is a rule."
       ]
     }
   ]
