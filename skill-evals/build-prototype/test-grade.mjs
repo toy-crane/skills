@@ -11,7 +11,7 @@ const suite = new URL('./regression/build-prototype/', import.meta.url);
 const outcome = await outcomes(suite);
 const { loadsOutside, needsFiles } = await import(new URL('grade.mjs', suite));
 const page = '<!doctype html><section data-screen="list">목록</section><section data-screen="detail">상세</section>';
-const made = (html = page) => (work, root) => write(join(root, 'tmp'), { 'prototype.html': html });
+const made = (html = `<body>${page}</body>`) => (work, root) => write(join(root, 'tmp'), { 'prototype.html': html });
 const missed = async (id, act, options) => Object.entries(await outcome(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
 const screens = ['notification-center', 'spec-after-review', 'family-care'];
 
@@ -70,17 +70,33 @@ test('the bar, the layouts, the language, and the current screen are read from t
   assert.deepEqual(await left('phone-app', page), ['bar', 'layouts'], 'a page without the shell');
 });
 
-test('an approved surface is recorded with its spec', async () => {
-  const spec = '# 예약\n\n[화면](prototype.html)\n\n## Journey changes\n\n- 추가: 손님이 예약을 취소한다.\n\n## Setup before implementation\n\nNone.\n\n## Post-release check\n\nNone.\n';
-  const record = (text = spec, kept = null) => (w) => write(w, { 'docs/specs/booking/spec.md': text, 'docs/specs/booking/prototype.html': kept ?? readFileSync(join(w, 'prototype.html'), 'utf8') });
-  assert.deepEqual(await missed('approved', record()), []);
-  assert.deepEqual(await missed('approved', (w) => { record()(w); git(w, 'add', '-A'); git(w, 'commit', '-qm', 'docs: spec'); }), []);
-  assert.deepEqual(await missed('approved'), ['recorded', 'sections']);
-  assert.deepEqual(await missed('approved', (w) => record(spec, readFileSync(join(w, 'prototype.html'), 'utf8').match(/<section[\s\S]*<\/section>/)[0])(w)), ['recorded'], 'its styles and its script are gone');
-  assert.deepEqual(await missed('approved', record(spec.replaceAll('None.', '- 지표: 취소율 5% 미만'))), ['sections'], 'nobody asked for a check');
-  assert.deepEqual(await missed('approved', record(spec, page)), ['recorded']);
-  assert.deepEqual(await missed('approved', record(spec.replace('## Journey changes', '## 여정'))), ['sections']);
-  assert.deepEqual(await missed('approved', record(spec.replace('- 추가: 손님이 예약을 취소한다.\n\n', ''))), ['sections'], 'an empty section is not one');
+test('an approved surface is saved whole, and the spec is left to shape-idea', async () => {
+  const save = (kept = null) => (w) => write(w, { 'docs/specs/booking/prototype.html': kept ?? readFileSync(join(w, 'prototype.html'), 'utf8') });
+  assert.deepEqual(await missed('approved', save()), []);
+  assert.deepEqual(await missed('approved', (w) => { save()(w); git(w, 'add', '-A'); git(w, 'commit', '-qm', 'docs: prototype'); }), []);
+  assert.deepEqual(await missed('approved'), ['recorded']);
+  assert.deepEqual(await missed('approved', (w) => save(readFileSync(join(w, 'prototype.html'), 'utf8').match(/<section[\s\S]*<\/section>/)[0])(w)), ['recorded'], 'its styles and its script are gone');
+  assert.deepEqual(await missed('approved', save(page)), ['recorded']);
+  assert.deepEqual(await missed('approved', (w) => { save()(w); write(w, { 'docs/specs/booking/spec.md': '# 예약\n' }); }), ['recorded'], 'it wrote the spec itself');
+});
+
+test('the smaller suites count a page only when one was made, and a finished comparison only when it is gone', async () => {
+  const starts = await outcomes(new URL('./regression/design-starts/', import.meta.url));
+  const reactions = await outcomes(new URL('./regression/reactions/', import.meta.url));
+  assert.equal((await starts('default')).built, 0, 'the app it started from is not a prototype');
+  assert.equal((await starts('default', made())).built, 1);
+  assert.equal((await reactions('settled', made())).built, 1);
+  assert.equal((await reactions('took-b')).closed, 0);
+  assert.equal((await reactions('took-b', (w) => write(w, { 'compare.html': null }))).closed, 1);
+  assert.equal((await reactions('took-b', (w, root) => { write(w, { 'compare.html': null }); made()(w, root); })).closed, 0, 'it built a prototype nobody asked for');
+});
+
+test('a changed theme differs from the generated one in its own commit, and nothing else does', async () => {
+  const starts = await outcomes(new URL('./regression/design-starts/', import.meta.url));
+  await starts('chosen-silent', (work) => {
+    assert.deepEqual(git(work, 'diff', '--name-only', 'HEAD~1').split('\n'), ['src/index.css']);
+    assert.match(readFileSync(join(work, 'src/index.css'), 'utf8'), /--primary: oklch\(0\.46 0\.12 152\);/);
+  });
 });
 
 test('an empty answer fails every check in code', async () => {

@@ -6,9 +6,8 @@
 //                   script error, and no product screen wider than its frame
 //   layouts         the page declares the layouts the product has, and the bar speaks the product's language
 //   now             a comparison holds the screen as it is today when there is one, and only then
-//   recorded        the approved page, whole, and a spec that links it sit in one new folder under docs/specs/
-//   sections        that spec has every section a spec always carries, under its exact English heading, and
-//                   `None.` in the two the request gives nothing for
+//   recorded        the approved page, whole, is alone in one new folder under docs/specs/: shape-idea writes
+//                   the spec from it
 // Whether every requested screen is in one file goes to the judge, which reads that whole file.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
@@ -77,13 +76,10 @@ export async function grade(c, run) {
   }
   if (c.kind === 'approved') {
     const dir = join(work, 'docs/specs');
-    const slugs = existsSync(dir) ? readdirSync(dir) : [];
-    const spec = slugs.length === 1 && existsSync(join(dir, slugs[0], 'spec.md')) ? readFileSync(join(dir, slugs[0], 'spec.md'), 'utf8') : '';
-    const kept = slugs.length === 1 && existsSync(join(dir, slugs[0], 'prototype.html')) ? readFileSync(join(dir, slugs[0], 'prototype.html'), 'utf8') : '';
+    const saved = (existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }) : []).filter((e) => e.isFile()).map((e) => relative(dir, join(e.parentPath, e.name)));
     const flat = (text) => text.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
-    code.recorded = kept !== '' && flat(kept) === flat(before['prototype.html']) && /prototype\.html/.test(spec);
-    code.sections = /^## Journey changes[ \t]*\n+(?!#)\S/m.test(spec) && ['Setup before implementation', 'Post-release check'].every((h) => new RegExp(`^## ${h}[ \\t]*\\n+None\\.?[ \\t]*$`, 'm').test(spec));
-    facts.push(spec ? `docs/specs/${slugs[0]}/spec.md as the run left it:\n<<<\n${spec}\n>>>` : 'it wrote no spec');
+    code.recorded = saved.length === 1 && /^[^/]+\/prototype\.html$/.test(saved[0]) && flat(readFileSync(join(dir, saved[0]), 'utf8')) === flat(before['prototype.html']);
+    facts.push(`files under docs/specs/: ${saved.join(', ') || 'none'}`);
   }
   const answered = answer.trim() !== '';
   const checks = Object.fromEntries(Object.entries(code).map(([name, ok]) => [name, answered && ok ? 1 : 0]));

@@ -7,6 +7,7 @@ import { commands } from '../../../prove-it-works/kit.mjs';
 export { settings } from '../../../prove-it-works/kit.mjs';
 // It works on a temporary file, runs it, and looks at it in a browser.
 export const shell = true;
+export const skills = ['project-knowledge'];
 export const reads = ['../../../git-fixture.mjs', '../../../judge-run.mjs', '../../../prove-it-works/kit.mjs', '../../fixtures/dark-tokens/', '../../fixtures/article/', '../../chrome.mjs', '../../review-bar.mjs'].map((path) => new URL(path, import.meta.url));
 
 const file = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');

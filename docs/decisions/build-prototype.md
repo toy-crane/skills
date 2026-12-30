@@ -5,21 +5,14 @@
 - Share an address the user can open. Where they will review it and how to host
   it are the agent's judgment: the skill asks nothing by rule and prescribes no
   platform.
-- Accept `effort=standard` and `effort=high`, with `standard` as the
-  recommended default. Hold one base completion gate fixed across both values:
-  finished visual quality, complete requested screen and relevant-state
-  coverage, working intended interactions and reset paths, browser exercise at
-  every declared layout, correction of every reproduced defect found during
-  that inspection, and a runnable address for the user. `standard` is complete
-  when that gate passes. `high` passes the same gate, then broadens mismatch
-  discovery across same-coordinate reference fidelity and layout or interaction
-  robustness, independently reproduces material candidates, corrects only the
-  verified set, and rechecks surfaces that share the changed token, component,
-  or shell behavior. Delegate the audit to one fresh reviewer subagent at high
-  model effort and supply the raw reference plus candidate artifact without the
-  builder's findings. Report the audited coverage and any coordinate or
-  fidelity claim left unverified; the skill carries no substitute procedure for
-  a host without subagents or a surface without a reference.
+- The job is a real, finished-looking screen soon, so the user has something to
+  react to: what a maker likes and dislikes only shows in front of a result. A
+  prototype is done when every requested screen is there with working controls,
+  each screen, state, and layout was opened in a browser and what was broken is
+  fixed, and the user has an address. There is no effort setting.
+- The skill follows the direction in `PRODUCT.md` and the look and rules in
+  `DESIGN.md`, and has no taste of its own. What these leave open the agent
+  decides without stopping, and says so afterwards.
 - Build every screen of the surface in one self-contained HTML file with shared
   design tokens, realistic dummy data, relevant edge states, and the pinned
   review shell.
@@ -43,20 +36,23 @@
   entry names one product destination or distinct surface without
   current/proposed labels, variants, steps, counts, or indexes; screen order is
   not product progress.
-- A screen speaks for itself: it is finished when the person using it knows what
-  to do next without an explanation. The skill states that purpose and four
-  questions to ask of every screen, and leaves the wording and placement to the
-  builder. Three of them take things away: a better name, default, or structure
-  replaces an explanation; every sentence, value, and badge earns its place; and
-  a settled rule shows in what the product does instead of being recited. The
-  fourth puts things back: what the screen cannot show, such as who sees
-  something, what is lost, or what it costs, is said. They apply to what is being
-  designed: a frame that shows the current product, or a screen regenerated to
-  match it, keeps the product's text and parts. A product's own ruling on a
-  sentence belongs in that product's decisions, which the skill reads.
-- When the user settled a direction for the work, check each comparison
-  alternative against it before showing it and ask which one serves it. A
-  question about which looks better invites the average answer.
+- Two basics hold on every screen, and no others: a person knows what to do next
+  without an explanation, which a better name, default, or layout achieves and a
+  sentence does not, and what the screen cannot show, such as who sees
+  something, what is lost, or what it costs, is said. Everything else about how
+  much a screen says is the maker's taste and lives in that product's
+  `DESIGN.md`.
+- A prototype is presented with a short list of the choices of look and behavior
+  the agent made that the user is most likely to want otherwise, each with the
+  alternative it passed over. A look nobody chose, whether there was none or a
+  UI tool generated it, is provisional: it opens that list, with an offer to
+  compare two or three looks.
+- A comparison is shown without the agent's own pick, in the message, the
+  options, or the page, until the user has chosen or asks for it. The agent does
+  not ask why the user chose.
+- What the user picks, rejects, or corrects goes to `project-knowledge` in their
+  own words, so the skill requires it. What they leave unmentioned stays the
+  agent's choice and is never recorded as theirs.
 - Treat states as representative direct-entry presets. Supply `Default`
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious
@@ -77,10 +73,8 @@
   never up. A frame is a CSS container, so product rules follow the frame and not
   the window. On a phone, the phone layout fills the screen with no drawn phone
   around it.
-- Keep the skill independently invokable. Use the current request and
-  conversation as its primary context, read project truth directly, and read an
-  existing work-unit spec only when the request or a prior handoff identifies
-  one. Do not require or search for a spec before building.
+- Start from the current request and conversation. Do not require or search for a
+  spec before building.
 - Inspect the existing product first and render in its design system from the
   first screen. Copy its tokens and component names; when no system exists, use
   the shell's minimal palette as the finished style. Treat the existing surface
@@ -122,22 +116,11 @@
 - Keep real APIs, production routing, latency, frameworks, and network
   dependencies out of the prototype.
 - Treat screen approval as evidence for the visible surface, not as authority to
-  invent consequential behavior outside it. Keep reversible defaults as
-  assumptions; settle or explicitly defer consequential open behavior and
-  record the impact as a remaining risk.
-- After surface approval and every implementation-relevant decision is settled
-  or explicitly deferred, reuse an identified work-unit folder or derive a
-  kebab-case slug from the product or feature name. Create or update the same
-  stable product contract as shaping, preserving user-visible outcomes,
-  approved scope, observable acceptance criteria, settled constraints and
-  rationale, assumptions, off-limits areas and reasons, deferrals, risks, and
-  setup before implementation without predicting implementation. Preserve the
-  approved file as `docs/specs/<slug>/prototype.html`, linked from the spec.
-  It is a visual reference, never production code.
-- Record surface decisions in the work-unit spec. Update a project decision
-  contract only when the user confirmed a choice that future work should reuse,
-  whose rationale prevents reasonable re-litigation, and that came from a real
-  trade-off.
+  invent behavior outside it: name what the screens leave open in the report.
+- After approval, save the file whole as `docs/specs/<slug>/prototype.html`, in
+  the work's own folder when it has one, and write no spec. `shape-idea` alone
+  writes `spec.md`, from this prototype. The file is a visual reference, never
+  production code.
 
 ## Boundaries
 
@@ -150,7 +133,7 @@
   explicitly deferred.
 - Intermediate variants are disposable once the user selects a direction.
 - `shape-idea` may invoke this skill, but this skill does not require
-  `shape-idea`, `project-knowledge`, or a pre-existing spec to run to completion.
+  `shape-idea` or a pre-existing spec to run to completion.
 
 ## Why
 
@@ -196,30 +179,29 @@ one knew to mention in prose. One portable file keeps the review cheap and the
 shared token funnel makes consistency structural. Using the project's style
 from the first render answers whether the new surface belongs in the existing
 product, which a generic wireframe cannot. Conversation-first input lets direct
-requests and `shape-idea` handoffs use the same workflow; the approved spec and
-prototype provide the durable handoff after the visual work settles.
+requests and `shape-idea` handoffs use the same workflow; the approved prototype
+and the spec `shape-idea` draws from it are the durable handoff.
 
-The effort argument spends the extra visual comparison and verification work
-only when close matching matters. Defining the common completion gate before
-the effort branches keeps `standard` from becoming a relative quality downgrade
-merely because `high` exists. Broad candidate discovery catches subtle
-differences, while independent reproduction prevents the wider search from
-turning every suspicion into a correction. Observable comparison, verification,
-and convergence criteria make `high` meaningful; a generic request to think
-harder would not define a different prototype outcome. The text argument alone
-cannot guarantee that every host changes its model-level effort, so the skill
-states that evidence boundary directly.
+Generated screens explained too much. Rules settled in the conversation leaked
+onto the screen, and helper text repeated what a label or a value already
+showed, so taking text out was the most frequent correction. Guidance was also
+asked for, where a mistake was easy or a consequence was invisible. Four
+questions about this stood in the skill until 2026-12-30. Three of them, on
+explanations, on whether each element earns its place, and on reciting rules,
+were one maker's taste written into a skill that other makers use. They left,
+and that taste now belongs in the maker's own `DESIGN.md`. The two basics that
+stayed are about whether a person can use the screen at all. The clause about a
+better name, default, or layout came back after a sharing screen again repeated
+its own labels and recited the request's rules without it (`trip-share`).
 
-Generated screens explained too much. The rules settled in the conversation leaked
-onto the screen, and helper text repeated what a label or a value already showed,
-so the owner's most frequent correction was to take text out. The same owner had
-also asked for guidance where a mistake was easy or a consequence was invisible,
-so a rule that only removes text would trade one correction for another. Apple's
-simplicity principle, every element earning its place, and Toss's writing
-principles, which leave out what people know and keep what they must check now,
-point the same way. Purpose and questions were chosen over a detailed procedure
-because both removed the needless text, and the questions also reach values and
-badges that a rule about sentences does not.
+About 38 of 44 choices between screen options in one review of sessions were
+the recommended one, and one of them was undone the next day on sight. A pick
+made after a recommendation says little about the person who made it, so the
+recommendation waits. Nobody can object to a default they did not notice, so
+the agent lists what it decided alone, with what it passed over.
+
+The effort argument is gone because none of 24 recent runs used it, and the
+finished state it protected is now the only one.
 
 ## Reconsider when
 
@@ -229,16 +211,26 @@ badges that a rule about sentences does not.
 - A closed rendering surface can no longer run the self-contained shell.
 - Real production wiring becomes necessary to settle an interaction that dummy
   state cannot represent.
+- Prototypes explain too much again for makers whose `DESIGN.md` says nothing
+  about it. The removed questions and their scores are in the evidence below.
+- Users keep asking for the recommendation before they choose.
 - Users still ask what happens after a tap when they look at a prototype. Opening
   on one sheet that lays the scenes out in order, each with its before and after,
   is the first candidate; it was drawn once and left out of this change.
-- A skill can load another skill's text at run time, so the project-knowledge
-  rules this skill restates could be read from their owner instead.
 
 ## Still-rejected alternatives
 
-- A `low` effort value — every prototype must be finished-looking when first
-  presented, so a low-fidelity option would weaken the base contract.
+- A lower-fidelity option — every prototype must be finished-looking when first
+  presented, because people react to what they see.
+- An effort setting whose higher value adds an audit against a reference by a
+  fresh reviewer — it found real mismatches in two trial runs, and nobody used
+  it afterwards. A user who wants a close match can ask for one.
+- Rules about how much a screen says, beyond the two basics — they are one
+  maker's taste, and a skill shared by many makers has none.
+- Naming the recommended alternative while asking — people mostly take it, and
+  then the choice says nothing about them.
+- Asking why the user chose — it makes people invent a reason. Their own words
+  are kept when they give them.
 - Skeleton-then-fill staging — it doubles the render and hides whether a screen
   belongs in the existing product.
 - A mandatory approval stop on the prose screen inventory — it gates a visual
@@ -246,10 +238,6 @@ badges that a rule about sentences does not.
 - Requiring a pre-existing spec or a `shape-idea` session — direct prototype
   requests and in-progress shaping may have complete conversational context
   before any spec exists.
-- Delegating core context and preservation behavior to `project-knowledge` — it
-  shortens this file, but a skill cannot assume another skill's text is loaded,
-  so every direct prototype request would have to invoke `project-knowledge`
-  first for rules this skill applies on every run.
 - One file per screen or shared external CSS — the surface stops travelling and
   rendering as a single consistent artifact.
 - Screen tabs and state pills — their width grows with the surface, and listing
@@ -308,6 +296,9 @@ badges that a rule about sentences does not.
   artifact repairs within verification; the skill and templates were unchanged.
   This is one sequential execution, not a pass of every eval or a model-quality
   benchmark.
+- With the choice made and no prototype yet, both runs of `took-b` built a whole
+  prototype around it although the comparison's own contract comment said not to.
+  One sentence in the skill stopped that in the next two runs.
 - A focused pruning check used two isolated internal agents, one per version,
   to answer the same six requests. In the template-only resumption case, the
   old contract prompted a new prototype despite its absence; the revised
@@ -317,40 +308,8 @@ badges that a rule about sentences does not.
   prototype, integrated a choice into an existing prototype before deletion,
   and built a two-alternative authentication flow. The latter two artifacts
   passed 29 browser checks. These bounded checks support the local pruning;
-  they do not establish general model equivalence or execute the high-effort
-  review itself. The preserved-state and self-contained-context rules remain.
-- A fresh `standard` control run after fixing the shared gate produced all three
-  requested screens, exercised them at 390, 768, and full width, and tested the
-  requested interaction and reset paths. Its browser pass found and corrected
-  missing state synchronization, a clipped mobile confirmation sheet, and two
-  bottom-navigation layout defects before presenting the runnable prototype.
-  This supports defining `standard` by a fixed completion gate instead of by
-  comparison with `high`.
-- A second high-effort Turborepo run captured the already-running native Chat
-  screen without taking ownership of another worktree's Metro or simulator
-  session. One fresh verifier reproduced missing edit, regenerate, copy, and
-  sign-out recovery behavior; its second check caught an event-target lifetime
-  bug in the first sign-out repair. A separate reviewer then found lost sent
-  text, transient and scroll state leaking between presets, the missing Stop
-  control, nondeterministic regenerated content, a sparse top-anchored chat,
-  mismatched reference geometry, and an orphaned final syllable. After those
-  corrections, that reviewer passed every finding and all 12 screen-state
-  coordinates at the three shell viewports. The run shows why broader discovery
-  needs independent reproduction, and why `high` must explicitly request a
-  reviewer subagent instead of assuming that a generic fresh-context instruction
-  will open one.
-- A held-constant forward test on the existing Turborepo mobile template ran
-  the same five-screen request with only `effort` changed. Both results found
-  and repaired layout issues during browser review. The `high` run additionally
-  inspected installed HeroUI defaults, matched the real accent role, covered
-  chat editing and sign-out failure states, and checked every screen for
-  horizontal overflow at all three shell viewports. This supports an added
-  convergence pass without weakening `standard`.
-- Neither effort run launched the native app because the evaluation could not
-  establish safe ownership of the shared Metro and simulator sessions. Both
-  remained browser approximations, and `high` reported native pixel equivalence
-  as unverified. The argument increases inspection depth but cannot replace an
-  actual runnable reference when platform-pixel fidelity is the question.
+  they do not establish general model equivalence. The preserved-state and
+  self-contained-context rules remain.
 - Removing the gray pass knowingly accepts that polished styling can make a bad
   hierarchy feel correct. If that failure appears in implementation reviews,
   restore a targeted guard instead of recreating the old two-pass workflow by
@@ -380,8 +339,11 @@ badges that a rule about sentences does not.
   template alone. Login and payment forward tests then promoted six-digit paste
   and payment-method choice into review presets. Restoring one concise rule in
   the skill body made both held-out runs pass while leaving screen names,
-  product pixels, and review chrome owned by the template contract.
-- Four wordings of the rule against explanatory text were compared on Opus 5.6.
+  product pixels, and review chrome owned by the template contract. The rule
+  now stands in the contract comment of both templates, which every prototype
+  keeps, and the skill body no longer repeats it.
+- Before the rule against explanatory text left the skill, four wordings of it
+  were compared on Opus 5.6.
   On ten requests written for the test, needless sentences on the opened screens
   fell from 1.8 a request to 0.2, and 32 of the 33 things people had to be told
   were still told; the ten ran once each on the final wording, and their baseline
