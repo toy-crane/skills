@@ -20,9 +20,10 @@
   installed, so one text serves a project with shadcn, Tailwind, plain CSS, or
   nothing. A look is chosen when the user, `DESIGN.md`,
   `docs/design-choices.md`, or a decision says so, the theme differs from what
-  its tool generates, or the screens of the same kind already share one. The look a tool
-  generates was chosen by nobody. A chosen look is followed and named in one
-  line, a partly chosen one keeps its part, and only the rest is asked about.
+  its tool generates, or the screens of the same kind already share one. The
+  look a tool generates was chosen by nobody. A chosen look is followed and
+  named in one line, a partly chosen one keeps its part, and only the rest is
+  asked about.
 - A direction settles the character, not the colors, type, and corners, and
   passing settles neither. Until the user picks those, candidates say theirs are
   provisional, and a comparison of two or three looks follows once the structure
@@ -101,15 +102,16 @@
   substitute. Verify only the states needed for a trustworthy comparison before
   the user judges one unresolved experiential decision.
 - Writes are limited to the spec folder, glossary, current decision contracts,
-  `docs/design-choices.md`, the root `DESIGN.md` and its read route that recording a direction or a
-  screen decision updates, and current vendor agent context. Product source, configuration, and
-  dependencies do not change during shaping, including edits meant to be
-  reverted. Experiments, benchmarks, dependency checks, and previews run in a
-  scratch directory outside the working tree; when none can answer a question,
-  the choice is recorded as an assumption with its risk. The working tree is
-  checked at the start and again before `spec.md` is written; only changes the
-  session made outside the allowed paths are reverted, and uncommitted work
-  that predates the session is left alone.
+  `docs/design-choices.md`, the root `DESIGN.md` and its read route that
+  recording a direction or a screen decision updates, and current vendor agent
+  context. Product source, configuration, and dependencies do not change
+  during shaping, including edits meant to be reverted. Experiments,
+  benchmarks, dependency checks, and previews run in a scratch directory
+  outside the working tree; when none can answer a question, the choice is
+  recorded as an assumption with its risk. The working tree is checked at the
+  start and again before `spec.md` is written; only changes the session made
+  outside the allowed paths are reverted, and uncommitted work that predates
+  the session is left alone.
 - When a framework or hosted service settles during shaping, establish its
   current agent context through `add-stack-context`, which owns discovery,
   source acceptance, live routes to vendor guidance, and the accounting for

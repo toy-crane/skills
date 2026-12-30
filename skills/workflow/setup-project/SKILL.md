@@ -119,8 +119,9 @@ Finish with one line per layer, for each app where it applies:
 - repository structure;
 - generation path (official command, approved community generator, or
   hand-written minimal project);
-- styling (installed and seen, or not applicable), and whether its look is the
-  user's choice or the tool's default that nobody has chosen yet;
+- styling (installed and seen, or not applicable), and its look: the user's
+  choice, with the line of `DESIGN.md` that records it, or the tool's default
+  that nobody has chosen yet;
 - test (failed, then passed, with the command);
 - static checks and the run with test data (the command of each, or why it does
   not apply);

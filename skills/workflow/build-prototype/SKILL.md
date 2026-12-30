@@ -122,10 +122,10 @@ While building, keep a list of the choices of look and behavior you made that
 the user never mentioned. Below the walkthrough, show the few they are most
 likely to want otherwise, each with the alternative you passed over. A
 provisional look comes first on it: say which of the colors, type, and corners
-nobody has chosen yet, what the page uses for now, and that you can compare two
-or three looks on this screen. What they change or reject gets a line in
-`docs/design-choices.md`, in the form **Compare one decision** gives. What they
-leave alone stays your assumption.
+nobody has chosen yet, what the page uses for now, one other look it could have,
+and that you can compare two or three on this screen. What they change or reject
+gets a line in `docs/design-choices.md`, in the form **Compare one decision**
+gives. What they leave alone stays your assumption.
 
 Do not close an open review with a completion handoff.
 

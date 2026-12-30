@@ -322,11 +322,11 @@ new session or a closing-message handoff is not required for correctness.
   linked spec folders after you approve the division. It starts by itself when a
   request leaves open what people will see or use, and stays out of one that
   already says its result.
-- **[build-prototype](./skills/workflow/build-prototype/SKILL.md)**: Build every screen in
-  one dummy-data HTML file using the project's design system, or the shell's
-  minimal style when none exists, and say so when nobody has chosen that look
-  yet. Review the rendered screens and preserve the
-  approved prototype beside the same product contract used by shaping.
+- **[build-prototype](./skills/workflow/build-prototype/SKILL.md)**: Build every
+  screen in one dummy-data HTML file using the project's design system, or the
+  shell's minimal style when none exists, and say so when nobody has chosen
+  that look yet. Review the rendered screens and preserve the approved
+  prototype beside the same product contract used by shaping.
 - **[babysit-specs](./skills/workflow/babysit-specs/SKILL.md)**: Bring queued spec
   folders back in line with what shipped since their last commit. Fix the
   staleness that preserves the approved meaning as an overridable assumption,
@@ -572,14 +572,15 @@ surface.
   with `skills.sh`, reconcile the Toycrane set, and install, refresh, or retire
   its project-local companion agents for both Claude Code and Codex without
   taking ownership of unrelated artifacts.
-- **[project-knowledge](./skills/workflow/project-knowledge/SKILL.md)**: Maintain project
-  terms and settled decisions that future work should reuse whenever they are
-  taking shape, including while a plan weighs alternatives. Keeps root
-  `DESIGN.md`, the entry point for design work, with the direction you settled
-  for the product and a map to the contracts that own each on-screen element. Records what a session leaves in place as
-  follow-ups, including an obstacle it got past whose cause would stop the next
-  session. Does not run for lookup, routine implementation details, or
-  execution of settled decisions.
+- **[project-knowledge](./skills/workflow/project-knowledge/SKILL.md)**:
+  Maintain project terms and settled decisions that future work should reuse
+  whenever they are taking shape, including while a plan weighs alternatives.
+  Keeps root `DESIGN.md`, the entry point for design work, with the direction
+  you settled for the product and a map to the contracts that own each
+  on-screen element. Records what a session leaves in place as follow-ups,
+  including an obstacle it got past whose cause would stop the next session.
+  Does not run for lookup, routine implementation details, or execution of
+  settled decisions.
 - **[resolve-follow-ups](./skills/workflow/resolve-follow-ups/SKILL.md)**: Work
   through the evidence-backed `docs/follow-ups/` items, by hand or on a
   schedule, without spending a person's attention: reproduce each symptom under
