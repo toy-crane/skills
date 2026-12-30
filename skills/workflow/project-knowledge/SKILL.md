@@ -1,175 +1,101 @@
 ---
 name: project-knowledge
-description: "Maintain a project's canonical terms and settled decisions that future work should reuse, and record follow-ups a session discovers but does not resolve. Use when project-specific terms are being clarified, when a choice that may constrain future work is being considered or settles, including during planning, or when a session applies a temporary workaround whose root cause stays open, gets past an obstacle whose cause stays in the repository, or observes an out-of-scope defect with evidence. Do not use for simple definitions, routine implementation details, carrying out an already-settled decision, or an obstacle whose cause is already gone."
+description: "Record the user's taste, project terms, settled decisions, and follow-ups for later work. Use when the user reacts to how a result looks, reads, or behaves, or picks a look, when project-specific terms are being clarified, when a choice that may constrain future work is being considered or settles, including during planning, or when a session applies a temporary workaround whose root cause stays open, gets past an obstacle whose cause stays in the repository, or observes an out-of-scope defect with evidence. Do not use for simple definitions, routine implementation details, carrying out an already-settled decision, or an obstacle whose cause is already gone."
 ---
 
 # Project Knowledge
 
-Resolve unclear project terms and preserve settled decisions so future work uses
-the same language and does not re-litigate the same trade-offs.
+Carry the maker's point of view through to the result. A result without one is
+slop. A point of view has two parts:
 
-## Resolve terms
+- **Direction**: what this is for and what it gives up for that, in
+  `PRODUCT.md`.
+- **Taste**: what pulls the maker and what grates, which only shows when they
+  react to a real result, in `DESIGN.md`.
 
-Read `GLOSSARY.md` when it exists.
+## Taste
 
-- Resolve vague, overloaded, or conflicting project terms with the user.
-- Stress-test unclear relationships between domain concepts with concrete
-  edge-case scenarios.
-- When a term is resolved, create `GLOSSARY.md` if needed and update it
-  immediately using the [glossary template](./templates/glossary.md).
-- Keep only project terms and their current definitions in `GLOSSARY.md`.
+Only this skill writes `DESIGN.md`. A reader of `PRODUCT.md` and `DESIGN.md`
+alone has to be able to compose a screen that does not exist yet, so a rule's
+sentence stands in `DESIGN.md` itself. Follow the
+[template](./templates/design.md).
 
-## Preserve decisions
+- **Reactions.** When the user says that something they saw pulls them or
+  grates, add one line in their own words. Give no reason they did not give, and
+  do not widen it: a reaction holds for the thing they saw. A defect they
+  report is not taste.
+- **Rules.** When about three reactions point the same way, say what they share
+  and ask once whether that is a rule. After a yes, write it as a named rule and
+  delete the reactions it came from. After a no, add the question and their
+  answer to the reactions, so that nobody asks again. A settled decision about
+  how screens look or behave is a rule too.
+- **The look.** When the user chooses a look, write the phrase that names it and
+  its colors, type, and corners, because the page that showed it is deleted
+  later. Write a look that an agent chose the same way, and end each of its
+  lines with `(agent's choice)` until the user confirms or replaces that line.
+  Never report a marked line as settled.
 
-When `docs/decisions/README.md` exists, read it and load only the subject files
-relevant to the current work.
+## Terms
 
-Record a project decision only when it is all of the following:
+When a project word is vague or carries two meanings, settle it with the user
+and write it to `GLOSSARY.md` right away with the
+[template](./templates/glossary.md).
 
-1. **Settled**: the choice is no longer a proposal. The user confirmed the
-   outcome, or it was chosen under authority the user explicitly delegated for
-   this class of decision.
-2. **Reusable**: future work is likely to face the same question and should
-   reuse this answer unless its reconsideration conditions are met.
-3. **Non-obvious**: without its rationale, future work could reasonably reopen
-   the question or choose differently.
-4. **A real trade-off**: plausible alternatives existed, and preserving why
-   they were rejected prevents the same evaluation from recurring.
+## Decisions
 
-Require evidence that a choice was intentional before treating it as settled.
-Implementation or lack of objection alone is insufficient.
+Write a decision into the one file of its subject in `docs/decisions/` with the
+[template](./templates/decision-contract.md) when all of these hold:
 
-For each qualifying decision, use the
-[decision contract template](./templates/decision-contract.md) to create or
-update its single subject file in `docs/decisions/`. Preserve only the context
-future work needs to apply the decision without repeating the original analysis.
+- The user confirmed it, or explicitly left this kind of choice to you. Your own
+  recommendation, existing code, or a missing objection settles nothing.
+- Later work will meet the same question.
+- A plausible alternative was rejected, and without the reason someone could
+  reasonably choose it again.
 
-## Keep the design entry current
+When the user's words, the code, the glossary, and a decision disagree, show the
+conflict and change nothing until the user says which one is meant. A request to
+make a document match the code does not confirm what the code implies.
 
-Root `DESIGN.md` is where design work starts: the project's values, the shared
-components in use, rejected UI patterns, and a map from each visible element to
-the decision contract that owns it. Contracts stay the source of every rule;
-`DESIGN.md` only points at them, so copy no rule text, rationale, or threshold
-into it.
+## Follow-ups
 
-A screen contract decides how something looks or behaves on screen: color, text
-role, spacing, icon, component, copy, loading, disabled, or error state, or
-sheet, toast, or header behavior. Contracts about repository mechanics, data
-ownership, review process, or deployment are not screen contracts and leave
-`DESIGN.md` alone. A contract that sets UI review criteria may be a link target
-for a rejected pattern but is not a map element.
+Write a follow-up, so that a later session can act without this conversation, as
+soon as:
 
-When you create a screen contract, change which elements one covers, or add or
-remove a UI pattern that a screen or UI review-criteria contract rejects,
-update `DESIGN.md` in the same change using the
-[design entry template](./templates/design.md):
+- a workaround you applied is temporary and its cause stays open,
+- you saw a defect outside the scope of this work, with evidence, or
+- you got past an obstacle whose cause is still in the repository, so the next
+  session stops at the same place.
 
-- Add, correct, or remove one map line for each element the contract owns.
-- Add or remove one rejected-pattern line for each pattern the contract rejects
-  that an agent would otherwise write in UI code. Process alternatives, such as
-  enforcing a rule through lint, stay only in the contract.
-- Make sure both agent clients are told that work which builds or reviews
-  screens reads `DESIGN.md` first. Put that line in `AGENTS.md`, creating the
-  file when it is missing, and also in `CLAUDE.md` when it exists and does not
-  already load `AGENTS.md`. Skip a file that already carries a line with that
-  meaning.
+While the work that met an obstacle is still open and its scope covers the
+cause, remove the cause and record nothing. Otherwise change nothing but the
+record, because a fix slipped in here reaches no review. Once the change has
+corrected what stopped the session, nothing is left to record, even when a later
+change could make a similar mistake unnoticed. A slip such as a mistyped command
+and a guess without evidence leave nothing either.
 
-When `DESIGN.md` does not exist yet, create it at that moment:
+For an obstacle, the next step names one change to this repository after which
+no later session stops there: remove the cause, block the mistake, or say it
+where the mistake happens. Written guidance is the last choice. Name one change
+even when someone else owns the files, because they decide when they review its
+pull request, and even when the cause is in a library or nobody has looked into
+it yet. When no change here could help, as after an outage elsewhere, only
+mention the obstacle in your report.
 
-- Map every existing screen contract in the decision index, not only the
-  current one, and list their rejected UI patterns.
-- Copy values and shared components once from the project's token source and
-  shared component directory, naming each source path in its section. Omit a
-  section whose source does not exist.
+Where the item goes depends on who acts next:
 
-After creation, leave the values and components sections to the work that
-changes their named sources. A project with no screen contract has no
-`DESIGN.md`.
+- An open item already describes the symptom: add this session's evidence to it.
+- An agent can fix it alone, because the right behavior is settled: write
+  `docs/follow-ups/<slug>.md` with the [template](./templates/follow-up.md),
+  the slug naming the symptom.
+- It needs a person's decision, or time has to pass first: create an issue as the
+  `## Issue tracker` section of `AGENTS.md` or `CLAUDE.md` describes, with the
+  template's five facts and the decision to make or the moment to act. Set a date
+  through its `Due date` method, and report the issue's ID. Without that section,
+  or when its tool fails, write the file and say so in your report.
 
-## Record follow-ups
+When nobody is present to read your report, publish the file in a pull request
+before you end: the one this work opens, or else one that holds only the record.
+Never merge it. When you cannot write or publish, put the five facts in your
+report and say that the item was not saved.
 
-Record a follow-up when one of these holds:
-
-- A workaround applied in this session is temporary and its root cause stays
-  open.
-- An out-of-scope defect or suspected cause is observed with evidence.
-- The session got past an obstacle whose cause is still in the repository, so
-  the next session under the same conditions stops at the same place. The
-  cause may sit in code, scripts, configuration, tests, skills, or agent
-  instructions.
-
-Getting past an obstacle does not close it; removing its cause does. While the
-work that met it is still open and its scope covers the cause, remove the cause
-now and record nothing. Otherwise the record is the only change you make: once
-that work has merged, or when its scope leaves the cause out, a fix slipped in
-here reaches no review. A cause already removed in the current change, a slip
-that says nothing about the repository, such as a mistyped command, and a guess
-without evidence do not qualify. Judge the obstacle itself, not the kind of
-mistake behind it: once the change has corrected what stopped the session,
-nothing stays, even when a later change could make a similar mistake unnoticed.
-
-For an obstacle, the proposed next step is one change to the repository after
-which no later session stops there. Take the first of these that can work:
-remove the cause, block the mistake, say it where the mistake happens, write it
-down in prose. Being careful, checking first, an option to remember, or a date
-moved forward is none of these. Take prose only when the item can say why none
-of the others works.
-
-Name that one change even when someone else owns the files or may prefer
-another. They decide when they review its pull request; a step that asks them
-first, or offers a choice, leaves the next session stopping in the same place.
-
-When the cause sits outside the project, such as in a library, name what the
-project can change to avoid it, such as a pinned version, a setting, or a check.
-When nobody has looked into the cause yet, name the change you expect to work
-and what to confirm before making it; an unseen cause is no reason to settle for
-prose or to record nothing. When there is still no change to the repository to
-name, as after an outage elsewhere, record nothing and mention the obstacle only
-in your report.
-
-Record each qualifying item at the moment of discovery, and choose where by who
-must move next. An item must let a later session act without this
-conversation. Reporting the discovery in conversation does not preserve it.
-When an open item already describes the symptom, add this session's evidence to
-that item instead of writing another.
-
-- An agent can reproduce and fix it alone because the correct behavior is
-  already settled: write it to its own `docs/follow-ups/<slug>.md` using the
-  [follow-up template](./templates/follow-up.md), naming the slug for the
-  symptom.
-- It needs a person's decision, or time must pass before anyone can act, such
-  as a measurement that needs real use first: when `AGENTS.md` or `CLAUDE.md`
-  carries an `## Issue tracker` section, create an issue through that section
-  and its linked convention instead of a file. Give it the template's five
-  facts plus the decision a person must make or the moment to act. When the
-  item has a date, set it with the convention's `Due date` method, and report
-  the issue's ID. A file
-  would wait for an agent sweep that cannot settle it; an issue reaches the
-  person who can.
-- Without that section, or when its tool or its `Due date` method is
-  unavailable, write the file as for the first case and say in your report
-  that the item went to a file, or lacks its date, and why.
-
-When no person is present, because a schedule or another program started the
-session or the request says nobody can answer, the checkout may not outlive the
-session. Before ending, publish the files you wrote or extended in a pull
-request: the work's own when the session opens one, otherwise one that holds
-only those files, which you never merge. When the session may not write files,
-or publishing fails, put the five fields in your final report and say that the
-item was not saved.
-
-A follow-up records an open question, not a settled decision, so it does not
-enter `GLOSSARY.md` or a decision contract until its outcome settles on its own
-terms. Delete the file when the work ships or the item is promoted into a spec
-folder.
-
-## Protect project truth
-
-- If code conflicts with the user's statement, `GLOSSARY.md`, or a relevant
-  decision contract, surface the mismatch instead of choosing silently. Code
-  shows current behavior, but not whether that behavior was intentional.
-- A request to align documentation with code does not by itself confirm the
-  decision the code implies.
-- If relevant sources disagree about a settled decision, leave project
-  knowledge unchanged until the intent is explicitly clarified.
-- Treat a term or decision as preserved only after its target file is updated.
+Delete the file when the fix ships or the item moves into a spec folder.

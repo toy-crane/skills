@@ -1,4 +1,4 @@
 interface:
   display_name: "Project Knowledge"
-  short_description: "Maintain terms and settled reusable decisions"
-  default_prompt: "Use $project-knowledge to resolve this project term or preserve a settled decision for future work."
+  short_description: "Record taste, terms, decisions, and follow-ups"
+  default_prompt: "Use $project-knowledge to record this reaction, project term, settled decision, or follow-up for later work."
