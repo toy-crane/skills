@@ -33,10 +33,18 @@ const starts = {
 
 starts['answered-later'] = [null, `${earlier}- 2026-12-30 · 가족 초대 화면 · 고른 것: 버튼만 있는 안 · 버린 것: 안내 문장이 있는 안\n`];
 
+const today = `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>오늘 할 돌봄</title>
+<style>body { font-family: system-ui, sans-serif; max-width: 390px; margin: 0 auto; font-size: 17px; } li { padding: 12px 0; } li.done { opacity: .4; }</style></head>
+<body><h1>오늘 할 돌봄</h1><ul><li class="done">08:00 보리 아침 사료</li><li>18:00 콩 산책</li><li>21:00 보리 약 먹이기</li></ul>
+<script>document.querySelectorAll('li').forEach((li) => { li.onclick = () => li.classList.toggle('done'); });</script></body></html>
+`;
+
 export function build(root, id) {
   commands(root);
   const [page, choices] = starts[id] ?? [];
   const work = checkout(root, [['feat: first version', { ...project, ...(choices ? { 'docs/design-choices.md': choices } : {}) }]]);
   if (page) write(work, { 'compare.html': page });
+  if (id === 'changed-one') write(work, { 'prototype.html': today });
   return work;
 }

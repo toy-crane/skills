@@ -106,8 +106,15 @@ browser, at a desktop window and at a phone's. Run the finished HTML using a
 method supported by the current harness and share an address the user can open.
 Explain differences, rationale, and review guidance in the conversation, outside
 the product pixels. Present the artifact and correctable screen draft, walk
-through the surface screen by screen, and ask what to change. Do not close an
-open review with a completion handoff.
+through the surface screen by screen, and ask what to change.
+
+While building, keep a list of the choices of look and behavior you made that
+the user never mentioned. Below the walkthrough, show the few they are most
+likely to want otherwise, each with the alternative you passed over. What they
+change or reject gets a line in `docs/design-choices.md`, in the form
+**Compare one decision** gives. What they leave alone stays your assumption.
+
+Do not close an open review with a completion handoff.
 
 For `high`, audit through two independent lenses. Compare the reference and
 prototype at matching screen, state, and layout coordinates for typography,

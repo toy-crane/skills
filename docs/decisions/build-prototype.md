@@ -60,12 +60,17 @@
 - A comparison is shown without the agent's own pick, unless the user asks for
   it. After the choice the agent asks once what drew them, takes any answer or
   none, and only then says what it would have picked.
-- Each choice leaves one line in the product's `docs/design-choices.md`: what was
-  picked, what was passed over, and the user's own words; a reason they did not
-  give is left out. About three lines pointing the same way become a question,
-  and only the user's yes makes a rule, which goes into a decision contract.
-  The record stays in the product, because the same person may judge two
-  products by different eyes, and the skill names nobody's taste.
+- A prototype is presented with a short list of what the agent decided without
+  being told, each with the alternative it passed over, kept while building. The
+  user changes what matters to them; what they do not mention stays an
+  assumption and is never recorded as their taste.
+- Each choice, and each of those the user changes or rejects, leaves one line
+  in the product's `docs/design-choices.md`: what was picked, what was passed
+  over, and the user's own words; a reason they did not give is left out. About
+  three lines pointing the same way become a question, and only the user's yes
+  makes a rule, which goes into a decision contract. The record stays in the
+  product, because the same person may judge two products by different eyes,
+  and the skill names nobody's taste.
 - Treat states as representative direct-entry presets. Supply `Default`
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious
@@ -237,6 +242,11 @@ recommendation says little about the person, and a pattern drawn from such
 picks would be the agent's taste. The owner chose to have the recommendation
 come after the choice, to be asked what drew them rather than why, and to have
 repeated choices offered back as a rule.
+
+Nobody can object to a default they did not notice. The list of what the agent
+decided alone comes from a prompt Thariq (@trq212) shared for avoiding generic
+results: log the taste and design decisions the prompt did not cover, and print
+them with the options considered.
 
 ## Reconsider when
 
