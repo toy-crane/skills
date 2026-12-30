@@ -10,8 +10,7 @@ without a model that each case's repository really does what its prompt tells.
 
 The `-capture` suite also covers text outside this skill. It runs sessions that
 `implement` leads and sessions that invoke no skill, so run it when `implement`'s
-paragraph on obstacles or the last line of the shared section
-`add-project-skills` writes changes.
+paragraph on obstacles or the shared section `add-project-skills` writes changes.
 
 All suites here come from `docs/specs/follow-up-remaining-causes/`: a follow-up
 also covers an obstacle a session got past when its cause stays in the
