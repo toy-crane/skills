@@ -63,6 +63,12 @@ other section they did not cover says `Not covered yet.`, and an assumption or
 unknown is one they accepted. Leave out technology, data structure, screens, and
 feature requirements, also when asked to include them.
 
+When the user settled the core loop or the promised change by answering you,
+fill `## Key journeys` yourself, because `implement` picks what to verify from
+it: a few drawn from those two, one line each saying who accomplishes what,
+ending with `(agent's choice)`. When they gave it all in the request, restate
+their core loop there without the mark.
+
 When `shape-idea` hands over an answer about direction, revise `## Direction`
 with it, leave the rest as it is, and hand back. Skip the next section.
 

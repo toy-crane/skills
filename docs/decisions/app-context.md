@@ -26,6 +26,10 @@
   not carry the promise, such as deleting an account in a product that promises
   nothing about it, is left to the project's end-to-end tests. Those tests, one
   per journey, are the complete list; no separate list document exists.
+  After an interview `define-product` draws the journeys from the settled core
+  loop and promised change and marks them as its choice, because `implement`
+  picks what to verify from them. A file written straight from a complete
+  request holds only what the user said.
 - Keep the document current as the product premise changes. Record a belief as
   an assumption or an unknown only when the user accepted it as one.
 - `define-product` asks three things, one per reply, and skips what the user
