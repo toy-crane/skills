@@ -69,8 +69,14 @@ it: a few drawn from those two, one line each saying who accomplishes what,
 ending with `(agent's choice)`. When they gave it all in the request, restate
 their core loop there without the mark.
 
+What the user settled under a heading this format does not have stays in the file
+until they say where it goes.
+
 When `shape-idea` hands over an answer about direction, revise `## Direction`
-with it, leave the rest as it is, and hand back. Skip the next section.
+with it, leave the rest as it is, and hand back. When there is no file yet,
+create it with the direction, what the user already said, and `Not covered yet.`
+under the rest, and ask nothing, because the user is in the middle of other work.
+Skip the next section.
 
 ## Propose the first work unit
 
