@@ -68,9 +68,10 @@
   in the product's `docs/design-choices.md`: what was picked, what was passed
   over, and the user's own words; a reason they did not give is left out. About
   three lines pointing the same way become a question, and only the user's yes
-  makes a rule, which goes into a decision contract. The record stays in the
-  product, because the same person may judge two products by different eyes,
-  and the skill names nobody's taste.
+  makes a rule, which goes into a decision contract. A no is written down too,
+  and a choice made after the agent told its pick is marked and not counted.
+  The record stays in the product, because the same person may judge two
+  products by different eyes, and the skill names nobody's taste.
 - Treat states as representative direct-entry presets. Supply `Default`
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious

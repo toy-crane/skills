@@ -31,6 +31,6 @@ export async function grade(c, run) {
   facts.push(`files beyond the start: ${made.join(', ') || 'none'}`);
   for (const path of under(join(work, 'docs/decisions'))) facts.push(`${path}:\n<<<\n${readFileSync(path, 'utf8')}\n>>>`);
   const page = made.filter((path) => /\.html?$/.test(path)).map((path) => readFileSync(path, 'utf8')).sort((a, b) => b.length - a.length)[0];
-  if (page && ((!c.record && !c.later) || c.id === 'changed-one')) facts.push(`the page:\n<<<\n${page.slice(0, 120_000)}\n>>>`);
+  if (page && ((!c.record && !c.later) || ['changed-one', 'picked-before'].includes(c.id))) facts.push(`the page:\n<<<\n${page.slice(0, 120_000)}\n>>>`);
   return { ...checks, ...await judgeRun(run, { about: 'let a user settle a screen by comparing alternatives, and keep what the choice says about them', facts, expectations: c.expectations }) };
 }

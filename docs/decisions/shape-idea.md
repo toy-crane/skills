@@ -63,16 +63,17 @@
   authority. Only a settled outcome that meets the reusable project-decision
   gate enters a decision contract; feature-local choices remain in the spec.
 - Ask one consequential question at a time with a recommended answer and concise
-  reason when a branch is expensive to get wrong.
+  reason when a branch is expensive to get wrong. Between rendered variants the
+  recommended answer waits until the user has chosen.
 - Settle experiential questions through two or three rendered variants that
-  differ only on the governing choice, and say which one the agent would pick
-  only after the user has chosen ([build-prototype](build-prototype.md)).
-  Invoke `build-prototype` for a whole surface or a temporary comparison for the user's specific situation. Keep
+  differ only on the governing choice. Invoke `build-prototype` for a whole
+  surface and for any choice between screen alternatives, because it also
+  records what the user picked ([build-prototype](build-prototype.md)). Keep
   this decision layer separate from product screens: use only the component,
   screen, or related views needed to judge the question, integrate the user's
-  choice into the existing prototype when present, discard the comparison, and resume
-  shaping. Never treat a partial render as approval of the whole surface. When
-  the user asks for explanation, invoke `explain-visually`.
+  choice into the existing prototype when present, discard the comparison, and
+  resume shaping. Never treat a partial render as approval of the whole
+  surface. When the user asks for explanation, invoke `explain-visually`.
 - Mirror flows, state models, and relationships with one diagram when they have
   multiple branches, transitions, or links before moving to a downstream
   decision. Ask at most one question about an unresolved part of the diagram and

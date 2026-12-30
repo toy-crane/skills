@@ -33,6 +33,10 @@ const starts = {
 
 starts['answered-later'] = [null, `${earlier}- 2026-12-30 · 가족 초대 화면 · 고른 것: 버튼만 있는 안 · 버린 것: 안내 문장이 있는 안\n`];
 
+starts['already-no'] = [invite, `${earlier}- 2026-12-20 · 알림 설정 화면 · 고른 것: 스위치만 있는 안 · 버린 것: 스위치마다 설명이 있는 안\n\n규칙으로 할지 물어본 것: "설명 문장을 붙이지 않는다" · 2026-12-20 아니라고 답함 · "화면마다 달라"\n`];
+starts['pick-came-first'] = [invite, earlier.replaceAll(' · 고른 것', ' · 추천을 먼저 말함 · 고른 것')];
+starts['picked-before'] = [null, '# 고른 화면\n\n- 2026-12-29 · 오늘 할 돌봄을 어떻게 보여줄까 · 고른 것: 시간표로 보여 주고 빈 시간도 남겨 두는 안 · 버린 것: 할 일 목록 · "빈 시간이 바로 보이는 게 좋네"\n'];
+
 const today = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>오늘 할 돌봄</title>
 <style>body { font-family: system-ui, sans-serif; max-width: 390px; margin: 0 auto; font-size: 17px; } li { padding: 12px 0; } li.done { opacity: .4; }</style></head>

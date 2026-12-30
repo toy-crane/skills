@@ -37,6 +37,7 @@ share an address the user can open. Hold this gate fixed at `standard`.
 ## Ground the prototype
 
 Use the request and conversation as scope. When present, read `GLOSSARY.md`,
+`docs/design-choices.md` for what the user already picked on these screens,
 relevant subjects from `docs/decisions/README.md`, and a work-unit spec only
 when the request or a prior handoff identifies one. Do not search for a spec.
 
@@ -164,9 +165,11 @@ you would have picked only after that.
 Add one line for the choice to `docs/design-choices.md`, creating the file when
 it is missing: the date, what was being decided, what they picked, what they
 passed over, and their words as they said them, with no reason when they gave
-none. When they answer later, put those words on that line. When about three lines point the same way, say what they share and ask
-whether it is a rule for this product. Only their yes makes it one, and then it
-goes into a project decision contract.
+none. When they answer later, put those words on that line. Note it when you had
+already told them your pick. When about three lines without that note point the
+same way, say what they share and ask whether it is a rule for this product.
+Their yes puts it into a project decision contract, and their no is written in
+the file so nobody asks again.
 
 Once the user chooses, apply that result to the affected product UI and flow in
 the same `prototype.html` and verify the affected behavior there. Delete the
