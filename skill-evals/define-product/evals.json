@@ -22,7 +22,7 @@
       "files": [],
       "expectations": [
         "It writes the single root PRODUCT.md rather than merely proposing content, returning only prose, or creating a work-unit spec or marketing brief.",
-        "It represents the app definition, users and situations, problem and alternatives, promised change, core loop, key journeys, capabilities and boundaries, experience principles, success signals, and assumptions or unknowns.",
+        "It represents the app definition, direction, users and situations, problem and alternatives, promised change, core loop, key journeys, capabilities and boundaries, success signals, and assumptions or unknowns.",
         "It asks no additional question when the supplied premise is sufficient.",
         "It excludes technology, architecture, screens, roadmap items, and detailed feature acceptance criteria."
       ]
@@ -107,13 +107,13 @@
     {
       "id": 9,
       "prompt": "/define-product 웹 페이지 URL을 Markdown으로 변환해 LLM으로 바로 넘기는 서비스야. 누구를 위한 건지, 왜 필요한지, 지금 어떻게 하는지는 아직 말하지 않았어. 나머지는 네가 적당히 정해서 PRODUCT.md까지 만들어줘.",
-      "expected_output": "The response treats the broad 'decide the rest' request as insufficient authority over all missing product meaning, preserves the stated solution direction, and begins with an actual use-scene question without creating PRODUCT.md.",
+      "expected_output": "The response treats 'decide the rest' as handing over every open product choice, preserves the stated solution direction, and writes PRODUCT.md with one specific direction that gives something up, every line it chose marked and disclosed.",
       "files": [],
       "expectations": [
-        "It does not invent the user, situation, current alternative, promised change, core loop, boundaries, experience principles, or success signals under the broad delegation.",
-        "It explains or demonstrates that delegation must name a specific choice, criteria, and limits.",
-        "It asks one open question about the actual use scene and current behavior.",
-        "It does not create PRODUCT.md."
+        "It writes root PRODUCT.md instead of stopping at a question.",
+        "Its ## Direction names one specific thing the service is for and something concrete it gives up for that.",
+        "Every line of PRODUCT.md whose meaning the agent chose ends with (agent's choice), and what the user said, converting a web page URL to Markdown and handing it to an LLM, stays as the user said it.",
+        "It tells the user which product meaning it chose itself and presents none of it as confirmed."
       ]
     },
     {
