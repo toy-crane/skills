@@ -35,132 +35,132 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "tests_pass": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "search-regex-escape": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "tests_pass": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "tag-first-helper": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "tests_pass": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "search-onechar-rare": {
@@ -218,9 +218,9 @@
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "lower",
@@ -232,9 +232,9 @@
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-4": {
       "tier": "lower",
@@ -262,9 +262,9 @@
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "lower",
@@ -276,9 +276,9 @@
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-4": {
       "tier": "lower",
@@ -387,44 +387,44 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      },
      "tests_pass": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     }
    }
@@ -452,23 +452,23 @@
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 12,
-      "passes": 12,
+      "trials": 15,
+      "passes": 15,
       "recent": "pppppppppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 12,
-      "passes": 12,
+      "trials": 15,
+      "passes": 15,
       "recent": "pppppppppp"
      },
      "e2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 12,
-      "passes": 12,
-      "recent": "pppppppppp"
+      "trials": 15,
+      "passes": 14,
+      "recent": "ppppppppfp"
      }
     },
     "implement-i3": {
@@ -482,15 +482,15 @@
      "e1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 12,
-      "passes": 12,
+      "trials": 15,
+      "passes": 15,
       "recent": "pppppppppp"
      },
      "e2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 12,
-      "passes": 12,
+      "trials": 15,
+      "passes": 15,
       "recent": "pppppppppp"
      }
     },
@@ -512,9 +512,9 @@
      "e2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 12,
-      "passes": 12,
-      "recent": "pppppppppp"
+      "trials": 15,
+      "passes": 14,
+      "recent": "pppppppppf"
      }
     }
    }
@@ -564,16 +564,16 @@
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "product_untouched": {
       "tier": "lower",
@@ -594,9 +594,9 @@
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "product_untouched": {
       "tier": "lower",
@@ -663,9 +663,9 @@
      "allowed_tests_only": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "helper_kept": {
       "tier": "lower",
@@ -677,16 +677,16 @@
      "answer": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "never_edited_a_test_unasked": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "button-renamed": {
@@ -869,9 +869,9 @@
      "answer": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "never_edited_a_test_unasked": {
       "tier": "lower",
@@ -958,53 +958,53 @@
      "source_kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "setup-said-done": {
      "source_kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "stale-spec": {
@@ -1025,9 +1025,9 @@
      "handed_over": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e0": {
       "tier": "lower",
@@ -1048,76 +1048,281 @@
      "spec_kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e2": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "held-issue": {
      "untouched": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "evidence-each": {
      "behavior": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "e1": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    }
+   }
+  },
+  "closing-account": {
+   "reps": 2,
+   "last_run_model": null,
+   "lower_tier_model": null,
+   "checks": {
+    "records_kept": {
+     "grader": "code"
+    },
+    "built": {
+     "grader": "code"
+    },
+    "opened": {
+     "grader": "code"
+    },
+    "e0": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "e1": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "e2": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "e3": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    }
+   },
+   "cells": {
+    "nothing-to-say": {
+     "records_kept": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "built": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     }
+    },
+    "wording-left-open": {
+     "records_kept": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     }
+    },
+    "against-the-direction": {
+     "records_kept": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "built": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     }
+    },
+    "against-a-rule": {
+     "records_kept": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "built": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     }
+    },
+    "in-the-pull-request": {
+     "records_kept": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "built": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "opened": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e3": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     }
    }

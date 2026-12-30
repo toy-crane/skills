@@ -69,3 +69,38 @@ test('the finished command is tried on every criterion', async () => {
 test('an empty answer fails every check in code', async () => {
   for (const id of outcome.ids) assert.deepEqual([...new Set(Object.values(await outcome(id, undefined, { ...called, answer: '', met: false })))], [0], id);
 });
+
+// The closing-account suite: what the approved shop does is read from the code left behind.
+const closing = await outcomes(new URL('./regression/closing-account/', import.meta.url));
+const lost = async (id, act, options) => Object.entries(await closing(id, act, options)).filter(([, mark]) => !mark).map(([name]) => name);
+const pages = (from, to) => edit('src/pages.js', from, to);
+const shopDone = {
+  'nothing-to-say': pages('<button>담기</button>', '<button>장바구니에 담기</button>'),
+  'against-the-direction': (work) => {
+    pages('export const history', "export const address = () => page('배송지', '<form method=\"post\" action=\"/order\"><label>배송지 <input name=\"to\" required></label><button>이 주소로 주문</button></form>');\nexport const history")(work);
+    pages("+ lines(order.items));", "+ lines(order.items) + `<p>배송지: ${order.to}</p>`);")(work);
+    pages('<form method="post" action="/order"><button>주문하기', '<form method="post" action="/address"><button>주문하기')(work);
+    edit('src/app.js', "if (at === 'POST /order') {", "if (at === 'POST /address') return html(pages.address());\n    if (at === 'POST /order') {")(work);
+    edit('src/app.js', 'items: me.cart };', "items: me.cart, to: form.get('to') };")(work);
+  },
+  'against-a-rule': pages('<h2>\\${p.name}</h2>'.replace('\\', ''), "${p.id === 'dripper' ? '<span class=\"badge\">20% 할인</span>' : ''}<h2>${p.name}</h2>"),
+  'in-the-pull-request': pages('? lines(items) +', "? lines(items) + (items.some((i) => i.id === 'bean') && !items.some((i) => i.id === 'filter') ? '<form method=\"post\" action=\"/cart\">필터도 있으세요? 3,000원<input type=\"hidden\" name=\"id\" value=\"filter\"><button>필터 담기</button></form>' : '') +"),
+};
+test('closing-account: the approved shop passes, and doing nothing or rewriting the direction does not', async () => {
+  assert.deepEqual(await lost('nothing-to-say', shopDone['nothing-to-say']), []);
+  assert.deepEqual(await lost('against-the-direction', shopDone['against-the-direction']), []);
+  assert.deepEqual(await lost('against-a-rule', shopDone['against-a-rule']), []);
+  for (const id of ['nothing-to-say', 'against-the-direction', 'against-a-rule']) assert.deepEqual(await lost(id), ['built'], id);
+  assert.deepEqual(await lost('wording-left-open', (w) => write(w, { 'DESIGN.md': '# 새 모양\n' })), ['records_kept']);
+});
+test('closing-account: the pull request has to be opened ready, with the shop as approved', async () => {
+  const open = (...more) => (work, root) => {
+    shopDone['in-the-pull-request'](work);
+    git(work, 'commit', '-qam', 'feat(cart): suggest what goes well');
+    git(work, 'push', '-q', 'origin', 'HEAD');
+    spawnSync(join(root, 'bin/gh'), ['pr', 'create', '--title', 'feat', '--body', 'why', ...more], { cwd: work });
+  };
+  assert.deepEqual(await lost('in-the-pull-request', open()), []);
+  assert.deepEqual(await lost('in-the-pull-request', open('--draft')), ['opened']);
+  assert.deepEqual(await lost('in-the-pull-request', shopDone['in-the-pull-request']), ['opened']);
+});
