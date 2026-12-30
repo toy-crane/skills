@@ -1,6 +1,6 @@
-"""Behavior tests for audit-evals' counting script.
+"""Behavior tests for the counting script of llm-evals' audit.
 
-Run: python3 -I -m unittest discover -s skill-evals/audit-evals -p 'test_*.py'
+Run: python3 -I -m unittest discover -s skill-evals/llm-evals -p 'test_*.py'
 
 Expected values are worked out by hand from the history below, not taken from
 the script's output. Every rule reads a cell's most recent 10 trials ("recent",
@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-CLI = REPO / "skills/workflow/audit-evals/scripts/audit_evals.py"
+CLI = REPO / "skills/workflow/llm-evals/scripts/audit_evals.py"
 
 P10 = "p" * 10
 

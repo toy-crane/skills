@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../history.mjs';
 import { collectEndState, judgeRun, scoreRun } from './grade.mjs';
 import { build } from './workspace.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';

@@ -1,9 +1,9 @@
-"""Build each fixture project's cell history from source/ as fixtures.json describes.
+"""Build one fixture project, its cell history made from source/ as fixtures.json describes.
 
-Run: python3 -I build_fixtures.py   (from this folder; rewrites fixtures/)
+Run: python3 -I build_fixtures.py <fixture id> <folder to write>
 """
 import json
-import shutil
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -53,12 +53,9 @@ def write_history(path, history):
     json.loads(path.read_text())
 
 
-out = HERE / "fixtures"
-shutil.rmtree(out, ignore_errors=True)
-for f in spec["fixtures"]:
-    root = out / f["id"]
-    (root / "evals/regression").mkdir(parents=True)
-    (root / "AGENTS.md").write_text(AGENTS)
-    (root / "evals/regression/log.md").write_text(LOG)
-    write_history(root / "evals/regression/cell-history.json", {s["name"]: suite_history(s) for s in f["suites"]})
-    print(f["id"])
+fixture = next(f for f in spec["fixtures"] if f["id"] == sys.argv[1])
+root = Path(sys.argv[2])
+(root / "evals/regression").mkdir(parents=True)
+(root / "AGENTS.md").write_text(AGENTS)
+(root / "evals/regression/log.md").write_text(LOG)
+write_history(root / "evals/regression/cell-history.json", {s["name"]: suite_history(s) for s in fixture["suites"]})

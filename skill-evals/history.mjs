@@ -1,4 +1,4 @@
-// Keeps regression/cell-history.json (version 2) for audit-evals' regression runs, the way
+// Keeps a skill's regression/cell-history.json (version 2) for every runner here, the way
 // llm-evals asks: every newly scored row adds a trial to each of its case's cells whose tier ran,
 // and appends its result to the cell's recent window, which keeps the last 10.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';

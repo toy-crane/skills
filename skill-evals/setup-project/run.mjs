@@ -17,7 +17,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
@@ -27,6 +27,7 @@ const skills = {
   'setup-project': join(repoRoot, 'skills/workflow/setup-project'),
   'add-stack-context': join(repoRoot, 'skills/workflow/add-stack-context'),
   'add-project-skills': join(repoRoot, 'skills/workflow/add-project-skills'),
+  'project-knowledge': join(repoRoot, 'skills/workflow/project-knowledge'),
   'prove-it-works': join(repoRoot, 'skills/workflow/prove-it-works'),
 };
 const usage = `usage: run.mjs --variant <label> --access api|subscription [options]

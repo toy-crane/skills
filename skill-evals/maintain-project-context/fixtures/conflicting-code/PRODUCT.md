@@ -5,6 +5,11 @@
 A private note app for individuals who want to turn scattered thoughts into a
 small daily writing habit.
 
+## Direction
+
+For writing quietly at the end of the day without interruption. It gives up
+reminders, streaks, and anything else that calls the writer back.
+
 ## Users and situations
 
 Individuals use it alone at the end of the day.
@@ -24,10 +29,6 @@ Capture fragments, review them, and publish one private daily note.
 ## Capabilities and boundaries
 
 - Notes are private to one person.
-
-## Experience principles
-
-- Writing should feel quiet and interruption-free.
 
 ## Success signals
 

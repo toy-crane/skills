@@ -1,6 +1,6 @@
 ---
 name: llm-evals
-description: Judge and improve LLM output with evals. Use when the user asks whether an AI feature, prompt, classifier, extractor, summarizer, chatbot, agent, or skill is good enough, how accurate it is, which of two prompts is better, or to raise its quality score toward a target, and when work adds or changes a model call, a prompt, or a skill's or agent's instructions, whether `implement` hands it over or the user asks. Also use to check that a skill triggers on the right requests. Not for deterministic code, which `tdd` covers.
+description: Judge and improve LLM output with evals. Use when the user asks whether an AI feature, prompt, classifier, extractor, summarizer, chatbot, agent, or skill is good enough, how accurate it is, which of two prompts is better, or to raise its quality score toward a target, and when work adds or changes a model call, a prompt, or a skill's or agent's instructions, whether `implement` hands it over or the user asks. Also use to check that a skill triggers on the right requests, and to audit a regression suite when the user asks which eval cells still earn their run, why a regression run costs so much, or to slim, prune, or demote the suite. Not for deterministic code, which `tdd` covers.
 ---
 
 # LLM Evals
@@ -42,6 +42,10 @@ conflict between code, spec, and a decision instead of choosing silently.
 | Is it good enough? | A first version, or a behavior nothing has evaluated yet | [First version](#first-version) below |
 | Did it get better? | A known failure to fix, a score to raise, models or prompts to compare | [climb](references/climb.md) |
 | Does it still work? | A change touches behavior an existing suite guards | [regression](references/regression.md) |
+| Does the suite still earn its cost? | The user asks to check over a regression suite itself, or to make it cheaper or smaller | [audit](references/audit.md) |
+
+An audit follows its own file instead of the rest of this one: it reads recorded
+results and runs nothing.
 
 Start with the first version unless there is a measured reason to climb: a
 failure seen in real use, a handed target the current behavior misses, or a

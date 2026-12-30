@@ -164,9 +164,10 @@
   tier.
 - Reading the cell history to find cells whose recent trials all passed,
   checks whose history is identical, graduated cells that flip, and cells
-  that always fail is a separate skill from `llm-evals`. It reads only; it
-  changes the suite through the user's approval and runs a model only for a
-  verification the user approved the spend for.
+  that always fail is an audit. `llm-evals` holds it in a reference file it
+  reads only when the user asks for one. It reads only; it changes the suite
+  through the user's approval and runs a model only for a verification the user
+  approved the spend for.
 - The project chooses where its eval root lives; the layout under that root is
   fixed. The root holds the runner that calls the product's entry point, one
   folder per capability eval, and `regression/`, which holds `log.md`, the
@@ -324,7 +325,7 @@ runner for something a rerun already fixes.
   upper tier runs then needs a limit.
 - A demoted cell's behavior breaks between model changes and nothing reports
   it; the lower tier then needs a schedule of its own.
-- `audit-evals` reports from two or more projects each show a suite where over
+- Audit reports from two or more projects each show a suite where over
   a quarter of the graduated cells flip after graduating. The recommended 2
   repetitions may then be too few to keep lucky passes out.
 - Gates turn out to be rare enough that a held-out failure leaves too many
@@ -475,9 +476,10 @@ runner for something a rerun already fixes.
   failure then marks a cell for good, so the upper tier only grows back: in
   `dearly`, 103 of 175 cases had failed at least once, capping demotion at 72
   cases and shrinking that cap with every later failure.
-- Keeping the audit inside `llm-evals` — the audit reads history without
-  running anything and is used at a different moment than a climb, so it would
-  grow a skill that is already long for a step most climbs never need.
+- A separate audit skill — it was one until 2026-12-30. Its description sat in
+  every session for a request that comes now and then, it needed `llm-evals`
+  installed to run a verification, and `add-project-skills` needed a rule for
+  when to leave it out. As a reference file it costs a climb nothing.
 - One fixed path for every project's eval root — projects keep evals beside the
   code they test, such as `apps/api/eval/` or `skill-evals/<name>/`, so a
   fixed root is broken on arrival; the layout under the chosen root is fixed

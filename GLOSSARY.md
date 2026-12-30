@@ -6,13 +6,25 @@ Canonical language for the decisions and artifacts produced by these agent skill
 A concrete candidate put forward for the user to correct, rather than a blank question for them to answer: a stated assumption under standing veto, a recommended answer, rendered variants, a mirrored structure. The shaping interview's every move once a direction stands; the user's correction is the unit of progress.
 _Avoid_: Straw man, proposal as umbrella terms
 
-**Direction**:
-One sentence the user keeps about a work: what it is for, what it gives up for that, and who it does not have to satisfy. `find-direction` draws it out before any draft is shown, because a draft shown first becomes what the user edits.
-_Avoid_: Vision, concept, style
+**Point of view**:
+What makes a result the maker's own instead of an average answer. It has two parts, direction and taste, and the workflow carries it from the first question to the finished result. The skills hold none of their own.
+_Avoid_: Vision, concept, brand
 
-**Taste record**:
-What the user confirmed they would want in other works too, kept where their own agent instructions say, outside any one project. It settles choices without asking again, and a line leaves it when the user overturns it.
-_Avoid_: Style guide, preferences file
+**Direction**:
+What a product is for and what it gives up for that, settled by choosing between two things the maker wants that cannot both hold. It stands in `PRODUCT.md` under `## Direction`, or in the spec of a repository that is not a product. A direction that gives nothing up cannot settle a later choice.
+_Avoid_: Vision, goal, experience principle
+
+**Taste**:
+What pulls the maker and what grates. It shows only when they react to a real result, so it is not asked for in advance, and `DESIGN.md` collects it as reactions and named rules.
+_Avoid_: Style, preference, taste record
+
+**Reaction**:
+What the maker said about a real result they saw, kept in their own words under `## Reactions` in `DESIGN.md` with the date and what they saw, without a reason they did not give.
+_Avoid_: Feedback, rejected pattern
+
+**Named rule**:
+One rule about how the product looks or behaves, under `## Rules` in `DESIGN.md`, with a name short enough to cite. When about three reactions point the same way, the agent asks once whether they are a rule, and a confirmed rule replaces them.
+_Avoid_: Rejected pattern, guideline, design principle
 
 **Experiential question**:
 A question judged by looking or trying (layout, hierarchy, interaction flow, tone) and settled by reacting to something rendered rather than argued in prose. Its complement, a propositional question, settles in prose.
@@ -35,7 +47,7 @@ A temporary `compare.html` forming a decision layer separate from the product pr
 _Avoid_: Prototype
 
 **Spec**:
-The durable product contract a shape-idea or build-prototype session writes for later implementation: user-visible outcomes, approved scope, observable acceptance criteria, settled constraints and rationale, assumptions, off-limits areas and reasons, deferred points, remaining risks, and setup before implementation. It records behavior rather than predicted implementation. Visuals are disposable except an approved prototype, preserved beside the spec as its visual half. It is revised in place by `babysit-specs` when later work ships and leaves it stale; Git carries the previous versions.
+The durable product contract a shape-idea session writes for later implementation: user-visible outcomes, approved scope, observable acceptance criteria, settled constraints and rationale, assumptions, off-limits areas and reasons, deferred points, remaining risks, and setup before implementation. It records behavior rather than predicted implementation. Visuals are disposable except an approved prototype, preserved beside the spec as its visual half. It is revised in place by `shape-idea` when later work ships and leaves it stale; Git carries the previous versions.
 _Avoid_: Alignment brief, summary
 
 **Spec folder**:

@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../history.mjs';
 import * as expectationGrader from './grade-expectations.mjs';
 import * as candidateGrader from './regression/define-product-first-work-unit/grade.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
