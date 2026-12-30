@@ -64,4 +64,5 @@ python3 -I <this skill's base directory>/scripts/audit_evals.py apply <eval root
 
 The script refuses the whole call when a unit holds a cell that is not an
 upper-tier cell whose recent 10 all passed. Report the cells it moved and any
-unit it refused, and commit the history with the rest of `regression/`.
+unit it refused. The history belongs in Git with the rest of `regression/`; when
+to commit it follows the project's own rules.
