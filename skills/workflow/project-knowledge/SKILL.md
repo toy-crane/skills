@@ -26,10 +26,10 @@ sentence stands in `DESIGN.md` itself. Follow the
   report is not taste.
 - **Rules.** When about three reactions point the same way, say what they share
   and ask once whether that is a rule. After a yes, write it as a named rule and
-  delete the reactions it came from. After a no, add the question and their
-  answer to the reactions, so that nobody asks again. When the user settles
-  outright how later screens look or behave, that is a rule too. How one finished
-  screen came out is not.
+  delete the reactions it came from. After a no, add a reaction that names the
+  rule they turned down and quotes their answer, so that nobody asks again. When
+  the user settles outright how later screens look or behave, that is a rule too.
+  How one finished screen came out is not.
 - **The look.** When the user chooses a look, write the phrase that names it and
   its colors, type, and corners, because the page that showed it is deleted
   later. Write a look that an agent chose the same way, and end each of its

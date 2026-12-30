@@ -42,8 +42,8 @@ Source: `{shared component directory}`. Update this section when it changes.
 
 - **Rules**: link a decision contract only when one holds the reason and the
   detail, which stay there.
-- **Reactions**: an answer to "is this a rule?" is a line too, with the question
-  as what they saw.
+- **Reactions**: a rule the user turned down is a line too, with that rule in the
+  place of what they saw.
 - **Values**: write a look that no code holds yet without a source path. Use
   theme columns only for themes the project ships.
 - **Map**: one line for each element whose look or behavior on screen a decision
@@ -57,8 +57,8 @@ Write the rules and map lines of every decision contract about screens that
 already exists, and copy values and components once from their sources. After
 that, the work that changes a source updates its section.
 
-Add this line to `AGENTS.md`, and to a `CLAUDE.md` that does not load
-`AGENTS.md`, unless a line there already says so:
+Add this line to `AGENTS.md`, creating it when it is missing, and to a
+`CLAUDE.md` that does not load `AGENTS.md`, unless a line there already says so:
 
 ```md
 - Work that builds or reviews screens reads `DESIGN.md` first.
