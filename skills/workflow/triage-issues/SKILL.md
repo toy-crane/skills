@@ -41,9 +41,10 @@ tracker links it or its body carries that issue's `Issue: <tracker>:<id>`
 line. Do not filter by title. A review signal whose only linked PRs closed
 unmerged is stale. Each run also takes the convention's stale-review query,
 separately from new issues, to find open issues that still carry the review
-signal with no open linked PR. Skip one that a spec folder on the default branch
-names; it waits for implementation. Close one that a merged PR carrying its
-`Issue:` line already delivered. For each other one, inspect the closed PRs' branches,
+signal with no open linked PR. Close one that a merged implementation PR
+carrying its `Issue:` line already delivered, also when its spec folder remains
+for a post-release check. Skip one that a spec folder on the default branch
+still names; it waits for implementation. For each other one, inspect the closed PRs' branches,
 comments, and attempted changes, then return the issue to the convention's
 non-active state, such as Backlog, when no active work remains. This cleanup
 does not count toward the three issues. This clears the signal only; the issue keeps its
