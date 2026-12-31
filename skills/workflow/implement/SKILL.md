@@ -203,7 +203,8 @@ End both the report and the body with these two points, briefly, and write
 - **Departs from the direction**: where the result goes against the direction
   in `PRODUCT.md` or a rule in `DESIGN.md`, and why.
 - **Chosen by the agent**: the look, wording, and states a user will meet that
-  nothing settled and you decided, with the wording quoted.
+  nothing settled and you decided, with the wording quoted. Something you noticed
+  and left as it was is not one of them.
 
 When a rule or a reaction in `DESIGN.md` shaped the result, name it in one line
 above the two, so that the user notices one that was read wrongly.
