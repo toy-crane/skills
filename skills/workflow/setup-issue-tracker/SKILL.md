@@ -1,21 +1,19 @@
 ---
 name: setup-issue-tracker
-description: Record once per repository which issue tracker coordinates spec folders and, when requested, scheduled triage of human-written issues. Run by hand before parallel implementation or issue triage; rerun to change it.
+description: Record once per repository which issue tracker carries the decisions an agent needs from a person, with due dates, post-release checks, and, when requested, scheduled triage of the issues people write. Run by hand before issue triage; rerun to change it.
 disable-model-invocation: true
 ---
 
 # Set up the issue tracker
 
 Give this repository one issue tracker convention that the other skills read
-through a short route in its agent instructions. The spec folder under
-`docs/specs/<slug>/` stays the implementation contract, and its `spec.md`
-names its one issue with an `Issue: <tracker>:<id>` line. When work starts from
-an existing issue, that issue is the one named; otherwise the PR that first
-carries the folder creates the issue and commits the line. Every lookup uses
-that recorded ID, never a title search. Repositories without this section keep
-every skill's current behavior: no issue is created and no `Issue:` line is
-written. Write it when the user wants parallel implementation or scheduled
-general-issue triage.
+through a short route in its agent instructions. The tracker is where an agent
+asks a person: what needs their decision, what they alone know, and a
+post-release check that has come due. People report there too. Work an agent can
+carry on without an answer opens no issue: a spec folder under
+`docs/specs/<slug>/` is its own record, and its pull request shows its progress.
+Repositories without this section keep every skill's current behavior and get no
+issue.
 
 ## Explore, then recommend
 
@@ -31,31 +29,21 @@ Settle these items:
 
 - **Tracker**: GitHub Issues, Linear, or another tracker the user describes in
   one paragraph.
-- **Issue ID form**: the `<tracker>:<id>` value an `Issue:` line carries in
-  `spec.md` and in a PR body, such as `linear:FLY-145` or `github:#12`. The
-  line is the only link between a spec folder and its issue; titles carry no
-  key or prefix, and no label marks a spec issue.
+- **Issue ID form**: the `<tracker>:<id>` value an `Issue:` line carries, such
+  as `linear:FLY-145` or `github:#12`. A PR that works on an existing issue
+  carries the line in its body, and a spec that started from one carries it in
+  `spec.md`. Every lookup uses that ID, never a title search.
 - **Tool**: the command or server the skills use, verified to exist in this
   session rather than assumed.
 - **Repository conventions**: how work in progress is recognized, when a user
   must explicitly request resumption, and how a PR links and closes its issue.
-- **Seven operations**, documented for issue work, each addressing an issue by
-  its recorded ID: find it (returning whether it is open, its assignee, its
-  state, and its open blockers); create it with the spec title, a bounded spec
-  section as its body, and the review signal, returning its ID; refresh only
-  its bounded spec section while preserving its title and every other part of
-  its body; replace its blockers by removing stale edges and adding missing
-  ones; claim it; mark it ready for implementation after a spec-only PR merges
-  by clearing the review or active signal and leaving it open in a non-active
-  state that is not general triage; and close it. Record which states or
-  labels are the review signal and which states count as active work. Record
-  the exact markers that bound the spec section so every skill writes and
-  finds the same one; the templates' default matches the markers the triage
-  skill's body renderer writes, so a triaged issue never gets a second spec
-  section.
+- **Three operations**, each addressing an issue by its ID: find it (returning
+  whether it is open, its assignee, and its state); create it with a title and
+  a body, returning its ID; and close it. Record which states or labels are the
+  review signal and which states count as active work.
 - **General-issue triage, when requested**: record the open general-issue
   scope including Backlog; the not-yet-judged query that returns open general
-  issues with no `Triage 요약` or spec section and none of the triage results;
+  issues with no `Triage 요약` section and none of the triage results;
   and the
   tracker states or labels representing `needs-triage`, `needs-info`, and
   `needs-decision`. Triage handles each issue once, so record no detection of
@@ -111,18 +99,16 @@ When the section already exists, replace it in place and leave the surrounding
 content untouched. A rerun shows the current convention and brings it to the
 form this skill describes while keeping the user's choices.
 
-Keep the always-loaded section focused on purpose: where spec state lives,
+Keep the always-loaded section focused on purpose: what the tracker is for,
 require an explicit user request before resuming an issue already in progress,
 and link issues through PRs and close them when implementation merges. A spec
 PR never closes its issue. Add a task-time link to `docs/issue-tracker.md`;
-write the repository's issue ID form, verified tool, state and claim
-conventions, closing reference, seven spec operations, any triage operations,
-and the `Due date`, `Check issue`, and `Notifications` items there, under
+write the repository's issue ID form, verified tool, state conventions,
+closing reference, three operations, any triage operations, and the `Due date`, `Check issue`, and `Notifications` items there, under
 exactly those names, which other skills look up. Load that file only for issue work. Preserve
 repository-specific choices and non-obvious
 behavior; use the current tool schema or CLI help for exact arguments instead
 of copying exhaustive field lists into either document. General tool guidance
 belongs in this skill's references, not in always-loaded instructions.
 
-Do not create issues for existing spec folders here: the next PR that carries a
-folder without an `Issue:` line creates its issue and records the line.
+Create no issue here.
