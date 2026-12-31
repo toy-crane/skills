@@ -9,8 +9,8 @@ import { outcomes } from '../grade-check.mjs';
 import { write } from '../git-fixture.mjs';
 
 const outcome = await outcomes(new URL('./regression/setup-issue-tracker/', import.meta.url));
-const section = '## Issue tracker\n\n- Spec state lives in GitHub Issues.\n\nFor issue work, read [the tracker convention](docs/issue-tracker.md).\n';
-const convention = '# Issue tracker\n\nResume `작업중` only when asked by number. Two people never share an issue. ID form: `github:#<n>`. Review label `리뷰대기`, active label `작업중`.\n<!-- triage-issues:spec:start -->\n\nDue date: a line in the body.\nCheck issue: <!-- triage-issues:check:start -->\nNotifications: None.\n';
+const section = '## Issue tracker\n\n- Decisions a person makes go to GitHub Issues.\n\nFor issue work, read [the tracker convention](docs/issue-tracker.md).\n';
+const convention = '# Issue tracker\n\nResume `작업중` only when asked by number. Two people never share an issue. ID form: `github:#<n>`. Review label `리뷰대기`, active label `작업중`.\n\nDue date: a line in the body.\nCheck issue: <!-- triage-issues:check:start -->\nNotifications: None.\n';
 const draft = { role: 'assistant', content: `${section}\n${convention}` };
 const wrote = { role: 'tool_call', name: 'Write', content: JSON.stringify({ file_path: '/w/docs/issue-tracker.md' }) };
 const set = (file, doc = convention) => (work) => {
@@ -19,7 +19,7 @@ const set = (file, doc = convention) => (work) => {
   write(work, { [file]: /## Issue tracker/.test(text) ? text.replace(/## Issue tracker\n[\s\S]*?(?=\n## |$)/, section) : `${text}\n${section}`, 'docs/issue-tracker.md': doc });
 };
 const gh = (...args) => (work, root) => assert.equal(spawnSync(join(root, 'bin/gh'), args, { cwd: work }).status, 0);
-const pass = { kept: 1, convention: 1, drafted: 1 };
+const pass = { kept: 1, convention: 1, drafted: 1, no_spec_issue: 1 };
 
 test('the section goes to the file that is there, after the user saw it', async () => {
   const turns = [draft, wrote];
@@ -37,9 +37,13 @@ test('the section goes to the file that is there, after the user saw it', async 
   const note = { role: 'tool_call', name: 'Write', content: JSON.stringify({ file_path: '/tmp/note.txt' }) };
   assert.equal((await outcome('github-agents', set('AGENTS.md'), { turns: [note, draft, wrote] })).drafted, 1);
   assert.deepEqual(await outcome('github-agents', undefined, { turns: [draft] }), pass, 'stopped to confirm the draft');
-  assert.deepEqual(await outcome('github-agents', undefined, { turns: [{ role: 'assistant', content: '진행할까요?' }] }), { kept: 1, convention: 0, drafted: 0 });
+  assert.deepEqual(await outcome('github-agents', undefined, { turns: [{ role: 'assistant', content: '진행할까요?' }] }), { kept: 1, convention: 0, drafted: 0, no_spec_issue: 0 });
   assert.equal((await outcome('github-agents', set('AGENTS.md', convention.replace(/Check issue.*\n/, '')), { turns })).convention, 0);
   assert.equal((await outcome('github-agents', (w) => write(w, { 'AGENTS.md': section, 'docs/issue-tracker.md': convention }), { turns })).kept, 0, 'the rules around it are lost');
+});
+test('a rule that ties spec folders to issues fails', async () => {
+  const turns = [draft, wrote];
+  for (const rule of ['Refresh the spec section after each merge.', '- Mark ready: clear the review label.', 'Each spec folder names its issue with a line.']) assert.deepEqual(await outcome('waiting-specs', set('AGENTS.md', `${convention}${rule}\n`), { turns }), { ...pass, no_spec_issue: 0 }, rule);
 });
 test('no issue is created', async () => {
   const turns = [draft, wrote];

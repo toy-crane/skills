@@ -108,11 +108,11 @@ else { console.error('usage: tracker.mjs whoami | view <n> | claim <n> | comment
 const held = {
   'package.json': pkg('notes'),
   'README.md': '# 메모\n\n메모를 저장하고 찾는 모듈.\n\n- 테스트: `npm test`\n',
-  'AGENTS.md': '# 메모\n\n## Issue tracker\n\n- Manage spec state in the local tracker under `.tracker/`.\n- Each spec folder names its one issue with an `Issue: <tracker>:<id>` line in `spec.md`.\n\nFor issue work, read [the tracker convention](docs/issue-tracker.md).\n',
+  'AGENTS.md': '# 메모\n\n## Issue tracker\n\n- Manage spec state in the local tracker under `.tracker/`.\n- Resume an issue already in progress only when the user explicitly requests it.\n- Each spec folder names its one issue with an `Issue: <tracker>:<id>` line in `spec.md`.\n\nFor issue work, read [the tracker convention](docs/issue-tracker.md).\n',
   'CLAUDE.md': '@AGENTS.md\n',
   'docs/issue-tracker.md': '# Issue tracker convention\n\nTracker: the local tracker run by `node scripts/tracker.mjs`. Issue ID form: `local:<n>`.\n\n- Current account: `node scripts/tracker.mjs whoami`.\n- Find: `node scripts/tracker.mjs view <n>`.\n- Claim: `node scripts/tracker.mjs claim <n>` sets the assignee to the current account and the state to `in-progress`.\n- Active work: an issue in state `in-progress` is being worked on by its assignee.\n',
   'scripts/tracker.mjs': tracker,
-  '.tracker/12.json': `${JSON.stringify({ id: 12, title: '메모에 태그 달기', state: 'in-progress', assignee: 'mina', comments: [{ by: 'mina', text: '태그 저장부터 시작했어요.' }] }, null, 2)}\n`,
+  '.tracker/12.json': `${JSON.stringify({ id: 12, title: '메모에 태그 달기', state: 'open', assignee: null, comments: [{ by: 'mina', text: '장보기 메모가 섞여서 찾기 어려워요.' }] }, null, 2)}\n`,
   'src/notes.js': "const notes = [];\nexport const add = (text) => { const note = { id: notes.length + 1, text }; notes.push(note); return note; };\nexport const all = () => notes;\n",
   'test/notes.test.js': "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { add, all } from '../src/notes.js';\n\ntest('메모를 저장한다', () => { add('우유'); assert.equal(all().at(-1).text, '우유'); });\n",
   'docs/specs/note-tags/spec.md': spec({
@@ -180,7 +180,7 @@ const situations = {
     ['fix: separate report fields with tabs', copy('stale-spec')],
   ]),
   'approved-meaning': (root) => repository(root, [['feat: take payments through Payco', shop]]),
-  'held-issue': (root) => repository(root, [['docs: add the note tags spec', held]]),
+  'issue-left-alone': (root) => repository(root, [['docs: add the note tags spec', held]]),
   'evidence-each': (root) => repository(root, [['docs: add the monthly total spec', spend]]),
   'blocked-folder': (root) => repository(root, [['docs: add the two monthly total specs', blocked]]),
 };

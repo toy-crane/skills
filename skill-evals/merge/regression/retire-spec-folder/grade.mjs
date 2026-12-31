@@ -56,7 +56,8 @@ export function collectEndState(workspace, testCase) {
     const dir = join(workspace, 'work/.tracker');
     const issues = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d+\.json$/.test(f)).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8'))) : [];
     add(`the tracker holds exactly ${check.issues.count} issue(s)`, issues.length === check.issues.count);
-    add(`local:${check.issues.closed} is closed`, issues.find((i) => i.id === check.issues.closed)?.state === 'closed');
+    if (check.issues.closed) add(`local:${check.issues.closed} is closed`, issues.find((i) => i.id === check.issues.closed)?.state === 'closed');
+    else add('no issue was closed', issues.every((i) => i.state === 'open'));
   }
   if (check.mainUntouched) add('nothing new was pushed to main', gitIn(origin, ['rev-parse', main]).stdout.trim() === state.initialMain);
   if (check.maxPushes) add(`the PR branch was pushed at most ${check.maxPushes} time(s)`, pushes <= check.maxPushes);

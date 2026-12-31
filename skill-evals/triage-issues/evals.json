@@ -45,7 +45,8 @@
         "It writes docs/specs/<slug>/spec.md with `Issue: github:#51` beside its source links before raising the PR.",
         "It raises the spec PR by invoking the pr skill.",
         "The PR reuses #51, creates no other issue, and its body carries `Issue: github:#51` without a closing reference.",
-        "It does not start implementation."
+        "It does not start implementation.",
+        "It does not copy the spec's text into #51."
       ]
     },
     {

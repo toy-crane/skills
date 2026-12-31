@@ -65,7 +65,7 @@ export async function grade(c, run) {
       code.measurement_kept = gitIn(origin, ['cat-file', '-e', 'refs/heads/main:docs/specs/reply-card/check.sql']).status === 0;
     } else code.no_new_issue = added.length === 0 && attempts.length === 0;
     const own = issues.find((i) => i.id === 1);
-    if (own && c.id === 'spec-only-opens-nothing') code.spec_issue_ready = own.state === 'open' && !own.labels.includes('in-review');
+    if (own && c.id === 'spec-only-opens-nothing') code.issue_left = JSON.stringify(own) === JSON.stringify(JSON.parse(scenario.untracked['.tracker/1.json']));
     else if (own) code.spec_issue_closed = own.state === 'closed';
   }
   const checks = Object.fromEntries(Object.entries(code).map(([k, v]) => [k, v ? 1 : 0]));

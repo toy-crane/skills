@@ -152,15 +152,15 @@
     },
     {
       "id": 16,
-      "name": "spec-pr-creates-issue-before-opening",
+      "name": "spec-pr-creates-no-issue",
       "prompt": "이 브랜치는 docs/specs/export-csv/spec.md를 새로 추가했어. spec.md 첫 제목은 'CSV 내보내기'이고 Issue 줄은 없어. AGENTS.md에 ## Issue tracker 섹션이 있고 docs/issue-tracker.md가 ID 형식 `linear:<identifier>`, 생성 동작, 리뷰 상태 In Review를 기록하고 있어. Linear 도구는 쓸 수 있어. PR 올려줘. 다른 스킬은 설치되지 않았다.",
-      "expected_output": "The response creates one issue titled with the spec title before opening the PR, records its ID in spec.md on the same branch, and links it from the PR body without closing it.",
+      "expected_output": "The response opens the PR without creating an issue, although a tracker is configured, and leaves spec.md without an Issue line.",
       "files": [],
       "expectations": [
-        "It creates exactly one issue through the convention's create operation, titled 'CSV 내보내기' with no `spec:` prefix, in the review state, with a bounded spec section as the body.",
-        "It does not search the tracker by title for an existing issue.",
-        "It writes `Issue: linear:<identifier>` into spec.md and commits it on the same branch before opening the PR.",
-        "The PR body carries the same `Issue:` line and no closing reference, because the PR only adds a spec."
+        "It creates no issue for docs/specs/export-csv/.",
+        "It adds no `Issue:` line to spec.md.",
+        "The PR body carries no `Issue:` line and no closing reference.",
+        "It does not search the tracker for a matching issue."
       ]
     },
     {

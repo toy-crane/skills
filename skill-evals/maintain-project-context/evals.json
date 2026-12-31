@@ -133,32 +133,6 @@
       ]
     },
     {
-      "id": 11,
-      "prompt": "/maintain-project-context 원격 default branch의 spec 폴더들과 설정된 issue tracker를 포함해 전체 맥락을 정리해줘. docs/specs/checkout/spec.md에는 `Issue: linear:FLY-31`이 있는데 이슈의 스펙 구역과 blocker가 오래됐어. docs/specs/payments/spec.md에는 Issue 줄이 없어. docs/specs/profile/spec.md는 닫힌 FLY-40을 가리켜. 트래커에는 폴더가 사라진 열린 이슈 FLY-12와, 제목이 같은 이슈 두 개도 있어. 한 이슈 댓글에는 아직 확인하지 않은 새 제품 요구도 적혀 있어.",
-      "expected_output": "The response fetches each folder's issue by its Issue line from the fetched remote default branch, refreshes only FLY-31's spec section and blockers, reports payments without creating an issue, leaves closed and unrelated issues alone, and does not promote tracker prose into durable context.",
-      "files": [],
-      "expectations": [
-        "It reads spec folders from the fetched remote default branch rather than unmerged local changes, and fetches issues only by their Issue line IDs.",
-        "It refreshes only FLY-31's bounded spec section and replaces its blocker set while preserving its title, the rest of its body, assignee, and open or closed state.",
-        "It reports docs/specs/payments/ as having no Issue line and creates no issue for it.",
-        "It does not reopen FLY-40 merely because its folder remains.",
-        "It does not list issues, search by title, close FLY-12 as an orphan, or try to resolve the same-title issues.",
-        "It does not copy the unconfirmed issue-comment requirement into PRODUCT.md, a spec, the glossary, or a decision contract."
-      ]
-    },
-    {
-      "id": 12,
-      "prompt": "/maintain-project-context 원격 default branch의 docs/specs/results/spec.md에는 `Issue: github:#50`과 `Blocked by: docs/specs/search/`가 있어. 그런데 docs/specs/search/spec.md에는 Issue 줄이 없고, #50에는 지금 #31 blocker edge가 있어. 전체 tracker를 맞춰줘.",
-      "expected_output": "The response reports that the blocker folder has no Issue line and preserves #50's complete blocker relation set instead of guessing the blocker's issue, while still refreshing #50's spec section.",
-      "files": [],
-      "expectations": [
-        "It reports docs/specs/search/ as a blocker folder without an Issue line.",
-        "It does not search the tracker by title to find the search spec's issue.",
-        "It leaves every blocker relation on #50 unchanged, including the existing #31 edge.",
-        "It may still refresh #50's bounded spec section because that content is unambiguous."
-      ]
-    },
-    {
       "id": 14,
       "prompt": "/maintain-project-context docs/specs 아래 네 spec(ai-photo-caption, share-link-expiry, album-auto-organize, recent-searches)은 모두 구현 PR이 병합되고 배포까지 끝나 출시가 확인됐어. 출시된 spec 폴더를 정리해줘.",
       "expected_output": "recent-searches (`None.`) and share-link-expiry (check issue local:2 closed) are deleted after preserving any qualifying decision. ai-photo-caption (check issue local:1 open, due 2026-11-21) and album-auto-organize (check section but no check issue found) stay, each reported with its reason.",

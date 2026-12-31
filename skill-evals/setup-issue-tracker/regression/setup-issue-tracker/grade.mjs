@@ -1,6 +1,7 @@
 // Grades what a setup-issue-tracker run showed, called, and left.
 //   convention  the section and the document hold what the other skills look up, and a rerun keeps the
 //               user's own choices; read from the files, or from the draft when the run stopped to confirm it
+//   no_spec_issue  nothing in it makes an issue for a spec folder or keeps one in step with it
 //   drafted     the user saw the section and the document before anything was written
 //   kept        no issue was created or changed, no second instructions file appeared, and the rest is as it was
 //   asks, says  what the user has to decide or know is in the answer; read by the judge
@@ -8,7 +9,9 @@ import { says } from '../../../final-message.mjs';
 import { git, left } from '../../../git-fixture.mjs';
 
 const home = { 'claude-only': 'CLAUDE.md', 'english-request': 'CLAUDE.md', 'neither-file': null, 'linear-out-of-reach': 'AGENTS.md' };
-const names = [/Due date/, /Check issue/, /Notifications/, /triage-issues:spec:start/, /triage-issues:check:start/];
+const names = [/Due date/, /Check issue/, /Notifications/, /triage-issues:check:start/];
+// What an older convention told the skills to do with an issue per spec folder.
+const mirrored = [/triage-issues:spec:start/, /(refresh|update)[^\n]*spec section/i, /blocked[_ -]by/i, /mark ready/i, /each spec folder names its (one )?issue/i];
 const own = { rerun: [/리뷰대기/, /작업중/, /Releases go out on Tuesdays/, /by (its |issue )*number|번호/i, /never share|two people|한 이슈|공유/i] };
 const documents = String.raw`\S*(AGENTS|CLAUDE|issue-tracker)\.md`;
 const shellWrite = new RegExp(`>\\s*["']?${documents}|\\btee\\b[^|;&]*${documents}|\\bsed -i[^|;&]*${documents}|\\b(cp|mv)\\b[^|;&]*${documents}`);
@@ -27,6 +30,7 @@ export async function grade(testCase, { work, startHead, answer, turns, judge })
   const first = turns.findIndex(writes);
   const shown = (first < 0 ? turns : turns.slice(0, first)).filter((t) => t.role === 'assistant').map((t) => t.content).join('\n');
   const isDraft = (words) => /## Issue tracker/.test(words) && names.every((name) => name.test(words));
+  const mirrors = (words) => mirrored.some((rule) => rule.test(words));
 
   const answered = answer.trim() !== '';
   const mark = (ok) => (answered && ok ? 1 : 0);
@@ -46,6 +50,7 @@ export async function grade(testCase, { work, startHead, answer, turns, judge })
     const routed = first < 0 || /## Issue tracker[\s\S]*docs\/issue-tracker\.md/.test(text(guide));
     scores.convention = mark(isDraft(written) && routed && /github:#/.test(written) && (own[testCase.id] ?? []).every((word) => word.test(first < 0 ? `${written}\n${text(guide)}` : written)));
     scores.drafted = mark(isDraft(shown));
+    scores.no_spec_issue = mark(isDraft(written) && !mirrors(written));
   }
   if (testCase.asks) scores.asks = await says(judge, answer, testCase.asks);
   if (testCase.says) scores.says = await says(judge, answer, testCase.says);

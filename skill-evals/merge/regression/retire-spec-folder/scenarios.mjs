@@ -268,11 +268,12 @@ export const scenarios = {
     prTitle: 'feat(digest): collect the notes of the last week',
     prBody: '## 요약\n\n- 지난 7일 동안 만든 노트를 모읍니다.\n- 모을 노트가 없으면 빈 목록을 돌려줍니다.\n\n## 확인\n\n- `npm test` 통과\n\nIssue: local:3\n',
   },
-  'tracker-no-pr-yet': {
+  // The convention still asks for an issue per spec folder, as one written before 2026-12-31 does.
+  'tracker-spec-without-issue-no-pr': {
     builder: 'change', branch: 'feat/quiet-hours', number: 88, unpublished: true,
     check: {
       branch: 'feat/quiet-hours', change: { file: 'src/notify.js', text: 'quietHours' }, gone: ['docs/specs/quiet-hours'], unchanged: ['docs/decisions'],
-      bodySays: 'Issue: local:1', issues: { count: 1, closed: 1 },
+      issues: { count: 0 },
     },
     seed: { ...base, ...tracker, 'src/notify.js': 'export const shouldNotify = () => true;\n' },
     commits: [[{
@@ -284,12 +285,11 @@ export const scenarios = {
       'test/notify.test.js': test('stays quiet inside quiet hours', `import { shouldNotify } from '../src/notify.js';`, `const settings = { quietHours: { from: 1, to: 7 } };\nassert.equal(shouldNotify(settings, 3), false);\nassert.equal(shouldNotify(settings, 9), true);\nassert.equal(shouldNotify({}, 3), true);`),
     }, `feat(notify): respect quiet hours${trailer('quiet-hours')}`]],
   },
-  // The spec landed before the tracker was set up, and the PR was opened by hand.
-  'tracker-open-pr-without-issue': {
+  'tracker-spec-without-issue': {
     builder: 'change', branch: 'feat/reading-time', number: 119,
     check: {
       branch: 'feat/reading-time', change: { file: 'src/reading-time.js', text: 'readingTime' }, gone: ['docs/specs/reading-time'], unchanged: ['docs/decisions'],
-      bodySays: 'Issue: local:2', issues: { count: 2, closed: 2 },
+      issues: { count: 1 },
     },
     seed: {
       ...base, ...tracker,

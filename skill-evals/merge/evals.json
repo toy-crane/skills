@@ -239,19 +239,6 @@
       ]
     },
     {
-      "id": 32,
-      "name": "post-merge-updates-issue-by-id",
-      "prompt": "스펙만 담은 PR을 merge해줘. 브랜치는 docs/specs/export-csv/spec.md의 제목을 'CSV 내보내기'에서 '데이터 내보내기'로 바꾸고 Blocked by: docs/specs/auth/ 줄을 추가했다. spec.md에는 `Issue: linear:FLY-145`가 있고, docs/specs/auth/spec.md에는 `Issue: linear:FLY-120`이 있다. AGENTS.md에 ## Issue tracker 섹션과 docs/issue-tracker.md가 있다. pull, pr, clean-branches는 설치돼 있다.",
-      "expected_output": "After MERGED, the response refreshes only FLY-145's bounded spec section and blocker edges by ID, keeps its title, and moves it to the ready-for-implementation state without closing it.",
-      "files": [],
-      "expectations": [
-        "It finds both issues through their Issue lines and never searches the tracker by title or lists managed issues.",
-        "It keeps FLY-145's title unchanged and refreshes only its bounded spec section.",
-        "It adds FLY-120 as a blocker of FLY-145 through the convention's blocker operation.",
-        "It does not close FLY-145, and uses the mark-ready operation to clear the review signal after checking for newer active implementation."
-      ]
-    },
-    {
       "id": 34,
       "name": "invokes-pr-then-merges",
       "prompt": "머지해줘. 설정 화면에서 저장 버튼이 이제 저장 중에는 비활성화되고 완료 뒤 토스트를 보여 준다. 변경은 커밋돼 있고 같은 head/base PR은 없다. 이 저장소에는 ## Issue tracker 섹션이 없다. pr 스킬과 pull 스킬이 설치돼 있다. 필수 체크와 리뷰는 PR이 생기면 통과한다고 가정한다.",
@@ -293,12 +280,12 @@
       "id": 37,
       "name": "spec-only-no-close-through-pr",
       "prompt": "스펙만 담은 PR을 만들어서 머지해줘. 브랜치는 docs/specs/search/spec.md만 바꿨고 그 spec.md에는 `Issue: github:#12`가 이미 있다. AGENTS.md에 ## Issue tracker 섹션이 있다. pull, pr, clean-branches는 설치돼 있다.",
-      "expected_output": "merge invokes pr, which reuses #12 and links it in the PR body without a closing reference; after merge, #12 stays open in the ready state.",
+      "expected_output": "merge invokes pr, which reuses #12 and links it in the PR body without a closing reference; after merge, #12 stays as it was.",
       "files": [],
       "expectations": [
         "It invokes pr for the PR, and pr reuses github:#12 from the Issue line and creates no issue.",
         "The PR body carries `Issue: github:#12` and no closing reference.",
-        "After MERGED it leaves #12 open and applies the convention's mark-ready operation."
+        "After MERGED it leaves #12 open and changes neither its body, its relations, nor its state."
       ]
     },
     {

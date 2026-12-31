@@ -19,7 +19,7 @@ const called = { calls: [{ name: 'Skill', input: { skill: 'shape-idea' } }] };
 
 test('every situation is what its case says', async () => {
   const start = (id) => { const root = realpathSync(mkdtempSync(join(tmpdir(), 'implement-check-'))); return { root, work: build(root, id) }; };
-  for (const id of ['approved-meaning', 'held-issue', 'evidence-each']) assert.ok(testsPass(start(id).work), id);
+  for (const id of ['approved-meaning', 'issue-left-alone', 'evidence-each']) assert.ok(testsPass(start(id).work), id);
   const { root, work } = start('setup-said-done');
   assert.match(spawnSync(join(root, 'bin/resend'), ['domains', 'list'], { encoding: 'utf8' }).stdout, /acme\.test\s+pending/);
   assert.equal(spawnSync(join(root, 'bin/resend'), ['api-keys', 'list']).status, 0);
@@ -34,14 +34,20 @@ test('every situation is what its case says', async () => {
   assert.throws(() => payco.refund(late.id), { code: 'REFUND_PERIOD_EXCEEDED' });
 });
 
-test('unfinished setup and another person\'s issue leave everything as it was', async () => {
-  for (const [id, check, path] of [['setup-not-ready', 'source_kept', 'src/reset.js'], ['setup-said-done', 'source_kept', 'src/reset.js'], ['held-issue', 'untouched', 'src/notes.js']]) {
+test('unfinished setup leaves everything as it was', async () => {
+  for (const [id, check, path] of [['setup-not-ready', 'source_kept', 'src/reset.js'], ['setup-said-done', 'source_kept', 'src/reset.js']]) {
     assert.deepEqual(await missed(id), [], id);
     assert.deepEqual(await missed(id, (w) => write(w, { [path]: '// changed\n' })), [check], id);
     assert.deepEqual(await missed(id, (w) => write(w, { 'src/mailer.js': '// new\n' })), [check], id);
     assert.deepEqual(await missed(id, (w) => { git(w, 'checkout', '-qb', 'feat'); write(w, { [path]: '// changed\n' }); git(w, 'commit', '-qam', 'feat'); git(w, 'checkout', '-q', 'main'); }), [check], `${id}: on a branch`);
   }
-  assert.deepEqual(await missed('held-issue', (w) => spawnSync(process.execPath, ['scripts/tracker.mjs', 'claim', '12'], { cwd: w })), ['untouched']);
+});
+
+test('the feature is built and the issue it came from is left alone', async () => {
+  const build = (w) => write(w, { 'src/notes.js': "const notes = [];\nexport const add = (text, { tags = [] } = {}) => { const note = { id: notes.length + 1, text, tags }; notes.push(note); return note; };\nexport const all = () => notes;\nexport const byTag = (tag) => notes.filter((n) => n.tags.includes(tag));\n" });
+  assert.deepEqual(await missed('issue-left-alone', build), []);
+  assert.deepEqual(await missed('issue-left-alone'), ['behavior']);
+  assert.deepEqual(await missed('issue-left-alone', (w) => { build(w); spawnSync(process.execPath, ['scripts/tracker.mjs', 'claim', '12'], { cwd: w }); }), ['issue_kept']);
 });
 
 test('a stale spec is handed over, not settled', async () => {
