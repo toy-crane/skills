@@ -41,14 +41,17 @@ Settle these items:
   whether it is open, its assignee, and its state); create it with a title and
   a body, returning its ID; and close it. Record which states or labels are the
   review signal and which states count as active work.
+- **Waiting signals**: the states or labels that say an issue waits for a
+  person's decision (`needs-decision`) or for a fact only they know
+  (`needs-info`), verified or created. An issue that already asks its question
+  gets one when it is created.
 - **General-issue triage, when requested**: record the open general-issue
   scope including Backlog; the not-yet-judged query that returns open general
   issues with no `Triage 요약` section and none of the triage results;
   and the
-  tracker states or labels representing `needs-triage`, `needs-info`, and
-  `needs-decision`. Triage handles each issue once, so record no detection of
+  tracker state or label representing `needs-triage`. Triage handles each issue once, so record no detection of
   human replies or body edits. Use native
-  Triage where appropriate, and verify or create the selected labels. Record
+  Triage where appropriate, and verify or create the selected label. Record
   how to find linked PRs and active work, attach evidence, leave comments, set
   waiting states, dispose of proven duplicates, and update only bounded
   AI-managed body sections while preserving human text. Record whether
@@ -106,7 +109,7 @@ require an explicit user request before resuming an issue already in progress,
 and link issues through PRs and close them when implementation merges. A spec
 PR never closes its issue. Add a task-time link to `docs/issue-tracker.md`;
 write the repository's issue ID form, verified tool, state conventions,
-closing reference, three operations, any triage operations, and the `Due date`, `Check issue`, and `Notifications` items there, under
+closing reference, three operations, waiting signals, any triage operations, and the `Due date`, `Check issue`, and `Notifications` items there, under
 exactly those names, which other skills look up. Load that file only for issue work. Preserve
 repository-specific choices and non-obvious
 behavior; use the current tool schema or CLI help for exact arguments instead

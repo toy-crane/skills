@@ -197,9 +197,8 @@ the primary checkout, `clean-branches` already did that.
 Only when the repository's `AGENTS.md` or `CLAUDE.md` carries an
 `## Issue tracker` section, and after the remote reports `MERGED`: when the PR
 actually delivered implementation, close each issue it delivered if still open,
-using the convention's tool. The issue is the one named by an
-`Issue: <tracker>:<id>` line in the `spec.md` of an implemented folder, as noted
-before deleting it, or in the PR body of a direct fix. The tracker's automatic
+using the convention's tool. An `Issue: <tracker>:<id>` line names it, in the PR
+body or in the `spec.md` of an implemented folder. The tracker's automatic
 closing can leave it open, as after a merge into a non-default base. A line
 alone never closes an issue: the diff and verification establish delivery.
 Verify the resulting state.

@@ -39,9 +39,13 @@ title.
 Record which states count as active work and which state is the review signal
 (for example, a verified In Review state).
 
+Waiting signals: the verified labels `needs-decision`, for an issue that waits
+for a person's decision, and `needs-info`, for one that waits for a fact only
+they know. Create an issue that already asks its question with its label.
+
 When general-issue triage is enabled, record which team states are open and
 which include Backlog. Map `needs-triage` to native Triage or a label as
-appropriate, and verify the selected `needs-info` and `needs-decision` labels.
+appropriate.
 Record the not-yet-judged query: the team's open issues, including Triage and
 Backlog, whose description has no `<!-- triage-issues:triage:start -->`
 and which carry no `needs-info` or `needs-decision` label

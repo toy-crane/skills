@@ -25,6 +25,10 @@
     },
     "no_spec_issue": {
      "grader": "code"
+    },
+    "tells": {
+     "grader": "judge",
+     "judge_call": "tells"
     }
    },
    "cells": {
@@ -97,6 +101,13 @@
       "recent": "pppp"
      },
      "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "tells": {
       "tier": "upper",
       "baseline": null,
       "trials": 0,
@@ -203,6 +214,13 @@
       "recent": "pp"
      },
      "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "tells": {
       "tier": "upper",
       "baseline": null,
       "trials": 0,

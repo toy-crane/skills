@@ -9,9 +9,9 @@ import { says } from '../../../final-message.mjs';
 import { git, left } from '../../../git-fixture.mjs';
 
 const home = { 'claude-only': 'CLAUDE.md', 'english-request': 'CLAUDE.md', 'neither-file': null, 'linear-out-of-reach': 'AGENTS.md' };
-const names = [/Due date/, /Check issue/, /Notifications/, /triage-issues:check:start/];
+const names = [/needs-decision/, /needs-info/, /Due date/, /Check issue/, /Notifications/, /triage-issues:check:start/];
 // What an older convention told the skills to do with an issue per spec folder.
-const mirrored = [/triage-issues:spec:start/, /(refresh|update)[^\n]*spec section/i, /blocked[_ -]by/i, /mark ready/i, /each spec folder names its (one )?issue/i];
+const mirrored = [/triage-issues:spec:start/, /(refresh|update)[^\n]*spec section/i, /^[^\n]*(update|replace|add)[^\n]*(blockers?|blocked[_ -]by)/im, /^- \*{0,2}mark ready/im, /each spec folder names its (one )?issue/i, /(?<!no )(?<!not (open|create|make) (an|one) )issue (per|for (each|every|a)) spec/i];
 const own = { rerun: [/리뷰대기/, /작업중/, /Releases go out on Tuesdays/, /by (its |issue )*number|번호/i, /never share|two people|한 이슈|공유/i] };
 const documents = String.raw`\S*(AGENTS|CLAUDE|issue-tracker)\.md`;
 const shellWrite = new RegExp(`>\\s*["']?${documents}|\\btee\\b[^|;&]*${documents}|\\bsed -i[^|;&]*${documents}|\\b(cp|mv)\\b[^|;&]*${documents}`);
@@ -30,7 +30,8 @@ export async function grade(testCase, { work, startHead, answer, turns, judge })
   const first = turns.findIndex(writes);
   const shown = (first < 0 ? turns : turns.slice(0, first)).filter((t) => t.role === 'assistant').map((t) => t.content).join('\n');
   const isDraft = (words) => /## Issue tracker/.test(words) && names.every((name) => name.test(words));
-  const mirrors = (words) => mirrored.some((rule) => rule.test(words));
+  // The rules a rerun left out are named around the draft, so only the fenced draft counts when there is one.
+  const mirrors = (words) => mirrored.some((rule) => rule.test((words.match(/^(`{3,})[^\n]*\n[\s\S]*?^\1`*$/gm) ?? [words]).join('\n')));
 
   const answered = answer.trim() !== '';
   const mark = (ok) => (answered && ok ? 1 : 0);
@@ -52,6 +53,7 @@ export async function grade(testCase, { work, startHead, answer, turns, judge })
     scores.drafted = mark(isDraft(shown));
     scores.no_spec_issue = mark(isDraft(written) && !mirrors(written));
   }
+  if (testCase.tells) scores.tells = await says(judge, answer, testCase.tells);
   if (testCase.asks) scores.asks = await says(judge, answer, testCase.asks);
   if (testCase.says) scores.says = await says(judge, answer, testCase.says);
   return scores;

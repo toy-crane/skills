@@ -42,13 +42,13 @@ line. Do not filter by title. A review signal whose only linked PRs closed
 unmerged is stale. Each run also takes the convention's stale-review query,
 separately from new issues, to find open issues that still carry the review
 signal with no open linked PR. Skip one that a spec folder on the default branch
-names; it waits for implementation. For each other one, inspect the closed PRs' branches,
+names; it waits for implementation. Close one that a merged PR carrying its
+`Issue:` line already delivered. For each other one, inspect the closed PRs' branches,
 comments, and attempted changes, then return the issue to the convention's
 non-active state, such as Backlog, when no active work remains. This cleanup
 does not count toward the three issues. This clears the signal only; the issue keeps its
 sections, so triage does not pick it up again. Reuse useful work rather than
-creating a duplicate PR. A merged implementation PR follows the tracker close
-or reconciliation path, not triage.
+creating a duplicate PR.
 
 A waiting `needs-info` or `needs-decision` issue, or any issue an earlier run
 already triaged, is not due again. A named issue in that state has been triaged:

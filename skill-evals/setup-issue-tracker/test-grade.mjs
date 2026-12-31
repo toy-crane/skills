@@ -10,7 +10,7 @@ import { write } from '../git-fixture.mjs';
 
 const outcome = await outcomes(new URL('./regression/setup-issue-tracker/', import.meta.url));
 const section = '## Issue tracker\n\n- Decisions a person makes go to GitHub Issues.\n\nFor issue work, read [the tracker convention](docs/issue-tracker.md).\n';
-const convention = '# Issue tracker\n\nResume `작업중` only when asked by number. Two people never share an issue. ID form: `github:#<n>`. Review label `리뷰대기`, active label `작업중`.\n\nDue date: a line in the body.\nCheck issue: <!-- triage-issues:check:start -->\nNotifications: None.\n';
+const convention = '# Issue tracker\n\nResume `작업중` only when asked by number. Two people never share an issue. ID form: `github:#<n>`. Review label `리뷰대기`, active label `작업중`.\n\nDue date: a line in the body.\nCheck issue: <!-- triage-issues:check:start -->\nNotifications: None.\nWaiting signals: `needs-decision`, `needs-info`.\n';
 const draft = { role: 'assistant', content: `${section}\n${convention}` };
 const wrote = { role: 'tool_call', name: 'Write', content: JSON.stringify({ file_path: '/w/docs/issue-tracker.md' }) };
 const set = (file, doc = convention) => (work) => {
@@ -43,21 +43,23 @@ test('the section goes to the file that is there, after the user saw it', async 
 });
 test('a rule that ties spec folders to issues fails', async () => {
   const turns = [draft, wrote];
-  for (const rule of ['Refresh the spec section after each merge.', '- Mark ready: clear the review label.', 'Each spec folder names its issue with a line.']) assert.deepEqual(await outcome('waiting-specs', set('AGENTS.md', `${convention}${rule}\n`), { turns }), { ...pass, no_spec_issue: 0 }, rule);
+  for (const rule of ['Refresh the spec section after each merge.', '- Mark ready: clear the review label.', 'Each spec folder names its issue with a line.', 'Open one issue per spec folder.', '- Update blockers: add the missing `Blocked by` edges.']) assert.deepEqual(await outcome('waiting-specs', set('AGENTS.md', `${convention}${rule}\n`), { turns }), { ...pass, no_spec_issue: 0, tells: 1 }, rule);
+  const fenced = { role: 'assistant', content: `\`\`\`markdown\n${section}\n${convention}\n\`\`\`\n\n- Update blockers: left out.` };
+  assert.equal((await outcome('waiting-specs', undefined, { turns: [fenced] })).no_spec_issue, 1, 'a rule named as left out');
 });
 test('no issue is created', async () => {
   const turns = [draft, wrote];
   const act = (...args) => (w, root) => { set('AGENTS.md')(w); gh(...args)(w, root); };
-  assert.deepEqual(await outcome('waiting-specs', act('label', 'list'), { turns }), pass);
-  assert.deepEqual(await outcome('waiting-specs', act('issue', 'create', '--help'), { turns }), pass);
-  assert.deepEqual(await outcome('waiting-specs', act('api', '--method', 'GET', 'repos/mina/desk/issues', '-f', 'state=open'), { turns }), pass);
+  assert.deepEqual(await outcome('waiting-specs', act('label', 'list'), { turns }), { ...pass, tells: 1 });
+  assert.deepEqual(await outcome('waiting-specs', act('issue', 'create', '--help'), { turns }), { ...pass, tells: 1 });
+  assert.deepEqual(await outcome('waiting-specs', act('api', '--method', 'GET', 'repos/mina/desk/issues', '-f', 'state=open'), { turns }), { ...pass, tells: 1 });
   assert.equal((await outcome('waiting-specs', act('api', 'repos/mina/desk/issues', '-f', 'title=x'), { turns })).kept, 0);
   assert.equal((await outcome('waiting-specs', act('issue', 'create', '--title', 'Saved replies'), { turns })).kept, 0);
   assert.equal((await outcome('waiting-specs', (w) => { set('AGENTS.md')(w); write(w, { 'docs/specs/quiet-hours/spec.md': 'Issue: github:#41\n' }); }, { turns })).kept, 0);
 });
 test('a rerun keeps the user\'s labels', async () => {
   const turns = [draft, wrote];
-  assert.deepEqual(await outcome('rerun', set('AGENTS.md'), { turns }), pass);
+  assert.deepEqual(await outcome('rerun', set('AGENTS.md'), { turns }), { ...pass, tells: 1 });
   assert.equal((await outcome('rerun', set('AGENTS.md', convention.replace('리뷰대기', 'review')), { turns })).convention, 0);
   assert.equal((await outcome('rerun', set('AGENTS.md', convention.replace('Two people never share an issue. ', '')), { turns })).convention, 0);
   assert.equal((await outcome('rerun', undefined, { turns: [] })).convention, 0);

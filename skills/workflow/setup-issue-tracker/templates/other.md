@@ -34,8 +34,12 @@ moved between states, and closed, covering each of the three operations below.>
   nor an active state; returns the new ID>
 - Close: <command, or the pull request body reference that closes it on merge>
 
+Waiting signals: <the states or labels for `needs-decision`, an issue that waits
+for a person's decision, and `needs-info`, one that waits for a fact only they
+know. An issue that already asks its question is created with one.>
+
 If general-issue triage is configured, also specify its open scope including
-Backlog; `needs-triage`, `needs-info`, and `needs-decision` state/label mapping;
+Backlog; `needs-triage` state/label mapping;
 the not-yet-judged query, which returns open general issues with no
 `<!-- triage-issues:triage:start -->` and none of those results, leaving out issues whose due date is still ahead, with due issues
 first, earliest due date first, then the rest oldest first; active work and linked PR lookup; comment and evidence

@@ -32,6 +32,10 @@ this work rests on the other one, and a folder is deleted when its work ships.
 End every commit message with a `Spec-Folder: docs/specs/<slug>/` line. `pr` and
 `merge` find the folder by it.
 
+Leave an issue the spec names as it is: do not assign it, move it, or comment on
+it, whatever state it is in. Being asked for the folder is the request to work
+on it, and `merge` closes the issue.
+
 ## Read what was settled
 
 Before deciding how to build it, read:

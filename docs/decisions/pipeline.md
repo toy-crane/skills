@@ -410,7 +410,8 @@
   to a non-active state such as Backlog after checking for other active work; a
   separate stale-review query finds those issues. `merge` and `triage-issues`
   open PRs by invoking `pr` ([skill-design](skill-design.md)).
-- `implement` takes a folder and claims nothing. Cross-folder ordering is a
+- `implement` takes a folder and leaves the issue it names as it is, whatever
+  its state: being asked for the folder is the request to work on it. Cross-folder ordering is a
   `Blocked by: docs/specs/<other>/` line in `spec.md`, and `implement` leaves a
   `Spec-Folder` commit trailer so `pr` and `merge` can find the folder.
 - `triage-issues` handles each issue once, when it comes due: the one issue a

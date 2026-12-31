@@ -35,9 +35,13 @@ every issue by that number; never find one by title search.
 Record the label names chosen for the review and active signals, and verify
 they exist in the repository before use.
 
+Waiting signals: the labels `needs-decision`, for an issue that waits for a
+person's decision, and `needs-info`, for one that waits for a fact only they
+know. Verify or create them. Create an issue that already asks its question with
+its label.
+
 When general-issue triage is enabled, extend this convention with the selected
-open-issue scope (including Backlog), `needs-triage`, `needs-info`, and
-`needs-decision` label mapping, linked PR lookup, evidence attachments, and
+open-issue scope (including Backlog), `needs-triage` label mapping, linked PR lookup, evidence attachments, and
 duplicate disposition. Verify the labels in the repository before use. Record
 the not-yet-judged query: `gh issue list --state open --limit 1000 --json
 number,createdAt,labels,body`, which excludes PRs; raise `--limit` above the
