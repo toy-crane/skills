@@ -51,8 +51,9 @@
   options, or the page, until the user has chosen or asks for it. The agent does
   not ask why the user chose.
 - What the user picks, rejects, or corrects goes to `project-knowledge` in their
-  own words, so the skill requires it. What they leave unmentioned stays the
-  agent's choice and is never recorded as theirs.
+  own words, before the screen changes or the comparison is deleted, because it
+  keeps one picture of the chosen and the rejected. So the skill requires it. What
+  they leave unmentioned stays a default and is never recorded as theirs.
 - Treat states as representative direct-entry presets. Supply `Default`
   automatically and add only important multi-step results, forced data or error
   conditions, and materially different screen structures. Keep obvious
@@ -108,7 +109,8 @@
 - A local comparison request enters this bounded workflow directly, without a
   whole-product inventory or review. Once the user chooses, integrate the result
   into the affected product UI and flow in the existing prototype, verify it
-  there, and delete `compare.html`. Resume the enclosing review or shaping
+  there, and delete `compare.html`; a comparison of movement keeps its HTML beside
+  the picture. Resume the enclosing review or shaping
   session; the next decision gets a fresh comparison. If the prototype does not yet exist, record
   the choice and discard the comparison without building an unrelated full
   prototype merely to demonstrate integration. Preserve only the approved full
@@ -131,7 +133,10 @@
 - Keep the working prototype temporary while review remains open. Do not create
   or populate the durable work-unit folder until every screen is approved or
   explicitly deferred.
-- Intermediate variants are disposable once the user selects a direction.
+- Intermediate variants are disposable once the user selects a direction and a
+  picture of them is kept. A picture is enough: on six pairs of simple screens
+  that differed in one thing, Opus named the difference in 18 of 18 runs from the
+  picture and in 18 of 18 from the HTML.
 - `shape-idea` may invoke this skill, but this skill does not require
   `shape-idea` or a pre-existing spec to run to completion.
 

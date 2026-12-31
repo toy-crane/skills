@@ -9,7 +9,7 @@
   direction or problem the user already wants to pursue. That seed starts three
   questions: a real use scene, candidates for the promised change, and which of
   two things the user said goes. When the user does not know, it chooses, marks
-  each such line `(agent's choice)`, and writes `PRODUCT.md`
+  each such line `(default: nobody chose it)`, and writes `PRODUCT.md`
   ([point-of-view](point-of-view.md)). It converges the chosen seed rather than
   discovering opportunities from a blank page.
 - When `define-product` finishes and the repository shows no working pass
@@ -121,9 +121,11 @@
   reactions in `DESIGN.md` with the handoff sources. A spec that goes against
   either was approved for this work, so it is built as it stands and the
   departure is reported instead of stopping the work. A line marked
-  `(agent's choice)` guides the work and is never reported as settled.
-- `implement` ends its report and the pull request body with two points: where
-  the result departs from the direction or a design rule, and which look,
+  `(default: nobody chose it)` guides the work and is never reported as settled.
+- `implement` ends its report and the pull request body with three points: which
+  rules and reactions in `DESIGN.md` shaped the result, so that a rule drawn
+  wrongly is noticed, where it departs from the direction or a design rule, and
+  which look,
   wording, and states the agent chose itself because nothing settled them. Each
   says "none" when there is none. Without them a choice nobody made reads like
   one the user approved, and nothing invites the reaction that would settle it.

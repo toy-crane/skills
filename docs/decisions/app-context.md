@@ -43,7 +43,7 @@
 - The user remains the authority for product meaning. A line is theirs when they
   said it or picked it. When they cannot answer a question, or tell the agent to
   decide, the agent chooses one specific direction that gives something up,
-  writes the file, ends each line it chose with `(agent's choice)`, and says
+  writes the file, ends each line it chose with `(default: nobody chose it)`, and says
   which lines those are. The mark goes when the user confirms or replaces the
   line, and nothing marked is reported as settled. When the user limits what they
   hand over, the agent chooses only that.
