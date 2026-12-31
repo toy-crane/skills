@@ -4,6 +4,13 @@
 
 - A published skill states its goal, inputs, actions, and completion criteria in
   positive terms, then leaves situational method to the model.
+- A sentence stays in a skill only when it says where something is written and in
+  which form, because another skill or a script reads it; when a person must be
+  asked or something needs their authority; or what agents got wrong, as a
+  decision contract, an eval record, or a failed case shows. A skill that has
+  grown is cut to that first and then measured with its kept suites. Only a rule
+  a failing case brings back returns, and the commit names the case. Asking of
+  each sentence whether it sounds sensible keeps nearly all of them.
 - Use prohibitions only when they protect a real authority or safety boundary or
   prevent a repeated observed failure. Express ordinary constraints as the
   behavior the agent should produce.
@@ -38,8 +45,8 @@
   and does not carry its own copy ([worktree-cleanup](worktree-cleanup.md)).
 - `add-project-skills` is the one owner of which skills of this set a project
   installs. It installs every skill except those whose context the project
-  lacks: `triage-issues` without a recorded issue tracker, `audit-evals`
-  without an eval regression suite, and `run-schedule` without a job file. It also leaves `add-env-key` out of a new install, because
+  lacks: `triage-issues` without a recorded issue tracker and `run-schedule`
+  without a job file. It also leaves `add-env-key` out of a new install, because
   in Claude Code the `secret-env` mod's `request_secret` tool does the same
   work. That skill stays published and is installed by name, since Codex and a
   session without the mod still have a use for it, and a project that already
@@ -70,9 +77,9 @@
   what that path gives up. `add-env-key` applies this to `secret-env`.
 - `llm-evals` states its purpose, when an eval is finished, and the few rules
   that always hold in `SKILL.md`, and leaves the rest to judgment. The climb,
-  the regression suite, the runner contract, and what differs between an app
-  feature, a skill, and a bare prompt each sit in a reference file read only
-  when that case applies.
+  the regression suite, the audit of its cell history, the runner contract, and
+  what differs between an app feature, a skill, and a bare prompt each sit in a
+  reference file read only when that case applies.
 - `llm-evals` carries the eval discipline it needs in its own text, distilled
   from claude-api's `build-eval` and `hillclimb` guides, plus the red/green
   contract and `implement` hand-back those guides lack. `claude-api` stays an
@@ -91,7 +98,8 @@
   checks to run and how to try to break a change to the agent. A list of checks
   in a skill shared by every project would be read as the whole job.
 - Put trigger conditions in frontmatter descriptions. `project-knowledge`
-  triggers when project terms are being clarified, when choices that may
+  triggers when the user reacts to how a result looks, reads, or behaves, or
+  picks a look, when project terms are being clarified, when choices that may
   constrain future work are being considered or settled in any session including
   planning, or when a session applies a temporary workaround whose root cause
   stays open, observes an out-of-scope defect with evidence, or gets past an
@@ -108,14 +116,17 @@
 - Git delivery skills state the requested repository outcome, the authority the
   request grants, the state that must be preserved, and the evidence required
   for completion. They leave ordinary Git command selection to the model.
-- `commit`, `pull`, `push`, and `pr` each own their outcome. `merge` composes
-  them: it invokes `pull` with its resolved remote and base before verification
-  and publication, so base integration and conflicts are handled before PR
-  preparation, and invokes `pr` to create or update the pull request, so PR
-  body and issue-linking guidance has one copy. `triage-issues` raises its
-  pull requests through `pr` the same way. `merge` treats `pr`'s finish as an
-  intermediate step and continues to verification and merge, then hands the
-  merged branch to `clean-branches`, which owns the removal helper.
+- `commit`, `pull`, and `pr` each own their outcome, and `commit` owns
+  publishing commits too: a push has no meaning without them, and one skill
+  holds in one place what a request to commit leaves alone and what a request to
+  push may touch. `merge` composes them: it invokes `pull` with its resolved
+  remote and base before verification and publication, so base integration and
+  conflicts are handled before PR preparation, and invokes `pr` to create or
+  update the pull request, so PR body and issue-linking guidance has one copy.
+  `triage-issues` raises its pull requests through `pr` the same way. `merge`
+  treats `pr`'s finish as an intermediate step and continues to verification and
+  merge, then hands the merged branch to `clean-branches`, which owns the removal
+  helper.
 - `merge` owns merge order itself, with no separate coordinator: work that
   depends on other work is already tied by `Blocked by:` during shaping, so
   only unrelated pull requests remain, and the first ready one may go first.

@@ -14,5 +14,8 @@
   {"query": "상담 챗봇 화면의 버튼 색을 바꿔줘.", "should_trigger": false},
   {"query": "수강평에 답글 초안을 써 주는 AI 기능을 처음 만들었는데 쓸 만한지 봐줘.", "should_trigger": true},
   {"query": "블로그 제목 짓는 프롬프트 두 개 중에 뭐가 나은지 비교해줘.", "should_trigger": true},
-  {"query": "할 일 목록을 날짜순으로 정렬하는 함수가 맞게 도는지 확인해줘.", "should_trigger": false}
+  {"query": "할 일 목록을 날짜순으로 정렬하는 함수가 맞게 도는지 확인해줘.", "should_trigger": false},
+  {"query": "회귀 평가 한 번 돌리는 데 판정이 너무 많이 나가. 이제 안 돌려도 되는 칸이 있는지 점검해줘.", "should_trigger": true},
+  {"query": "LLM eval 회귀 묶음이 너무 커졌어. 항상 통과하는 사례를 추려서 줄여줘.", "should_trigger": true},
+  {"query": "CI에서 도는 유닛 테스트가 너무 느려. 안 돌려도 되는 걸 골라 줄여줘.", "should_trigger": false}
 ]

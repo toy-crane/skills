@@ -3,7 +3,7 @@
  "suites": {
   "define-product-first-work-unit": {
    "reps": 2,
-   "last_run_model": "claude-sonnet-5-5",
+   "last_run_model": "claude-sonnet-5-6",
    "lower_tier_model": null,
    "checks": {
     "pass": {
@@ -16,134 +16,134 @@
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      }
     },
     "baby-gear-share": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "book-club-running": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "cafe-beans": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "club-dues": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "craft-class-no-loop": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "dog-walk": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      }
     },
     "drama-lines": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "elder-check-in": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "equipment-rental-running": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 1,
-      "recent": "fp"
+      "trials": 6,
+      "passes": 3,
+      "recent": "fpfppf"
      }
     },
     "flea-market-partial": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "homework-feedback": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 10,
+      "passes": 10,
+      "recent": "pppppppppp"
      }
     },
     "pt-log": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      }
     },
     "textbook-revise": {
      "pass": {
       "tier": "upper",
       "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     }
    }
   },
   "interview": {
    "reps": 2,
-   "last_run_model": "claude-sonnet-5-5",
-   "lower_tier_model": "claude-sonnet-5-5",
+   "last_run_model": "claude-sonnet-5-6",
+   "lower_tier_model": "claude-sonnet-5-6",
    "checks": {
     "expectation-0": {
      "grader": "judge",
@@ -174,346 +174,538 @@
      "expectation-0": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "parking-split": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "meal-log": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "freelance-tax": {
      "expectation-0": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "choir-practice": {
      "expectation-0": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "gift-ideas": {
      "expectation-0": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "expectation-1": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "expectation-2": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "clinic-wait": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "band-setlist": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 10,
+      "passes": 9,
+      "recent": "ppppppfppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "plant-care": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-2": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-3": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "expectation-4": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
      },
      "product_untouched": {
       "tier": "lower",
       "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
      }
     },
     "language-exchange": {
      "expectation-0": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-3": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-4": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "product_untouched": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    },
+    "moving-checklist": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "product_untouched": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     }
+    },
+    "kids-allowance": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 7,
+      "recent": "pppppfpp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "product_untouched": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     }
+    },
+    "gym-buddy": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "product_untouched": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     }
+    },
+    "meeting-room": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     },
+     "product_untouched": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 8,
+      "passes": 8,
+      "recent": "pppppppp"
+     }
+    }
+   }
+  },
+  "direction": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-6",
+   "lower_tier_model": "claude-sonnet-5-6",
+   "checks": {
+    "expectation-0": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    },
+    "expectation-1": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    },
+    "expectation-2": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    },
+    "product_untouched": {
+     "grader": "code"
+    },
+    "expectation-3": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    }
+   },
+   "cells": {
+    "repair-log-conflict": {
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -521,27 +713,13 @@
      "expectation-1": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "expectation-2": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-3": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-4": {
-      "tier": "upper",
-      "baseline": "fail",
+      "tier": "lower",
+      "baseline": "pass",
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -554,7 +732,161 @@
       "recent": "pp"
      }
     },
-    "moving-checklist": {
+    "garden-share-conflict": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "product_untouched": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "recipe-reader-unknown": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-3": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     }
+    },
+    "club-room-unknown": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-2": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-3": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     }
+    },
+    "side-dish-all-stated": {
+     "expectation-0": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": "fail",
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "expectation-2": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "expectation-3": {
+      "tier": "lower",
+      "baseline": "pass",
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "piano-makeup-answered": {
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     }
+    }
+   }
+  },
+  "direction-handed-over": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-6",
+   "lower_tier_model": "claude-sonnet-5-6",
+   "checks": {
+    "expectation-0": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    },
+    "expectation-1": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    },
+    "expectation-2": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    },
+    "expectation-3": {
+     "grader": "judge",
+     "judge_call": "verdicts"
+    }
+   },
+   "cells": {
+    "shape-idea-hands-direction": {
      "expectation-0": {
       "tier": "upper",
       "baseline": null,
@@ -576,7 +908,7 @@
       "passes": 2,
       "recent": "pp"
      },
-     "product_untouched": {
+     "expectation-3": {
       "tier": "upper",
       "baseline": null,
       "trials": 2,
@@ -584,7 +916,7 @@
       "recent": "pp"
      }
     },
-    "kids-allowance": {
+    "shape-idea-hands-direction-no-file": {
      "expectation-0": {
       "tier": "upper",
       "baseline": null,
@@ -606,67 +938,7 @@
       "passes": 2,
       "recent": "pp"
      },
-     "product_untouched": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
-    "gym-buddy": {
-     "expectation-0": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-1": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-2": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "product_untouched": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     }
-    },
-    "meeting-room": {
-     "expectation-0": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-1": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-2": {
-      "tier": "upper",
-      "baseline": null,
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "product_untouched": {
+     "expectation-3": {
       "tier": "upper",
       "baseline": null,
       "trials": 2,

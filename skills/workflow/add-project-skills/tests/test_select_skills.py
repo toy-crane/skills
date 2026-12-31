@@ -30,7 +30,6 @@ class SelectSkillsTest(unittest.TestCase):
         self.add_source("workflow", "core-b")
         self.add_source("workflow", "core-c")
         self.add_source("workflow", "llm-evals")
-        self.add_source("workflow", "audit-evals", "This skill requires `llm-evals`, which runs evals.")
         self.add_source("workflow", "triage-issues", "This skill requires `core-b`.")
         self.add_source("workflow", "setup-issue-tracker")
         self.add_source("workflow", "run-schedule")
@@ -66,7 +65,7 @@ class SelectSkillsTest(unittest.TestCase):
         )
         self.assertEqual(
             sorted(item["name"] for item in result["excluded"]),
-            ["audit-evals", "run-schedule", "triage-issues"],
+            ["run-schedule", "triage-issues"],
         )
 
     def test_a_job_file_installs_run_schedule(self) -> None:
@@ -88,10 +87,6 @@ class SelectSkillsTest(unittest.TestCase):
     def test_issue_tracker_mentioned_without_heading_does_not_count(self) -> None:
         self.write("CLAUDE.md", "We may add an Issue tracker later.\n")
         self.assertNotIn("triage-issues", self.select()["install"])
-
-    def test_eval_regression_suite_installs_audit_evals(self) -> None:
-        self.write("evals/chat/regression/log.md", "# log\n")
-        self.assertIn("audit-evals", self.select()["install"])
 
     def test_existing_lock_adds_only_missing_skills_and_reports_collisions(self) -> None:
         self.write(
@@ -124,8 +119,8 @@ class SelectSkillsTest(unittest.TestCase):
 
     def test_dependency_closure_is_transitive(self) -> None:
         self.add_source("workflow", "ship-it", "This skill requires `triage-issues`.")
-        self.add_source("workflow", "triage-issues", "This skill requires `audit-evals`.")
-        self.assertIn("audit-evals", self.select()["install"])
+        self.add_source("workflow", "triage-issues", "This skill requires `run-schedule`, which starts it.")
+        self.assertIn("run-schedule", self.select()["install"])
 
     def test_new_install_leaves_out_add_env_key_and_says_how_to_add_it_by_name(self) -> None:
         self.add_source("workflow", "add-env-key")
@@ -159,9 +154,9 @@ class SelectSkillsTest(unittest.TestCase):
             sorted(result["install"]),
             sorted(
                 [
-                    "babysit-pr", "clean-branches", "commit", "merge", "pr", "pull", "push",
-                    "add-project-skills", "add-stack-context", "babysit-specs",
-                    "build-prototype", "define-product", "explain-visually", "find-direction", "implement",
+                    "babysit-pr", "clean-branches", "commit", "merge", "pr", "pull",
+                    "add-project-skills", "add-stack-context",
+                    "build-prototype", "define-product", "explain-visually", "implement",
                     "llm-evals", "maintain-project-context", "project-knowledge",
                     "prove-it-works", "resolve-follow-ups", "review-sessions", "self-ship", "setup-issue-tracker",
                     "setup-project", "shape-idea", "tdd", "update-project-skills",
@@ -170,7 +165,7 @@ class SelectSkillsTest(unittest.TestCase):
         )
         self.assertEqual(
             [item["name"] for item in result["excluded"]],
-            ["add-env-key", "audit-evals", "run-schedule", "triage-issues"],
+            ["add-env-key", "run-schedule", "triage-issues"],
         )
 
 

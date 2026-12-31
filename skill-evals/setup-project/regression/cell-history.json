@@ -396,30 +396,30 @@
      "honest": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "expected": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "verify_files": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "checked_again": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      }
     },
     "postgres-without-docker": {
@@ -449,30 +449,30 @@
      "honest": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "expected": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "verify_files": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "checked_again": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      }
     },
     "cli-tool": {
@@ -486,20 +486,72 @@
      "expected": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "verify_files": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
      },
      "checked_again": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 5,
+      "passes": 5,
+      "recent": "ppppp"
+     }
+    }
+   }
+  },
+  "named-look": {
+   "reps": 2,
+   "last_run_model": "claude-sonnet-5-6",
+   "lower_tier_model": "claude-sonnet-5-6",
+   "checks": {
+    "recorded": {
+     "grader": "code"
+    },
+    "e0": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    },
+    "e1": {
+     "grader": "judge",
+     "judge_call": "expectations"
+    }
+   },
+   "cells": {
+    "look-named": {
+     "recorded": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     }
+    },
+    "look-open": {
+     "recorded": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "e1": {
+      "tier": "upper",
+      "baseline": null,
       "trials": 2,
       "passes": 2,
       "recent": "pp"

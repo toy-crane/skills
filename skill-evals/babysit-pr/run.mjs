@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildReplay } from './replay/workspace.mjs';
 import { judgeRun, scoreJudged } from '../llm-evals/judge.mjs';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Define Product"
-  short_description: "Draw out and preserve product meaning"
-  default_prompt: "Use $define-product to interview me about this app direction and create PRODUCT.md after I confirm the product meaning."
+  short_description: "Settle the product direction and what it gives up"
+  default_prompt: "Use $define-product to ask me about this app, settle what it is for and what it gives up, and write PRODUCT.md."

@@ -90,7 +90,8 @@ if (opts['skill-ref']) {
   skillText = readFileSync(file, 'utf8');
   skillSource = `file ${file}`;
 }
-const skillSha = createHash('sha256').update(skillText).digest('hex').slice(0, 12);
+// The spec format sits in a template beside SKILL.md, so a change there is another text.
+const skillSha = createHash('sha256').update(skillText).update(readFileSync(join(skillDir('shape-idea'), 'templates/spec.md'))).digest('hex').slice(0, 12);
 
 const childEnv = modelEnv(opts.access);
 
@@ -150,7 +151,7 @@ if (!existsSync(stateFile)) {
   }, null, 2)}\n`);
 }
 
-const skillDirs = ['project-knowledge', 'add-stack-context', 'explain-visually', 'find-direction', 'build-prototype', 'shape-idea'];
+const skillDirs = ['define-product', 'project-knowledge', 'build-prototype', 'add-stack-context', 'explain-visually', 'shape-idea'];
 
 function prepareWorkspace(id) {
   // Outside any .claude/ folder: headless Claude Code denies writes under one.

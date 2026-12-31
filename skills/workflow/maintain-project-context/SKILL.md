@@ -1,6 +1,6 @@
 ---
 name: maintain-project-context
-description: Clean, compact, and reconcile durable project context and any configured issue-tracker mirror without changing established meaning. Always use this skill whenever a request cleans, audits, or checks consistency across two or more durable context sources, even when they are called product docs, glossary, decisions, specs, or agent instructions instead of PRODUCT.md, GLOSSARY.md, docs/decisions, docs/specs, AGENTS.md, or CLAUDE.md. Also use for confirmed shipped-spec retirement or a full consistency sweep between default-branch spec folders and their tracker issues. Do not use to define new product intent, record one newly settled term or decision, look up context, shape a feature, implement work, or revise an active spec's behavior against work that has shipped, which belongs to `babysit-specs`.
+description: Clean, compact, and reconcile durable project context and any configured issue-tracker mirror without changing established meaning. Always use this skill whenever a request cleans, audits, or checks consistency across two or more durable context sources, even when they are called product docs, glossary, decisions, specs, or agent instructions instead of PRODUCT.md, GLOSSARY.md, docs/decisions, docs/specs, AGENTS.md, or CLAUDE.md. Also use for confirmed shipped-spec retirement or a full consistency sweep between default-branch spec folders and their tracker issues. Do not use to define new product intent, record one newly settled term or decision, look up context, shape a feature, implement work, or revise an active spec's behavior against work that has shipped, which belongs to `shape-idea`.
 ---
 
 # Maintain Project Context
@@ -47,19 +47,19 @@ decisions and other authoritative context. Remove duplicated or obsolete
 wording and apply already-settled product meaning while preserving still-current
 content.
 
-Keep `PRODUCT.md` product-only: app definition, users and situations, problem
-and alternatives, promised change, core loop, key journeys, app-wide
-capabilities and boundaries, experience principles, success signals, assumptions, and unknowns.
+Keep `PRODUCT.md` product-only: app definition, direction, users and situations,
+problem and alternatives, promised change, core loop, key journeys, app-wide
+capabilities and boundaries, success signals, assumptions, and unknowns.
 Do not move stack, architecture, repository mechanics, screen requirements,
 work-unit scope, or acceptance criteria into it.
 
-When a proposed edit would choose a new audience, problem, promise, core loop,
-key journey, product boundary, or other product intent, leave the file unchanged and ask the
-user to settle that meaning. When the user wants to reopen the product
-premise, invoke `define-product` with the current `PRODUCT.md`, the exact
-ambiguity found, and the surfaces that depend on it, so it revises only that
-part of the premise; it hands back the updated `PRODUCT.md`, after which this
-pass resumes and reconciles the remaining durable surfaces against it.
+When a proposed edit would choose a new direction, audience, problem, promise,
+core loop, key journey, product boundary, or other product intent, leave the file
+unchanged and ask the user to settle that meaning. When the user wants to reopen
+the product premise, invoke `define-product` with the current `PRODUCT.md`, the
+exact ambiguity found, and the surfaces that depend on it, so it revises only
+that part of the premise; it hands back the updated `PRODUCT.md`, after which
+this pass resumes and reconciles the remaining durable surfaces against it.
 
 ## Maintain decision contracts
 

@@ -1,7 +1,10 @@
 # Design
 
-Where design work starts. Decision contracts own every rule; this file holds
-values and points at the contract that owns each element.
+## Rules
+
+**Three text roles.** Every visible text uses `text-title`, `text-body`, or `text-caption`. → [typography](docs/decisions/typography.md)
+
+**Pending buttons hold still.** A pending button keeps its label and width and shows a small spinner in place of its icon. → [action-progress](docs/decisions/action-progress.md)
 
 ## Values
 
@@ -23,10 +26,6 @@ Radius: `--radius-sm` 6px, `--radius-md` 12px. Spacing unit: 4px.
 Source: `components/ui/`. Update this section when that directory changes.
 
 - `Button`, `Sheet`, `Spinner`
-
-## Rejected patterns
-
-- Replacing a pending button with a full-size spinner → [action-progress](docs/decisions/action-progress.md)
 
 ## Map
 

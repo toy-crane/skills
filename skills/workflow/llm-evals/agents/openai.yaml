@@ -1,4 +1,4 @@
 interface:
   display_name: "LLM Evals"
   short_description: "Judge whether an AI result is good enough, better, or still working"
-  default_prompt: "Use $llm-evals to judge this LLM behavior: choose the question to answer, show the access path and expected cost before running, let me read real answers and agree to the criteria, then keep the cases that passed for the next change."
+  default_prompt: "Use $llm-evals to judge this LLM behavior: choose the question to answer, show the access path and expected cost before running, let me read real answers and agree to the criteria, then keep the cases that passed for the next change. If I ask which regression cells no longer earn their run, audit the recorded history and demote only what I approve."

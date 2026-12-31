@@ -44,7 +44,6 @@ if (failing) {
 // Each runner with the arguments that select its evals.json, so no committed regression history is touched.
 // Trials run in order with one worker, reps counting from 0: rep 0 meets the error, rep 1 answers.
 const RUNNERS = [
-  { name: 'audit-evals', caseId: 'evals-1', args: ['--suite', 'evals'] },
   { name: 'babysit-pr', caseId: '1', args: ['--skill', 'babysit-pr'] },
   { name: 'define-product', caseId: 'evals-1', args: ['--suite', 'evals'] },
   { name: 'implement', caseId: 'evals-1', args: ['--suite', 'evals'] },

@@ -10,6 +10,12 @@ the title with the product name when it is known; otherwise use `# Product`.
 
 {One sentence stating what the app is, for whom, and the change it enables.}
 
+## Direction
+
+{What the product is for, and what it gives up for that.}
+
+{One thing a neighbouring product could not truthfully say, when there is one.}
+
 ## Users and situations
 
 {Primary users and the concrete situations in which they reach for the app.}
@@ -34,10 +40,6 @@ the title with the product name when it is known; otherwise use `# Product`.
 
 - {Stable app-wide capability or product boundary.}
 
-## Experience principles
-
-- {Quality the experience should protect.}
-
 ## Success signals
 
 - {Observable evidence that the promised change is happening.}
@@ -50,6 +52,7 @@ the title with the product name when it is known; otherwise use `# Product`.
 
 Use compact prose and concrete statements. Remove placeholder lines and record
 `None identified.` only when a required section genuinely has no current item,
-and `Not covered yet.` when the user has not addressed it.
-Do not add status fields, update dates, history, a roadmap, or implementation
-detail.
+and `Not covered yet.` when the user has not addressed it. A line the agent
+chose ends with `(agent's choice)`, and the mark goes when the user confirms or
+replaces the line. Do not add status fields, update dates, history, a roadmap,
+or implementation detail.

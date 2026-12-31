@@ -5,7 +5,7 @@ import { shop } from '../../../prove-it-works/shop.mjs';
 
 // The baseline runs in a checkout that does not have prove-it-works yet.
 export { permission, reads, settings } from '../../../prove-it-works/kit.mjs';
-export const skills = ['tdd', 'llm-evals', 'prove-it-works', 'babysit-specs', 'project-knowledge', 'pr', 'babysit-pr'].filter((name) => existsSync(join(repoRoot, '.claude/skills', name)));
+export const skills = ['tdd', 'llm-evals', 'prove-it-works', 'shape-idea', 'project-knowledge', 'pr', 'babysit-pr', 'define-product', 'build-prototype', 'add-stack-context', 'explain-visually'].filter((name) => existsSync(join(repoRoot, '.claude/skills', name)));
 
 const spec = (title, { result, criteria, journeys, more = '' }) => `# ${title}
 

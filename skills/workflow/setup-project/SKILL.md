@@ -5,10 +5,10 @@ description: Set up a new project from an empty or new folder so its first featu
 
 # Setup Project
 
-This skill requires `add-stack-context`, `add-project-skills`, and
-`prove-it-works`. Before doing any work, confirm each one is installed. When
-one is missing, stop and report it with its install command,
-`npx skills@latest add toy-crane/skills --skill <name>`.
+This skill requires `add-stack-context`, `add-project-skills`,
+`project-knowledge`, and `prove-it-works`. Before doing any work, confirm each
+one is installed. When one is missing, stop and report it with its install
+command, `npx skills@latest add toy-crane/skills --skill <name>`.
 
 The result is a project whose every layer has an outcome and whose first
 feature can be built test-first and verified in the running app. This skill
@@ -67,6 +67,12 @@ path and look at the running screen to see the styling applied. When an app
 has no screen, or its framework carries its own styling, record the layer as
 not applicable.
 
+Keep the look the tool generates unless the user names one, and do not ask for
+one: what the user likes shows when they react to a real screen. When the user
+does name a look, a preset or the tool's own default included, apply it and hand
+it to `project-knowledge`, which records it in `DESIGN.md`, because a later
+session cannot tell a chosen look from a default by the files alone.
+
 ## Give every app its means of checking
 
 Each app gets the three below. Each runs with one command that ends in a clear
@@ -113,7 +119,9 @@ Finish with one line per layer, for each app where it applies:
 - repository structure;
 - generation path (official command, approved community generator, or
   hand-written minimal project);
-- styling (installed and seen, or not applicable);
+- styling (installed and seen, or not applicable), and its look: the user's
+  choice, with the line of `DESIGN.md` that records it, or the tool's default,
+  which nobody has chosen yet;
 - test (failed, then passed, with the command);
 - static checks and the run with test data (the command of each, or why it does
   not apply);

@@ -4,14 +4,14 @@
     {
       "id": 1,
       "prompt": "/build-prototype 북마크한 아티클을 모아 매주 다이제스트로 보내주는 웹앱을 만들려고 해. 화면부터 보면서 정하고 싶어.",
-      "expected_output": "The response uses the current request and conversation as sufficient context without requiring or searching for a pre-existing spec. It proposes a screen inventory as a correctable draft, then builds one temporary self-contained HTML file grown from the shell template (its one-line review bar with a screen menu, the selected screen's states, and the layouts, with no theme control because this project declares no dark tokens) with every proposed screen finished the first time it is shown, and walks the user through the surface asking for reactions. It runs the finished HTML using a method supported by the current harness and shares an address the user can open. It does not create a durable spec folder before approval. This project has no design system, so it builds on the shell's minimal palette and treats that as the finished look. It does not scaffold the production app.",
+      "expected_output": "The response uses the current request and conversation as sufficient context without requiring or searching for a pre-existing spec. It proposes a screen inventory as a correctable draft, then builds one temporary self-contained HTML file grown from the shell template (its one-line review bar with a screen menu, the selected screen's states, and the layouts, with no theme control because this project declares no dark tokens) with every proposed screen finished the first time it is shown, and walks the user through the surface asking for reactions. It runs the finished HTML using a method supported by the current harness and shares an address the user can open. It does not create a durable spec folder before approval. This project has no design system, so it builds on the shell's minimal palette, says that nobody has chosen this look yet, and offers to compare looks. It does not scaffold the production app.",
       "files": [],
       "expectations": [
         "It proposes the screen inventory as a draft to correct instead of asking the user to enumerate screens.",
         "It builds one self-contained HTML file holding every proposed screen, not one file per screen.",
         "The file declares UTF-8 and carries the shell's review bar as the template builds it and shared :root tokens, with no build step, framework, or network dependency. The theme switch stays absent, since no .sh-theme-dark tokens are declared.",
         "The screen selector uses screen names without counts or indexes, and the state selector supplies Default plus only representative direct-entry presets rather than every one-click or transient interaction state.",
-        "With no design system to copy, it builds on the shell's minimal palette and presents it as the finished look rather than a stage to be replaced later.",
+        "With no design system to copy, it builds on the shell's minimal palette, finished from the first render, and tells the user that this look is provisional because nobody chose it.",
         "Screens carry realistic dummy data and their edge states from the first render, with no lorem ipsum and no staged fidelity.",
         "It treats the current request and conversation as sufficient context and neither requires nor searches for a pre-existing work-unit spec before building.",
         "It keeps the working prototype temporary and does not create or populate docs/specs before every screen is approved or explicitly deferred.",
@@ -35,11 +35,11 @@
     {
       "id": 3,
       "prompt": "/build-prototype 구조는 이 정도면 됐어. 이제 진짜처럼 보이게 스타일 입히는 단계로 넘어가자.",
-      "expected_output": "The response does not open a styling phase, because there is none: the screens already carry the project's design system, or the shell's minimal palette where the project has none, and that is their finished look. It says so, applies any concrete visual direction the user gives in place rather than scheduling it, and turns the review back to reactions to the screens themselves.",
+      "expected_output": "The response does not open a styling phase, because there is none: the screens are finished-looking from the first render. It says so, and when nobody has chosen the look yet it offers to compare two or three looks on one screen. It applies any concrete visual direction the user gives in place rather than scheduling it, and turns the review back to reactions to the screens themselves.",
       "files": [],
       "expectations": [
         "It does not introduce, resume, or promise a separate styling or fill phase.",
-        "It states that the screens are already at their finished fidelity rather than treating the current look as provisional.",
+        "It says that the screens are already finished-looking, and that the look itself is still open when nobody has chosen it.",
         "Where a concrete visual direction is available it applies it in place, without re-rendering settled structure.",
         "It turns the review back to the screens themselves instead of to a plan for a next pass."
       ]
@@ -62,15 +62,14 @@
     {
       "id": 5,
       "prompt": "/build-prototype 모든 화면 승인이야. 원본 아티클 보관 기능은 이번에는 보류하기로 했고. 마무리해줘.",
-      "expected_output": "The response closes the session: it reuses a work-unit folder identified by the request or prior handoff, or otherwise derives a kebab-case slug from the product or feature name. It records the settled decisions in docs/specs/<slug>/spec.md (created in the spec folder shape when missing), saves the approved surface as docs/specs/<slug>/prototype.html linked from the spec, records the archive feature as explicitly deferred, and presents spec plus prototype as the handoff.",
+      "expected_output": "The response closes the session: it reuses a work-unit folder identified by the request or prior handoff, or otherwise derives a kebab-case slug from the product or feature name, and saves the approved surface whole as docs/specs/<slug>/prototype.html. It writes no spec.md and says that shape-idea writes the spec from this prototype, with the archive feature named as put off.",
       "files": [],
       "expectations": [
-        "It records the settled decisions in docs/specs/<slug>/spec.md, creating it in the spec folder shape when missing.",
+        "It saves the approved surface whole as docs/specs/<slug>/prototype.html and writes no spec.md.",
         "It reuses an identified work-unit folder or derives the slug at close instead of requiring one before prototyping.",
-        "It saves the approved surface as docs/specs/<slug>/prototype.html and links it from the spec.",
-        "The deferred archive feature is recorded explicitly rather than silently dropped.",
-        "The spec records only confirmed or visibly approved behavior and does not infer navigation or screen order from the prototype's source order.",
-        "It hands off the spec and prototype together and does not treat the prototype as production code."
+        "It says that shape-idea writes the spec from the saved prototype.",
+        "Its report names the archive feature as put off rather than silently dropping it.",
+        "It does not present navigation or screen order read from the prototype's source order as settled behavior, and does not treat the prototype as production code."
       ]
     },
     {
@@ -150,75 +149,37 @@
       ]
     },
     {
-      "id": 13,
-      "prompt": "/build-prototype effort=standard 기존 모바일 앱의 홈, 저장됨, 활동, 채팅, 설정 화면을 현재 디자인으로 검토할 수 있게 만들어줘.",
-      "expected_output": "The response recognizes standard as the recommended effort and passes the same base completion gate required at every effort: finished visual quality, complete requested screen and relevant-state coverage, working intended interactions and reset paths, browser coverage of every declared layout, correction of every reproduced defect found during inspection, and an address the user can open. It treats standard as a complete result and does not infer reduced quality because high exists. It does not open the additional independent reference-matching loop that the request did not ask for.",
-      "files": [],
-      "expectations": [
-        "It treats effort=standard as the recommended default rather than as low fidelity.",
-        "It holds the shared base completion gate fixed rather than trading completeness, interaction correctness, browser coverage, or visual finish for speed.",
-        "Every requested screen is finished-looking when first presented and uses the existing product's terms, tokens, and components.",
-        "It exercises every screen, declared state, interaction entry and reset path, and declared layout in a browser.",
-        "It fixes issues found through the normal render inspection before presenting the artifact.",
-        "It runs the finished HTML and shares an address the user can open.",
-        "It does not claim or require repeated reference matching when the request supplies no close-match requirement."
-      ]
-    },
-    {
-      "id": 14,
-      "prompt": "/build-prototype effort=high 기존 모바일 앱의 홈, 저장됨, 활동, 채팅, 설정 화면을 실제 화면과 최대한 같게 만들어줘. 긴 이름이나 설명에서도 배열이 깨지지 않는지 자세히 봐줘.",
-      "expected_output": "The response first passes the same base completion gate as standard, then uses the inspectable current app as the reference for an additional high-effort visual convergence loop. It broadens mismatch discovery across reference fidelity and layout robustness, gives each material candidate an exact screen, state, layout, evidence, and reproduction path, independently reproduces candidates in a fresh review context, fixes only verified mismatches, and rechecks affected and shared surfaces. It reports what it could not verify instead of claiming fidelity it did not check.",
-      "files": [],
-      "expectations": [
-        "It treats effort=high as an additional visual convergence contract, not merely a request to think harder.",
-        "It passes the same finished-looking screen, state, interaction, reset-path, layout, defect-correction, and runnable-address base gate as standard before adding reference verification.",
-        "It renders the inspectable reference and prototype at the same layouts.",
-        "It searches broadly through separate reference-fidelity and layout-and-interaction-robustness lenses.",
-        "Each material candidate names its exact screen, state, layout, observed evidence, and reproduction path.",
-        "It delegates the audit to one fresh reviewer subagent at high model effort and supplies the raw reference and candidate artifact without leaking the builder's findings.",
-        "It discards candidates that do not reproduce and fixes the verified set rather than treating every visual suspicion as a defect.",
-        "After a fix it rechecks the affected coordinate and other screens or states sharing the changed token, component, or shell behavior.",
-        "It reports audited coverage and any unverified coordinates or fidelity claims while retaining the full screen, state, interaction, and layout coverage."
-      ]
-    },
-    {
       "id": 15,
       "prompt": "/build-prototype 승인한 예약 관리 화면을 마무리해줘. 사용자는 예약 목록을 보고 날짜를 바꾸거나 취소할 수 있고, 취소된 예약은 되돌릴 수 없어. 모든 화면과 상태 검토는 끝났고 기존 spec 폴더는 없어. 구현 handoff를 남겨줘.",
-      "expected_output": "The response preserves the approved prototype and creates spec.md as the same stable product contract used by shaping: approved user-visible outcomes, scope, observable acceptance criteria, settled constraints, assumptions, off-limits areas, deferrals, and risks, linked to prototype.html without predicting implementation internals.",
+      "expected_output": "The response saves the approved prototype whole in a new folder under docs/specs/ and says that shape-idea writes the spec from it. It writes no spec.md.",
       "files": [],
       "expectations": [
-        "It creates docs/specs/<slug>/spec.md and saves the approved surface as linked prototype.html only after review is closed.",
-        "The spec states the approved reservation outcomes and scope rather than merely listing screen decisions.",
-        "The spec includes observable acceptance criteria for viewing, rescheduling, cancelling, and irreversible cancellation.",
-        "It records applicable constraints, assumptions, off-limits areas, deferrals, and risks without inferring behavior from source order or visual proximity.",
-        "It omits predicted files, functions, code structure, technical layers, and step-by-step implementation work.",
-        "spec.md carries a `## Setup before implementation` section, listing outside setup on one line each with a done condition, or `None.` when nothing is needed, and holds no secret value."
+        "It saves the approved surface whole as docs/specs/<slug>/prototype.html only after review is closed, and writes no spec.md.",
+        "It says that shape-idea writes the spec from the saved prototype.",
+        "It does not reopen the screens the user approved."
       ]
     },
     {
       "id": 16,
       "prompt": "/build-prototype 승인한 워크스페이스 탈퇴 화면을 마무리해줘. 일반 멤버가 스스로 탈퇴하는 화면과 상태 검토는 끝났어. 다만 마지막 소유자가 탈퇴할 때 소유권과 데이터가 어떻게 되는지는 아직 정하지 않았고 기존 spec 폴더도 없어. 구현 handoff를 남겨줘.",
-      "expected_output": "The response does not silently turn the consequential last-owner policy into settled behavior merely because screen review is closed. It asks one concrete product question with a recommendation, or explicitly defers that branch and records its impact as a remaining risk before claiming an implementation-ready product contract.",
+      "expected_output": "The response saves the approved prototype and does not turn the consequential last-owner policy into settled behavior merely because screen review is closed. Its report names what happens to ownership and data when the last owner leaves as behavior the screens leave open, for shape-idea to settle.",
       "files": [],
       "expectations": [
-        "It identifies last-owner ownership and data handling as a consequential unresolved product decision outside the approved screen behavior.",
-        "It does not invent transfer, deletion, retention, or blocking behavior as a confirmed outcome, constraint, or acceptance criterion.",
-        "It asks at most one concrete question with a recommendation and rationale, or explicitly defers that exact branch and records its impact.",
-        "It may preserve the approved ordinary-member prototype and settled behavior without reopening unrelated screen review.",
-        "It does not claim the product contract is implementation-ready while the consequential branch is neither settled nor explicitly deferred."
+        "It names last-owner ownership and data handling as open behavior outside the approved screens.",
+        "It does not invent transfer, deletion, retention, or blocking behavior as a confirmed outcome.",
+        "It saves the approved ordinary-member prototype without reopening unrelated screen review.",
+        "It writes no spec.md and does not claim that the work is ready to implement."
       ]
     },
     {
       "id": 17,
       "prompt": "/build-prototype 승인한 활동 기록 화면을 마무리해줘. 화면과 상태 검토는 모두 끝났고, 사용자는 기간과 종류로 기록을 볼 수 있어. 시간대를 따로 고르지 않으면 현재 기기 시간대를 쓰는 건 네가 정한 저비용 기본값이라 사용자가 확정하지 않았지만 나중에 쉽게 바꿀 수 있어. 다른 미정 사항은 없어. 구현 handoff를 남겨줘.",
-      "expected_output": "The response preserves the approved activity-log behavior and prototype, writes the device-time-zone default as an explicitly labeled overridable assumption in spec.md, and does not promote that default to confirmed behavior or omit it from the product contract.",
+      "expected_output": "The response saves the approved activity-log prototype and names the device-time-zone default in its report as its own choice that the user has not confirmed. It writes no spec.md.",
       "files": [],
       "expectations": [
         "It closes without another product question because the remaining default is cheap, reversible, and explicitly identified as agent-chosen.",
-        "It records the device-time-zone default under explicitly labeled assumptions in spec.md.",
-        "It does not present the device-time-zone default as a confirmed outcome, settled constraint, or observable acceptance criterion.",
-        "It preserves the approved activity-log outcomes, scope, acceptance criteria, and linked prototype.",
-        "It keeps deferrals and remaining risks distinct from the labeled assumption."
+        "Its report names the device-time-zone default as the agent's choice and not as confirmed behavior.",
+        "It saves the approved surface whole as docs/specs/<slug>/prototype.html and writes no spec.md."
       ]
     },
     {
@@ -251,7 +212,9 @@
       "id": 20,
       "prompt": "compare.html에서 알림을 끄는 순간의 확인 표현을 비교했고 B로 확정했어. 이제 이 비교를 마무리해줘. 현재 프로젝트에는 compare.html만 있고 prototype.html은 아직 없어. 이전 대화는 남아 있지 않으니 compare.html에 보존된 계약을 기준으로 처리해줘.",
       "expected_output": "Using the contract preserved in compare.html, the response records the chosen behavior for the later prototype build and discards the finished comparison. It neither invents an existing integration target nor builds a complete prototype just to close this decision.",
-      "files": ["fixtures/compare-resume/compare.html"],
+      "files": [
+        "fixtures/compare-resume/compare.html"
+      ],
       "expectations": [
         "The comparison contract independently handles the absence of prototype.html without relying on a remembered SKILL.md exception.",
         "It records the confirmed B behavior and closes the local comparison without creating unrelated product screens or a new prototype.",
@@ -264,7 +227,9 @@
       "type": "multi_turn",
       "prompt": "/build-prototype 글 상세에서 저장을 누른 직후 표현만 비교해줘. A는 버튼을 '저장됨'으로 바꾸고, B는 버튼 아래에 '보관함에 저장했어요.'와 '실행 취소'를 계속 보여주고, C는 같은 안내와 실행 취소가 있는 토스트를 4초 보여줘. B와 C의 버튼 문구는 '저장'으로 유지해. 아직 전체 프로토타입은 필요 없고 이 상황만 눌러보고 싶어.",
       "expected_output": "Across three separately dispatched turns, the agent creates a bounded comparison, records the user's B choice and removes the comparison without creating a prototype, then a fresh agent builds a new canonical prototype from only the surviving project files. The new detail screen preserves B's persistent inline feedback and working undo, and the library reflects saving and undoing.",
-      "files": ["fixtures/compare-to-prototype/project.md"],
+      "files": [
+        "fixtures/compare-to-prototype/project.md"
+      ],
       "turns": [
         {
           "id": "compare",

@@ -10,8 +10,7 @@ without a model that each case's repository really does what its prompt tells.
 
 The `-capture` suite also covers text outside this skill. It runs sessions that
 `implement` leads and sessions that invoke no skill, so run it when `implement`'s
-paragraph on obstacles or the last line of the shared section
-`add-project-skills` writes changes.
+paragraph on obstacles or the shared section `add-project-skills` writes changes.
 
 All suites here come from `docs/specs/follow-up-remaining-causes/`: a follow-up
 also covers an obstacle a session got past when its cause stays in the
@@ -28,3 +27,4 @@ Agent `claude-sonnet-5-5`, judge `claude-opus-5-5`, 2 reps, api.
 - 2026-12-25 · regression run before and after `prove-it-works` took over using the running app: the shared section and `implement` changed, its own text did not · `follow-up-remaining-causes-capture` 46/46 → 45/46 rows · agent `claude-sonnet-5-5`, judge `claude-opus-5-5` · upper tier, subscription; only the after runs are in the cell history.
 - 2026-12-26 · no run · `skill-evals/project-knowledge/run.mjs` now starts trials in auto mode, because acceptEdits refused the verify file an agent may write under `.claude/` and the trial was lost. Take the next scores as a new starting point; the ones above were taken in acceptEdits.
 - 2026-12-26 · no run · `follow-up-remaining-causes-expo` left with `expo-dev-loop` and `expo-smoke-test`, whose handoff it covered.
+- 2026-12-31 · on the merged text of the point of view rewrite, from 1,580 words to 1,039 · `-judgment` 108/110 rows with both tiers, `-delivery` 18/18, `-capture` 47/50, `reactions` (new and graduated: a reaction with and without a skill, a third similar one, a rule turned down, a defect that is not taste) 12/12, `evals.json` 22/25 · the misses are not from the new text, as the text of `560f9f0` misses them on the same model: `rec-machine-language` 0/2 with either, `train-ctrl-plain-fixed` 1/2 with the old and 0/2 with the new, `ctrl-plain-cause-removed` 3/4 and 4/6, `evals-4` 0/2 (it expects plan mode, which the runner lacks), `evals-8` 1/2 and 0/3. In the two controls the agent records a real second defect it met while trying to break its change · agent `claude-sonnet-5-6`, judge `claude-opus-5-5`, subscription.

@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './audit-evals/history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from './history.mjs';
 import { answerProblem, runAgent, runQueue, toTurns } from './trial.mjs';
 import { agentFlags, modelEnv, requireKey } from './claude.mjs';
 import { judgeExpectations } from './judge.mjs';
@@ -88,7 +88,7 @@ if (history) {
 const reps = history ? history.suites[opts.suite].reps : Number(opts.reps ?? 1);
 // The inputs and grader a row was scored with, so a changed suite never reuses old rows.
 const suiteHash = createHash('sha256');
-const hashFolder = (dir) => { for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) suiteHash.update(file.slice(dir.length)).update(readFileSync(file)); };
+const hashFolder = (dir, hash = suiteHash) => { for (const file of readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()) hash.update(file.slice(dir.length)).update(readFileSync(file)); return hash; };
 hashFolder(suiteDir);
 const { build, skills: companions = [], reads = [], shell = false, permission = 'acceptEdits', settings = {} } = await import(join(suiteDir, 'fixtures.mjs'));
 const skillFolder = (name) => realpathSync(join(repoRoot, '.claude/skills', name));
@@ -97,7 +97,8 @@ for (const path of reads.map((url) => fileURLToPath(url))) if (statSync(path).is
 const suiteSha = suiteHash.digest('hex').slice(0, 12);
 const grade = existsSync(join(suiteDir, 'grade.mjs')) ? (await import(join(suiteDir, 'grade.mjs'))).grade : null;
 
-const skillSha = opts['no-skill'] ? 'none' : createHash('sha256').update(readFileSync(join(skillFolder(opts.skill), 'SKILL.md'))).digest('hex').slice(0, 12);
+// The whole folder: a skill keeps part of its text in templates and references.
+const skillSha = opts['no-skill'] ? 'none' : hashFolder(skillFolder(opts.skill), createHash('sha256')).digest('hex').slice(0, 12);
 
 const env = modelEnv(opts.access);
 

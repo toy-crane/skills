@@ -17,9 +17,6 @@
   new product meaning or project decisions.
 - `shape-idea` names the work of turning a chosen direction into bounded,
   implementation-ready decisions; the spec is its handoff, not its activity.
-- `find-direction` names what the user leaves with, a direction of their own.
-  `find-taste` was rejected because one session settles one work, and taste is
-  what builds up across many.
 - `project-knowledge` names the current terms and settled decisions for future
   reuse that it maintains. As a discipline noun, it fits a background or
   inter-skill capability without naming a specific decision-maker.
@@ -30,22 +27,15 @@
   object is the selected spec folder and changes on every invocation. It names
   the complete responsibility without exposing task, agent, or orchestrator
   mechanics.
-- `babysit-specs` names keeping queued specs current as other work ships, in
-  ordinary verb-object form. The user chose it over `revise-spec` because
-  babysitting names a recurring watch rather than one rewrite, and the
-  "babysit-something" grammar is one Claude Code users have already seen.
-  Claude Code 2.1.267 carries `babysit-prs` only as
-  the placeholder example in its `/loop` skill description and input field, not
-  as a shipped command, and Codex 0.147.0 carries nothing under the name, so
-  the name collides with no built-in. The object is plural because the default
-  run takes every folder under `docs/specs/`.
 - `resolve-follow-ups` names the user-visible outcome of clearing recorded
   follow-up work. Worktrees, workers, schedules, and pull requests remain
   execution details rather than the skill name.
-- `commit`, `pull`, `push`, `pr`, and `merge` are one-word exceptions because
-  they are already the standard user-facing Git operations. Their object is the
-  current repository change or branch, and longer verb-object aliases would be
-  less predictable in both Claude Code and Codex.
+- `commit`, `pull`, `pr`, and `merge` are one-word exceptions because they are
+  already the standard user-facing Git operations. Their object is the current
+  repository change or branch, and longer verb-object aliases would be less
+  predictable in both Claude Code and Codex. `commit` also publishes when the
+  user asks to push. It keeps the one name because commits are what a push
+  publishes, and its description carries the push requests.
 - `setup-issue-tracker` names the one-time act of recording which tracker a
   repository uses, in verb-object form. The user invokes it by hand, so it
   carries no trigger clause. Matt Pocock's `setup-matt-pocock-skills` bundles
@@ -83,17 +73,12 @@
   was rejected as long and unfamiliar, and `prompt-evals` as too narrow, since
   the behavior under test may be a tool-using agent rather than one prompt.
   Claude Code 2.1.319 and the installed Codex carry nothing under the name.
-- `audit-evals` names the deliberate pass over a regression suite's cell
-  history in verb-object form, because users invoke it directly. "Audit" says
-  it reads and reports before anything changes, and the plural object covers
-  every suite under an eval root. It stays separate from `llm-evals`, whose
-  discipline noun names building and climbing an eval ([testing](testing.md)).
-  `prune-evals` was rejected because demotion keeps every cell, and pruning
-  reads as deletion. Claude Code 2.1.321 and the installed Codex carry nothing
-  under the name.
-- `babysit-pr` names watching one pull request through CI and review bots,
-  in the same "babysit-something" form as `babysit-specs`: a recurring watch
-  that also fixes, not a one-time look. The object is singular because each run
+  Its pass over a regression suite's cell history is called an audit, because
+  it reads and reports before anything changes; pruning reads as deletion, and
+  demotion keeps every cell.
+- `babysit-pr` names watching one pull request through CI and review bots: a
+  recurring watch that also fixes, not a one-time look. Claude Code users have
+  already seen the "babysit-something" form. The object is singular because each run
   owns one pull request, which also keeps it apart from the `babysit-prs`
   placeholder in Claude Code's `/loop` description. `watch-pr` was rejected
   because it reads as watching without fixing.
@@ -139,9 +124,6 @@ repository.
   users naturally ask each skill to do.
 - `write-spec` for shaping — it overstates document production and hides the
   investigation and decision work.
-- `revise-spec` or `update-spec` for keeping queued specs current — `revise`
-  reads as one deliberate rewrite rather than the recurring pass the skill
-  performs, and `update` reads as a mechanical sync that asks nothing.
 - `create-one-pager` for app context — it names the output format rather than
   the product-definition work.
 - `start-app` for app context — it implies scaffolding or implementation beyond

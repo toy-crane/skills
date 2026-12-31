@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../audit-evals/history.mjs';
+import { finishRun, loadHistory, planTiers, recordRow, saveHistory } from '../history.mjs';
 import { agentFlags, modelEnv, requireKey } from '../claude.mjs';
 import { answerProblem, runAgent, runQueue, toTurns } from '../trial.mjs';
 
@@ -67,7 +67,7 @@ if (!/^[\w.-]+$/.test(opts.variant ?? '')) fail('--variant needs a label such as
 if (!['api', 'subscription'].includes(opts.access)) fail('--access must be api or subscription');
 if (opts.variant === 'baseline' && !opts['skill-ref'] && !opts['skill-file']) fail('baseline needs --skill-ref or --skill-file');
 if (opts.model === opts['judge-model']) fail('the judge must be a different model from the agent under test');
-const SKILLS = ['implement', 'tdd', 'llm-evals', 'prove-it-works', 'babysit-specs', 'project-knowledge', 'pr', 'babysit-pr'];
+const SKILLS = ['implement', 'tdd', 'llm-evals', 'prove-it-works', 'shape-idea', 'project-knowledge', 'pr', 'babysit-pr', 'define-product', 'build-prototype', 'add-stack-context', 'explain-visually'];
 let cases;
 let suiteDir;
 if (opts.suite === 'evals') {

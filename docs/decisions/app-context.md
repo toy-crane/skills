@@ -5,18 +5,19 @@
 - `PRODUCT.md` at the repository root is the single canonical app-level
   context file. It is written for AI: it carries the product meaning an agent
   cannot read from code, so the agent fills gaps with the user's intent
-  instead of a plausible average. The user confirms its meaning in
+  instead of a plausible average. The user settles its meaning in
   conversation rather than by reviewing the document.
 - The app-level context is a concise, product-only account of the application.
   It carries:
   - a one-sentence definition of the app
+  - the direction: what the product is for and what it gives up for that, and
+    one thing a neighbouring product could not truthfully say, when there is one
   - primary users and the situations in which they use it
   - the problem and current alternatives
   - the user change the app promises
   - the app's recurring core loop
   - the key journeys, one line each
   - app-wide capabilities and product boundaries
-  - user-experience principles
   - success signals
   - material assumptions and unknowns
 - A journey belongs in `PRODUCT.md` when breaking it would keep the user from
@@ -25,58 +26,60 @@
   not carry the promise, such as deleting an account in a product that promises
   nothing about it, is left to the project's end-to-end tests. Those tests, one
   per journey, are the complete list; no separate list document exists.
-- Keep the document current as the product premise changes. Record unsupported
-  beliefs only as user-accepted assumptions or intentional unknowns instead of
-  turning them into product facts.
-- The user remains the authority for product meaning. A rough direction starts
-  the `define-product` interview but does not authorize the AI to infer an
-  unstated user, situation, problem, current alternative, promised change, core
-  loop, boundary, experience principle, or success signal. Product meaning is
-  settled through the user's direct confirmation or explicit delegation for a
-  clearly scoped choice.
-- The document fields are a check on the completed definition, not a
-  questionnaire. `define-product` starts from a concrete use scene, asks only
-  questions whose answers could change the product, and uses the user's natural
-  answers to draft the fields.
-- The first use scene is asked openly, without candidates, because only the
-  user knows it. Once it is known, `define-product` shows a few distinct
-  candidates for one unsettled meaning at a time, marks them as AI proposals,
-  says what each gives up, and leaves room to reject them all. A candidate
-  enters `PRODUCT.md` only after the user confirms it.
+  After an interview `define-product` draws the journeys from the settled core
+  loop and promised change and marks them as its choice, because `implement`
+  picks what to verify from them. A file written straight from a complete
+  request holds only what the user said.
+- Keep the document current as the product premise changes. Record a belief as
+  an assumption or an unknown only when the user accepted it as one.
+- `define-product` asks three things, one per reply, and skips what the user
+  already said. It asks for one real use scene, openly and without examples,
+  because only the user knows it. Then it shows a few distinct candidates for
+  the promised change, or for the core loop when that is what is open, marks
+  them as AI proposals, and says what each gives up. Then it puts two things the
+  user said that cannot both hold side by side and asks which one goes.
+- That last pair comes from the user's own words. Options the agent invents
+  become a draft that people edit instead of a choice they make.
+- The user remains the authority for product meaning. A line is theirs when they
+  said it or picked it. When they cannot answer a question, or tell the agent to
+  decide, the agent chooses one specific direction that gives something up,
+  writes the file, ends each line it chose with `(agent's choice)`, and says
+  which lines those are. The mark goes when the user confirms or replaces the
+  line, and nothing marked is reported as settled. When the user limits what they
+  hand over, the agent chooses only that.
 - `PRODUCT.md` is reopened when its meaning changes, not on a schedule. One
   line in the project's shared section ([skill-design](skill-design.md)) makes
   any session that settles such a change propose the sentence to revise, and
   `triage-issues` does the same when a post-release result contradicts or
   answers a sentence. The user confirms before `define-product` revises the
   file.
-- `define-product` owns deliberate product-definition work: it creates the file
-  and revises its product meaning with the user. It writes only after the user
-  confirms the full direction; a complete initial direction plus an explicit
-  request to write may serve as that confirmation when no material meaning has
-  to be guessed. `maintain-project-context` may periodically remove duplication,
-  reconcile wording with already-settled product decisions, and surface stale
-  or conflicting claims, but it must not infer new product intent from code,
-  shipped work, or silence.
+- `define-product` owns deliberate product-definition work: it alone creates the
+  file and revises its product meaning. It writes once the three questions are
+  answered, or at once when a request asks for the file and already gives the
+  users, the problem, the promised change, and the core loop. It shows no full
+  draft for approval first. `maintain-project-context` may periodically remove
+  duplication, reconcile wording with already-settled product decisions, and
+  surface stale or conflicting claims, but it must not infer new product intent
+  from code, shipped work, or silence.
 - `shape-idea` reads `PRODUCT.md` when it exists but does not create or edit it.
+  When the file has no direction, it asks the one question about what to give up
+  and hands the answer to `define-product`, which revises that section, leaves
+  the rest as it is, and hands back.
 
 ## Boundaries
 
 - Exclude technology stacks, architecture, database or file structure,
   repository mechanics, implementation plans, individual screens, detailed
   feature requirements, and work-unit acceptance criteria.
-- Experience principles describe how using the product should feel or what the
-  experience should protect. Concrete visual systems, component rules, and
-  screen designs belong in their existing project or work-unit artifacts.
+- What the product looks like and how it reacts belongs in `DESIGN.md`, which
+  the user's reactions to real results fill. `PRODUCT.md` never repeats it.
 - App-wide capabilities describe stable product boundaries rather than a
   catalog of planned features.
-- Missing information does not become an assumption or unknown through silence.
-  When a request complete enough to write left a less central section
-  unaddressed, that section says `Not covered yet.` rather than `None
-  identified.`, so no later reader takes the gap for a decision.
-  Record it in that state only after the user accepts the assumption or chooses
-  to leave the point unknown. If the central user, situation, problem, current
-  alternative, promised change, or core loop remains a guess, continue the
-  interview instead of creating `PRODUCT.md`.
+- Silence hands nothing over. While the users, the problem, the promised change,
+  or the core loop is open and the user has not handed it over, `define-product`
+  asks before writing. Any other section they did not address says `Not covered
+  yet.` rather than `None identified.`, so no later reader takes the gap for a
+  decision.
 - A maintenance pass may edit the file without reopening product definition
   only when the resulting meaning is already explicit in authoritative project
   context. Ambiguous changes return to the user or `define-product`.
@@ -101,6 +104,13 @@ behavior without anchoring them to an invented audience or solution detail.
 Tacit knowledge is easier to recognize than to state, so after that scene the
 user reacts to candidates instead of answering open questions alone.
 
+A direction is what decides a later choice, and it decides nothing until it
+gives something up. Qualities such as "simple" or "trustworthy" fit every
+product, which is why the direction replaced the section of experience
+principles. Someone who does not know their direction still needs a result to
+react to, and a marked line is easier to correct than a question they cannot
+answer.
+
 Code shows which journeys are possible, not which ones matter. Without the list,
 each verification run derives its own representative journey from the core loop
 and asks again when the loop allows several readings. Listing every journey that
@@ -122,8 +132,11 @@ must work would turn the product account into a checklist.
   action do not help an AI preserve the product premise for later work.
 - Open questions only, with no candidates until the user asks for help — it
   blocked invented meaning, but it also blocked the easiest way to surface
-  meaning the user recognizes and cannot state. The confirmation boundary
-  already keeps invented meaning out of the file.
+  meaning the user recognizes and cannot state. A candidate enters the file
+  only when the user picks it, or as a marked choice when they hand it over.
+- Stopping until the user names a choice, its criteria, and its limits — a person
+  who does not know cannot name them, so the skill ended with a question and no
+  file for exactly the people who asked it to decide.
 - One finished draft for approval — it invites approval without judgment;
   candidates with what each gives up make the user choose.
 - A separate document that lists every journey — it drifts from the tests that
@@ -138,8 +151,11 @@ must work would turn the product account into a checklist.
   invented users, current workarounds, boundaries, experience principles, and
   success signals. The third waited for one answer but first invented the same
   kinds of meaning and recommended a transfer method. This repeated failure
-  justifies an explicit interview and confirmation boundary. The harm was
-  invented meaning treated as settled, not the act of proposing.
+  justifies asking first. The harm was invented meaning treated as settled, not
+  the act of proposing, so a choice the agent makes is marked.
+- On 2026-12-30 two fresh runs of the earlier skill, asked to "decide something
+  reasonable and write PRODUCT.md" by a user who did not know who uses the app
+  or what the problem is, both stopped with a question and wrote no file.
 - [Kiro steering](https://kiro.dev/docs/steering/) separates `product.md` from
   `tech.md` and `structure.md`, while loading all three as persistent project
   context.
