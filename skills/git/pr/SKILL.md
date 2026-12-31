@@ -29,39 +29,22 @@ effect on users or the system, not which files or mechanism changed:
 follow it and the document it links. Without the section, skip every issue step
 below and leave the body unchanged.
 
-## Link each spec folder to one issue
+## Link the issue this work started from
 
-With a tracker configured, gather the spec folders this PR carries before
-creating it: every `docs/specs/<slug>/` folder the branch adds or changes, and
-every folder named by a `Spec-Folder: docs/specs/<slug>/` commit trailer, that
-still exists at the head. Skip folders the branch deletes. A folder's
-`spec.md` names its issue with an `Issue: <tracker>:<id>` line; use that ID and
-create nothing.
+A spec folder this PR carries may name an issue with an
+`Issue: <tracker>:<id>` line in its `spec.md`, and a direct fix may start from
+an issue the user or the calling skill named. The PR carries a spec folder when
+the branch adds or changes `docs/specs/<slug>/` or a
+`Spec-Folder: docs/specs/<slug>/` commit trailer names it. Put the same `Issue:`
+line in the PR body for each such issue. A spec without the line has no issue:
+create none for it and never search the tracker for one.
 
-For each gathered folder without that line, create one issue through the
-convention's create operation: the title is the first heading of `spec.md`
-with no prefix, the body is one spec section rendered from `spec.md` between
-the convention's spec section markers, and the issue carries the
-convention's review signal so general triage leaves it alone before the PR
-links it. The section holds the first section's text,
-the remaining section headings, the folder path, and the issues of folders its
-`Blocked by: docs/specs/<other>/` lines name, read from their own `Issue:`
-lines; report a blocker folder that has none. Then write
-`Issue: <tracker>:<id>` in the convention's ID form beside the spec's other
-links, commit it on the same branch, and only then publish and open the PR.
-Never search the tracker by title to find or reuse an issue. If the issue was
-created but the line could not be committed, stop before opening the PR and
-report the created ID so a rerun records it instead of creating another.
-
-Put an `Issue: <tracker>:<id>` line in the PR body for each linked issue, so a
-later pass can find the PR after the branch is gone. A PR with no spec folder
-that fixes a known issue directly carries the same line. Put the convention's
-closing reference in the body only when the PR actually delivers that issue's
-implementation, as established by the diff and verification; a trailer or
-`Issue:` line alone does not establish delivery. A spec-only PR links its issue
-without a closing reference. When reusing an existing PR, apply the same steps
-and bring its body in line. Leave merging, required reviews, and release
-decisions outside this skill's authority.
+Put the convention's closing reference in the body only when the PR actually
+delivers that issue's implementation, as established by the diff and
+verification; a trailer or `Issue:` line alone does not establish delivery. A
+spec-only PR links its issue without a closing reference. When reusing an
+existing PR, bring its body in line. Leave merging, required reviews, and
+release decisions outside this skill's authority.
 
 ## Make the body understandable
 

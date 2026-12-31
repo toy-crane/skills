@@ -29,17 +29,8 @@ which one. When its `spec.md` has a `Blocked by: docs/specs/<other>/` line and
 that folder is still there, stop and report it: the folders were divided because
 this work rests on the other one, and a folder is deleted when its work ships.
 
-When the repository's `AGENTS.md` or `CLAUDE.md` has an `## Issue tracker`
-section, read it and the document it links, and claim this folder's issue the
-way they say before you write anything else. The `Issue: <tracker>:<id>` line
-in `spec.md` names the issue; fetch it by that ID and never search by title.
-Stop and report, without changing source, when the issue has an open blocker,
-when the tracker or its convention cannot be read, or when the issue is already
-in progress, even under the current account, unless the user asked to resume
-it. A folder without the line goes ahead unclaimed, and `pr` creates its issue.
-
-End every commit message with a `Spec-Folder: docs/specs/<slug>/` line, with or
-without a tracker. `pr` and `merge` find the folder and its issue by it.
+End every commit message with a `Spec-Folder: docs/specs/<slug>/` line. `pr` and
+`merge` find the folder by it.
 
 ## Read what was settled
 

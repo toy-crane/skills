@@ -59,10 +59,6 @@ every question to the user in one go:
    change the approved meaning. Ask those together with the rest.
 2. Read the spec's `## Setup before implementation` section. Do what you can
    yourself; name every item still left for a person, with its done condition.
-3. When the repository's `AGENTS.md` or `CLAUDE.md` carries an
-   `## Issue tracker` section, claim this folder's issue as that convention
-   says. Tell `implement` that this run holds the claim; this invocation is
-   the user's explicit request to resume that issue.
 
 Start implementing only once these are settled. An unanswered question here
 ends the run before any source change.
