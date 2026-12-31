@@ -53,10 +53,7 @@
 - `maintain-project-context` periodically reconciles the durable context left by
   the workflow, including `PRODUCT.md`. It can reflect already-settled meaning
   and remove stale or duplicated wording without becoming a pipeline gate or a
-  product decision-maker. When an issue tracker is configured, it also repairs
-  each spec folder's issue, found by its `Issue:` line, against spec folders on
-  the fetched remote default branch; it never treats tracker prose or state as
-  product authority.
+  product decision-maker.
   A material ambiguity is returned to the user or `define-product` rather than
   inferred from implementation.
 - A spec is one stable product contract:
@@ -331,7 +328,7 @@
   it, and no separate rule tells scheduled runs apart. It requires a spec
   folder, because the spec is the gate a person settles before unattended work.
   It asks at the start, while the user is still present: `shape-idea` on the
-  folder, setup items left for a person, and the tracker claim. Later it
+  folder and setup items left for a person. Later it
   continues through a correction that preserves the approved meaning and stops
   to ask about one that changes it. It asks through the harness's question
   tool; with no tool or no answer it leaves the pull request open and unmerged
@@ -354,7 +351,7 @@
   line per item naming what is needed, which outcome it serves, and the
   observable condition that shows it is done. The section reads `None.` when nothing is needed and never holds a
   secret value. Each done condition must be observable without the work the
-  spec delivers. After claiming the folder and before its first source change,
+  spec delivers. Before its first source change,
   `implement` does what it can of each item itself, then checks every done
   condition. If any item remains, it reports all remaining items at once and
   stops before changing source; it resumes when the user says they are done
@@ -383,69 +380,42 @@
 - A session with no person present publishes every follow-up file it wrote in a
   pull request before it ends. Its checkout may not outlive it, so an
   unpublished file is as lost as a remark in the closing message.
-- `setup-issue-tracker` keeps the always-loaded tracker section focused on
-  purpose, explicit user authority to resume active work, and PR-linked
-  closure. It routes issue work to `docs/issue-tracker.md`, which holds
-  repository-specific keys, tools, claim states, closing behavior, and
-  operations. Exact argument lists come from current tool help; general
-  guidance stays with the skill. Consumers read and follow the section and the
-  document it links; how to read an older layout is left to the agent. This
-  avoids loading MCP recipes into every session while preserving custom tracker
-  behavior. When scheduled general-issue triage is enabled, the same convention
-  records its triage states. An active issue requires an explicit user request
-  to resume even when the assignee is the current account: shared accounts do
-  not identify sessions.
-- One spec folder links to one tracker issue through a single
-  `Issue: <tracker>:<id>` line in its `spec.md`, such as `Issue: linear:FLY-145`
-  or `Issue: github:#12`. PR bodies carry the same line, including a direct fix
-  of a known issue with no spec folder. Every lookup fetches the issue by that
-  ID; no skill lists issues or searches titles to find one. Titles carry no
-  key or prefix, and no label marks a spec issue: an issue tied to a spec is
-  under review or waiting for implementation, so the review signal, an open
-  linked PR, or a default-branch `Issue:` line keeps it out of general triage. Without a tracker section no issue is created, no `Issue:`
-  line is written, and every skill skips its tracker steps. Skill bodies name
-  no specific tracker; tools, state names, and closing references live only in
-  the setup templates and the repository's `docs/issue-tracker.md`.
-- `pr` creates the issue. Just before opening a PR that carries a spec folder
-  (added, changed, or named by a `Spec-Folder` trailer) whose `spec.md` has no
-  `Issue:` line, it creates one issue titled with the spec title, carrying the
-  review signal and a bounded spec section as its body, commits the line on
-  the same branch, and then opens the PR. `merge` and `triage-issues` open
-  PRs by invoking `pr` ([skill-design](skill-design.md)). `shape-idea` and `triage-issues` write
-  the line only for an issue ID they already know, from the user or the issue
-  triage started from; they never find one by title search. Duplicates that
-  still arise are tidied by a person in the tracker.
-- Once created, an agent-made issue is handled exactly like a human-written
-  one: its title and body stay, and only its bounded spec section is refreshed
-  from `spec.md`, so its title does not follow later spec title changes. The
-  repository's `spec.md` remains the implementation contract; the section is a
-  readable copy, not a separately edited authority. `merge` refreshes the
-  section and blocking edges for folders the merge changed, and
-  `maintain-project-context` periodically repairs every default-branch
-  folder's issue by ID. The tracker holds the claim, blocking edges, and open
-  or closed state.
-- `implement` still takes the folder as input and claims the issue its
-  `Issue:` line names; a folder without the line proceeds unclaimed until its
-  PR creates the issue. Cross-folder ordering is a
-  `Blocked by: docs/specs/<other>/` line in `spec.md`, written whether or not a
-  tracker exists, and `implement` leaves a `Spec-Folder` commit trailer so `pr`
-  and `merge` can find the folder whose issue to close. A PR closes the issue
-  only when its diff and verification establish implementation delivery; a
-  merged spec-only PR leaves the issue open and moves it through the
-  convention's mark-ready operation to a non-active, ready-for-implementation
-  state, never back to general triage. Folder deletion alone never closes an
-  issue. An open linked PR excludes the issue from triage; when a spec PR
-  closes unmerged, triage returns the issue to a non-active state such as
-  Backlog after checking for other active work. A separate stale-review query
-  finds those issues, because the new-issue query skips them; the cleanup
-  clears a stale review signal and does not make the issue new. Merged PR bodies keep the
-  exact `Issue:` line so a later pass can retry a failed close or ready
-  transition after the branch and trailers are gone. Blocker edges come from
-  the `Issue:` lines of the folders a `Blocked by` line names; when one has no
-  line, the dependent issue's blocker set stays unchanged and is reported.
+- An issue tracker is where an agent asks a person: a decision only they can
+  make, a fact only they know, and a post-release check that came due. People
+  report there too. Work an agent can carry on without an answer opens no issue,
+  so no skill creates an issue for a spec folder, copies a spec into one, or
+  mirrors its order or progress. The spec folder is the record, its pull request
+  shows progress, and `Blocked by:` lines hold the order.
+- `setup-issue-tracker` records that convention once per repository. It keeps
+  the always-loaded section to what the tracker is for, explicit user authority
+  to resume active work, and PR-linked closure, and routes issue work to
+  `docs/issue-tracker.md`, which holds repository-specific keys, tools, states,
+  closing behavior, and operations. Exact argument lists come from current tool
+  help; general guidance stays with the skill. Consumers read and follow the
+  section and the document it links. When scheduled general-issue triage is
+  enabled, the same convention records its triage states. An active issue
+  requires an explicit user request to resume even when the assignee is the
+  current account: shared accounts do not identify sessions. Skill bodies name
+  no specific tracker.
+- Work that starts from an existing issue links it with one
+  `Issue: <tracker>:<id>` line, such as `Issue: linear:FLY-145`: in `spec.md`
+  when a spec came from the issue, and in the PR body, including a direct fix.
+  `shape-idea` and `triage-issues` write the line only for an ID they already
+  know, from the user or the issue triage started from. Every lookup fetches the
+  issue by that ID; no skill searches titles. A PR closes the issue only when
+  its diff and verification establish implementation delivery, and `merge`
+  closes it when the tracker did not. A merged spec-only PR leaves the issue as
+  it is, and a default-branch `Issue:` line keeps it out of triage until the
+  implementation ships. When a spec PR closes unmerged, triage returns the issue
+  to a non-active state such as Backlog after checking for other active work; a
+  separate stale-review query finds those issues. `merge` and `triage-issues`
+  open PRs by invoking `pr` ([skill-design](skill-design.md)).
+- `implement` takes a folder and claims nothing. Cross-folder ordering is a
+  `Blocked by: docs/specs/<other>/` line in `spec.md`, and `implement` leaves a
+  `Spec-Folder` commit trailer so `pr` and `merge` can find the folder.
 - `triage-issues` handles each issue once, when it comes due: the one issue a
   request names, or otherwise only the issues the convention's not-yet-judged
-  query returns, those with no `Triage 요약` or spec section and no triage
+  query returns, those with no `Triage 요약` section and no triage
   result. An issue without a due date comes due when it arrives, one with a
   due date on that date; issues whose date is ahead wait, and due-dated issues
   come before undated ones.
@@ -482,10 +452,6 @@
   copies the report to people; without one, or when sending fails, the run
   still succeeds, because the tracker is the record. Service names, days, and
   times live only in the repository's convention and schedule.
-- The old `Source-Issue` line, `spec:<slug>` title key, and managed-issue
-  listing are not read for compatibility, and no skill detects them: on
-  2026-12-22 no project of the user's still used them, so the migration
-  guidance was removed.
 - `resolve-follow-ups` exists to clear recorded problems without spending a
   person's attention. It asks a person only for what that person alone can give:
   what they want, a fact only they know, or permission that carries
@@ -534,14 +500,7 @@
   every sibling file merely because it is present. Verified discoveries never
   silently change an approved product contract or reference.
 - Work inside one spec folder is sequential. Parallel work runs across spec
-  folders, coordinated by an opt-in issue tracker: when
-  the repository's agent instructions carry an `## Issue tracker` section,
-  each `docs/specs/<slug>/` folder names its issue with an `Issue:` line that
-  `pr` writes when it creates the issue. `implement` claims that issue as its
-  first write, and the implementation pull request closes it.
-  `maintain-project-context` later repairs drift folder by folder through the
-  recorded IDs. Without the section every skill
-  behaves as before. Parallel bulk migrations inside one folder still require a
+  folders, in the order their `Blocked by:` lines allow. Parallel bulk migrations inside one folder still require a
   separately chosen execution model.
 - The active harness is authoritative for reviewer topology and mechanics.
   `implement` requires one completed review pass and its triage, unless the
@@ -604,14 +563,14 @@ to re-verify until one exists. `PRODUCT.md` carries no feature order by design,
 so an agent proposing any later unit would be guessing.
 
 The spec folder is that unit. Task files inside a folder duplicated what spec
-folders already provide, independent delivery, dependency order, and a tracker
-issue, while carrying their own status, supersession, and frontier rules that
+folders already provide, independent delivery and dependency order, while
+carrying their own status, supersession, and frontier rules that
 `implement` had to keep. Use had fallen to almost nothing once spec folders
 could block one another: across the user's projects 27 of about 450 specs were
 ever split, at 12% in August 2026 and 1% in October, while `Blocked by:` lines
 between folders rose from none to twenty a month. As models carry longer work
 in one run, splitting for model limits disappears; what remains is splitting
-for delivery and coordination, which a folder and its issue express directly.
+for delivery and coordination, which a folder expresses directly.
 The bar is higher than the old task bar because each folder costs its own run,
 review, and pull request. Applied to the last three task breakdowns, it turned
 thirteen tasks into eight folders. Planning only the active outcome lets
@@ -629,7 +588,7 @@ again.
 
 The spec folder is the stable implementation address, so `implement` needs one
 input contract. Keeping one folder per run leaves the order of dependent folders
-to the person, tracker, or runner that starts each run, and keeps `implement`
+to the person or runner that starts each run, and keeps `implement`
 free of a loop across folders. Complete verification proves
 known behavior; one automated review pass adds an independent look at the diff
 without forcing every host through the same reviewer topology. That independent
@@ -719,10 +678,7 @@ cost.
   rule against that one failure then returns, with a case for it.
 - Outcome reconciliation repeatedly misses downstream contract changes or its
   reread cost exceeds the rework it prevents.
-- Parallel spec work needs claims inside one folder, or the active state and
-  explicit resumption rule cannot prevent competing claims.
-- Merges made outside `merge` leave folders unpublished long enough that
-  sessions claim the same folder before the next catch-up.
+- Two sessions implement the same spec folder at once.
 - Vendor workaround failures are repeatedly observed outside `shape-idea`,
   justifying another standalone carrier for the check-first rule.
 - Recorded follow-ups accumulate unresolved in real repositories, justifying a
@@ -808,34 +764,18 @@ cost.
   — it would restore the old one-run task loop, but the user kept one folder
   per run so `implement` stays simple and ordering stays with whoever starts
   each run.
-- Hand-editing a second spec contract in an issue, as Matt Pocock's `to-spec`
-  does — the folder holds several documents an issue cannot carry, and a
-  hand-written copy drifted in this repository, where three of nine queued
-  specs were edited after they were written. A generated readable section in
-  the issue keeps one issue without giving it separate authority.
-- Creating the issue after merge under a `spec:<slug>` title key — at that
-  point the number cannot be written back into `spec.md`, so every later
-  lookup had to list issues or search titles. Linear search ranks by meaning
-  and can miss an exact title, and flyn accumulated 13 same-title duplicates of
-  Done spec issues (FLY-96 to FLY-108). The prefix was also unwanted in titles.
-- Creating the issue when shaping closes — an abandoned shape would leave an
-  issue behind, while every path (shaping, triage, and a spec delivered with
-  its implementation) already passes through PR creation.
-- Searching the tracker by title for an existing issue before creating one —
-  that search is what produced the duplicates; only an ID a person gives is
-  trusted, and remaining duplicates are tidied by hand.
-- A `spec` label marking spec issues — review and ready states already keep
-  them out of general triage.
-- A CI workflow that mirrors spec folders to issues — it ties the convention
-  to GitHub Actions and GitHub Issues, while `pr` and `merge` follow whatever
-  tracker the section names.
-- A separate full reconciliation skill — issue state is a derived surface
-  of the same spec lifecycle already inspected by `maintain-project-context`.
-  Keeping the full repair in that periodic pass avoids another optional owner,
-  while `merge` retains the narrow post-merge update path.
-- A claim marker inside the folder — a file written on a branch is invisible
-  to a session that checked out the default branch, so two sessions take the
-  same folder; the assignee field is visible the moment it is written.
+- One tracker issue per spec folder, created by `pr` and kept in step by
+  `merge` and `maintain-project-context` until 2026-12-31 — the issue appeared
+  when the PR was about to open, so it recorded work that was already done. The
+  measurements are under Evidence. Earlier forms failed too: a hand-written
+  second contract in the issue drifted, and an issue created after merge could
+  be found only by title search, which left 13 duplicates in one project.
+- Claiming a spec folder through its issue so two sessions do not implement it
+  together — the issue usually did not exist until the implementation PR, so
+  there was seldom anything to claim. Reconsider when two sessions have
+  implemented the same folder.
+- A CI workflow that mirrors spec folders to issues — the same record of work
+  nobody has to answer.
 - A separately invoked reconciliation skill for alignment inside one work unit
   — that alignment is part of outcome completion, so it stays in `implement`
   rather than becoming one more required skill, or a user invocation, that
@@ -947,6 +887,15 @@ cost.
   also wrote an uncommitted `.claude/skills/verify/SKILL.md`. The skill's text
   was read from that version's bundled files.
 
+- On 2026-12-31, the latest 195 issues of three projects using these skills
+  (created since October) held 133 (68%) that mirrored a spec folder. The 110 of
+  those that had closed were open for a median of about 24 minutes, and 74
+  closed within an hour. In the same trackers 15 issues waiting on a person's
+  decision had not moved for over a month. The user kept the tracker as the
+  place where an agent asks a person and removed every step that made an issue
+  from a spec. Published accounts from the same week pointed the same way: where
+  a tracker drives agents, the issue comes before the work and starts it, and
+  none recommended creating one as the work ends.
 - On 2026-10-02, while moving flyn's human conversation to a messenger with a
   resident runner, the user limited `triage-issues` to new issues and removed
   reply detection. A wider split that would have made triage only judge and

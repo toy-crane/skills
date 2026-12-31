@@ -32,14 +32,13 @@
 - 이 결정의 본문 설명, 화면 증거, 이슈 연결 규칙은 `pr`이 가진다. `merge`와
   `triage-issues`는 PR을 만들거나 고칠 때 `pr`을 부르고, `pr`은 이 둘의
   필수 스킬이다([skill-design](skill-design.md)).
-- 저장소의 agent 지침에 `## Issue tracker` 섹션이 있으면, PR을 만드는
-  스킬은 그 섹션이 연결한 상세 규약을 읽는다. PR이 담은 스펙 폴더의 spec.md에
-  `Issue: <tracker>:<id>` 줄이 없으면 PR을 열기 전에 이슈를 만들고 그 줄을
-  같은 브랜치에 커밋한다. PR 본문에는 연결한 이슈마다 같은
-  `Issue: <tracker>:<id>` 줄을 넣고, 스펙 없이 바로 고치는 PR도 같은 줄을
-  쓴다. 닫기 참조는 diff와 검증이 구현 전달을 보여 줄 때만 넣는다.
-  `Spec-Folder` 트레일러나 `Issue:` 줄만으로 구현 완료를 추정하지 않는다.
-  스펙만 담은 PR은 이슈를 연결하되 닫기 참조를 넣지 않는다. 섹션이 없으면 이슈를 만들지 않고 본문도 그대로다.
+- PR은 이미 있는 이슈에서 시작한 일만 이슈와 연결한다. 저장소의 agent 지침에
+  `## Issue tracker` 섹션이 있고, PR이 담은 스펙의 spec.md에
+  `Issue: <tracker>:<id>` 줄이 있거나 이슈를 바로 고치는 PR이면, PR 본문에 같은
+  줄을 넣는다. 줄이 없는 스펙에는 이슈를 만들지 않는다
+  ([pipeline](pipeline.md)). 닫기 참조는 diff와 검증이 구현 전달을 보여 줄
+  때만 넣는다. `Spec-Folder` 트레일러나 `Issue:` 줄만으로 구현 완료를 추정하지
+  않는다. 스펙만 담은 PR은 이슈를 연결하되 닫기 참조를 넣지 않는다.
 
 ## Boundaries
 

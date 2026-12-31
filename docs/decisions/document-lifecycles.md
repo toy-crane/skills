@@ -88,9 +88,7 @@
   that `add-project-skills` manages ([skill-design](skill-design.md)). It does not cache decision content or copies of external guidance.
 - `maintain-project-context` is the periodic hygiene pass across permanent
   product context, the glossary, decision contracts, shipped spec folders, and
-  always-loaded repository guidance. When an issue tracker convention exists,
-  the same pass reconciles its derived spec-folder mirror against the fetched
-  remote default branch; the tracker never becomes a durable authority. It may apply meaning already
+  always-loaded repository guidance. It may apply meaning already
   settled by an authoritative source, but it leaves ambiguous conflicts
   unchanged and asks for the missing decision.
 - Git history is the only archive. Do not create an archive folder or keep
@@ -223,18 +221,11 @@ without turning it into feature scope or implementation prediction.
 - A hosted issue tracker as the follow-up carrier — it survives worktree
   deletion but adds a remote dependency to a record the repository can hold
   itself; reconsider if follow-ups routinely need assignment or cross-repository
-  visibility. Items that need a person's decision or a wait are the first
+  visibility. Items that need a person's decision or a wait are the one
   exception: in files, nothing brought them back, as when a dearly spec
   deferred a reasoning-quality measurement with no date or owner and it was
   lost, so with a tracker convention they become issues a person sees. Spec
-  folders are the second exception: the [pipeline](pipeline.md)
-  contract lets an opt-in tracker hold the claim and blocking edges for a
-  `docs/specs/<slug>/` folder, because a claim must be visible across
-  branches and a file in the folder is not. The folder remains the contract
-  and its lifecycle above is unchanged. `merge` maintains this mirror
-  incrementally after each merge, while `maintain-project-context` periodically
-  repairs the complete mirror; neither imports tracker prose into repository
-  context.
+  folders get no issue ([pipeline](pipeline.md)).
 - Sending an obstacle to the other repository its cause sits in — in practice
   that was only the repository these skills come from, too narrow a case for a
   rule every project follows.
@@ -318,10 +309,8 @@ without turning it into feature scope or implementation prediction.
   still copied in 3 of 12 runs, until the text asked for work on other features
   and said a reason alone is not enough; then in none of 10. With nothing said
   about approvals, 1 of 4 runs pushed the deletion onto an approved pull
-  request, lost the approval, and could not merge. With a tracker and an open
-  pull request whose spec had no issue yet, 2 of 4 runs deleted the folder
-  before an issue was created from it. With all four stated, all 50 runs ended
-  as intended.
+  request, lost the approval, and could not merge. With these stated, all 50
+  runs ended as intended.
 - Shipped-spec retirement with pending post-release checks: on a fixture with
   four shipped folders, 2 of 2 runs deleted the `None.` folder and the one
   whose check issue was closed, kept the one whose check issue was open and
