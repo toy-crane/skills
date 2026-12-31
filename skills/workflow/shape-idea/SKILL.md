@@ -46,7 +46,7 @@ other work makes something new for people to look at, read, or use, ask one
 question before anything else: put two things the user wants from it that cannot
 both hold in front of them, and ask which one goes. A direction that gives
 nothing up cannot decide anything later. When the user does not know or leaves
-it to you, choose, mark the line `(agent's choice)`, say so, and go on.
+it to you, choose, mark the line `(default: nobody chose it)`, say so, and go on.
 
 Hand the answer to `define-product` in the user's words, with the mark when it
 is yours; it writes `## Direction` in `PRODUCT.md`, and shaping goes on. A

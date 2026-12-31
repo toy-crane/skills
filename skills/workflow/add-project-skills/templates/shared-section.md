@@ -12,8 +12,9 @@ slop. A point of view has two parts:
 
 In every session, also one that uses no skill:
 
-- When the user says that something they saw pulls them or grates, invoke
-  `project-knowledge` to record it before you finish, also after you changed it.
+- When the user says that something they saw pulls them or grates, or picks,
+  removes, or changes something on a screen, take a picture of it before you
+  change it, and invoke `project-knowledge` to record both before you finish.
 - When a decision changes whom the product is for, what it promises, its core
   loop, a key journey, or a boundary, show the sentences of `PRODUCT.md` that no
   longer hold, each with a proposed replacement, and wait. Once the user

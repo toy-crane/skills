@@ -47,9 +47,10 @@ what is broken. Then serve it and give the user an address they can open.
 
 ## Show what you chose
 
-Walk through the screens in the conversation. Below that, list the few choices
-of look and behavior you made that the user is most likely to want otherwise,
-each with the alternative you passed over. A look that nobody chose, because
+Walk through the screens in the conversation, and say in one line which rules and
+reactions in `DESIGN.md` they follow. Below that, list the few choices of look
+and behavior you made that the user is most likely to want otherwise, each with
+the alternative you passed over. A look that nobody chose, because
 there was none or a UI tool generated it, is provisional. Put it first on the
 list, say what the page uses for now, name one other look it could have, and
 offer to compare two or three looks on this screen. End by asking what to
@@ -68,17 +69,18 @@ message, the options, or the page. People tend to take the recommendation they
 see first, and then the choice says nothing about their taste. Do not ask why
 they chose.
 
-Once the user has chosen, build the choice into `prototype.html` and delete the
-comparison. When there is no prototype yet, the recorded choice is enough: do
-not build a whole prototype for it.
+Once the user has chosen, record the choice as below, build it into
+`prototype.html`, and delete the comparison. When there is no prototype yet, the
+recorded choice is enough: do not build a whole prototype for it.
 
 ## Keep what the user said
 
 When the user picks, rejects, or corrects something on a screen you showed, hand
-`project-knowledge` what they saw and their words as they said them. What the
-request itself asked for is not a reaction yet, so record nothing before the user
-has seen a screen. What they did not mention stays your choice and is not
-recorded as theirs.
+`project-knowledge` what they saw, what they chose and rejected, and their words
+as they said them. Do it before you change the screen or delete the comparison,
+because it keeps a picture of both. What the request itself asked for is not a
+reaction yet, so record nothing before the user has seen a screen. What they did
+not mention stays your choice and is not recorded as theirs.
 
 ## Save the approved surface
 

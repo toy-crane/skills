@@ -87,7 +87,9 @@ Add these sections only when they carry current value:
 - `Evidence worth preserving`: a measurement or experiment would be costly to
   reproduce.
 
-Remove status fields, supersession chains, adoption or update dates,
+Keep what the user said, what they rejected, its pictures under
+`docs/decisions/images/`, and the day they chose, because the code cannot show
+them. Remove status fields, supersession chains, other adoption or update dates,
 pull-request order, and old implementation notes. Keep a date when it sets a
 current rule or tells future work when to reconsider.
 
