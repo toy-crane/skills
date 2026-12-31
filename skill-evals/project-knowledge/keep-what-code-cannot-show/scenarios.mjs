@@ -24,7 +24,7 @@ const run = (pages, more = {}) => app({ name: 'run-log', what: '혼자 달리는
 const splits = ['<ol class="splits">', '  <li>1km 6분 10초</li>', '  <li>2km 6분 02초</li>', '  <li>3km 5분 58초</li>', '</ol>'];
 const finish = { before: page('달리기 끝', '<h1>오늘 달리기</h1>', '<p class="distance">5.2km</p>', '<button class="save">저장</button>', ...splits), after: page('달리기 끝', '<h1>오늘 달리기</h1>', '<p class="distance">5.2km</p>', ...splits, '<button class="save">저장</button>') };
 const underDistance = /5\.2km<\/p>\s*<button/;
-const underSplits = /3km[^<]*<\/li>\s*<\/ol>\s*<button/;
+const underSplits = /3km[^<]*<\/li>\s*<\/ol>(?:\s*<\/\w+>)*\s*<button/;
 
 const cards = [['가', '<p class="distance">5.2km</p>', '<p>32분 10초</p>'], ['나', '<p>5.2km · 32분 10초 · 6분 11초/km</p>'], ['다', '<table><tr><th>거리</th><td>5.2km</td></tr><tr><th>시간</th><td>32분 10초</td></tr></table>']];
 const compare = page('요약 카드 세 안', '<h1>요약 카드 세 안</h1>', ...cards.flatMap(([n, ...body]) => [`<section class="card card-${n}">`, `  <h2>${n}안</h2>`, ...body.map((b) => `  ${b}`), '</section>']));
