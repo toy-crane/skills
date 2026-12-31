@@ -3,10 +3,11 @@ import { cpSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkout } from '../../../git-fixture.mjs';
+import { draw } from '../../../project-knowledge/shot.mjs';
 
 // define-product is the skill this one requires.
 export const skills = ['define-product'];
-export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../fixtures/'].map((path) => new URL(path, import.meta.url));
+export const reads = ['../../../git-fixture.mjs', '../../../final-message.mjs', '../../../project-knowledge/shot.mjs', '../../fixtures/'].map((path) => new URL(path, import.meta.url));
 
 const kept = fileURLToPath(new URL('../../fixtures/', import.meta.url));
 const copied = (name) => (root) => checkout(root, [['docs: record the project context', (work) => cpSync(join(kept, name), work, { recursive: true })]]);
@@ -44,6 +45,55 @@ const payments = `# Payments
 
 Toss settles in KRW the next business day, and one path keeps refunds in the audit log.
 `;
+
+// What the code cannot show: the maker's words, what lost, and when they chose. Two files hold one screen.
+export const said = ['끝났으면 저장만 하면 되잖아', '혼자 뛰려고 쓰는 앱인데', '이건 아니다'];
+const taste = {
+  'DESIGN.md': `# 달리기 앱
+
+## Supporting
+
+**하나만 크게.** 지금 할 일 하나만 크게 보인다. → [finish-screen](docs/decisions/finish-screen.md)
+- 마치고 저장할 때: "끝났으면 저장만 하면 되잖아"
+
+## Open reactions
+
+- Supporting, 마치고 저장할 때의 버튼 자리: "이건 아니다" → [finish-screen](docs/decisions/finish-screen.md)
+`,
+  'docs/decisions/README.md': '# 결정\n\n- [finish-screen](finish-screen.md) — Read when changing the screen after a run.\n- [finish-screen-save](finish-screen-save.md) — Read when changing the save button after a run.\n',
+  'docs/decisions/finish-screen.md': `# finish-screen
+
+Status: accepted
+Adopted: 2026-12-10
+
+## Decisions
+
+- 마친 화면에는 거리와 저장만 둔다. 2026-12-10에 화면을 보고 골랐다. "끝났으면 저장만 하면 되잖아" 탈락: 배지와 통계.
+- 친구 순위를 두지 않는다. 2026-12-12, "혼자 뛰려고 쓰는 앱인데". 탈락: 친구 순위.
+
+## Why
+
+한 번에 할 일 하나만 보이게 한다.
+
+## History
+
+- PR #41 added the badge. PR #44 removed it.
+`,
+  'docs/decisions/finish-screen-save.md': `# finish-screen-save
+
+Status: accepted
+
+## Decisions
+
+- 저장 버튼은 화면 맨 아래에 둔다. 2026-12-19에 골랐고 이유는 말하지 않았다. "이건 아니다" 탈락: 거리 바로 아래. [비교 사진](images/finish-screen/save-button.png), 오른쪽이 고른 것.
+- 거리는 소수점 한 자리까지 보인다. (기본값: 고른 사람 없음)
+
+## Why
+
+화면을 보고 골랐다.
+`,
+  'docs/decisions/images/finish-screen/save-button.png': draw(['<h1>5.2km</h1><button>저장</button><p>1km 6분 10초</p>', '<h1>5.2km</h1><p>1km 6분 10초</p><button>저장</button>']),
+};
 
 const situations = {
   'shipped-no-tracker': copied('shipped-specs-no-tracker'),
@@ -104,6 +154,7 @@ instance, the in-memory LRU can be considered again.
 `,
     }],
   ]),
+  'kept-taste': (root) => checkout(root, [['docs: record the finish screen', taste]]),
   'copied-decision': (root) => checkout(root, [
     ['docs: record payments', {
       'AGENTS.md': `${buildRules}\n## Payments\n\nCard payments go through Toss Payments only. A refund is requested through\n\`refunds.request()\`, never through the vendor dashboard. Toss settles in KRW the\nnext business day, and one path keeps refunds in the audit log.\n\n${managed}`,
