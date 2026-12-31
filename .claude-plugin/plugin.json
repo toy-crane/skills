@@ -1,6 +1,6 @@
 {
   "name": "toycrane-skills",
-  "version": "0.112.0",
+  "version": "0.113.0",
   "description": "Skills that carry the maker's point of view from product definition through shaping, prototyping, and implementation, with runtime verification, project skill updates with cross-client agent synchronization, review, session log review, issued-key setup in .env, project knowledge, test-first development, LLM evals and their regression-suite audit, safe Git delivery, pull request babysitting through CI and review bots, unattended spec-to-merge runs, and scheduled jobs that report to Slack.",
   "author": {
     "name": "toy-crane",
