@@ -20,12 +20,12 @@ under it, and never repeat `PRODUCT.md`.
 
 ## Supporting
 
-**{Name}.** {One sentence that says what design does while a person has something to do.}
+**{Name}.** {One sentence that says what a screen does.}
 - {The moment}: "{their words}"
 
 ## Lead
 
-**{Name}.** {One sentence that says what design does when a person has nothing to do yet.}
+**{Name}.** {One sentence that says what a screen does.}
 - {The moment}: "{their words}"
 
 ## Open reactions
@@ -40,8 +40,9 @@ under it, and never repeat `PRODUCT.md`.
 - **The moment**: what a person comes to that part of the screen for, such as
   "comparing last month's runs", so that a later reader can tell whether a new
   screen is like it.
-- **Rules**: the reactions a rule came from stay under it. Link a decision only
-  when one holds the detail.
+- **Rules**: the heading says when a rule holds, so its sentence does not. The
+  reactions it came from stay under it. Link a decision only when one holds the
+  detail.
 - **Open reactions**: these bind no other screen. A rule the user turned down is
   a line too, with that rule in the place of what they saw.
 - **Sources**: name the files that hold the values instead of copying them. A look
