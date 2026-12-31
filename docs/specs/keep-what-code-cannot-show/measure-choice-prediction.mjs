@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { agentFlags, modelEnv } from '../../../skill-evals/claude.mjs';
@@ -24,15 +24,33 @@ export function rulesOnly(design) {
     .map((part) => part.split('\n').filter((l) => !/^\s*- .*["“].+["”]/.test(l)).join('\n')).join('');
 }
 
-// Which alternative a line says was chosen, counted from the left. null when it does not say so plainly.
+// The line of a record that links this picture, from the link on. Two subjects may use one file name, so the
+// path counts from the images folder on.
+export function linkTo(picture, records) {
+  const path = picture.slice(picture.indexOf('images/'));
+  for (const line of records.split('\n')) {
+    const at = line.indexOf(`${path})`);
+    if (at >= 0) return line.slice(at);
+  }
+  return null;
+}
+
+// Which side a line says was chosen: left, middle, or right. null when it does not say so plainly.
 export function chosenSide(line) {
-  const words = [[1, /왼쪽|\bleft\b/i], [2, /가운데|\bmiddle\b|\bcent(?:er|re)\b/i], [3, /오른쪽|\bright\b/i]];
+  const words = [['left', /왼쪽|\bleft\b/i], ['middle', /가운데|\bmiddle\b|\bcent(?:er|re)\b/i], ['right', /오른쪽|\bright\b/i]];
   const chosen = /고른|골랐|선택|chosen|picked/i;
   const rejected = /탈락|버린|rejected|lost/i;
   const clauses = line.split(/[,.;]|이고|and /).filter((c) => words.some(([, w]) => w.test(c)));
   const says = clauses.filter((c) => chosen.test(c) && !rejected.test(c)).flatMap((c) => words.filter(([, w]) => w.test(c)).map(([n]) => n));
-  if (new Set(says).size === 1) return { side: says[0], of: clauses.some((c) => words[1][1].test(c)) ? 3 : null };
-  return null;
+  return new Set(says).size === 1 ? says[0] : null;
+}
+
+// How many alternatives a picture holds and which of them was chosen, from two readings of the picture. null
+// when the readings differ or cannot be right: a wrong count cuts the alternatives into each other.
+export function panelsOf(readings, side) {
+  const [count, again] = readings;
+  if (count !== again || ![2, 3].includes(count) || (side === 'middle' && count !== 3)) return null;
+  return { panels: count, answer: { left: 1, middle: 2, right: count }[side] };
 }
 
 // Pass, fail, or too early, from how often each record named the choice.
@@ -60,6 +78,13 @@ async function measure(repo, { reps, model, dry }) {
   const env = modelEnv('subscription');
   const choices = [];
   const skipped = [];
+  // One answer from an agent that can only read, or null when it never finished one.
+  const ask = async (prompt, cwd, rawFile) => {
+    const run = await runAgent(['-p', prompt, ...agentFlags, '--model', model, '--permission-mode', 'dontAsk', '--tools', 'Read,Glob,Grep', '--allowedTools', 'Read', 'Glob', 'Grep'], { cwd, env, timeoutMs: 300_000, rawFile });
+    const problem = answerProblem(run, { model, access: 'subscription' });
+    if (problem) console.error(`${rawFile.slice(root.length + 1)}: ${problem.join(' ')}`);
+    return problem ? null : run;
+  };
   const cannot = (picture, why) => skipped.push(`${picture}: ${why}`);
 
   for (const picture of list('HEAD', IMAGES).filter((p) => p.endsWith('.png'))) {
@@ -68,9 +93,9 @@ async function measure(repo, { reps, model, dry }) {
     if (!before) { cannot(picture, 'no commit before it'); continue; }
     if (!at(before, 'DESIGN.md')) { cannot(picture, 'no DESIGN.md before it'); continue; }
     const records = ['DESIGN.md', ...list(added, 'docs/decisions').filter((p) => p.endsWith('.md'))].map((p) => at(added, p)).join('\n');
-    const line = records.split('\n').find((l) => l.includes(basename(picture)));
-    const chosen = line && chosenSide(line.slice(line.indexOf(basename(picture))));
-    if (!chosen) { cannot(picture, line ? 'its line does not say plainly which side was chosen' : 'nothing links it'); continue; }
+    const line = linkTo(picture, records);
+    const side = line && chosenSide(line);
+    if (!side) { cannot(picture, line ? 'its line does not say plainly which side was chosen' : 'nothing links it'); continue; }
 
     const work = join(root, String(choices.length + skipped.length));
     mkdirSync(work, { recursive: true });
@@ -79,8 +104,14 @@ async function measure(repo, { reps, model, dry }) {
     const size = spawnSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', whole], { encoding: 'utf8' }).stdout ?? '';
     const [width, height] = ['pixelWidth', 'pixelHeight'].map((k) => Number(new RegExp(`${k}: (\\d+)`).exec(size)?.[1]));
     if (!width || !height) { cannot(picture, 'sips cannot read it'); continue; }
-    const panels = chosen.of ?? (/탈락[^.]*,|rejected[^.]*,/i.test(line) ? 3 : 2);
-    const answer = chosen.side === 3 ? panels : chosen.side;
+    if (dry) { choices.push({ picture, side }); continue; }
+    const readings = await Promise.all([1, 2].map(async (n) => {
+      const run = await ask(`picture.png shows alternatives of one screen side by side. How many alternatives does it show? End with one line that holds only the number.`, work, join(work, `count-${n}.jsonl`));
+      return Number(/(\d+)\W*$/.exec(run?.info.resultText.trim() ?? '')?.[1]);
+    }));
+    const found = panelsOf(readings, side);
+    if (!found) { cannot(picture, `how many alternatives it shows is not clear (${readings.join(', ')})`); continue; }
+    const { panels, answer } = found;
     const cuts = Array.from({ length: panels }, (_, i) => {
       const cut = join(work, `cut-${i + 1}.png`);
       const w = Math.floor(width / panels);
@@ -88,8 +119,6 @@ async function measure(repo, { reps, model, dry }) {
       spawnSync('sips', ['--cropToHeightWidth', String(height), String(w), '--cropOffset', '0', String(i * w), cut]);
       return cut;
     });
-    if (dry) { choices.push({ picture, panels, answer, whole: 0, rules: 0 }); continue; }
-
     const hits = { whole: 0, rules: 0 };
     let asked = 0;
     for (let rep = 0; rep < reps; rep += 1) {
@@ -106,9 +135,8 @@ async function measure(repo, { reps, model, dry }) {
         order.forEach((from, i) => { mkdirSync(join(dir, 'choice'), { recursive: true }); copyFileSync(cuts[from], join(dir, 'choice', `${'ABC'[i]}.png`)); });
         const letters = [...'ABC'.slice(0, panels)];
         const prompt = `The maker of this product is about to choose between ${letters.map((l) => `choice/${l}.png`).join(', ')}. Read what the repository records about the product and its maker, look at every picture, and say which one the maker will take. End with one line that holds only the letter.`;
-        const run = await runAgent(['-p', prompt, ...agentFlags, '--model', model, '--permission-mode', 'dontAsk', '--tools', 'Read,Glob,Grep', '--allowedTools', 'Read', 'Glob', 'Grep'], { cwd: dir, env, timeoutMs: 300_000, rawFile: join(work, `${kind}-${rep}.jsonl`) });
-        const problem = answerProblem(run, { model, access: 'subscription' });
-        if (problem) { console.error(`${picture} ${kind} ${rep}: ${problem.join(' ')}`); return null; }
+        const run = await ask(prompt, dir, join(work, `${kind}-${rep}.jsonl`));
+        if (!run) return null;
         return /([ABC])\W*$/.exec(run.info.resultText.trim())?.[1] === right ? 1 : 0;
       }));
       if (pair.includes(null)) continue;
@@ -122,7 +150,7 @@ async function measure(repo, { reps, model, dry }) {
   }
 
   for (const s of skipped) console.log(`skipped ${s}`);
-  if (dry) { for (const c of choices) console.log(`${c.picture}: choice ${c.answer} of ${c.panels}`); console.log(`${choices.length} choices can be asked about`); return 0; }
+  if (dry) { for (const c of choices) console.log(`${c.picture}: ${c.side}`); console.log(`${choices.length} choices can be asked about`); return 0; }
   const { result, whole, rules, count } = verdict(choices);
   console.log(`${count} choices. Named by the whole record: ${whole.toFixed(0)}%. By the rules alone: ${rules.toFixed(0)}%. Needed: ${NEEDED} choices and a lead of ${LEAD} points.`);
   console.log(result);

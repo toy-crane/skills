@@ -8,19 +8,35 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { draw } from '../../../skill-evals/project-knowledge/shot.mjs';
-import { chosenSide, rulesOnly, verdict } from './measure-choice-prediction.mjs';
+import { chosenSide, linkTo, panelsOf, rulesOnly, verdict } from './measure-choice-prediction.mjs';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'measure-choice-prediction.mjs');
 
 test('the chosen side is read only when the line says it plainly', () => {
-  const side = (line) => chosenSide(line)?.side ?? null;
-  assert.equal(side('save.png), 오른쪽이 고른 것.'), 3);
-  assert.equal(side('save.png), 왼쪽이 탈락, 오른쪽이 고른 것.'), 3);
-  assert.equal(side('save.png)의 왼쪽이 고른 것이고 오른쪽이 탈락한 것이다.'), 1);
-  assert.equal(side('three.png), 가운데가 고른 것.'), 2);
-  assert.equal(side('save.png), the left one was chosen and the right one rejected.'), 1);
+  const side = chosenSide;
+  assert.equal(side('save.png), 오른쪽이 고른 것.'), 'right');
+  assert.equal(side('save.png), 왼쪽이 탈락, 오른쪽이 고른 것.'), 'right');
+  assert.equal(side('save.png)의 왼쪽이 고른 것이고 오른쪽이 탈락한 것이다.'), 'left');
+  assert.equal(side('three.png), 가운데가 고른 것.'), 'middle');
+  assert.equal(side('save.png), the left one was chosen and the right one rejected.'), 'left');
   assert.equal(side('save.png)'), null);
   assert.equal(side('save.png), 왼쪽이 전, 오른쪽이 후'), null);
+});
+
+test('a picture is found by its path, not by a file name that two subjects share', () => {
+  const records = '- 가. [사진](images/a/compare.png), 왼쪽이 고른 것.\n- 나. [사진](images/b/compare.png), 오른쪽이 고른 것.\n';
+  assert.equal(chosenSide(linkTo('docs/decisions/images/a/compare.png', records)), 'left');
+  assert.equal(chosenSide(linkTo('docs/decisions/images/b/compare.png', records)), 'right');
+  assert.equal(linkTo('docs/decisions/images/c/compare.png', records), null);
+});
+
+test('the count of alternatives comes from the picture, and an unclear one is left out', () => {
+  assert.deepEqual(panelsOf([3, 3], 'right'), { panels: 3, answer: 3 });
+  assert.deepEqual(panelsOf([2, 2], 'right'), { panels: 2, answer: 2 });
+  assert.deepEqual(panelsOf([3, 3], 'middle'), { panels: 3, answer: 2 });
+  assert.equal(panelsOf([2, 3], 'right'), null);
+  assert.equal(panelsOf([2, 2], 'middle'), null);
+  assert.equal(panelsOf([NaN, NaN], 'left'), null);
 });
 
 test('the record of rules alone holds no reaction and no quote', () => {
@@ -55,7 +71,7 @@ test('it goes back before each picture and names what it cannot ask about', { sk
   commit('second');
   const r = spawnSync('node', [script, repo, '--dry-run'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /save\/b\.png: choice 2 of 2/);
+  assert.match(r.stdout, /save\/b\.png: right/);
   assert.match(r.stdout, /skipped .*early\/a\.png: no commit before it/);
   assert.match(r.stdout, /skipped .*save\/c\.png: nothing links it/);
   assert.match(r.stdout, /^1 choices can be asked about$/m);
