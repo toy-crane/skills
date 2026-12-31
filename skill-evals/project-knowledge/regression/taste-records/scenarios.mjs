@@ -8,8 +8,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   app, decisionFiles, design, form, holdsNow, never, noRecord, page, picture, pictureOf, pictures, read, recordOf, said, section, text, under,
-} from '../taste.mjs';
-import { sourcesOf as sources } from '../shot.mjs';
+} from '../../taste.mjs';
+import { sourcesOf as sources } from '../../shot.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const prompts = Object.fromEntries(readFileSync(join(here, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).map((c) => [c.scenario, c.prompt]));

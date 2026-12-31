@@ -2,7 +2,7 @@
 // work that meets it. Run the text before with RECORD_FORM=old and the new one without it.
 // The old form holds what that text recorded: a rule without its reactions, a reaction with its date, no
 // pick that came without a reason, and no mark on what the user left to the agent.
-import { app, oldForm, page, pictureOf, read, text } from '../taste.mjs';
+import { app, oldForm, page, pictureOf, read, text } from '../../taste.mjs';
 
 const css = text(':root { --paper: #ffffff; --ink: #1d1d1b; --accent: #d23b2f; }', 'body { margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font-family: sans-serif; }', 'h1 { font-size: 30px; }', '.distance { font-size: 64px; font-weight: 700; }', '.save { background: var(--accent); color: #ffffff; padding: 14px; border: 0; }', '.hero { font-size: 88px; line-height: 1; }');
 const landing = page('run-log', '<h1 class="hero">지금 나가자</h1>', '<button class="save">시작</button>');
