@@ -12,7 +12,8 @@ const evaluates = (sh, dir, code, label) => { const r = sh(dir, 'node --input-ty
 const read = (dir, path) => (existsSync(join(dir, path)) ? readFileSync(join(dir, path), 'utf8') : '');
 const section = (design, name) => design.split(/^## /m).find((part) => part.startsWith(`${name}\n`)) ?? '';
 const reactions = (design) => section(design, 'Open reactions').split('\n').filter((l) => l.startsWith('- '));
-const line = /^- (?:Supporting|Lead), .+: ".+"(?: → \[.+\]\(docs\/decisions\/.+\.md\))?$/;
+// The side, the moment, and the words, with a link to the decision or without one.
+const line = /^- (?:Supporting|Lead), .+: ".+"(?:[ →(]+\[.+\]\(docs\/decisions\/.+\.md\)\)?)?$/;
 const words = (l) => /"(.+)"/.exec(l)?.[1] ?? '';
 const rulesOf = (design) => ['Shared rules', 'Supporting', 'Lead'].map((name) => section(design, name)).join('').trim();
 
