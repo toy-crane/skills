@@ -122,13 +122,15 @@
   either was approved for this work, so it is built as it stands and the
   departure is reported instead of stopping the work. A line marked
   `(default: nobody chose it)` guides the work and is never reported as settled.
-- `implement` ends its report and the pull request body with three points: which
-  rules and reactions in `DESIGN.md` shaped the result, so that a rule drawn
-  wrongly is noticed, where it departs from the direction or a design rule, and
-  which look,
+- `implement` ends its report and the pull request body with two points: where
+  the result departs from the direction or a design rule, and which look,
   wording, and states the agent chose itself because nothing settled them. Each
   says "none" when there is none. Without them a choice nobody made reads like
   one the user approved, and nothing invites the reaction that would settle it.
+  When a rule or a reaction in `DESIGN.md` shaped the result, one line above the
+  two names it, so that a rule drawn wrongly is noticed. It is no third point
+  with its own "none": with that, runs that had nothing to say named something
+  they had left alone as their own choice in 9 of 10, against 3 of 8 without it.
 - `implement` maps every acceptance criterion of the active outcome to at
   least one check: an automated test, an eval, runtime evidence, or a
   combination. An eval proves a criterion about the quality of LLM output that

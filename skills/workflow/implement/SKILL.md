@@ -197,14 +197,16 @@ result of every criterion marked for a person, and, for each existing
 end-to-end test you edited or deleted, the journey, its expected result before
 and after, and the sentence of the spec that allows it.
 
-End both the report and the body with these three points, briefly, and write
+End both the report and the body with these two points, briefly, and write
 "none" where there is none:
 
-- **Followed**: the rules and reactions in `DESIGN.md` that shaped the result.
 - **Departs from the direction**: where the result goes against the direction
   in `PRODUCT.md` or a rule in `DESIGN.md`, and why.
 - **Chosen by the agent**: the look, wording, and states a user will meet that
   nothing settled and you decided, with the wording quoted.
+
+When a rule or a reaction in `DESIGN.md` shaped the result, name it in one line
+above the two, so that the user notices one that was read wrongly.
 
 ## Open the pull request and hand over
 
@@ -221,7 +223,7 @@ When the repository can serve the result locally, run it, check the changed
 routes, and leave it running without disturbing the servers of other checkouts.
 The final message leads with the evidence and what needs the user's judgment,
 then gives the pull request with its state and the address as an optional way
-to click through, and ends with the three points above.
+to click through, and ends with the two points above.
 
 ## When no person is present
 

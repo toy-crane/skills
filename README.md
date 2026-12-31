@@ -154,9 +154,8 @@ flowchart LR
    about three reactions point the same way, you are asked once whether that is a
    rule.
 4. `implement` builds the approved spec, proves it in the running app, has it
-   reviewed once, and opens a pull request. It ends by saying which of your rules
-   it followed, where the result departs from the direction, and what it chose
-   itself.
+   reviewed once, and opens a pull request. It ends by saying where the result
+   departs from the direction and what it chose itself.
 
 What nobody has settled is never passed off as settled. A line an agent chose
 for you ends in `(default: nobody chose it)` until you confirm or replace it, and saying
