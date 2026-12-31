@@ -51,7 +51,7 @@ is open and not handed to you, ask about it before writing.
 When the user cannot answer a question you asked, or tells you to decide, choose
 everything still open and write the file. Choose one specific direction that
 gives something up, because a product for everyone has no direction. End each
-line you chose with `(agent's choice)`. In the report, say which lines those are
+line you chose with `(default: nobody chose it)`. In the report, say which lines those are
 and that they can confirm or change them. When they limit what they hand over,
 choose only that.
 
@@ -66,7 +66,7 @@ feature requirements, also when asked to include them.
 When the user settled the core loop or the promised change by answering you,
 fill `## Key journeys` yourself, because `implement` picks what to verify from
 it: a few drawn from those two, one line each saying who accomplishes what,
-ending with `(agent's choice)`. When they gave it all in the request, restate
+ending with `(default: nobody chose it)`. When they gave it all in the request, restate
 their core loop there without the mark.
 
 What the user settled under a heading this format does not have stays in the file

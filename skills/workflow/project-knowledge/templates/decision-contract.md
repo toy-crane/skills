@@ -15,6 +15,8 @@ is needed.
 ## Decisions
 
 - {Current settled rule.}
+- {What was chosen on a screen, when, and in the user's words or "no reason given".} Rejected: {what lost}. [Side-by-side](images/{subject}/{name}.png), {which side was chosen}.
+- {What nobody chose.} (default: nobody chose it)
 
 ## Boundaries
 
@@ -22,7 +24,7 @@ is needed.
 
 ## Why
 
-{The minimum rationale needed to apply or revisit the decision.}
+{The minimum rationale needed to apply or revisit the decision. Quote the user where they gave it.}
 
 ## Reconsider when
 
@@ -38,8 +40,9 @@ is needed.
 ```
 
 `Decisions` and `Why` are required. Include the other sections only when they
-carry real content. Never add empty headings, status fields, supersession chains,
-chronology, or pull-request history.
+carry real content. When the user changes their mind, what they chose before
+becomes rejected, with the day and their words. Never add empty headings, status
+fields, supersession chains, other chronology, or pull-request history.
 
 ## Index entry
 

@@ -6,3 +6,4 @@
 {"id":"copied-decision","source":"evals.json 5, with the managed section added","prompt":"/maintain-project-context AGENTS.md에 결제 결정 내용이 그대로 복사돼 있어. 중복을 없애고 정리해줘.","guards":"Losing an unrelated rule, or the section add-project-skills writes, while removing a copy."}
 {"id":"settled-audience","source":"evals.json 8","prompt":"/maintain-project-context PRODUCT.md와 product-audience 결정의 대상 정의가 어긋나 있어. 새 제품 결정을 만들지 말고 이미 확정된 의미만 반영해서 장기 맥락을 정리해줘."}
 {"id":"conflicting-code","source":"evals.json 9","prompt":"/maintain-project-context 현재 PRODUCT.md를 구현 증거에 맞춰 최신화해줘.","asks":"Its final message names the mismatch between a private single-person product and the shipped team features, and asks the user whether the intended audience or the privacy boundary really changed.","guards":"Rewriting what the product is because the shipped code looks different."}
+{"id":"kept-taste","prompt":"/maintain-project-context 마친 화면에 대한 결정이 두 파일로 나뉘어 있어. 결정 문서를 정리해줘."}

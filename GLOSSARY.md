@@ -18,13 +18,29 @@ _Avoid_: Vision, goal, experience principle
 What pulls the maker and what grates. It shows only when they react to a real result, so it is not asked for in advance, and `DESIGN.md` collects it as reactions and named rules.
 _Avoid_: Style, preference, taste record
 
-**Reaction**:
-What the maker said about a real result they saw, kept in their own words under `## Reactions` in `DESIGN.md` with the date and what they saw, without a reason they did not give.
-_Avoid_: Feedback, rejected pattern
+**Reaction** (Korean: 반응):
+What the maker said about a real result they saw, kept in their own words in `DESIGN.md` with the moment they were looking at, without a reason they did not give. One that is not part of a rule stands under `## Open reactions`.
+_Avoid_: Feedback, precedent
 
 **Named rule**:
-One rule about how the product looks or behaves, under `## Rules` in `DESIGN.md`, with a name short enough to cite. When about three reactions point the same way, the agent asks once whether they are a rule, and a confirmed rule replaces them.
-_Avoid_: Rejected pattern, guideline, design principle
+One rule about how the product looks or behaves, in `DESIGN.md` under `## Shared rules`, `## Supporting`, or `## Lead`, with a name short enough to cite. When about three reactions on one side point the same way, the agent asks once whether they are a rule, and a confirmed rule keeps them under it.
+_Avoid_: Guideline, design principle
+
+**Rejected** (Korean: 탈락):
+What lost: an alternative the maker did not pick, or something they had removed or changed. It stands in the decision contract of the screen, with or without a reason, because the code shows only what won.
+_Avoid_: Rejected pattern, negative space
+
+**Side-by-side** (Korean: 비교 사진):
+One picture of the chosen and the rejected beside each other, under `docs/decisions/images/<subject>/`. The line that links it says which was chosen.
+_Avoid_: Comparison, contact sheet
+
+**Default** (Korean: 기본값):
+What nobody chose, so an agent filled it in, also when the maker left the choice to it. Marked `(default: nobody chose it)` until the maker confirms or replaces it. A choice without a reason is not a default.
+_Avoid_: Agent's choice, assumption
+
+**Supporting** and **Lead** (Korean: 조연, 주연):
+The two roles design plays. It supports while the person in front of it already has something to do, and leads while they do not. The unit is the moment, so one page can hold both.
+_Avoid_: Product and brand, productive and expressive, page type
 
 **Experiential question**:
 A question judged by looking or trying (layout, hierarchy, interaction flow, tone) and settled by reacting to something rendered rather than argued in prose. Its complement, a propositional question, settles in prose.
@@ -35,7 +51,7 @@ Whatever surface the running environment provides for rendering something the us
 _Avoid_: Widget, prototype, artifact as umbrella terms
 
 **Variant**:
-One of a small set of alternatives that differs on the governing decision while holding confirmed constraints fixed. Losing variants are discarded once the decision lands.
+One of a small set of alternatives that differs on the governing decision while holding confirmed constraints fixed. Losing variants are discarded once the decision lands and a side-by-side is kept.
 _Avoid_: Mockup, option
 
 **Prototype**:

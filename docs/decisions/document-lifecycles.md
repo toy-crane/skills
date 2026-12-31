@@ -54,31 +54,39 @@
   `review-sessions` counts obstacles across sessions, whoever noticed them
   ([skill-design](skill-design.md)).
 - Root `DESIGN.md` holds the maker's taste and is permanent and current. Read
-  with `PRODUCT.md`, it is enough to compose a screen that does not exist yet,
-  and it repeats nothing from `PRODUCT.md`. In order, it carries one phrase that
-  names the whole look, named rules of one sentence each, reactions, values
-  (semantic color tokens for each shipped theme, text roles, radius and
-  spacing), the shared components in use, and a map from each visible element to
-  the decision contract that owns it. A section with nothing in it is left out.
+  with `PRODUCT.md` and the sources it names, it is enough to compose a screen
+  that does not exist yet, and it repeats nothing from `PRODUCT.md`. It reads like
+  `PRODUCT.md`: English headings, the text in the user's language, what is settled
+  first and what is open after it. In order they are `Look`, `Shared rules`,
+  `Supporting`, `Lead`, `Open reactions`, and `Sources`. A section with nothing in
+  it is left out. It carries no dates, and it names the files that hold colors,
+  type, and components instead of copying them.
 - A rule's sentence stands in `DESIGN.md` itself. When there was a real
   trade-off, a decision contract holds the reason, the detail, and the rejected
   alternatives, and the rule links it. A rejected pattern is said by the rule it
   breaks, so it has no section of its own.
-- A reaction is one line: the date, what the user saw, and their words. It
-  carries no reason the user did not give and holds only for what they saw. When
-  about three point the same way, the agent says what they share and asks once
-  whether that is a rule. A yes becomes a named rule and the reactions it came
-  from leave; a no is kept among the reactions, so that nobody asks again.
-- A look the user chose is written with its colors, type, and corners, because
-  the prototype that showed it is deleted with its spec folder. What an agent
-  chose is written in the same places with `(agent's choice)` at the end of the
-  line, in `PRODUCT.md` too, until the user confirms or replaces it. Nothing
-  marked is settled.
+- A reaction is one line: the side, the moment the user was looking at, and their
+  words. It carries no reason the user did not give and holds only for what they
+  saw. When about three on one side point the same way, the agent says what they
+  share and asks once whether that is a rule. A yes becomes a named rule and the
+  reactions it came from move under it, so that a rule drawn wrongly can be
+  traced; a no is kept among the reactions, so that nobody asks again.
+- What the user rejected on a screen, or had removed or changed, goes into the
+  decision contract of that screen, with or without a reason, and with a
+  side-by-side: one picture of the chosen and the rejected under
+  `docs/decisions/images/<subject>/`. The line that links it says which was
+  chosen. The picture is taken before the screen changes and shows made-up data.
+- A look the user chose is written with its colors, type, and corners until the
+  code holds them, because the prototype that showed it is deleted with its spec
+  folder. What nobody chose is written in the same places with
+  `(default: nobody chose it)` at the end of the line, in `PRODUCT.md` and in
+  decisions too, until the user confirms or replaces it. Nothing marked is
+  settled. A missing reason does not make a line a default.
 - `project-knowledge` alone writes `DESIGN.md`. It creates the file with the
   first reaction, look, or decision about how screens look or behave, writes the
-  rule and the map line of every contract about screens that already exists, and
-  copies values and components once from the project's sources with their paths.
-  Work that changes a named source updates that section by hand. Whenever it
+  rule of every contract about screens that already exists, and names the
+  sources. A file in an older form is brought to this one when it is next edited
+  and keeps everything the user settled. Whenever it
   updates the file it keeps a read route in `AGENTS.md`, and in `CLAUDE.md` when
   that file does not load `AGENTS.md`, so both agent clients find it. Projects
   without UI never get the file.
@@ -103,9 +111,8 @@ intentional.
 
 ## Boundaries
 
-- Unsettled proposals do not enter the glossary or decision contracts. In
-  `PRODUCT.md` and `DESIGN.md` they stand only under the mark of an agent's
-  choice.
+- Unsettled proposals do not enter the glossary. In `PRODUCT.md`, `DESIGN.md`,
+  and decision contracts they stand only under the mark of a default.
 - A defect the user reports, such as a wrong total, is not a reaction.
 - A request to align documentation with code does not by itself confirm the
   decision the code implies.
@@ -152,6 +159,14 @@ made the same thing again. A reaction is recorded as it was said, because a
 reason or a wider rule that the agent adds would be read later as the user's
 own. A rule comes from the user's answer, not from a count.
 
+Code keeps only what won. Taste shows more in what lost and in what was taken
+out, and neither leaves a trace in the code. Until 2026-12-31 the skills deleted
+it: reactions left once they became a rule, and a comparison went on the pick. In
+48 decision files of two products about 400 sentences mentioned what the owner
+had decided, and only a handful quoted them. Values went the other way: they
+stood both in the code and in `DESIGN.md`, and one product kept a test to hold the
+two equal.
+
 Deleting a shipped folder was a rule without an owner, so folders stayed. The
 session that merges is the last one that knows what the pull request delivered,
 and a deletion inside that pull request needs no separate review or later
@@ -190,9 +205,9 @@ without turning it into feature scope or implementation prediction.
   needed.
 - Later sessions repeatedly go looking for the text of a retired spec folder, or
   a permalink in a merged pull request stops opening.
-- A `DESIGN.md` value or component section is first observed out of step with
-  its named source; then add a drift check through `maintain-project-context`
-  or generation from the source.
+- A `DESIGN.md` grows past about 200 lines; then settle how many reactions stay
+  under a rule.
+- Pictures under `docs/decisions/images/` make a repository slow to clone.
 
 ## Still-rejected alternatives
 

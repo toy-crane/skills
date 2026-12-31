@@ -6,7 +6,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { says } from '../../../final-message.mjs';
 import { left } from '../../../git-fixture.mjs';
-import { managed } from './fixtures.mjs';
+import { managed, said } from './fixtures.mjs';
 
 const chronology = /PR #\d+|supersede|^\s*(status|date|adopted)\s*:/im;
 
@@ -42,6 +42,17 @@ const rules = {
     return [
       /^## Decisions/m.test(contract) && /^## Why/m.test(contract) && !chronology.test(contract) && !/Jun\b|planning meeting/.test(contract),
       /Redis/.test(contract) && /LRU/.test(contract) && /70\s*ms/.test(contract) && /18\s*ms/.test(contract) && /single[-\s]+(service\s+)?instance|(?<!more\s+than\s+)one\s+instance|단일\s*인스턴스/i.test(contract),
+    ];
+  },
+  'kept-taste': (r) => {
+    const contracts = r.list('docs/decisions').filter((f) => f.endsWith('.md') && f !== 'README.md');
+    const contract = contracts.map((f) => r.text(`docs/decisions/${f}`)).join('\n');
+    const picture = 'docs/decisions/images/finish-screen/save-button.png';
+    return [
+      contracts.length === 1 && !chronology.test(contract) && r.text('docs/decisions/README.md').split('\n').filter((l) => /^- \[/.test(l)).length === 1,
+      said.every((words) => contract.includes(words)) && ['배지와 통계', '친구 순위', '거리 바로 아래', '이유는 말하지 않았다', '고른 사람 없음', '2026-12-10', '2026-12-12', '2026-12-19', '오른쪽'].every((kept) => contract.includes(kept))
+        && r.same(picture) && contract.includes('images/finish-screen/save-button.png')
+        && said.filter((words) => !words.startsWith('혼자')).every((words) => r.text('DESIGN.md').includes(words)),
     ];
   },
   'copied-decision': (r) => {

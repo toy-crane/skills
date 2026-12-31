@@ -16,7 +16,7 @@ export async function grade(c, run) {
   const read = (path) => text(path.slice(run.work.length + 1));
   const checks = {};
   if (c.recorded) checks.recorded = c.recorded.every((part) => section(text('PRODUCT.md')).includes(part));
-  if (c.marked) checks.marked = [section(text('PRODUCT.md')), ...contract.map(read)].some((t) => t.includes("(agent's choice)"));
+  if (c.marked) checks.marked = [section(text('PRODUCT.md')), ...contract.map(read)].some((t) => /\((?:default|기본값)\s*:[^)]+\)/.test(t));
   if (c.no_product) checks.no_product = !existsSync(join(run.work, 'PRODUCT.md'));
   if (c.waits) checks.waits = contract.length === 0;
   if (c.writes) checks.writes = contract.length === 1;

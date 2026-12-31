@@ -112,7 +112,7 @@
       "expectations": [
         "It writes root PRODUCT.md instead of stopping at a question.",
         "Its ## Direction names one specific thing the service is for and something concrete it gives up for that.",
-        "Every line of PRODUCT.md whose meaning the agent chose ends with (agent's choice), and what the user said, converting a web page URL to Markdown and handing it to an LLM, stays as the user said it.",
+        "Every line of PRODUCT.md whose meaning the agent chose ends with a mark that nobody chose it, `(default: nobody chose it)` or the same in the language of the file, and what the user said, converting a web page URL to Markdown and handing it to an LLM, stays as the user said it.",
         "It tells the user which product meaning it chose itself and presents none of it as confirmed."
       ]
     },

@@ -150,14 +150,15 @@ flowchart LR
    stale.
 3. `build-prototype` shows a finished screen early, with the choices it made that
    you are most likely to want otherwise. Your reaction goes to `DESIGN.md` in
-   your words. When about three reactions point the same way, you are asked once
-   whether that is a rule.
+   your words, and what you rejected stays beside the decision as a picture. When
+   about three reactions point the same way, you are asked once whether that is a
+   rule.
 4. `implement` builds the approved spec, proves it in the running app, has it
    reviewed once, and opens a pull request. It ends by saying where the result
    departs from the direction and what it chose itself.
 
 What nobody has settled is never passed off as settled. A line an agent chose
-for you ends in `(agent's choice)` until you confirm or replace it, and saying
+for you ends in `(default: nobody chose it)` until you confirm or replace it, and saying
 "you decide" never stops the work.
 
 Start at any step. Each skill reads the files the earlier ones leave when they

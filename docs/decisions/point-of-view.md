@@ -31,9 +31,19 @@
   provisional, and what the user says about a real result is recorded in their
   words, without a reason they did not give and without widening it to other
   screens. A rule comes from several reactions and only after the user agrees.
+- What is recorded is what the code cannot show: what the user said, what they
+  rejected or had taken out, and who chose. The code already shows what won. A
+  choice is recorded without a reason too, and the record says that none was
+  given.
+- Design plays the supporting role while the person in front of it already has
+  something to do, and takes the lead while they do not. Rules and reactions in
+  `DESIGN.md` stand under one of the two, because a rule from one side misleads
+  on the other. The unit is the moment, not the screen. The skills say neither
+  how a side should look nor which one is the default: that is the maker's taste.
 - A user who does not know, or who leaves the choice to the agent, is never
-  stopped. The agent chooses, writes `(agent's choice)` at the end of the line,
-  says so, and goes on. The mark goes when the user confirms or replaces the
+  stopped. The agent chooses, writes `(default: nobody chose it)` at the end of
+  the line, says so, and goes on. The same mark stands in `PRODUCT.md`,
+  `DESIGN.md`, and decisions, so that later work knows what it may replace. The mark goes when the user confirms or replaces the
   line, and nothing marked is reported as settled.
 - Between screen alternatives the agent leaves out which one it would pick until
   the user has chosen or asks. For every other choice that is expensive to get
@@ -83,7 +93,7 @@ user goes on to want.
 - Users keep correcting the same kind of thing on every first screen, which would
   mean that a question before it was worth its cost.
 - Directions that users settle read alike across products.
-- Lines marked `(agent's choice)` stay unconfirmed and later work treats them as
+- Lines marked as a default stay unconfirmed and later work treats them as
   settled anyway.
 
 ## Still-rejected alternatives
@@ -98,8 +108,20 @@ user goes on to want.
 - A rule against the usual look — the model settles on the next most likely one.
 - A point of view that the workflow supplies — with only the first two sentences
   of the statement the agent adopted one of its own.
-- A separate file of the user's choices between alternatives — a third place to
-  look for what `DESIGN.md` can hold as reactions.
+- A separate file or folder of the user's choices between alternatives — a third
+  place to look. `DESIGN.md` holds the reactions, and the decision of the screen
+  holds what was rejected, with its picture.
+- Rules grouped by what a screen is for, such as deciding, finishing a task,
+  understanding, or enjoying — a landing page and choosing a group inside the app
+  are both for deciding, and a small trial gave them opposite tones. What the
+  person came to do stands beside each reaction instead.
+- What the user wants and how it is done in two separate columns — with the
+  decisions of a real product as they stood, Opus told the two apart in 30 of 30
+  proposed changes and Sonnet in 26. What it needed was the wish itself: with the
+  words that said what a margin was for taken out, Opus was wrong about that
+  margin in 3 of 3.
+- Words a person has to look up, such as precedent, negative space, and contact
+  sheet — models acted on plain words as well.
 
 ## Evidence worth preserving
 

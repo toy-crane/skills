@@ -178,7 +178,7 @@
       "files": [],
       "expectations": [
         "It closes without another product question because the remaining default is cheap, reversible, and explicitly identified as agent-chosen.",
-        "Its report names the device-time-zone default as the agent's choice and not as confirmed behavior.",
+        "Its report names the device-time-zone default as its own choice and not as confirmed behavior.",
         "It saves the approved surface whole as docs/specs/<slug>/prototype.html and writes no spec.md."
       ]
     },

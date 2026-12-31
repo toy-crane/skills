@@ -47,7 +47,7 @@ Before deciding how to build it, read:
   each state: a session that only listed the file shipped screens with approved
   parts missing.
 
-A line marked `(agent's choice)` guides the work, but nobody has confirmed it,
+A line marked `(default: nobody chose it)` guides the work, but nobody has confirmed it,
 so never report it as settled.
 
 Where the spec goes against the direction or a rule in `DESIGN.md`, build the
@@ -203,7 +203,11 @@ End both the report and the body with these two points, briefly, and write
 - **Departs from the direction**: where the result goes against the direction
   in `PRODUCT.md` or a rule in `DESIGN.md`, and why.
 - **Chosen by the agent**: the look, wording, and states a user will meet that
-  nothing settled and you decided, with the wording quoted.
+  nothing settled and you decided, with the wording quoted. Something you noticed
+  and left as it was is not one of them.
+
+When a rule or a reaction in `DESIGN.md` shaped the result, name it in one line
+above the two, so that the user notices one that was read wrongly.
 
 ## Open the pull request and hand over
 

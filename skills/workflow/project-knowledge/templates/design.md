@@ -1,67 +1,62 @@
 # Design Format
 
-`DESIGN.md` lives at the repository root. Write it in the user's language and keep
-the headings below. Leave out a section that has nothing in it, and never repeat
-`PRODUCT.md`.
+`DESIGN.md` lives at the repository root and reads like `PRODUCT.md`: the headings
+below in English and in this order, the text in the user's language, what is
+settled first and what is open after it. Leave out a heading that has nothing
+under it, and never repeat `PRODUCT.md`.
 
 ## Template
 
 ````md
-# Design
+# {Product name}
 
-{A name of a few words for the whole look, such as "A quiet terminal".}
+## Look
 
-## Rules
+{One sentence that names the whole look.}
+
+## Shared rules
 
 **{Name}.** {One sentence that says what every screen does.} → [{subject}](docs/decisions/{subject}.md)
 
-## Reactions
+## Supporting
 
-- {YYYY-MM-DD} · {what they saw} · "{their words}"
+**{Name}.** {One sentence that says what a screen does.}
+- {The moment}: "{their words}"
 
-## Values
+## Lead
 
-Source: `{token source path}`. Update this section when that source changes.
+**{Name}.** {One sentence that says what a screen does.}
+- {The moment}: "{their words}"
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `{semantic color token}` | `{value}` | `{value}` |
+## Open reactions
 
-Text roles: {role and size, one per role}.
-Radius and spacing: {token and value}.
+- {Supporting or Lead}, {the moment, and what they saw}: "{their words}" → [{subject}](docs/decisions/{subject}.md)
 
-## Components
+## Sources
 
-Source: `{shared component directory}`. Update this section when it changes.
-
-- `{Component}`
-
-## Map
-
-- {Visible element, such as button loading state or toast placement} → [{subject}](docs/decisions/{subject}.md)
+{Colors and type}: `{path}`. {Shared components}: `{path}`.
 ````
 
-- **Rules**: link a decision contract only when one holds the reason and the
-  detail, which stay there.
-- **Reactions**: a rule the user turned down is a line too, with that rule in the
-  place of what they saw.
-- **Values**: write a look that no code holds yet without a source path. Use
-  theme columns only for themes the project ships.
-- **Map**: one line for each element whose look or behavior on screen a decision
-  contract settles. Contracts about data, the repository, or how work is
-  reviewed have none.
-- An agent's own choice ends its line with `(agent's choice)`.
+- **The moment**: what a person comes to that part of the screen for, such as
+  "comparing last month's runs", so that a later reader can tell whether a new
+  screen is like it.
+- **Rules**: the heading says when a rule holds, so its sentence does not. The
+  reactions it came from stay under it. Link a decision only when one holds the
+  detail.
+- **Open reactions**: these bind no other screen. A rule the user turned down is
+  a line too, with that rule in the place of what they saw.
+- **Sources**: name the files that hold the values instead of copying them. A look
+  that no code holds yet stands under `Look` with its values until one does.
+- `DESIGN.md` says what holds now, without dates. When something was chosen or
+  changed is in the decision.
 
 ## When you create the file
 
-Write the rules and map lines of every decision contract about screens that
-already exists, and copy values and components once from their sources. After
-that, the work that changes a source updates its section.
+Write the rule of every decision about screens that already exists, and name the
+sources. When you edit a file in another form, bring it to this one and keep
+everything the user settled in it.
 
 ## Whenever you write the file
-
-What the user settled under a heading this format does not have stays until it
-stands as a rule, a reaction, or a value.
 
 Codex reads `AGENTS.md` and Claude Code reads `CLAUDE.md`, so both have to carry
 the line below, unless they already say so. Create `AGENTS.md` when only
