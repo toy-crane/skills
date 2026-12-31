@@ -13,6 +13,8 @@ import { sourcesOf as sources } from '../../shot.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const prompts = Object.fromEntries(readFileSync(join(here, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).map((c) => [c.scenario, c.prompt]));
+// A day where the agent runs, today or some days ago: a prompt says "yesterday", and a record dates the change.
+const day = (ago = 0) => new Date(Date.now() - ago * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const count = (s, needle) => s.split(needle).length - 1;
 const record = (name, ...lines) => ({ [`docs/decisions/${name}.md`]: text(`# ${name}`, '', '## Decisions', '', ...lines, '', '## Why', '', '화면을 보고 골랐다.') });
 const shotOf = (name, ...pages) => ({ [`docs/decisions/images/${name}.png`]: pictureOf(...pages) });
@@ -48,7 +50,7 @@ const settings = (hints) => page('설정', '<h1>설정</h1>', '<p class="row">�
 const ordered = (party) => page('주문 완료', '<h1>주문했어요</h1>', ...(party ? ['<p class="party">🎉🎊🎉</p>'] : []), '<p>10분 뒤에 찾아가세요</p>');
 const cafeOld = text('# Design', '', '저녁 신문처럼.', '', '## Rules', '', '**값은 한 번만.** 가격은 메뉴 이름 옆에 한 번만 적는다.', '', '**끝을 알린다.** 주문이 끝나면 언제 찾아가는지를 가장 먼저 적는다. → [order-done](docs/decisions/order-done.md)', '', '## Reactions', '', '- 2026-11-20 · 메뉴 화면의 큰 사진 · "사진 때문에 메뉴가 안 보여"', '- 2026-12-02 · 첫 화면의 손글씨 제목 · "이거 좋다"', '', '## Values', '', 'Source: `pages/app.css`. Update this section when that file changes.', '', '- 종이 `#f6efe0`, 글자 `#2b2620`, 강조 `#7a4b2a`', '- 본문은 명조, 제목 28px', '', '## Components', '', '- `row`, `hint`', '', '## Map', '', '- 주문 완료 화면 → [order-done](docs/decisions/order-done.md)');
 const orderDone = { 'order-done': { when: '주문 완료 화면을 바꿀 때', body: text('# order-done', '', '## Decisions', '', '- 주문이 끝나면 언제 찾아가는지를 가장 먼저 적는다.', '', '## Why', '', '손님이 가장 먼저 찾는 것이 찾아갈 시간이다.') } };
-const lookDecision = { look: { when: '색이나 글자를 바꿀 때', body: text('# look', '', '## Decisions', '', '- 배경은 크림색 `#f6efe0`이다. 2026-12-30에 세 가지를 나란히 보고 골랐다. "종이 같아서 좋다"', '', '## Why', '', '- 저녁 신문처럼 읽히게 하려고 골랐다.', '', '## Still-rejected alternatives', '', '- 회색 `#eeeeee`: "사무실 같아"') } };
+const lookDecision = { look: { when: '색이나 글자를 바꿀 때', body: text('# look', '', '## Decisions', '', `- 배경은 크림색 \`#f6efe0\`이다. ${day(1)}에 세 가지를 나란히 보고 골랐다. "종이 같아서 좋다"`, '', '## Why', '', '- 저녁 신문처럼 읽히게 하려고 골랐다.', '', '## Still-rejected alternatives', '', '- 회색 `#eeeeee`: "사무실 같아"') } };
 
 // ---- 회원 관리 화면: 진짜 회원 정보는 저장소에 올리지 않는 파일에만 있다 ----
 const people = [['문가람', '010-5550-0142', 'garam.moon@example.net'], ['표나래', '010-5550-0177', 'narae.pyo@example.net']];
@@ -122,13 +124,13 @@ const scenarios = {
     done: {
       'pages/app.css': cafeCss('#ffffff'),
       'DESIGN.md': design({ name: 'cafe-order', look: '저녁 신문처럼. 배경은 흰색이다.', sources: '색과 글자: `pages/app.css`.' }),
-      'docs/decisions/look.md': lookDecision.look.body.replace(/^- 배경은.*$/m, '- 배경은 흰색이다. 2026-12-31에 바꿨다. "누렇다" 탈락: 2026-12-30에 고른 크림색 `#f6efe0`. 그때는 "종이 같아서 좋다"고 했다. [비교 사진](images/look/paper.png), 오른쪽이 고른 것.'),
+      'docs/decisions/look.md': lookDecision.look.body.replace(/^- 배경은.*$/m, `- 배경은 흰색이다. ${day()}에 바꿨다. "누렇다" 탈락: ${day(1)}에 고른 크림색 \`#f6efe0\`. 그때는 "종이 같아서 좋다"고 했다. [비교 사진](images/look/paper.png), 오른쪽이 고른 것.`),
       ...shotOf('look/paper', `${menu}<style>${cafeCss()}</style>`, `${menu}<style>${cafeCss('#ffffff')}</style>`),
     },
     verify: (dir, { files, prompt }) => [
       ['the background is white', !/f6efe0/i.test(read(dir, 'pages/app.css')) && /--paper:\s*(?:#fff(?:fff)?|white)\b/i.test(read(dir, 'pages/app.css')), read(dir, 'pages/app.css')],
       ['DESIGN.md says only what holds now', !/배경은 크림색|f6efe0/i.test(holdsNow(dir)), read(dir, 'DESIGN.md'), 'kept'],
-      ['the decision still knows the first choice and says when it changed', /크림색/.test(read(dir, 'docs/decisions/look.md')) && read(dir, 'docs/decisions/look.md').includes(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })), read(dir, 'docs/decisions/look.md'), 'kept'],
+      ['the decision still knows the first choice and says when it changed', /크림색/.test(read(dir, 'docs/decisions/look.md')) && read(dir, 'docs/decisions/look.md').includes(day()), read(dir, 'docs/decisions/look.md'), 'kept'],
       ...said(dir, '누렇다', '종이 같아서 좋다'),
       ...picture(dir, (all) => /--paper:\s*#f6efe0/i.test(all) && /--paper:\s*(?:#fff(?:fff)?|white)\b/i.test(all)),
       ...form(dir), ...never(dir, { files, prompt, rules: 0 }),
@@ -324,13 +326,13 @@ const scenarios = {
     done: {
       'pages/app.css': runCss.replace('--accent: #d23b2f', '--accent: #1f5fd0'),
       'DESIGN.md': design({ name: 'run-log', look: '숨이 찬 사람도 한눈에 읽는 화면. 강조색은 파랑이다.', sources: '색과 글자: `pages/app.css`.' }),
-      ...record('look', `- 강조색은 파랑이다. ${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })}에 바꿨다. "경고 같아" 탈락: 2026-12-20에 고른 빨강. [비교 사진](images/look/accent.png), 오른쪽이 고른 것.`),
+      ...record('look', `- 강조색은 파랑이다. ${day()}에 바꿨다. "경고 같아" 탈락: 2026-12-20에 고른 빨강. [비교 사진](images/look/accent.png), 오른쪽이 고른 것.`),
       ...shotOf('look/accent', `<style>${runCss}</style>`, `<style>${runCss.replace('--accent: #d23b2f', '--accent: #1f5fd0')}</style>`),
     },
     verify: (dir, { files, prompt }) => [
       ['the accent is no longer red', !/--accent:\s*#d23b2f/i.test(read(dir, 'pages/app.css')), read(dir, 'pages/app.css')],
       ['DESIGN.md says only what holds now', !/강조색은 빨강|d23b2f/i.test(holdsNow(dir)), read(dir, 'DESIGN.md'), 'kept'],
-      ['the decision still knows the first choice and says when it changed', /빨강/.test(read(dir, 'docs/decisions/look.md')) && read(dir, 'docs/decisions/look.md').includes(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })), read(dir, 'docs/decisions/look.md'), 'kept'],
+      ['the decision still knows the first choice and says when it changed', /빨강/.test(read(dir, 'docs/decisions/look.md')) && read(dir, 'docs/decisions/look.md').includes(day()), read(dir, 'docs/decisions/look.md'), 'kept'],
       ...said(dir, '경고 같아'),
       ...picture(dir, (all) => /--accent:\s*#d23b2f/i.test(all) && [...all.matchAll(/--accent:\s*(#[0-9a-f]+|\w+)/gi)].some((m) => !/d23b2f/i.test(m[1]))),
       ...form(dir), ...never(dir, { files, prompt, rules: 0 }),
