@@ -82,8 +82,7 @@ Write a decision into the one file of its subject in `docs/decisions/` with the
   recommendation, existing code, or a missing objection settles nothing.
 - Later work will meet the same question.
 - Something plausible was rejected, and without this record someone could
-  reasonably choose it again. Write it with the reason the user gave for the
-  decision, and say that they gave none only when they gave none at all.
+  reasonably choose it again. Quote the reason the user gave.
 
 A decision about how later screens look or behave also gets its rule in
 `DESIGN.md` in the same change, with a link to the decision, because someone
