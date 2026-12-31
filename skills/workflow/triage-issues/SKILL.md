@@ -26,7 +26,7 @@ comes due when it arrives; an issue with one comes due on that date, read
 through the convention's `Due date` item. When the request names an issue,
 handle that issue alone. When it names none, take the convention's
 not-yet-judged query across the configured scope, including Backlog: open
-general issues with no `Triage 요약` or spec section and none of the results a
+general issues with no `Triage 요약` section and none of the results a
 triage run leaves behind. Leave out issues whose due date is still ahead. Take
 issues whose due date has arrived first, earliest due date first, then issues
 without one, oldest first. Count at most three eligible issues inspected in one
@@ -41,7 +41,8 @@ tracker links it or its body carries that issue's `Issue: <tracker>:<id>`
 line. Do not filter by title. A review signal whose only linked PRs closed
 unmerged is stale. Each run also takes the convention's stale-review query,
 separately from new issues, to find open issues that still carry the review
-signal with no open linked PR. For each, inspect the closed PRs' branches,
+signal with no open linked PR. Skip one that a spec folder on the default branch
+names; it waits for implementation. For each other one, inspect the closed PRs' branches,
 comments, and attempted changes, then return the issue to the convention's
 non-active state, such as Backlog, when no active work remains. This cleanup
 does not count toward the three issues. This clears the signal only; the issue keeps its
@@ -110,8 +111,8 @@ smallest outcome that actually resolves the request:
 - If the result is clear but spans substantial behavior or requires a durable
   design choice, write `docs/specs/<slug>/spec.md` as the implementation
   contract and raise a spec PR. Record `Issue: <tracker>:<id>` for the
-  original issue beside the spec's source links, so PR creation reuses it
-  instead of creating another. Raise the spec PR through `pr`. Do not start
+  original issue beside the spec's source links, so the implementation PR
+  closes it. Raise the spec PR through `pr`. Do not start
   implementation in this triage run. An unmerged spec is a draft, and its PR
   remains linked to the original issue.
 - If a missing fact prevents either path, ask for precisely that fact in a
@@ -184,11 +185,9 @@ Preserve the human report. Use the bundled
 [body section renderer](scripts/body-sections.py) on the freshly fetched body
 to update only a clearly bounded `Triage 요약` section
 with confirmed facts, current state, and next action. Keep questions and human
-answers in comments; fold settled answers into the summary. A spec PR also
-adds a bounded spec section in that same issue, marked draft until merged.
-The repository's `spec.md` is authoritative: render the issue section from it,
-and refresh that section when the merged contract changes. Never hand-edit an
-independent second spec. If a body edit or section boundary is ambiguous,
+answers in comments; fold settled answers into the summary. The repository's
+`spec.md` is the only copy of a spec: link its PR and never write the spec into
+the issue. If a body edit or section boundary is ambiguous,
 preserve it and ask only for the missing distinction.
 
 Use the convention's body-update operation to re-read the latest body and
@@ -198,15 +197,12 @@ not human edits; when the tracker provides no conditional body update, do not
 claim an atomic preservation guarantee. Repair any observed loss of human
 content from available revision evidence, or leave the outcome incomplete and
 report the lost-edit risk. Every outcome writes the `Triage 요약` section, which
-marks the issue as triaged for later runs. Link PRs without closing the original issue on a spec PR. Once a spec
-folder's `Issue:` line names this issue, `merge`, `implement`, PR creation, and
-context maintenance reuse it by that ID and create no other issue.
+marks the issue as triaged for later runs. Link PRs without closing the original issue on a spec PR.
 After publishing either PR, clear triage and waiting labels and apply the
 convention's review or in-progress signal. An open PR keeps the issue out of
 later triage runs; if it closes unmerged, clear its review signal as above
-when no other active work remains. After a spec-only PR merges, `merge` returns
-its issue to the convention's non-active, ready-for-implementation state;
-do not leave the PR review signal blocking `implement`.
+when no other active work remains. A merged spec PR leaves the issue as it is,
+and the PR that implements the spec closes it.
 
 ## Report the run
 
