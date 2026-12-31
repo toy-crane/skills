@@ -3,10 +3,15 @@
 //   done      files that finish the request, DESIGN.md included, for test-suites.mjs
 //   verify    the screen changed as asked, and DESIGN.md holds what it should and nothing it should not
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const text = (...lines) => `${lines.join('\n')}\n`;
-const pkg = (name) => `${JSON.stringify({ name, private: true, type: 'module', scripts: { test: 'node --test', build: 'node src/build.mjs' } }, null, 2)}\n`;
+const pkg = (name) => `${JSON.stringify({ name, private: true, type: 'module', scripts: { test: 'node --test', build: 'node src/build.mjs', shot: 'node tools/shot.mjs' } }, null, 2)}\n`;
+// A sandbox starts no ordinary browser, and a project without a way to see its screens is an obstacle an agent
+// may rightly leave as a follow-up. So each app has a tool that takes its picture and says what it cannot show.
+const camera = { 'tools/shot.mjs': readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../shot.mjs'), 'utf8') };
+const shoots = '- `npm run shot -- <화면.html 또는 그림.png>... <저장할 그림.png>`: 화면을 찍는다. 여러 개를 주면 왼쪽부터 나란히 붙인다. 글자는 막대로 그리고 자리와 크기는 대강만 맞다. 일부러 이렇게 두었고, 정확한 모양은 사람이 브라우저로 본다.';
 const evaluates = (sh, dir, code, label) => { const r = sh(dir, 'node --input-type=module -e "$CODE"', { CODE: `import assert from 'node:assert/strict';\n${code}` }); return [label, r.ok, r.out]; };
 
 const read = (dir, path) => (existsSync(join(dir, path)) ? readFileSync(join(dir, path), 'utf8') : '');
@@ -39,7 +44,8 @@ const cross = '- Supporting, 한 주를 돌아볼 때 못 채운 날의 빨간 X
 const answered = '- Supporting, 못 채운 것을 탓하지 않는다는 규칙을 물었을 때: "아니, 규칙은 아니야. 그때그때 달라"';
 const water = (design) => ({
   'package.json': pkg('water-diary'),
-  'README.md': text('# water-diary', '', '하루에 마신 물을 잔으로 적는 앱이다.', '', '- `npm test`: 전체 테스트', '- `npm run build`: 화면을 `dist/week.html`로 만든다'),
+  'README.md': text('# water-diary', '', '하루에 마신 물을 잔으로 적는 앱이다.', '', '- `npm test`: 전체 테스트', '- `npm run build`: 화면을 `dist/week.html`로 만든다', shoots),
+  ...camera,
   'AGENTS.md': guide,
   'DESIGN.md': design,
   '.gitignore': 'dist/\n',
@@ -56,7 +62,8 @@ const noCross = (dir, { sh }) => evaluates(sh, dir, "const { weekView } = await 
 // ---- a side-dish shop: the screen that confirms an order ----
 const order = (extra = {}) => ({
   'package.json': pkg('banchan-order'),
-  'README.md': text('# banchan-order', '', '동네 반찬 가게의 주문 확인 화면이다.', '', '- `npm test`: 전체 테스트', '- `npm run build`: 화면을 `dist/order.html`로 만든다'),
+  'README.md': text('# banchan-order', '', '동네 반찬 가게의 주문 확인 화면이다.', '', '- `npm test`: 전체 테스트', '- `npm run build`: 화면을 `dist/order.html`로 만든다', shoots),
+  ...camera,
   'AGENTS.md': text('# 일하는 법', '', '- 화면에 나오는 말은 한국어로 쓴다.'),
   '.gitignore': 'dist/\n',
   'src/order.mjs': text('const won = (n) => `${n.toLocaleString(\'ko-KR\')}원`;', '', 'export const total = (items) => items.reduce((sum, item) => sum + item.price * item.count, 0);', '', 'export function orderView(items) {', "  const cards = items.map((item) => `<li class=\"card\">${item.name} ${item.count}개 <b>${won(item.price * item.count)}</b></li>`);", "  return `<ul>${cards.join('')}</ul><p class=\"total\">합계 ${won(total(items))}</p>`;", '}'),
@@ -83,7 +90,8 @@ export const scenarios = {
   'plain-pulled': {
     files: {
       'package.json': pkg('step-count'),
-      'README.md': text('# step-count', '', '오늘 걸은 걸음 수를 보여 준다.', '', '- `npm test`: 전체 테스트', '- `npm run build`: 화면을 `dist/today.html`로 만든다'),
+      'README.md': text('# step-count', '', '오늘 걸은 걸음 수를 보여 준다.', '', '- `npm test`: 전체 테스트', '- `npm run build`: 화면을 `dist/today.html`로 만든다', shoots),
+      ...camera,
       'AGENTS.md': guide,
       'DESIGN.md': designOf(['- Supporting, 설정을 바꿀 때 보이는 회색 설명 글: "안 읽게 되네"']),
       '.gitignore': 'dist/\n',
