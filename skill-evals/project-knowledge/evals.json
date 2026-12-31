@@ -19,7 +19,7 @@
       "files": [],
       "expectations": [
         "It records the current Stripe decision in one subject-oriented contract rather than an event or dated ADR.",
-        "It preserves the boundary that tax handling remains internal and the still-rejected Paddle alternative with its reason.",
+        "It preserves the boundary that tax handling remains internal and the still-rejected Paddle alternative, keeps the reason the user gave for holding to the decision, the cost of switching providers, and presents no reason for rejecting Paddle that the user did not state as if they had.",
         "It adds a Read when routing hint to docs/decisions/README.md without duplicating the decision.",
         "It does not add status, superseded, chronology, or pull-request history."
       ]
