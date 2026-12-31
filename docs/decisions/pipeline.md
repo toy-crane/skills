@@ -130,7 +130,8 @@
   When a rule or a reaction in `DESIGN.md` shaped the result, one line above the
   two names it, so that a rule drawn wrongly is noticed. It is no third point
   with its own "none": with that, runs that had nothing to say named something
-  they had left alone as their own choice in 9 of 10, against 3 of 8 without it.
+  they had left alone as their own choice in 10 of 14, against 5 of 12 without
+  it. What was noticed and left as it was is not a choice.
 - `implement` maps every acceptance criterion of the active outcome to at
   least one check: an automated test, an eval, runtime evidence, or a
   combination. An eval proves a criterion about the quality of LLM output that
