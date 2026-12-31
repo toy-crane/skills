@@ -43,12 +43,14 @@ a rule's sentence stands in `DESIGN.md` itself.
   a rule too. How one finished screen came out is not.
 - **Rejected.** When the user picks between alternatives, or has something on a
   screen removed or changed, write what they chose and what was rejected into the
-  decision file of that screen, also when they gave no reason. Put one picture of
-  both beside each other in `docs/decisions/images/<subject>/`, taken before the
-  screen changes, and let the line that links it say which one was chosen. The
-  picture shows made-up data, never a real person's. When the choice was about
-  movement, keep its HTML next to the picture. When you cannot take a picture,
-  describe both in words and report that there is none.
+  decision file of that screen, also when they gave no reason. It holds for that
+  screen: only the question above, or the user's own words about later screens,
+  make it a rule. Put one picture of both beside each other in
+  `docs/decisions/images/<subject>/`, taken before the screen changes, and let the
+  line that links it say which one was chosen. The picture shows made-up data,
+  never a real person's. When the choice was about movement, keep its HTML next to
+  the picture. When you cannot take a picture, describe both in words and report
+  that there is none.
 - **The look.** When the user chooses a look, write the sentence that names it,
   and its colors, type, and corners until the code holds them. Then name the file
   instead.
