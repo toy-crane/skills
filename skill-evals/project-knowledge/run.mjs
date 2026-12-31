@@ -242,7 +242,10 @@ function runClaude({ ws, work, scenario }, prompt, rawFile) {
   // The agent gets Bash whole, inside Claude Code's sandbox: no network, and writes only to the case's
   // own folder, which also holds its remote and temp files. Nothing it does reaches GitHub or this machine's
   // Git settings, and it can start no scheduled task.
-  const settings = { sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false, filesystem: { allowWrite: [ws] }, network: { allowedDomains: [], strictAllowlist: true } } };
+  // The sandbox points TMPDIR at one folder for every session of the machine, whatever the environment says,
+  // and trials side by side then keep each other's before.png. The hook gives each command the case's own.
+  const ownTemp = { SessionStart: [{ hooks: [{ type: 'command', command: `echo 'export TMPDIR="${join(ws, 'tmp')}"' >> "$CLAUDE_ENV_FILE"` }] }] };
+  const settings = { hooks: ownTemp, sandbox: { enabled: true, autoAllowBashIfSandboxed: true, allowUnsandboxedCommands: false, filesystem: { allowWrite: [ws] }, network: { allowedDomains: [], strictAllowlist: true } } };
   const args = ['-p', prompt, ...agentFlags,
     '--max-budget-usd', opts['max-budget-usd'], '--permission-mode', 'auto', '--model', opts.model, '--settings', JSON.stringify(settings),
     '--disallowedTools', 'CronCreate', 'CronDelete', 'RemoteTrigger', 'ScheduleWakeup', 'WebFetch', 'WebSearch',

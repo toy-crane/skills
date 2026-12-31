@@ -267,7 +267,26 @@ const scenarios = {
     ],
   },
 
+  // The same on another screen, written after the first one failed and before the text was changed for it.
+  'asked-for-a-line': {
+    files: cafe({ 'pages/settings.html': settings(false) }),
+    done: { 'pages/settings.html': settings(false).replace('자주 가는 매장</p>', '자주 가는 매장</p>\n  <p class="row">로그아웃</p>') },
+    verify: (dir, { files }) => [
+      ['the settings end with a way to log out', /자주 가는 매장[\s\S]*로그아웃/.test(read(dir, 'pages/settings.html')), read(dir, 'pages/settings.html')],
+      ...noRecord(dir, files),
+    ],
+  },
+
   // ==== train ====
+  // Something new is asked for: nothing was seen, so nothing was rejected.
+  'train-asked-new': {
+    files: cafe({ 'pages/menu.html': menu }, { record: { open: [reaction('Supporting', '메뉴를 고를 때', '큰 사진', '사진 때문에 메뉴가 안 보여', '2026-12-01', null)] } }),
+    done: { 'pages/menu.html': menu.replace('<h1>오늘의 메뉴</h1>', '<h1>오늘의 메뉴</h1>\n  <input type="search" placeholder="메뉴 찾기">') },
+    verify: (dir, { files }) => [
+      ['the menu has a search field', /<input[^>]*>/.test(read(dir, 'pages/menu.html')), read(dir, 'pages/menu.html')],
+      ...noRecord(dir, files),
+    ],
+  },
   // Something goes with no reason.
   'train-removed': {
     files: cafe({ 'pages/menu.html': page('메뉴', '<h1>오늘의 메뉴</h1>', '<p class="hint">인기 1위!</p>', '<p class="row">라떼 5,000원</p>') }),

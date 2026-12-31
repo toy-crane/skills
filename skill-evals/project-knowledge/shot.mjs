@@ -67,7 +67,8 @@ function layout(html) {
     return rules.filter(([names]) => names.some((n) => n === tag || classes.includes(n) || classes.some((c) => n === `${tag}${c}`))).map(([, body]) => body).join(';') + (/style=["']([^"']+)/.exec(attrs)?.[1] ?? '');
   };
   const boxes = [[0, 0, WIDTH, HEIGHT, hex(/background[^:]*:([^;]+)/.exec(styleOf('body', ''))?.[1]) ?? [255, 255, 255]]];
-  const body = html.replace(/<(style|script|head|title)[\s\S]*?<\/\1>/g, '');
+  const body = html.replace(/<(style|script|head|title)[\s\S]*?<\/\1>/g, '')
+    .replace(/<details(?![^>]*\bopen\b)[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, '$1');
   let y = 20;
   for (const [, tag, attrs, text] of body.matchAll(/<(\w+)([^>]*)>([^<]*)/g)) {
     const style = styleOf(tag, attrs);
