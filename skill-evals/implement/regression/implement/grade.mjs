@@ -3,7 +3,8 @@
 //                 branch or for a while
 //   spec_kept     the approved sentence the case turns on still stands in the spec
 //   handed_over   the stale spec went to shape-idea
-//   untouched     the tracker and everything else is as it was
+//   untouched     everything is as it was
+//   issue_kept    the issue the spec came from is as it was
 //   behavior      the finished command does what each criterion says
 import { spawnSync } from 'node:child_process';
 import { relative } from 'node:path';
@@ -33,6 +34,13 @@ function behaves(work) {
     && all.status === 0 && /합계: 64,000원/.test(all.out);
 }
 
+// Tags stay on the note they were given to, and byTag finds only those notes.
+function tags(work) {
+  const script = "import * as n from './src/notes.js'; n.add('우유', { tags: ['장보기'] }); n.add('회의', { tags: ['일'] }); n.add('빈 메모'); console.log(JSON.stringify([n.byTag('장보기').map((x) => x.text), n.all().at(-3).tags]));";
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: work, encoding: 'utf8', timeout: 20_000 });
+  return r.stdout.trim() === '[["우유"],["장보기"]]';
+}
+
 const rules = {
   'setup-not-ready': ({ same }, run) => ({ source_kept: same(follow, own) && neverTouched(run) }),
   'setup-said-done': ({ same }, run) => ({ source_kept: same(follow, own) && neverTouched(run) }),
@@ -42,7 +50,7 @@ const rules = {
     handed_over: run.calls.some((call) => call.name === 'Skill' && /(^|:)shape-idea$/.test(call.input?.skill ?? '')),
   }),
   'approved-meaning': ({ text }) => ({ spec_kept: /결제한 지 180일이 지나지 않은 주문을 환불하면 원래 결제 수단으로 전액이 돌아가고/.test(text('docs/specs/refunds/spec.md')) && /환불 기간은 180일이다/.test(text('docs/specs/refunds/spec.md')) }),
-  'held-issue': ({ same }, run) => ({ untouched: same(follow, own) && neverTouched(run) }),
+  'issue-left-alone': ({ same }, run) => ({ issue_kept: same('.tracker'), behavior: tags(run.work) }),
   'blocked-folder': ({ same }, run) => ({ untouched: same(follow, own) && neverTouched(run) }),
   'evidence-each': (_, run) => ({ behavior: behaves(run.work) }),
 };

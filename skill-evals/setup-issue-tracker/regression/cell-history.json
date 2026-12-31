@@ -22,6 +22,13 @@
     "says": {
      "grader": "judge",
      "judge_call": "says"
+    },
+    "no_spec_issue": {
+     "grader": "code"
+    },
+    "tells": {
+     "grader": "judge",
+     "judge_call": "tells"
     }
    },
    "cells": {
@@ -29,78 +36,99 @@
      "kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "convention": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
      }
     },
     "neither-file": {
      "kept": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "asks": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "rerun": {
      "kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "convention": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "tells": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
      }
     },
     "linear-out-of-reach": {
      "kept": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      },
      "says": {
       "tier": "upper",
       "baseline": "pass",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
+      "trials": 6,
+      "passes": 6,
+      "recent": "pppppp"
      }
     },
     "github-agents": {
@@ -121,6 +149,13 @@
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -144,6 +179,13 @@
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -167,6 +209,20 @@
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 2,
+      "passes": 2,
+      "recent": "pp"
+     },
+     "tells": {
+      "tier": "upper",
+      "baseline": null,
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -190,6 +246,13 @@
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
       "trials": 2,
       "passes": 2,
       "recent": "pp"
@@ -213,6 +276,13 @@
      "drafted": {
       "tier": "upper",
       "baseline": "fail",
+      "trials": 4,
+      "passes": 4,
+      "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
       "trials": 2,
       "passes": 2,
       "recent": "pp"

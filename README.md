@@ -205,8 +205,8 @@ $implement docs/specs/checkout/     # Codex
   cleanup with no person present. Runs only when you invoke it by name
   (`/self-ship docs/specs/checkout/` or `$self-ship docs/specs/checkout/`);
   the invocation is its authority to merge. It asks everything a person must
-  answer at the start: what is stale in the spec, setup items left for you, and
-  the tracker claim. Later it asks only through the question tool, and with no
+  answer at the start: what is stale in the spec and setup items left for you.
+  Later it asks only through the question tool, and with no
   answer it leaves the pull request open and unmerged. One folder per run, and
   no release or deployment.
 - **[tdd](./skills/workflow/tdd/SKILL.md)**: Write each new behavior's test
@@ -309,9 +309,8 @@ project's declared cleanup commands and removes it.
 - **[pr](./skills/git/pr/SKILL.md)**: Turn the current change into a ready-for-review
   GitHub pull request with a proportionate behavior explanation, verification
   evidence, and attached before-and-after screen comparisons when applicable;
-  return its URL without merging it. With an issue tracker configured, first
-  create the issue for each carried spec folder that has no `Issue:` line and
-  commit that line.
+  return its URL without merging it. Links the issue the work started from, and
+  creates none.
 - **[babysit-pr](./skills/git/babysit-pr/SKILL.md)**: Watch one open pull
   request through CI and review bots until it is ready to merge or needs a
   person. Fix bot findings confirmed against the source, decline the rest with
@@ -353,8 +352,8 @@ bun run db:remove
 ## Supporting workflows
 
 Twelve additional skills can run independently. They handle setting up a
-project from an empty folder, stack setup, first installation of the Toycrane skills that fit a project, issue
-tracker coordination for parallel spec work, cross-client skill and agent
+project from an empty folder, stack setup, first installation of the Toycrane skills that fit a project, an issue
+tracker that carries decisions between agents and people, cross-client skill and agent
 synchronization, verified follow-up resolution, visual explanation, periodic
 context maintenance, periodic review of session logs, scheduled jobs, and getting
 an issued key into `.env` without the value reaching the model.
@@ -388,14 +387,14 @@ surface.
   available. It is the one place that chooses; `update-project-skills` hands
   new installation to it.
 - **[setup-issue-tracker](./skills/workflow/setup-issue-tracker/SKILL.md)**: Record
-  once per repository which issue tracker coordinates spec folders and, when
-  requested, general-issue triage. Each spec folder names its one issue with an
-  `Issue:` line: the PR that first carries the folder creates the issue, and a
-  spec that starts from an existing issue records that one. Every lookup uses
-  the recorded ID. `implement` claims the issue, and context maintenance repairs
-  drift. The convention also records due dates, how `merge` opens a
-  post-release check issue, and an optional notification method. Without the
-  convention every skill behaves as before.
+  once per repository which issue tracker carries what an agent needs from a
+  person: decisions, missing facts, and post-release checks that came due. It
+  settles how issues are found, created, and closed, due dates, how `merge`
+  opens a post-release check issue, an optional notification method, and, when
+  requested, general-issue triage. No skill opens an issue for a spec folder;
+  work that starts from an existing issue links it with an `Issue:` line and
+  closes it when the implementation merges. Without the convention every skill
+  behaves as before.
 - **[triage-issues](./skills/workflow/triage-issues/SKILL.md)**: On a schedule or
   by hand, handle one named issue or up to three issues no earlier run
   triaged, including Backlog, each once when it comes due: on arrival, or on
@@ -426,11 +425,8 @@ surface.
   answers the question.
 - **[maintain-project-context](./skills/workflow/maintain-project-context/SKILL.md)**:
   Periodically reconcile `PRODUCT.md`, the glossary, decision contracts, shipped
-  specs, agent instructions, and any configured spec issues after work
-  accumulates. Apply only meaning that is already settled, refresh each spec
-  issue found by its `Issue:` line from the remote default branch, and leave
-  ambiguous conflicts for
-  explicit clarification.
+  specs, and agent instructions after work accumulates. Apply only meaning that
+  is already settled, and leave ambiguous conflicts for explicit clarification.
 - **[review-sessions](./skills/workflow/review-sessions/SKILL.md)**: Find what
   you keep asking for, calling, or entering again across this machine's Claude
   Code and Codex sessions, and what keeps stopping the agent. The result is a

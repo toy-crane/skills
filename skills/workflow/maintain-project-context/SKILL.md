@@ -1,6 +1,6 @@
 ---
 name: maintain-project-context
-description: Clean, compact, and reconcile durable project context and any configured issue-tracker mirror without changing established meaning. Always use this skill whenever a request cleans, audits, or checks consistency across two or more durable context sources, even when they are called product docs, glossary, decisions, specs, or agent instructions instead of PRODUCT.md, GLOSSARY.md, docs/decisions, docs/specs, AGENTS.md, or CLAUDE.md. Also use for confirmed shipped-spec retirement or a full consistency sweep between default-branch spec folders and their tracker issues. Do not use to define new product intent, record one newly settled term or decision, look up context, shape a feature, implement work, or revise an active spec's behavior against work that has shipped, which belongs to `shape-idea`.
+description: Clean, compact, and reconcile durable project context without changing established meaning. Always use this skill whenever a request cleans, audits, or checks consistency across two or more durable context sources, even when they are called product docs, glossary, decisions, specs, or agent instructions instead of PRODUCT.md, GLOSSARY.md, docs/decisions, docs/specs, AGENTS.md, or CLAUDE.md. Also use for confirmed shipped-spec retirement. Do not use to define new product intent, record one newly settled term or decision, look up context, shape a feature, implement work, or revise an active spec's behavior against work that has shipped, which belongs to `shape-idea`.
 ---
 
 # Maintain Project Context
@@ -126,66 +126,11 @@ requires it. Do not merge unrelated subjects or remove necessary instructions
 to hit a size target. Report an index or always-loaded file that remains hard to
 navigate and explain why.
 
-## Reconcile the issue-tracker mirror
-
-When `AGENTS.md` or `CLAUDE.md` carries an `## Issue tracker` section, read and
-follow it and the document it links. Treat its issues as a derived coordination
-surface, never as authority for product meaning, shipment, terms, or decisions.
-Do not import issue prose or comments into durable project context.
-
-Resolve and fetch the remote's advertised default branch. Compare the tracker
-with `docs/specs/<slug>/` folders on that fetched branch, not with unmerged
-changes in the current checkout. Each folder's `spec.md` names its one issue
-with an `Issue: <tracker>:<id>` line; fetch every issue by that ID. Never list
-issues or search them by title to find a folder's issue, and do not hunt for
-orphan or duplicate issues; a person tidies duplicates in the tracker.
-
-For each default-branch spec folder, apply the rules below:
-
-- Report a folder without an `Issue:` line, or whose ID cannot be fetched,
-  and create nothing; the next PR that carries the folder creates its issue.
-- Refresh only the issue's spec section, between the convention's markers,
-  from the fetched `spec.md`:
-  the text of its first section, the remaining section headings, the folder
-  path, and its `Blocked by: docs/specs/<other>/` issue references. Keep the
-  issue's title and every other part of its body, whether a person or an agent
-  created it.
-- Replace its blocker set with the issues named by the `Issue:` lines of its
-  `Blocked by` folders, removing stale edges and adding missing ones while
-  preserving its assignee and open or closed state. When a blocker folder has
-  no `Issue:` line, report it and leave the dependent issue's entire blocker
-  relation set unchanged rather than removing edges on partial information.
-- Never close an issue because its folder is absent, and never reopen a closed
-  issue merely because its folder remains. Only confirmed implementation
-  delivery or the recorded tracker convention settles closure.
-
-Search merged PR bodies for exact `Issue: <tracker>:<id>` lines, including PRs
-whose spec folder has since been deleted, and fetch each issue by that ID. A
-merged PR is durable retry evidence for a failed close only when its diff and
-verification establish implementation delivery for that issue; a `Spec-Folder`
-trailer, linked spec PR, `Issue:` line, or missing folder alone is
-insufficient. Retry the convention's close operation for an open issue, then
-verify its state. For a merged spec-only PR with no implementation delivery,
-keep the issue open. If it still carries the PR review or active-work signal,
-check for newer implementation work, then use the convention's mark-ready
-operation and verify the result. Never demote work that has already started.
-Report the exact missing PR evidence or failed operation when neither safe
-closure nor a ready transition can be established. This catch-up also applies
-when the original merge run reported a tracker failure; do not depend on that
-run's branch or commit trailers surviving a squash merge.
-
-If the configured tool is unavailable or any operation fails, finish the
-repository cleanup, report the incomplete tracker operation and reason, and
-preserve the remaining issue state for a later pass.
-
 ## Finish
 
 Finish when every safely resolvable subject has one owner and one current
 representation, confirmed shipped specs are retired, optional current surfaces
-contain no known stale duplication, the configured tracker mirror is reconciled
-as far as its recorded operations allow, and ambiguous meaning remains
-preserved.
+contain no known stale duplication, and ambiguous meaning remains preserved.
 
 Report what changed, what was deleted, what was intentionally left unchanged,
-the tracker issues updated, closed, or left unchanged with a reason, and the exact
-question needed for every unresolved conflict or unclear shipment.
+and the exact question needed for every unresolved conflict or unclear shipment.

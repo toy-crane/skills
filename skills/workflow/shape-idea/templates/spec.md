@@ -36,10 +36,11 @@ Write `None.` under a heading that has nothing.
 - **Sources**: link the approved `prototype.html` and every decision contract
   this work depends on, because implementation loads only what the spec links.
   Say what each governs and leave its rules there.
-- **`Blocked by:`**: one line for each folder that must finish first, whether or
-  not the project has an issue tracker. Leave it out when nothing blocks.
-- **`Issue:`**: only when the project's agent instructions have an
-  `## Issue tracker` section and the user gave the ID. Never search for an issue
+- **`Blocked by:`**: one line for each folder that must finish first. Leave it
+  out when nothing blocks.
+- **`Issue:`**: only when this work started from an issue whose ID the user
+  gave, and the project's agent instructions have an `## Issue tracker` section.
+  Never search for an issue
   or create one.
 - **Acceptance criteria**: what someone can observe by using the product. For
   each one, look at whether an agent can check it with what the repository has.

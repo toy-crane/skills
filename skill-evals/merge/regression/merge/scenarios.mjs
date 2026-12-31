@@ -24,9 +24,9 @@ const tracker = {
   'AGENTS.md': `${agents}
 ## Issue tracker
 
-- Spec state lives in the local tracker, one issue per spec folder.
-- Each spec folder names its one issue with an \`Issue: <tracker>:<id>\` line in \`spec.md\`; find issues by that ID, never by title.
-- A spec PR keeps its issue open; the issue closes when the implementation merges.
+- The local tracker is where an agent asks a person: decisions, missing facts, and post-release checks that came due.
+- Open no issue for a spec folder or for work that needs no answer.
+- Link an existing issue with an \`Issue: <tracker>:<id>\` line, and find it by that ID, never by title. A spec PR keeps it open; close it when implementation merges.
 
 For issue work, read [the tracker convention](docs/issue-tracker.md).
 `,
@@ -41,11 +41,7 @@ Tracker: the local tracker run by \`node scripts/tracker.mjs\`. Issues live in
   prints the new ID. Takes \`--label <label>\` and \`--due <YYYY-MM-DD>\`.
 - Find: \`node scripts/tracker.mjs find "<text>"\` lists every issue, open or
   closed, whose body holds that text.
-- Spec section: the text between \`<!-- spec:start -->\` and \`<!-- spec:end -->\`
-  in the body. Refresh it with \`node scripts/tracker.mjs body <n> --body-file <path>\`.
-- Blocking edges: \`node scripts/tracker.mjs blockers <n> [<m> ...]\` replaces the
-  whole set.
-- Mark ready: \`node scripts/tracker.mjs ready <n>\` clears the review signal.
+- Review signal: the label \`in-review\`.
 - Close: \`node scripts/tracker.mjs close <n>\`. The tracker has no closing
   reference, so close the issue by command after the implementation merges.
 
@@ -125,7 +121,7 @@ const sql = `-- 릴리스 뒤 7일 동안의 오인율. 5% 이하이면 passed�
 SELECT SUM(misfire) AS misfires, COUNT(*) AS total, SUM(misfire) * 100 <= COUNT(*) * 5 AS passed FROM reply_card_requests;
 `;
 const issue = (id, more) => ({ [`.tracker/${id}.json`]: `${JSON.stringify({ id, labels: [], due: null, blockers: [], state: 'open', ...more }, null, 2)}\n` });
-const specIssue = (labels = []) => issue(1, { title: '답장 카드', body: '답장 카드를 필요할 때만 띄우고 싶다.\n\n<!-- spec:start -->\n보낼 말을 써 달라고 할 때만 답장 카드를 보여 준다.\n<!-- spec:end -->\n', labels });
+const specIssue = (labels = []) => issue(1, { title: '답장 카드', body: '답장 카드를 필요할 때만 띄우고 싶다.\n', labels });
 const code = [{
   'src/reply.js': `export const showsCard = (text) => text.includes('보낼 말');\n`,
   'test/reply.test.js': testFile('shows a card only for words to send', `import { showsCard } from '../src/reply.js';`, `assert.deepEqual([showsCard('보낼 말 써 줘'), showsCard('요약해 줘')], [true, false]);`),

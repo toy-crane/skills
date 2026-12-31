@@ -5,10 +5,10 @@
 ```markdown
 ## Issue tracker
 
-- Manage spec state and configured general-issue triage in GitHub Issues in `<owner>/<repo>`.
+- The tracker is where an agent asks a person: decisions, missing facts, and post-release checks that came due. It is in GitHub Issues in `<owner>/<repo>`.
+- Open no issue for a spec folder or for work that needs no answer.
 - Resume an issue already in progress only when the user explicitly requests it.
-- Each spec folder names its one issue with an `Issue: <tracker>:<id>` line in `spec.md`; find issues by that ID, never by title.
-- Link the issue through its PR. A spec PR keeps it open; close it when implementation merges.
+- Link an existing issue with an `Issue: <tracker>:<id>` line, and find it by that ID, never by title. A spec PR keeps it open; close it when implementation merges.
 
 For issue work, read [the tracker convention](docs/issue-tracker.md).
 ```
@@ -17,40 +17,17 @@ For issue work, read [the tracker convention](docs/issue-tracker.md).
 
 Adapt the guidance below to the repository and the currently available tool.
 Keep repository-specific choices; consult current tool help for argument details.
-Record how active work is recognized and claimed. An issue already in progress
+Record how active work is recognized. An issue already in progress
 requires an explicit user request to resume, even with the same assignee.
 
 Tracker: GitHub Issues through the `gh` CLI, on the repository `git remote`
 points at. Issue ID form: `github:#<number>`, written as `Issue: github:#<n>`
-in `spec.md` and in PR bodies. Titles carry no key or prefix. Address every
-issue by that number; never find one by title search or by listing issues.
-
-Spec section markers: `<!-- triage-issues:spec:start -->` and
-`<!-- triage-issues:spec:end -->`, the same markers the triage body renderer
-writes. Create, refresh, and every other skill use exactly these.
+in PR bodies and in the `spec.md` of a spec that started from an issue. Address
+every issue by that number; never find one by title search.
 
 - Find: `gh issue view <n> --json number,title,state,assignees,labels,body`.
-  List open blockers with `gh api
-  repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by --jq '[.[] |
-  select(.state == "open") | .number]'`.
-- Create: `gh issue create --title "<spec title>" --label <review label>
-  --body-file -` with the bounded spec section as the whole body; read the new
+- Create: `gh issue create --title "<title>" --body-file -`; read the new
   number from the returned URL.
-- Refresh the spec section: re-read the body with `gh issue view <n> --json
-  body`, replace only the text between the spec section markers, write it back
-  with `gh issue edit <n> --body-file -`, then re-read and confirm the rest of
-  the body is unchanged. Never edit the title.
-- Update blockers: read every current relation, including closed blockers, with
-  `gh api --paginate
-  'repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by?per_page=100' --jq
-  '.[].number'`; collect every returned number as the complete set, compare it
-  with the desired set, remove every stale edge with `gh issue edit <n>
-  --remove-blocked-by <old blocker>`, and add every missing edge with `gh issue
-  edit <n> --add-blocked-by <new blocker>`.
-- Claim: `gh issue edit <n> --add-assignee @me --add-label <active label>`;
-  the current account is `gh api user --jq .login`.
-- Mark ready: after a spec-only PR merges, `gh issue edit <n> --remove-label
-  <review label>`, leaving the issue open and unassigned work for `implement`.
 - Close: `Closes #<n>` in the implementation pull request body closes it on
   merge into the default branch; `gh issue close <n>` when it is still open
   after the merge.
@@ -58,14 +35,18 @@ writes. Create, refresh, and every other skill use exactly these.
 Record the label names chosen for the review and active signals, and verify
 they exist in the repository before use.
 
+Waiting signals: the labels `needs-decision`, for an issue that waits for a
+person's decision, and `needs-info`, for one that waits for a fact only they
+know. Verify or create them. Create an issue that already asks its question with
+its label.
+
 When general-issue triage is enabled, extend this convention with the selected
-open-issue scope (including Backlog), `needs-triage`, `needs-info`, and
-`needs-decision` label mapping, linked PR lookup, evidence attachments, and
+open-issue scope (including Backlog), `needs-triage` label mapping, linked PR lookup, evidence attachments, and
 duplicate disposition. Verify the labels in the repository before use. Record
 the not-yet-judged query: `gh issue list --state open --limit 1000 --json
 number,createdAt,labels,body`, which excludes PRs; raise `--limit` above the
 open-issue count, since the default of 30 drops older issues. Keep issues whose
-body has neither the `<!-- triage-issues:triage:start -->` nor the spec section,
+body has no `<!-- triage-issues:triage:start -->`,
 which carry none of `needs-info`, `needs-decision`, the review label, or the
 active label, and whose `Due:` line, when present, is today or earlier; order
 issues with a due date first, earliest first, then the rest oldest first; filter the returned bodies locally rather than through search. Record

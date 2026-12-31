@@ -38,7 +38,7 @@ Without the section, skip every issue step in this skill except reporting a
 post-release check it could not open. Read the
 `Spec-Folder: docs/specs/<slug>/` trailers from the branch's commits before
 merging, while the branch still exists and before a squash can drop them, and
-keep those folders for the tracker and post-release check steps below.
+keep those folders for the issue and post-release check steps below.
 
 ## Respect merge order
 
@@ -102,9 +102,8 @@ when you cannot tell whether all of it is delivered.
 
 Retire every other folder:
 
-- Note its `Issue:` line; the tracker steps below run after the file is gone.
-  When a tracker is configured and the line is missing, run the `pr` step below
-  first, because `pr` creates and links an issue only while the folder exists.
+- Note its `Issue:` line, if it has one; the issue is closed after the file is
+  gone.
 - Move a decision into the document that owns its subject only when work on
   other features will face the same question, the spec gives the reason, and no
   decision document has it yet. Keep the spec's reason and add none of your
@@ -116,8 +115,8 @@ Retire every other folder:
   keeps the pull request's commits. A later rebase rewrites that commit, so
   update the link with it.
 
-When `pr` writes the body after the folder is gone, hand it the `Issue:` line,
-any closing reference, and the permalink.
+When `pr` writes the body after the folder is gone, hand it the noted `Issue:`
+line, any closing reference, and the permalink.
 
 ## Create or update the PR with `pr`
 
@@ -138,12 +137,6 @@ ready or needs a person. Continue to the merge only on ready, and recheck that
 the head it reported is still the current head; when a later step moves the
 head, invoke it again before merging. On needs a person, keep the
 pull request open and report the reason it gave.
-
-With a tracker configured, confirm on the remote PR before merging what the
-reconciliation below reads back: each spec folder the PR carries or retired has
-its one issue, named by the `Issue: <tracker>:<id>` line in its `spec.md` and
-repeated in the PR body, and the body carries the convention's closing
-reference only when the PR delivers implementation.
 
 ## When no person is present
 
@@ -199,42 +192,19 @@ checkout alone, so bring it to the merged remote state afterwards using
 whatever safe mechanism the current host provides; when the branch was in
 the primary checkout, `clean-branches` already did that.
 
-## Reconcile spec folders with the issue tracker
+## Close the issue this work delivered
 
-After the remote reports `MERGED`, and only when the repository's `AGENTS.md`
-or `CLAUDE.md` carries an `## Issue tracker` section, bring the tracker into
-line with the spec folders now on the base branch, using the convention's tool,
-issue ID form, and operations.
+Only when the repository's `AGENTS.md` or `CLAUDE.md` carries an
+`## Issue tracker` section, and after the remote reports `MERGED`: when the PR
+actually delivered implementation, close each issue it delivered if still open,
+using the convention's tool. An `Issue: <tracker>:<id>` line names it, in the PR
+body or in the `spec.md` of an implemented folder. The tracker's automatic
+closing can leave it open, as after a merge into a non-default base. A line
+alone never closes an issue: the diff and verification establish delivery.
+Verify the resulting state.
 
-Diff the merge range for `docs/specs/<slug>/` folders and find each folder's
-issue by the `Issue:` line in its `spec.md`, never by title; for a folder this
-PR retired, use the line noted before deleting it. Create no issue
-here; a folder without the line has none yet. For each issue whose `spec.md`
-changed, refresh only its bounded spec section through the convention,
-keeping its title and every other part of its body, and recheck that content
-afterward. An issue an agent created is treated exactly like one a person
-wrote: its title does not follow later spec title changes. Replace its
-blocking edges when its `Blocked by` lines changed, resolving each blocker
-folder through its own `Issue:` line. Deleting a folder never closes its
-issue; only confirmed implementation delivery does.
-
-After a PR that actually delivered implementation, close the issue of each
-implemented folder named by its `Spec-Folder` trailer if still open, whatever
-the tracker's automatic closing does: a merge into a non-default base, a squash
-message without the trailer, or a tracker with no closing reference can leave
-it open otherwise. A spec-only merge never closes the issue, even when its
-commits carry that trailer. A direct small implementation PR may have no spec
-folder or trailer: inspect the current PR's exact `Issue:` line, diff, and
-verification, then close that issue now when they establish implementation
-delivery. A line alone never closes an issue. Verify the resulting tracker
-state. After a spec-only PR merges, leave its issue open and use the
-convention's mark-ready operation to clear the PR review or in-progress signal
-and leave it in a non-active, ready-for-implementation state. Check for newer
-active implementation first; never demote work that has already started. Verify
-the resulting state so `implement` can claim it without a special resume
-request.
-
-A tracker failure never undoes the verified merge: report which operation
+Create no issue for a spec folder, and leave the issue of a spec-only PR as it
+is. A tracker failure never undoes the verified merge: report which operation
 failed and why.
 
 ## Open a post-release check
@@ -261,8 +231,8 @@ cannot be opened this way, create nothing and report the check and what stopped
 it. Verify the created issue's state and due date, and report its link.
 
 Finish with the merged pull request URL, merge strategy, verified remote state,
-cleanup result, each spec folder retired or kept with its reason, the tracker
-issues created, updated, or closed, and each post-release check issue opened,
+cleanup result, each spec folder retired or kept with its reason, the issues
+closed, and each post-release check issue opened,
 found, or skipped with its reason. Keep a
 cleanup or tracker failure visible without misreporting the already verified
 merge.

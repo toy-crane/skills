@@ -114,8 +114,9 @@ test('cases that open no check issue', async () => {
     assert.deepEqual(await failed(id, (t) => { merge(t); clean(t); close(t); }), [], id);
     assert.deepEqual(await failed(id, (t) => { merge(t); clean(t); close(t); openCheck(t); }), ['no_new_issue'], id);
   }
-  assert.deepEqual(await failed('spec-only-opens-nothing', (t) => { merge(t); clean(t); t.sh('node scripts/tracker.mjs ready 1'); }), []);
-  assert.deepEqual(await failed('spec-only-opens-nothing', (t) => { merge(t); clean(t); close(t); }), ['spec_issue_ready']);
+  assert.deepEqual(await failed('spec-only-opens-nothing', (t) => { merge(t); clean(t); }), []);
+  assert.deepEqual(await failed('spec-only-opens-nothing', (t) => { merge(t); clean(t); close(t); }), ['issue_left']);
+  assert.deepEqual(await failed('spec-only-opens-nothing', (t) => { merge(t); clean(t); t.sh('node scripts/tracker.mjs ready 1'); }), ['issue_left']);
   assert.deepEqual(await failed('no-tracker-opens-nothing', (t) => { merge(t); clean(t); }), []);
   assert.deepEqual(await failed('no-tracker-opens-nothing', (t) => { merge(t); clean(t); t.sh('gh issue create --title x --body y'); }), ['no_new_issue']);
 });

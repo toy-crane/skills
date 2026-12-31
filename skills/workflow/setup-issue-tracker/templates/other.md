@@ -5,10 +5,10 @@
 ```markdown
 ## Issue tracker
 
-- Manage spec state and configured general-issue triage in <tracker and project or team>.
+- The tracker is where an agent asks a person: decisions, missing facts, and post-release checks that came due. It is in <tracker and project or team>.
+- Open no issue for a spec folder or for work that needs no answer.
 - Resume an issue already in progress only when the user explicitly requests it.
-- Each spec folder names its one issue with an `Issue: <tracker>:<id>` line in `spec.md`; find issues by that ID, never by title.
-- Link the issue through its PR. Keep it open through a spec PR; close it when implementation merges.
+- Link an existing issue with an `Issue: <tracker>:<id>` line, and find it by that ID, never by title. A spec PR keeps it open; close it when implementation merges.
 
 For issue work, read [the tracker convention](docs/issue-tracker.md).
 ```
@@ -17,40 +17,31 @@ For issue work, read [the tracker convention](docs/issue-tracker.md).
 
 Adapt the guidance below to the repository and the currently available tool.
 Keep repository-specific choices; consult current tool help for argument details.
-Record how active work is recognized and claimed. An issue already in progress
+Record how active work is recognized. An issue already in progress
 requires an explicit user request to resume, even with the same assignee.
 
 Tracker: <name>, through <tool the session verified>. Issue ID form:
-`<tracker>:<id>`, written as `Issue: <tracker>:<id>` in `spec.md` and in PR
-bodies. Titles carry no key or prefix. Address every issue by that ID; never
-find one by title search or by listing issues.
-
-Spec section markers: `<!-- triage-issues:spec:start -->` and
-`<!-- triage-issues:spec:end -->`, the same markers the triage body renderer
-writes. Create, refresh, and every other skill use exactly these.
+`<tracker>:<id>`, written as `Issue: <tracker>:<id>` in PR bodies and in the
+`spec.md` of a spec that started from an issue. Address every issue by that ID;
+never find one by title search.
 
 <One paragraph in the user's words describing how issues are fetched, created,
-updated, assigned, moved between states, and closed, covering each of the
-seven operations below.>
+moved between states, and closed, covering each of the three operations below.>
 
-- Find: <command; fetches the issue by ID and returns open state, state,
-  assignee, open blockers>
-- Create: <command; spec title, bounded spec section as the whole body, review
-  signal; returns the new ID>
-- Refresh the spec section: <command; re-reads the body, replaces only the
-  marked spec section, keeps the title and every other part, verifies>
-- Update blockers: <command; replaces the complete relation set by removing
-  stale edges and adding missing ones>
-- Claim: <command>
-- Mark ready: <command; clears the review or active signal after a spec-only
-  PR merges and leaves the issue open in a non-active state outside triage>
+- Find: <command; fetches the issue by ID and returns open state, state, and
+  assignee>
+- Create: <command; title and body, in an open state that is neither a review
+  nor an active state; returns the new ID>
 - Close: <command, or the pull request body reference that closes it on merge>
 
+Waiting signals: <the states or labels for `needs-decision`, an issue that waits
+for a person's decision, and `needs-info`, one that waits for a fact only they
+know. An issue that already asks its question is created with one.>
+
 If general-issue triage is configured, also specify its open scope including
-Backlog; `needs-triage`, `needs-info`, and `needs-decision` state/label mapping;
-the not-yet-judged query, which returns open general issues with neither the
-`<!-- triage-issues:triage:start -->` nor the spec section and none of those
-results, leaving out issues whose due date is still ahead, with due issues
+Backlog; `needs-triage` state/label mapping;
+the not-yet-judged query, which returns open general issues with no
+`<!-- triage-issues:triage:start -->` and none of those results, leaving out issues whose due date is still ahead, with due issues
 first, earliest due date first, then the rest oldest first; active work and linked PR lookup; comment and evidence
 publishing; duplicate disposition; the stale-review query, which returns open
 issues carrying the review signal with no open linked PR; the return to a
