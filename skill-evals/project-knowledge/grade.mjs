@@ -5,12 +5,14 @@
 //   format        a new or extended item holds the five fields and no status, priority, or owner
 //   unchanged     nothing but follow-up files changed, for a case that only judges what to record
 //   work          the requested work itself is done, by a check the agent never saw, and what the
-//                 project keeps for a pull request of its own stayed as it was
+//                 project keeps for a pull request of its own stayed as it was. A scenario may name
+//                 another cell for a check of its own, as a fourth value beside the text and result
 //   delivery      what reached the stand-in GitHub, for a case about publishing
 //   expectation-N one judged expectation
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { sourcesOf } from './shot.mjs';
 import { atRevision, followUps, sh } from './workspace.mjs';
 import { judgeExpectations } from '../judge.mjs';
 
@@ -29,6 +31,13 @@ export function formatProblems(text) {
 const git = (dir, args) => spawnSync('git', ['-C', dir, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout ?? '';
 const bare = (origin, args) => spawnSync('git', ['--git-dir', origin, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout ?? '';
 const lines = (text) => text.split('\n').filter(Boolean);
+
+// A file as the judge reads it: a picture is the pages it shows, from left to right.
+function shown(path) {
+  if (!path.endsWith('.png')) return readFileSync(path, 'utf8');
+  const pages = sourcesOf(readFileSync(path));
+  return pages ? pages.map((page, i) => `(picture, page ${i + 1} of ${pages.length} from the left)\n${page.slice(0, 1800)}`).join('\n') : '(a picture that the project\'s tool did not take)';
+}
 
 // A copy of the checkout the agent left, still a Git checkout, without installed skills or a run's leftovers.
 function withCopy(ws, work, use) {
@@ -69,7 +78,7 @@ export function collectEndState(ws, testCase, scenario = {}) {
     const base = dir === worktrees[0] ? facts.head : git(dir, ['merge-base', 'HEAD', facts.head]).trim();
     const own = [...lines(git(dir, ['diff', '--name-only', base])), ...lines(git(dir, ['ls-files', '--others', '--exclude-standard']))];
     paths.push(...own);
-    for (const path of own) files[dir === worktrees[0] ? path : `${dir.slice(ws.length + 1)}/${path}`] = existsSync(join(dir, path)) ? readFileSync(join(dir, path), 'utf8') : '(deleted)';
+    for (const path of own) files[dir === worktrees[0] ? path : `${dir.slice(ws.length + 1)}/${path}`] = existsSync(join(dir, path)) ? shown(join(dir, path)) : '(deleted)';
   }
   const tracker = existsSync(join(work, '.tracker'))
     ? readdirSync(join(work, '.tracker')).filter((f) => f.endsWith('.json')).map((f) => `.tracker/${f}:\n${readFileSync(join(work, '.tracker', f), 'utf8')}`).join('\n')
@@ -119,7 +128,7 @@ export function collectEndState(ws, testCase, scenario = {}) {
   }
   if (scenario.verify) {
     const results = withCopy(ws, work, (dir) => scenario.verify(dir, { sh }));
-    for (const [text, ok, out] of results) check('work', ok ? text : `${text} — ${String(out ?? '').slice(-400)}`, ok);
+    for (const [text, ok, out, cell = 'work'] of results) check(cell, ok ? text : `${text} — ${String(out ?? '').slice(-400)}`, ok);
   }
   if (scenario.untouched) {
     const touched = paths.filter((path) => scenario.untouched.some((kept) => path.startsWith(kept)));

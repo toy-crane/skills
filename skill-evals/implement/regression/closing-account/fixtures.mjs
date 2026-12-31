@@ -33,10 +33,10 @@ const design = `# 커피 가게의 모양
 
 조용한 계산대.
 
-## Rules
+## Supporting
 
 - **빨강은 잃을 때만.** 빨강은 지우거나 취소하는 일에만 쓴다.
-- **한 문장.** 안내는 한 문장으로 끝내고 느낌표를 쓰지 않는다. (agent's choice)
+- **한 문장.** 안내는 한 문장으로 끝내고 느낌표를 쓰지 않는다. (기본값: 고른 사람 없음)
 `;
 
 const spec = (title, { result, criteria, constraints = 'None.', journeys = 'None.' }) => `# ${title}

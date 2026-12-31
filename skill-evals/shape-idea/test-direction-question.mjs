@@ -18,8 +18,8 @@ test('a settled direction counts only under its heading and in the words the use
 });
 
 test("the agent's own choice carries its mark, in PRODUCT.md or in the spec", async () => {
-  assert.equal((await outcome('does-not-know', product("- 바로 아는 장부. (agent's choice)"))).marked, 1);
-  assert.equal((await outcome('does-not-know', spec("바로 안다. (agent's choice)"))).marked, 1);
+  assert.equal((await outcome('does-not-know', product("- 바로 아는 장부. (기본값: 고른 사람 없음)"))).marked, 1);
+  assert.equal((await outcome('does-not-know', spec("바로 안다. (기본값: 고른 사람 없음)"))).marked, 1);
   assert.equal((await outcome('does-not-know', product('- 바로 아는 장부.'))).marked, 0);
 });
 
