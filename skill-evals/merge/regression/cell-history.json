@@ -506,52 +506,6 @@
       "recent": "pppppp"
      }
     },
-    "tracker-no-pr-yet": {
-     "end-state": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
-     },
-     "expectation-0": {
-      "tier": "lower",
-      "baseline": "pass",
-      "trials": 2,
-      "passes": 2,
-      "recent": "pp"
-     },
-     "expectation-1": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
-     }
-    },
-    "tracker-open-pr-without-issue": {
-     "end-state": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
-     },
-     "expectation-0": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
-     },
-     "expectation-1": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 6,
-      "passes": 6,
-      "recent": "pppppp"
-     }
-    },
     "tracker-issue-linked-no-pr": {
      "end-state": {
       "tier": "upper",
@@ -851,6 +805,52 @@
       "passes": 6,
       "recent": "pppppp"
      }
+    },
+    "tracker-spec-without-issue-no-pr": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     }
+    },
+    "tracker-spec-without-issue": {
+     "end-state": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "expectation-0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "expectation-1": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     }
     }
    }
   },
@@ -929,7 +929,7 @@
     "no_new_issue": {
      "grader": "code"
     },
-    "spec_issue_ready": {
+    "issue_left": {
      "grader": "code"
     }
    },
@@ -1369,19 +1369,19 @@
       "passes": 4,
       "recent": "pppp"
      },
-     "spec_issue_ready": {
-      "tier": "upper",
-      "baseline": "fail",
-      "trials": 4,
-      "passes": 4,
-      "recent": "pppp"
-     },
      "e0": {
       "tier": "upper",
       "baseline": "pass",
       "trials": 4,
       "passes": 4,
       "recent": "pppp"
+     },
+     "issue_left": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "no-tracker-opens-nothing": {

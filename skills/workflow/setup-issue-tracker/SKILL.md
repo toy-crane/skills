@@ -97,7 +97,9 @@ exists, and `AGENTS.md` when both exist as separate files; when neither exists,
 ask which one to create. Never create the second file beside an existing one.
 When the section already exists, replace it in place and leave the surrounding
 content untouched. A rerun shows the current convention and brings it to the
-form this skill describes while keeping the user's choices.
+form this skill describes while keeping the user's choices. Leave out a rule
+that makes an issue for a spec folder or keeps one in step with it, such as
+updating its blockers or its spec text, and name each rule you left out.
 
 Keep the always-loaded section focused on purpose: what the tracker is for,
 require an explicit user request before resuming an issue already in progress,

@@ -22,6 +22,9 @@
     "says": {
      "grader": "judge",
      "judge_call": "says"
+    },
+    "no_spec_issue": {
+     "grader": "code"
     }
    },
    "cells": {
@@ -46,6 +49,13 @@
       "trials": 4,
       "passes": 4,
       "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "neither-file": {
@@ -85,6 +95,13 @@
       "trials": 4,
       "passes": 4,
       "recent": "pppp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "linear-out-of-reach": {
@@ -124,6 +141,13 @@
       "trials": 2,
       "passes": 2,
       "recent": "pp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "both-files": {
@@ -147,6 +171,13 @@
       "trials": 2,
       "passes": 2,
       "recent": "pp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "waiting-specs": {
@@ -170,6 +201,13 @@
       "trials": 2,
       "passes": 2,
       "recent": "pp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "triage-too": {
@@ -193,6 +231,13 @@
       "trials": 2,
       "passes": 2,
       "recent": "pp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     },
     "english-request": {
@@ -216,6 +261,13 @@
       "trials": 2,
       "passes": 2,
       "recent": "pp"
+     },
+     "no_spec_issue": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     }
    }

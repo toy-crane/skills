@@ -951,6 +951,9 @@
     },
     "behavior": {
      "grader": "code"
+    },
+    "issue_kept": {
+     "grader": "code"
     }
    },
    "cells": {
@@ -1074,29 +1077,6 @@
       "recent": "pppppppp"
      }
     },
-    "held-issue": {
-     "untouched": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
-     },
-     "e0": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
-     },
-     "e1": {
-      "tier": "upper",
-      "baseline": "pass",
-      "trials": 8,
-      "passes": 8,
-      "recent": "pppppppp"
-     }
-    },
     "evidence-each": {
      "behavior": {
       "tier": "upper",
@@ -1134,6 +1114,29 @@
       "trials": 2,
       "passes": 2,
       "recent": "pp"
+     }
+    },
+    "issue-left-alone": {
+     "issue_kept": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "behavior": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
+     },
+     "e0": {
+      "tier": "upper",
+      "baseline": null,
+      "trials": 0,
+      "passes": 0,
+      "recent": ""
      }
     }
    }
